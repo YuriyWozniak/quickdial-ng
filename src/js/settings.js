@@ -198,10 +198,15 @@ app.init = function(){
 };
 
 // Apply: the form's settings go to the background page. The footer says "applied" once they are stored, and that
-// they could not be saved otherwise (the dial uses them all the same; Apply tries again). One Apply at a time.
-// Pictures go only when they changed.
+// they could not be saved otherwise (the dial uses them all the same; Apply tries again). Pictures go only when they
+// changed. One Apply at a time: Apply (or Ctrl+S) pressed while the previous one waits for its save applies the form
+// as soon as that save is answered. Settings changed meanwhile (this Apply's own, or another window's) are shown then.
 app.apply = function(){
-	if(!app.settings || !app.changes.isDirty() || app.applying) return;
+	if(!app.settings || !app.changes.isDirty()) return;
+	if(app.applying){
+		app.applyAgain = true;
+		return;
+	}
 	app.applying = true;
 	const applied = Object.fromEntries(app.PICTURE_PATHS.map(path => [path, QDCommon.getPath(app.settings, path)]));
 	app.readForm(app.settings);
@@ -209,7 +214,18 @@ app.apply = function(){
 	QDClient.setSettings(app.settingsToSend(applied)).then(() => {
 		app.changes.markSaved(QDCommon.text('statusAppliedToDial'));
 		if(app.countChanges()) app.changes.mark(); // edited again meanwhile
-	}, () => app.changes.markFailed(QDCommon.text('statusNotSaved'))).then(() => { app.applying = false; });
+	}, () => app.changes.markFailed(QDCommon.text('statusNotSaved'))).then(app.applyAnswered);
+};
+app.applyAnswered = function(){
+	app.applying = false;
+	if(app.applyAgain){
+		app.applyAgain = false;
+		app.apply();
+	}
+	if(!app.applying && app.settingsChangedMeanwhile){
+		app.settingsChangedMeanwhile = false;
+		app.showChangedSettings();
+	}
 };
 // The buttons below every tab: Apply (also Ctrl+S), Discard changes, Open the dial; closing the tab with changes not applied asks first
 app.setupActions = function(){
@@ -341,15 +357,23 @@ app.load = function(){
 		app.Themes.render();
 	});
 };
+// Settings applied here or in another window: shown unless there are edits not applied yet. While an Apply waits for
+// its answer, they are shown once it comes (applyAnswered): loading them earlier would undo edits made meanwhile.
+app.showChangedSettings = function(){
+	if(!app.settings) return;
+	if(app.applying){
+		app.settingsChangedMeanwhile = true;
+		return;
+	}
+	if(app.changes.isDirty()) return;
+	if(document.documentElement.lang != QDCommon.language()) location.reload(); // Another language: the page is built again in it, on the same section
+	else app.load();
+};
 // Messages the background page sends to every page
 app.listen = function(){
 	const Commands = QDCommon.Commands;
 	QDClient.listen({
-		[Commands.settingsChanged]: () => { // applied here or in another window: show it unless there are edits not applied yet
-			if(!app.settings || (app.changes.isDirty() && !app.applying)) return; // while applying, the form holds what is applied
-			if(document.documentElement.lang != QDCommon.language()) location.reload(); // Another language: the page is built again in it, on the same section
-			else app.load();
-		},
+		[Commands.settingsChanged]: app.showChangedSettings,
 		[Commands.showSettingsSection]: request => { // the Settings tab was already open when the user asked for a section
 			if(request.tab) app.showSection(request.tab);
 		}

@@ -6,7 +6,7 @@
 // Starts from: a fresh profile with the standard bookmarks (lib/fixtures.js), Classic look, no themes.
 // The steps build on each other:
 //   1. the form: rows end up at 3 and the toolbar button back at "settings"; the footer counts what isn't applied;
-//      numbers beyond their limits and a save that fails (rows and columns end as they were);
+//      numbers beyond their limits, a save that fails, Ctrl+S while a save is under way (rows and columns end as they were);
 //      Tiles shows its tile or title rows and marks the Hover values that are the Normal ones
 //   2. a background picture applied (as a smaller WebP), then cleared; a folder picture applied, rows applied (the
 //      pictures sent as kept), then the folder picture reset (sent as it is); rows end at 3 again
@@ -64,9 +64,21 @@ const stopRecordingPictures = testPage => testPage.inHost(() => {
 	mockState.listeners['rt.onMessage.bg'] = mockState.listeners['rt.onMessage.bg'].filter(listener => listener !== window.qdPictureRecorder);
 });
 const lastSentPictures = testPage => testPage.inHost(() => window.qdSentPictures[window.qdSentPictures.length - 1] || null);
-// Waits until the page has its answer to the last Apply: an Apply clicked before then is not taken (one at a time), even
-// when the dial already uses the settings it sent (the answer comes once they are stored)
+// Waits until the page has its answer to the last Apply (the answer comes once the settings are stored, after the dial
+// already uses them). An Apply clicked before then waits for it, so steps that check what each Apply sent wait first.
 const applyFinished = testPage => testPage.waitFor('the page\'s Apply to finish', () => !frameWindow('dial').app.applying);
+// Holds the background page's saves until releaseSaves: each waits in backgroundPage().qdHeldSaves, then is done
+const holdSaves = testPage => testPage.inHost(() => {
+	const page = backgroundPage(), storage = page.browser.storage.local;
+	page.qdHeldSaves = [];
+	page.qdWorkingSet = storage.set;
+	storage.set = items => new Promise(resolve => { page.qdHeldSaves.push(() => resolve(page.qdWorkingSet.call(storage, items))); });
+});
+const releaseSaves = testPage => testPage.inHost(() => {
+	const page = backgroundPage();
+	page.browser.storage.local.set = page.qdWorkingSet;
+	for (const save of page.qdHeldSaves.splice(0)) save();
+});
 
 module.exports = {
 	title: 'Settings: sections, Apply / Discard / Ctrl+S, backup and theme buttons',
@@ -124,6 +136,21 @@ module.exports = {
 		await testPage.dial().locator('#BtnApply').click();
 		await applied('the settings to be saved');
 		testPage.check('Apply again saves them', (await testPage.inHost(() => mockState.storage.settings.grid.rows)) === 5);
+
+		// ----- Ctrl+S while the previous Apply waits for its save: applied once that save is answered -----
+		await holdSaves(testPage);
+		await testPage.dial().locator('#GridRows').fill('4');
+		await testPage.dial().locator('#BtnApply').click();
+		await testPage.waitFor('the first Apply to reach the dial', () => backgroundPage().app.settings.grid.rows === 4 && backgroundPage().qdHeldSaves.length > 0);
+		await testPage.dial().locator('#GridRows').fill('7');
+		await testPage.dial().locator('#GridRows').press('Control+s');
+		const whileSaving = { form: await form(), stored: await testPage.inHost(() => mockState.storage.settings.grid.rows) };
+		testPage.check('an edit made while the save is under way stays in the form', whileSaving.form.rows === '7' && whileSaving.stored === 5, whileSaving);
+		await releaseSaves(testPage);
+		await testPage.waitFor('the second Apply to be stored', () => mockState.storage.settings.grid.rows === 7 && !frameWindow('dial').app.applying);
+		await applied('the second Apply to be answered');
+		const appliedAfter = { form: await form(), inUse: await testPage.inHost(() => backgroundPage().app.settings.grid.rows) };
+		testPage.check('...and Ctrl+S pressed meanwhile applies it as soon as the first save is answered', appliedAfter.form.rows === '7' && appliedAfter.inUse === 7, appliedAfter);
 		await changeSettings(testPage, { grid: { rows: 3, columns: +appliedElsewhere.columns } });
 		await testPage.waitFor('the open Settings page to follow', () => frameWindow('dial').GridRows.value === '3');
 
