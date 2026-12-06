@@ -103,6 +103,14 @@ app.fillForm = function(settings){
 	backIcon = settings.grid.backIcon;
 	folderIcon = settings.grid.folderIcon;
 };
+// What a number field holds, kept within the limits its element declares (min, max) and whole when it declares no
+// step; `fallback` when it is empty or not a number. A list (<select>) declares none: its value is taken as it is.
+app.readNumber = function(element, fallback){
+	if(element.value === '' || isNaN(+element.value)) return fallback;
+	const limit = (text, none) => text == null || text === '' || isNaN(+text) ? none : +text;
+	const value = Math.min(limit(element.max, Infinity), Math.max(limit(element.min, -Infinity), +element.value));
+	return element.type == 'number' && !element.step ? Math.round(value) : value;
+};
 // form -> settings (written into `settings`, which is returned)
 app.readForm = function(settings){
 	FIELDS.forEach(field => {
@@ -110,7 +118,7 @@ app.readForm = function(settings){
 		let value;
 		switch(field.kind){
 			case 'bool': value = element.checked; break;
-			case 'num': value = element.value === '' || isNaN(+element.value) ? QDCommon.getPath(settings, field.path) : +element.value; break;
+			case 'num': value = app.readNumber(element, QDCommon.getPath(settings, field.path)); break;
 			case 'pct': value = element.value === '' || isNaN(+element.value) ? QDCommon.getPath(settings, field.path) : Math.min(100, Math.max(0, +element.value)) / 100; break;
 			case 'color?': value = document.getElementById(field.nullToggle).checked ? null : element.value; break;
 			default: value = element.value;
@@ -175,14 +183,21 @@ app.init = function(){
 	app.showSection(new URLSearchParams(location.search).get('tab'));
 };
 
+// Apply: the form's settings go to the background page. The footer says "applied" once they are stored, and that
+// they could not be saved otherwise (the dial uses them all the same; Apply tries again). One Apply at a time.
+app.apply = function(){
+	if(!app.settings || !app.changes.isDirty() || app.applying) return;
+	app.applying = true;
+	app.readForm(app.settings);
+	app.fillForm(app.settings); // a number beyond its limits shows as it is stored
+	QDClient.setSettings(app.settings).then(() => {
+		app.changes.markSaved(QDCommon.text('statusAppliedToDial'));
+		if(app.countChanges()) app.changes.mark(); // edited again meanwhile
+	}, () => app.changes.markFailed(QDCommon.text('statusNotSaved'))).then(() => { app.applying = false; });
+};
 // The buttons below every tab: Apply (also Ctrl+S), Discard changes, Open the dial; closing the tab with changes not applied asks first
 app.setupActions = function(){
-	BtnApply.onclick = function(){
-		if(!app.settings || !app.changes.isDirty()) return;
-		app.readForm(app.settings);
-		QDClient.setSettings(app.settings);
-		app.changes.markSaved(QDCommon.text('statusAppliedToDial'));
-	};
+	BtnApply.onclick = app.apply;
 	BtnDiscard.onclick = function(){
 		app.fillForm(app.settings);
 		app.updatePreviews();
@@ -315,7 +330,7 @@ app.listen = function(){
 	const Commands = QDCommon.Commands;
 	QDClient.listen({
 		[Commands.settingsChanged]: () => { // applied here or in another window: show it unless there are edits not applied yet
-			if(!app.settings || app.changes.isDirty()) return;
+			if(!app.settings || (app.changes.isDirty() && !app.applying)) return; // while applying, the form holds what is applied
 			if(document.documentElement.lang != QDCommon.language()) location.reload(); // Another language: the page is built again in it, on the same section
 			else app.load();
 		},

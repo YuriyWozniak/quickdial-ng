@@ -198,14 +198,17 @@ dial._showBack = function(link){
 };
 dial._showFolder = function(link, node, unfinished){
 	dial._resetTile(link, node, 'is-folder');
-	dial._showPicture(link, node, unfinished);
+	if(node.__isLoading) dial.showLoading(link);
+	else dial._showPicture(link, node, unfinished);
 	link.lastChild.innerText = node.title;
 	dial._openIn(link, app.settings.grid.openFolderMethod);
 	link.href = '?bg=' + encodeURIComponent(app.settings.backgroundColor) + '&path=' + encodeURIComponent(app.path + node.title);
 };
 dial._showBookmark = function(link, node, unfinished){
 	dial._resetTile(link, node, 'is-bookmark');
-	if(!dial._showPicture(link, node, unfinished)){
+	if(node.__isLoading){ // Its picture is being made (Refresh, Capture page, Apply to tiles): the spinner stays through a redraw
+		dial.showLoading(link);
+	} else if(!dial._showPicture(link, node, unfinished)){
 		dial.showLoading(link);
 		unfinished.missing.push(link);
 	}
@@ -277,6 +280,6 @@ dial.showClick = function(link, pointerX, pointerY){
 };
 dial.showLoading = function(link){ // A spinner until the background page sends the new picture
 	link.className = 'is-loading';
-	link._imageSrc = null; // Show the result even if the picture comes back unchanged
+	dial._setPicture(link, null, null); // Show the result even if the picture comes back unchanged
 	link.firstChild.style.backgroundImage = dial.LOADING_ICON;
 };

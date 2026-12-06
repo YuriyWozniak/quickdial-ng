@@ -184,6 +184,22 @@ test('Bookmarks: events outside the tree are ignored; quietly() always listens a
 	assert.deepEqual(plain(sandbox.browser.calls.at(-1)), ['update', 'a', { title: 'T' }]);
 });
 
+test('SiteInfos.decodePage reads a page in the encoding of its byte order mark, its header or its <meta> tag, else as UTF-8', () => {
+	const sandbox = loadBackground(), { decodePage } = sandbox.app.SiteInfos;
+	sandbox.TextDecoder = TextDecoder;
+	const WORD = 'Привіт', WORD_1251 = [0xCF, 0xF0, 0xE8, 0xE2, 0xB3, 0xF2], UTF16_MARK = [0xFF, 0xFE];
+	const page = (head, titleBytes) => Buffer.concat([Buffer.from('<html><head>' + head + '<title>'), Buffer.from(titleBytes), Buffer.from('</title></head></html>')]);
+	const title = (bytes, contentType) => /<title>(.*)<\/title>/.exec(decodePage(bytes, contentType))[1];
+	assert.equal(title(page('', WORD_1251), 'text/html; charset=windows-1251'), WORD, 'named in the header');
+	assert.equal(title(page('<meta charset="windows-1251">', WORD_1251), 'text/html'), WORD, 'named in a meta tag');
+	assert.equal(title(page('<meta http-equiv="Content-Type" content="text/html; charset=windows-1251">', WORD_1251), null), WORD, 'named in the older meta tag');
+	assert.equal(title(page('', Buffer.from(WORD)), 'text/html'), WORD, 'not named: UTF-8');
+	assert.equal(title(page('<meta charset="no-such-encoding">', Buffer.from(WORD)), 'text/html; charset=x-unknown'), WORD, 'names of no encoding are passed over');
+	assert.equal(title(page('<meta charset="windows-1251">', Buffer.from(WORD)), 'text/html; charset=utf-8'), WORD, 'the header comes before the tag');
+	const marked = Buffer.concat([Buffer.from(UTF16_MARK), Buffer.from('<title>' + WORD + '</title>', 'utf16le')]);
+	assert.equal(title(marked, 'text/html; charset=utf-8'), WORD, 'the byte order mark comes before the header');
+});
+
 test('Messages: a handler for every command the pages send; a folder or tile gone meanwhile answers null, nothing throws', async () => {
 	const sandbox = loadBackground(), { app, QDCommon } = sandbox, Commands = QDCommon.Commands;
 	await app.Settings.init();

@@ -139,6 +139,10 @@
     "message": "Änderungen in die Schnellwahl übernommen"
   },
 
+  "statusNotSaved": {
+    "message": "Die Änderungen konnten nicht gespeichert werden. Bitte erneut versuchen."
+  },
+
   "statusDiscarded": {
     "message": "Änderungen verworfen"
   },

@@ -139,6 +139,10 @@
     "message": "Cambios aplicados a la marcación rápida"
   },
 
+  "statusNotSaved": {
+    "message": "No se pudieron guardar los cambios. Inténtalo de nuevo."
+  },
+
   "statusDiscarded": {
     "message": "Cambios descartados"
   },

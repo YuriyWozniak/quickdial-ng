@@ -150,9 +150,9 @@
 						<div class="qd-setting">
 							<label class="qd-setting-text" for="GridRows" data-i18n="settingsRowsColumns"></label>
 							<div class="qd-inline">
-								<span class="qd-number"><input id="GridRows" type="number" min="1" data-i18n-aria-label="settingsRows"></span>
+								<span class="qd-number"><input id="GridRows" type="number" min="1" max="50" data-i18n-aria-label="settingsRows"></span>
 								<span class="qd-sep">×</span>
-								<span class="qd-number"><input id="GridColumns" type="number" min="1" data-i18n-aria-label="settingsColumns"></span>
+								<span class="qd-number"><input id="GridColumns" type="number" min="1" max="50" data-i18n-aria-label="settingsColumns"></span>
 							</div>
 						</div>
 						<div class="qd-setting">
@@ -165,7 +165,7 @@
 						</div>
 						<div class="qd-setting">
 							<label class="qd-setting-text" for="GridMargins" data-i18n="settingsPageMargin"></label>
-							<span class="qd-number"><input id="GridMargins" type="number" min="0">px</span>
+							<span class="qd-number"><input id="GridMargins" type="number" min="0" max="200">px</span>
 						</div>
 						<div class="qd-setting">
 							<label class="qd-setting-text" for="GridRoot"><span data-i18n="settingsBookmarksFolder"></span><small data-i18n="settingsBookmarksFolderHint"></small></label>
@@ -316,8 +316,8 @@
 						<tbody id="TileRows">
 							<tr>
 								<td data-i18n="settingsSpacing"></td>
-								<td><span class="qd-number"><input id="GridCellsMargins" type="number" min="0">px</span></td>
-								<td><span class="qd-number"><input id="GridCellsMarginsHover" type="number" min="0">px</span></td>
+								<td><span class="qd-number"><input id="GridCellsMargins" type="number" min="0" max="100">px</span></td>
+								<td><span class="qd-number"><input id="GridCellsMarginsHover" type="number" min="0" max="100">px</span></td>
 							</tr>
 							<tr>
 								<td data-i18n="settingsOpacity"></td>
@@ -326,13 +326,13 @@
 							</tr>
 							<tr>
 								<td data-i18n="settingsBorderWidth"></td>
-								<td><span class="qd-number"><input id="GridCellsBorderSize" type="number" min="0">px</span></td>
-								<td><span class="qd-number"><input id="GridCellsBorderSizeHover" type="number" min="0">px</span></td>
+								<td><span class="qd-number"><input id="GridCellsBorderSize" type="number" min="0" max="20">px</span></td>
+								<td><span class="qd-number"><input id="GridCellsBorderSizeHover" type="number" min="0" max="20">px</span></td>
 							</tr>
 							<tr>
 								<td data-i18n="settingsCornerRadius"></td>
-								<td><span class="qd-number"><input id="GridCellsBorderRadius" type="number" min="0">px</span></td>
-								<td><span class="qd-number"><input id="GridCellsBorderRadiusHover" type="number" min="0">px</span></td>
+								<td><span class="qd-number"><input id="GridCellsBorderRadius" type="number" min="0" max="200">px</span></td>
+								<td><span class="qd-number"><input id="GridCellsBorderRadiusHover" type="number" min="0" max="200">px</span></td>
 							</tr>
 							<tr>
 								<td data-i18n="settingsBorderColor"></td>
@@ -368,18 +368,18 @@
 							</tr>
 							<tr>
 								<td data-i18n="settingsHeight"></td>
-								<td><span class="qd-number"><input id="GridCellsTitleHeight" type="number" min="0">px</span></td>
-								<td><span class="qd-number"><input id="GridCellsTitleHeightHover" type="number" min="0">px</span></td>
+								<td><span class="qd-number"><input id="GridCellsTitleHeight" type="number" min="0" max="100">px</span></td>
+								<td><span class="qd-number"><input id="GridCellsTitleHeightHover" type="number" min="0" max="100">px</span></td>
 							</tr>
 							<tr>
 								<td data-i18n="settingsFontSize"></td>
-								<td><span class="qd-number"><input id="GridCellsTitleFontSize" type="number" min="1" step="0.5">pt</span></td>
-								<td><span class="qd-number"><input id="GridCellsTitleFontSizeHover" type="number" min="1" step="0.5">pt</span></td>
+								<td><span class="qd-number"><input id="GridCellsTitleFontSize" type="number" min="1" max="72" step="0.5">pt</span></td>
+								<td><span class="qd-number"><input id="GridCellsTitleFontSizeHover" type="number" min="1" max="72" step="0.5">pt</span></td>
 							</tr>
 							<tr>
 								<td data-i18n="settingsDividerWidth"></td>
-								<td><span class="qd-number"><input id="GridCellsTitleBorderSize" type="number" min="0">px</span></td>
-								<td><span class="qd-number"><input id="GridCellsTitleBorderSizeHover" type="number" min="0">px</span></td>
+								<td><span class="qd-number"><input id="GridCellsTitleBorderSize" type="number" min="0" max="20">px</span></td>
+								<td><span class="qd-number"><input id="GridCellsTitleBorderSizeHover" type="number" min="0" max="20">px</span></td>
 							</tr>
 							<tr>
 								<td data-i18n="settingsTextColor"></td>
