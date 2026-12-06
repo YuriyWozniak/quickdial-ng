@@ -66,7 +66,26 @@ jobs:
           cache-dependency-path: test/package.json
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      # With coverage: which lines of src/js ran (in the log), and the code no test ran (on the run's page)
+      - run: node run.js
+
+  # Which lines of src/js the tests ran (in the log) and the code no test ran (on the run's page). To read, not a
+  # check: the tests run slower with coverage, so this job never fails the run (the jobs above are what must pass).
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: test
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: test/package.json
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
       - run: node run.js --uncovered "$RUNNER_TEMP/uncovered.md"
       - if: ${{ !cancelled() }}
         run: test ! -f "$RUNNER_TEMP/uncovered.md" || cat "$RUNNER_TEMP/uncovered.md" >> "$GITHUB_STEP_SUMMARY"
