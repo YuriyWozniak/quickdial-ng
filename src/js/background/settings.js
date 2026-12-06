@@ -214,7 +214,7 @@ app.Settings.update = function(settings){ // Save new settings: the user's own. 
 // before; in storage each has its own key and the stored settings hold STORED_PICTURE in its place. Saving
 // a tile change then writes a few kilobytes, not the pictures again. { storage key: path in the settings }
 app.Settings.PICTURES = { 'picture_background': 'backgroundImage', 'picture_backIcon': 'grid.backIcon', 'picture_folderIcon': 'grid.folderIcon' };
-app.Settings.STORED_PICTURE = '1';
+app.Settings.STORED_PICTURE = QDCommon.KEPT_PICTURE;
 app.Settings._savedPictures = {}; // { storage key: value } as stored, to write only the pictures that changed
 app.Settings.isPicture = value => typeof value == 'string' && value.includes('data:'); // The user's own picture, not a built-in one
 app.Settings._pictures = function(settings){ // { storage key: data URL } of the user's own pictures in `settings`
@@ -244,6 +244,15 @@ app.Settings.resolvePictures = function(settings, stored){
 		}
 	}
 	return { resolved, missing };
+};
+// New settings from the Settings page carry QDCommon.KEPT_PICTURE for each picture the page did not change: the
+// picture in use goes back in its place. Returns settings.
+app.Settings.useKeptPictures = function(settings){
+	for(const key in app.Settings.PICTURES){
+		const path = app.Settings.PICTURES[key];
+		if(QDCommon.getPath(settings, path) === QDCommon.KEPT_PICTURE) QDCommon.setPath(settings, path, QDCommon.getPath(app.settings, path));
+	}
+	return settings;
 };
 app.Settings._serialize = function(){ // Settings and node tree only: no pictures (STORED_PICTURE in their place), no transient "__" fields
 	let settings = app.settings;

@@ -85,6 +85,10 @@ var QDCommon = Object.freeze({
 	// The built-in Back and folder pictures, as CSS values like the settings hold them
 	BACK_ICON: 'url(/img/back.svg)',
 	FOLDER_ICON: 'url(/img/folder.svg)',
+	// A picture setting's value that stands for the picture as it is, kept elsewhere (pictures can be megabytes): in
+	// the stored settings, the one under its own storage key (app.Settings.STORED_PICTURE); in the settings the Settings
+	// page sends, the one in use, which it did not change (app.Settings.useKeptPictures)
+	KEPT_PICTURE: '1',
 	// Tile shape (width : height) of a new install, and wherever the setting is missing
 	TILE_RATIO_X: 4,
 	TILE_RATIO_Y: 3,
