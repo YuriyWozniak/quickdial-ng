@@ -81,11 +81,8 @@ app.Backup._attachBookmarks = async function(gridNode, folder, idMap, stats){
 app.Backup.import = async function(data){ // Accepts a quickdial-ng backup or an original Quick Dial data dump ({ version: 4, settings, node })
 	if(!data || !data.settings || !data.node || !data.settings.grid) throw new Error(QDCommon.text('backupNotABackup'));
 	const imported = app.Backup._clean(data.settings);
-	app.Settings.migrateToolbar(imported); // older backups and the original Quick Dial: the toolbar switch becomes toolbarAction
-	app.Settings.migrateIcons(imported); // and the old PNG folder and Back pictures become the SVG ones
+	app.Settings.migrate(imported); // Older backups and the original Quick Dial's exports: before the defaults fill in, so the old toolbar switch still counts
 	const settings = app.Backup._mergeDefaults(app.Settings.defaults(), imported);
-	app.Settings.dropObsolete(settings); // found in older exports and backups
-	app.Settings.addMissing(settings); // a value a newer version wrote, that this one doesn't know
 	app.Settings.resolvePictures(settings, null); // Backups carry the pictures inline; a stored-picture mark without one becomes the default
 	QDThemes.apply(settings, QDThemes.extract(settings)); // Style values end up in CSS text: keep only valid ones
 	const node = app.Backup._clean(data.node);

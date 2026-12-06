@@ -3,7 +3,8 @@
 // Settings (picture_*, see Settings.PICTURES); tile pictures: images.js.
 app.Settings = {};
 
-app.Settings.DATA_VERSION = 5; // Of the stored data and of backups (1 to 4: the original Quick Dial, see _upgrade)
+app.Settings.DATA_VERSION = 5; // Of the stored data and of backups
+app.Settings.ORIGINAL_VERSION = 4; // The last data version of the original Quick Dial: tile pictures inside the tile tree (see _upgrade)
 app.Settings.SNAPSHOT_DELAY = 2000; // ms a page is given after loading before its picture is taken, until the user sets another
 app.Settings.DIAL_COLOR_KEY = 'dialBackgroundColor'; // localStorage key of the dial's colour (rememberBackground); the same in js/dialbg.js
 
@@ -66,10 +67,9 @@ app.Settings._read = function(){
 			if(key in data) stored[key] = data[key];
 			delete data[key];
 		}
-		if(Object.keys(data).length == 0 || !data.settings){
-			data = { version: 3, settings: app.Settings.defaults(), node: { children: [] } };
-		}
-		data = app.Settings._upgrade(data);
+		const isNewProfile = Object.keys(data).length == 0 || !data.settings;
+		if(isNewProfile) data = { version: app.Settings.DATA_VERSION, settings: app.Settings.defaults(), node: { children: [] } };
+		app.Settings._upgrade(data);
 		app.settings = data.settings;
 		app.node = data.node;
 		const { resolved, missing } = app.Settings.resolvePictures(app.settings, stored);
@@ -80,49 +80,26 @@ app.Settings._read = function(){
 			|| Object.keys(stored).some(key => !resolved.includes(key)) // a stored picture nothing points at is removed,
 			|| missing.length > 0; // and the default replaces a picture that is gone
 		if(missing.length) console.warn('Quick Dial NG: pictures missing from storage, the defaults are used: ' + missing.join(', '));
-		if(app.Settings.dropObsolete(app.settings)) migrated = true;
-		if(app.Settings.migrateToolbar(app.settings)) migrated = true;
-		if(app.Settings.migrateIcons(app.settings)) migrated = true;
-		if(app.Settings.addMissing(app.settings)) migrated = true;
+		if(app.Settings.migrate(app.settings)) migrated = true;
 		QDThemes.complete(app.settings); // Style settings added in later versions (0.4.0: glass, shadows, title font...) start at their Classic values
-		if(data.version == 4){ // Upgrade Data Version: move inline images out of the node tree into their own keys (WebP)
-			return app.Images.extractFromTree(app.node)
-				.catch(e => console.error('Quick Dial NG: moving the pictures out of the tile tree failed', e))
-				.then(() => app.Settings.save().catch(() => {})); // A failed save is not a failed load: it is logged, and tried again on the next save
+		const isOriginalData = data.version == app.Settings.ORIGINAL_VERSION;
+		if(isOriginalData || isNewProfile){ // Stored in the current layout before the load is done
+			// The original Quick Dial's data: its pictures first move out of the tile tree into their own keys (WebP)
+			const picturesMoved = !isOriginalData ? Promise.resolve() : app.Images.extractFromTree(app.node)
+				.catch(e => console.error('Quick Dial NG: moving the pictures out of the tile tree failed', e));
+			return picturesMoved.then(() => app.Settings.save().catch(() => {})); // A failed save is not a failed load: it is logged, and tried again on the next save
 		}
 		app.Settings._lastSaved = app.Settings._serialize();
 		if(migrated){ app.Settings._lastSaved = null; app.Settings.save(); } // Store the migrated data once
 	});
 };
 
-// Brings data stored by the original Quick Dial (versions 1 to 4) up to version 4; returns the data.
-// Version 4 data still has its pictures inline: Settings.init moves them out.
+// Brings data stored by the original Quick Dial (versions 3 and 4: { version, settings, node }) up to the last of its
+// versions, in place. It only changes `data`: Settings._read then moves the pictures out of the tile tree and saves.
+// (Versions 1 and 2 kept the settings as separate storage keys, which _read doesn't ask for: such a profile starts as a new one.)
 app.Settings._upgrade = function(data){
-	if(!data.version){ // Version 1: settings at the top level
-		data.version = 2;
-		data.grid.backNode = true;
-		data.grid.backIcon = QDCommon.BACK_ICON;
-		data.grid.folderIcon = QDCommon.FOLDER_ICON;
-		data.grid.cells.backgroundColor = null;
-		data.grid.cells.backgroundColorHover = null;
-		data.grid.cells.titleBackgroundColor = null;
-		data.grid.cells.titleBackgroundColorHover = null;
-		delete data.grid.cells.backIcon;
-		delete data.grid.cells.folderIcon;
-		delete data.grid.cells.loadingIcon;
-		delete data.grid.cells.backPanel;
-	}
-	if(data.version == 2){ // Version 2: the node tree inside the settings
-		const oldData = data;
-		data = { version: 3, settings: oldData, node: oldData.grid.node };
-		delete data.settings.version;
-		delete data.settings.grid.node;
-		app.settings = data.settings;
-		app.node = data.node;
-		browser.storage.local.clear().then(() => app.Settings.save());
-	}
 	if(data.version == 3){
-		data.version = 4;
+		data.version = app.Settings.ORIGINAL_VERSION;
 		const s = data.settings, cells = s.grid.cells;
 		s.backgroundMode = QDCommon.ImageMode.stretch;
 		s.grid.backIconMode = QDCommon.ImageMode.original;
@@ -136,9 +113,8 @@ app.Settings._upgrade = function(data){
 		cells.titleFontSizeHover = cells.titleFontSize;
 		cells.titleBorderSize = 1;
 		cells.titleBorderSizeHover = cells.titleBorderSize;
-		app.Settings.save();
 	}
-	if(data.version == 4){ // Fields added in the original's 4.x releases
+	if(data.version == app.Settings.ORIGINAL_VERSION){ // Fields added in the original's 4.x releases
 		const s = data.settings, grid = s.grid;
 		if(!grid.cells.snapshotDelay) grid.cells.snapshotDelay = app.Settings.SNAPSHOT_DELAY;
 		if(grid.ratioAuto == true || grid.ratioAuto == false){
@@ -157,7 +133,6 @@ app.Settings._upgrade = function(data){
 		}
 		if(!s.openQuickDialInNewPage && s.openQuickDialInNewPage != false) s.openQuickDialInNewPage = true;
 	}
-	return data;
 };
 
 // What the toolbar button opens: 'settings', 'newtab' or 'current' (0.5.0). Before, a switch chose
@@ -212,6 +187,14 @@ app.Settings.addMissing = function(settings){
 	if(!grid || QDCommon.isTilePicture(grid.newTilePicture)) return false;
 	grid.newTilePicture = QDCommon.TilePicture.page;
 	return true;
+};
+
+// Brings settings written by an earlier Quick Dial NG, or by the original Quick Dial, up to date, in place: the stored
+// settings at every start (Settings._read) and the settings of a backup being imported (Backup.import), so both
+// always get the same steps. Each step returns true when it changed something; so does migrate.
+app.Settings.MIGRATIONS = [app.Settings.dropObsolete, app.Settings.migrateToolbar, app.Settings.migrateIcons, app.Settings.addMissing];
+app.Settings.migrate = function(settings){
+	return app.Settings.MIGRATIONS.map(step => step(settings)).includes(true);
 };
 
 // Whether app.settings and app.node are the user's: false after a failed load, until the user saves settings or

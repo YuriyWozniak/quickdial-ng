@@ -1,5 +1,5 @@
 // app.Settings and app.Themes (js/background/settings.js): defaults, upgrades of data stored by older
-// versions (the original Quick Dial's versions 1 to 4), the toolbar setting (0.5.0), loading and saving.
+// versions (the original Quick Dial's versions 3 and 4), the toolbar setting (0.5.0), loading and saving.
 //
 // Each test loads the background scripts into a fresh sandbox (./load.js loadBackground: everything but
 // main.js, so nothing starts by itself) with a fake browser API: browser.store is storage.local, and
@@ -15,6 +15,8 @@ const { loadBackground, plain, settle } = require('./load');
 const NodeType = { bookmark: 2 };
 // What Settings.init stores as the current data version
 const DATA_VERSION = 5;
+// The last data version of the original Quick Dial (app.Settings.ORIGINAL_VERSION)
+const ORIGINAL_VERSION = 4;
 const init = sandbox => sandbox.app.Settings.init();
 // A second background page started on a copy of the first one's storage, as after a restart
 async function restartedFrom(sandbox) {
@@ -87,27 +89,53 @@ test('addMissing: what new tiles get starts as a screenshot; a value this versio
 	assert.equal(sandbox.app.Settings.defaults().grid.newTilePicture, TilePicture.page, 'a new install');
 });
 
-test('_upgrade: version 1 data (settings at the top, tiles inside them) reaches version 4', () => {
+test('_upgrade: version 3 data reaches version 4 in place, and nothing is written or put in use yet', () => {
 	const sandbox = loadBackground();
-	const version1 = { backgroundColor: '#000000', grid: { rows: 2, columns: 3, node: { children: [{ id: 'a', type: NodeType.bookmark }] },
-		cells: { title: true, titleHeight: 20, titleFontSize: 11, backIcon: 'x', folderIcon: 'y', loadingIcon: 'z', backPanel: 1 } } };
-	const upgraded = plain(sandbox.app.Settings._upgrade(version1));
-	assert.equal(upgraded.version, 4);
-	assert.deepEqual(upgraded.node, { children: [{ id: 'a', type: NodeType.bookmark }] }, 'the tiles move out of the settings');
-	assert.equal(upgraded.settings.grid.node, undefined);
-	assert.equal(upgraded.settings.version, undefined);
-	const grid = upgraded.settings.grid, cells = grid.cells;
-	assert.deepEqual([grid.backNode, grid.backIcon, grid.backIconMode, grid.folderIconMode, grid.ratioX, grid.ratioY, cells.snapshotDelay], [true, 'url(/img/back.svg)', 3, 0, 4, 3, 2000]);
+	const version3 = { version: 3, node: { children: [{ id: 'a', type: NodeType.bookmark }] }, settings: { backgroundColor: '#000000',
+		grid: { rows: 2, columns: 3, cells: { title: true, titleHeight: 20, titleFontSize: 11 } } } };
+	sandbox.app.Settings._upgrade(version3);
+	const upgraded = plain(version3), grid = upgraded.settings.grid, cells = grid.cells;
+	assert.equal(upgraded.version, ORIGINAL_VERSION);
+	assert.deepEqual(upgraded.node, { children: [{ id: 'a', type: NodeType.bookmark }] }, 'the tiles as they were');
+	assert.deepEqual([upgraded.settings.backgroundMode, grid.backIconMode, grid.folderIconMode, grid.ratioX, grid.ratioY, cells.snapshotDelay], [0, 3, 0, 4, 3, 2000]);
 	assert.deepEqual([cells.titleHover, cells.titleHeightHover, cells.titleFontSizeHover, cells.opacity, cells.borderSize], [true, 20, 11, 1, 1]);
-	assert.ok(!('backIcon' in cells) && !('backPanel' in cells), 'icons moved from cells to grid');
 	assert.deepEqual([upgraded.settings.menuShowAdd, upgraded.settings.openQuickDialInNewPage, grid.openBookmarkMethod], [true, true, 0]);
-	assert.ok(sandbox.browser.calls.some(call => call[0] === 'clear'), 'version 2 storage is cleared before saving the new layout');
+	assert.deepEqual(sandbox.browser.calls, [], 'nothing written');
+	assert.equal(sandbox.app.settings, undefined, 'nothing in use: Settings._read does that');
+});
+
+test('init: version 3 data is upgraded, brought up to date and stored at the current version, in one write', async () => {
+	const sandbox = loadBackground();
+	Object.assign(sandbox.browser.store, { version: 3, node: { children: [{ id: 'a', type: NodeType.bookmark, title: 'A', url: 'https://a.example/' }] },
+		settings: { backgroundColor: '#000000', grid: { rows: 2, columns: 3, root: 'Quick Dial', backIcon: 'url(/img/back.png)', cells: { title: true, titleHeight: 20, titleFontSize: 11 } } } });
+	await init(sandbox);
+	await settle();
+	const store = sandbox.browser.store;
+	assert.deepEqual([store.version, store.settings.grid.rows, store.settings.grid.backIcon, store.settings.toolbarAction, 'openQuickDialInNewPage' in store.settings],
+		[DATA_VERSION, 2, 'url(/img/back.svg)', 'newtab', false], 'the user\'s layout kept; the toolbar button still opens the dial in a new tab, as the original did');
+	assert.deepEqual(plain(store.node.children.map(tile => tile.id)), ['a']);
+	assert.deepEqual(sandbox.browser.calls.map(call => call[0]), ['set']);
+});
+
+test('migrate: every step runs (the same for the stored settings and an imported backup); nothing is left to do afterwards', () => {
+	const sandbox = loadBackground(), { Settings } = sandbox.app, TilePicture = sandbox.QDCommon.TilePicture;
+	const settings = { startpageTimeout: 500, openQuickDialInNewPage: false, grid: { root: 'Quick Dial', backIcon: 'url(/img/back.png)', loadingIcon: 'url(/img/throbber.gif)', cells: { previewWidth: 1200 } } };
+	// What each step leaves: the timer and the fixed size dropped, the toolbar switch as toolbarAction, the SVG Back icon, what new tiles get
+	const migrated = () => ['startpageTimeout' in settings, 'previewWidth' in settings.grid.cells, settings.toolbarAction, 'openQuickDialInNewPage' in settings,
+		settings.grid.backIcon, 'loadingIcon' in settings.grid, settings.grid.newTilePicture];
+	const upToDate = [false, false, 'current', false, 'url(/img/back.svg)', false, TilePicture.page];
+	assert.equal(Settings.migrate(settings), true);
+	assert.deepEqual(migrated(), upToDate);
+	assert.equal(Settings.migrate(settings), false, 'nothing left to do');
+	assert.equal(Settings.migrate(null), false);
 });
 
 test('_upgrade: version 4 fields of the original 4.x releases', () => {
 	const sandbox = loadBackground();
-	const upgraded = plain(sandbox.app.Settings._upgrade({ version: 4, node: {}, settings: { menuShowAdd: false, openQuickDialInNewPage: false,
-		grid: { ratioAuto: true, ratioX: 16, ratioY: 9, openBookmarkMethod: 1, cells: { snapshotDelay: 500 } } } }));
+	const version4 = { version: ORIGINAL_VERSION, node: {}, settings: { menuShowAdd: false, openQuickDialInNewPage: false,
+		grid: { ratioAuto: true, ratioX: 16, ratioY: 9, openBookmarkMethod: 1, cells: { snapshotDelay: 500 } } } };
+	sandbox.app.Settings._upgrade(version4);
+	const upgraded = plain(version4);
 	const settings = upgraded.settings, grid = settings.grid;
 	assert.deepEqual([grid.ratioX, grid.ratioY, 'ratioAuto' in grid], [4, 3, false], 'automatic ratio: back to 4:3');
 	assert.deepEqual([settings.menuShowAdd, settings.openQuickDialInNewPage, grid.openBookmarkMethod, grid.cells.snapshotDelay], [false, false, 1, 500], 'set values are kept');
