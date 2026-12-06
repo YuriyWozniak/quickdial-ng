@@ -138,7 +138,7 @@ module.exports = {
 		await ask(testPage, { cmd: Commands.setSettings, settings });
 		await testPage.idle();
 		const rootAgain = await testPage.inHost(() => ({ id: backgroundPage().app.node.id, tiles: backgroundPage().app.node.children.length }));
-		testPage.check('setSettings with another root folder shows that folder\'s tiles, and back', setAnswer.grid.root === 'Other' && otherRoot.id === 'other' && otherRoot.tiles === 0
-			&& otherRoot.images === 0 && rootAgain.id === 'qd' && rootAgain.tiles === 7, [otherRoot, rootAgain]);
+		testPage.check('setSettings answers true, and with another root folder shows that folder\'s tiles, and back', setAnswer === true && otherRoot.id === 'other'
+			&& otherRoot.tiles === 0 && otherRoot.images === 0 && rootAgain.id === 'qd' && rootAgain.tiles === 7, [setAnswer, otherRoot, rootAgain]);
 	}
 };

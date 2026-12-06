@@ -131,16 +131,30 @@ app.readForm = function(settings){
 	settings.grid.folderIcon = folderIcon;
 	return settings;
 };
+// The settings that hold pictures, which can be megabytes: they are copied or sent only when needed
+app.PICTURE_PATHS = ['backgroundImage', 'grid.backIcon', 'grid.folderIcon'];
+app.PICTURE_KEYS = new Set(app.PICTURE_PATHS.map(path => path.split('.').pop()));
+// A copy of settings without the pictures
+app.copyWithoutPictures = settings => JSON.parse(JSON.stringify(settings, (key, value) => app.PICTURE_KEYS.has(key) ? undefined : value));
 // What the form shows right now, as a full settings object (the saved settings are not touched). It runs on every
-// key press (the previews, the count of changes): the pictures, which can be megabytes, are not copied, as readForm
-// puts them back from their own variables anyway.
-app.PICTURE_KEYS = new Set(['backgroundImage', 'backIcon', 'folderIcon']); // settings.backgroundImage, grid.backIcon, grid.folderIcon
+// key press (the previews, the count of changes), so the pictures are not copied: readForm puts them back from their
+// own variables anyway.
 app.formSettings = function(){
-	return app.readForm(JSON.parse(JSON.stringify(app.settings, (key, value) => app.PICTURE_KEYS.has(key) ? undefined : value)));
+	return app.readForm(app.copyWithoutPictures(app.settings));
+};
+// The settings Apply sends: each picture that is still `applied` (as { path: value }) goes as QDCommon.KEPT_PICTURE,
+// not again (the background page keeps the one in use)
+app.settingsToSend = function(applied){
+	const sent = app.copyWithoutPictures(app.settings);
+	for(const path of app.PICTURE_PATHS){
+		const value = QDCommon.getPath(app.settings, path);
+		QDCommon.setPath(sent, path, value === applied[path] ? QDCommon.KEPT_PICTURE : value);
+	}
+	return sent;
 };
 // How many settings the form has changed (each field and each picture counts once): the footer says so while they
 // are not applied, with the shortcut that applies them
-app.PICTURES = ['backgroundImage', 'backgroundGradient', 'grid.backIcon', 'grid.folderIcon'];
+app.PICTURES = app.PICTURE_PATHS.concat('backgroundGradient');
 app.countChanges = function(){
 	if(!app.settings) return 0;
 	// null and an empty field are the same "nothing"; a colour reads the same in either case (#FFFFFF, #ffffff)
@@ -185,12 +199,14 @@ app.init = function(){
 
 // Apply: the form's settings go to the background page. The footer says "applied" once they are stored, and that
 // they could not be saved otherwise (the dial uses them all the same; Apply tries again). One Apply at a time.
+// Pictures go only when they changed.
 app.apply = function(){
 	if(!app.settings || !app.changes.isDirty() || app.applying) return;
 	app.applying = true;
+	const applied = Object.fromEntries(app.PICTURE_PATHS.map(path => [path, QDCommon.getPath(app.settings, path)]));
 	app.readForm(app.settings);
 	app.fillForm(app.settings); // a number beyond its limits shows as it is stored
-	QDClient.setSettings(app.settings).then(() => {
+	QDClient.setSettings(app.settingsToSend(applied)).then(() => {
 		app.changes.markSaved(QDCommon.text('statusAppliedToDial'));
 		if(app.countChanges()) app.changes.mark(); // edited again meanwhile
 	}, () => app.changes.markFailed(QDCommon.text('statusNotSaved'))).then(() => { app.applying = false; });

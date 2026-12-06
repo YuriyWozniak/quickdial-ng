@@ -8,7 +8,8 @@
 //   1. the form: rows end up at 3 and the toolbar button back at "settings"; the footer counts what isn't applied;
 //      numbers beyond their limits and a save that fails (rows and columns end as they were);
 //      Tiles shows its tile or title rows and marks the Hover values that are the Normal ones
-//   2. a background picture applied (as a smaller WebP), then cleared; a folder picture applied, then reset
+//   2. a background picture applied (as a smaller WebP), then cleared; a folder picture applied, rows applied (the
+//      pictures sent as kept), then the folder picture reset (sent as it is); rows end at 3 again
 //   3. Backup: export; wrong files refused; the export imported (with rows changed to 2), first
 //      cancelled, then done; the export snippet copied
 //   4. Themes: "Saved one" saved (and replaced), exports, "Classic (imported)" imported then deleted
@@ -45,6 +46,27 @@ const GRID_SIDE_MAX = 50;
 const SHOW_SETTINGS_TAB = 209;
 // A background picture larger than the limit (2560 pixels wide), and what it is made into
 const BIG_PICTURE = { width: 3200, height: 1600 }, BACKGROUND_LIMITED = [2560, 1280];
+// The command that sends new settings to the background page (QDCommon.Commands.setSettings); the value Settings sends
+// for a picture it did not change (QDCommon.KEPT_PICTURE); the built-in folder picture (QDCommon.FOLDER_ICON)
+const SET_SETTINGS = 1, KEPT_PICTURE = '1', FOLDER_ICON = 'url(/img/folder.svg)';
+// Records the pictures in the settings the page sends, from here on: [backgroundImage, grid.backIcon, grid.folderIcon]
+// per message, a picture of the user's own as 'data:'. stopRecordingPictures ends it; lastSentPictures is the last message's.
+const recordSentPictures = testPage => testPage.inHost(command => {
+	window.qdSentPictures = [];
+	window.qdPictureRecorder = message => {
+		if (message.cmd !== command) return;
+		const { backgroundImage, grid } = message.settings;
+		window.qdSentPictures.push([backgroundImage, grid.backIcon, grid.folderIcon].map(value => /data:/.test(value || '') ? 'data:' : value));
+	};
+	mockState.listeners['rt.onMessage.bg'].push(window.qdPictureRecorder);
+}, SET_SETTINGS);
+const stopRecordingPictures = testPage => testPage.inHost(() => {
+	mockState.listeners['rt.onMessage.bg'] = mockState.listeners['rt.onMessage.bg'].filter(listener => listener !== window.qdPictureRecorder);
+});
+const lastSentPictures = testPage => testPage.inHost(() => window.qdSentPictures[window.qdSentPictures.length - 1] || null);
+// Waits until the page has its answer to the last Apply: an Apply clicked before then is not taken (one at a time), even
+// when the dial already uses the settings it sent (the answer comes once they are stored)
+const applyFinished = testPage => testPage.waitFor('the page\'s Apply to finish', () => !frameWindow('dial').app.applying);
 
 module.exports = {
 	title: 'Settings: sections, Apply / Discard / Ctrl+S, backup and theme buttons',
@@ -160,6 +182,7 @@ module.exports = {
 		const backgroundSize = await pictureSize(testPage, backgroundPicture);
 		testPage.check('a background picture from a file is stored as WebP, at most 2560 pixels wide', backgroundPicture.startsWith('url("data:image/webp')
 			&& testPage.same(backgroundSize, BACKGROUND_LIMITED), [backgroundPicture.slice(0, 30), backgroundSize]);
+		await applyFinished(testPage);
 		await testPage.dial().locator('#BackgroundImageClear').click();
 		await testPage.dial().locator('#BtnApply').click();
 		await testPage.waitFor('the picture to be cleared', () => backgroundPage().app.settings.backgroundImage === null);
@@ -173,9 +196,23 @@ module.exports = {
 		const folderPicture = await testPage.inHost(() => backgroundPage().app.settings.grid.folderIcon);
 		const folderPictureSize = await pictureSize(testPage, folderPicture);
 		testPage.check('a folder picture from a file is stored as WebP', folderPicture.startsWith('url("data:image/webp') && testPage.same(folderPictureSize, [320, 240]), [folderPicture.slice(0, 30), folderPictureSize]);
+		await recordSentPictures(testPage);
+		await applyFinished(testPage);
+		await testPage.dial().locator('#GridRows').fill('4');
+		await testPage.dial().locator('#BtnApply').click();
+		await testPage.waitFor('the rows to be applied', () => mockState.storage.settings.grid.rows === 4 && frameWindow('dial').BtnApply.disabled);
+		const keptPictures = { sent: await lastSentPictures(testPage), folderInUse: await testPage.inHost(() => backgroundPage().app.settings.grid.folderIcon) };
+		testPage.check('Apply sends the pictures it didn\'t change as kept, not again, and the dial keeps them',
+			testPage.same(keptPictures.sent, [KEPT_PICTURE, KEPT_PICTURE, KEPT_PICTURE]) && keptPictures.folderInUse === folderPicture, { ...keptPictures, folderInUse: keptPictures.folderInUse.slice(0, 30) });
+		await applyFinished(testPage);
 		await testPage.dial().locator('#GridFolderImageReset').click();
 		await testPage.dial().locator('#BtnApply').click();
-		await testPage.waitFor('the built-in folder picture', () => backgroundPage().app.settings.grid.folderIcon === 'url(/img/folder.svg)');
+		await testPage.waitFor('the built-in folder picture', folderIcon => backgroundPage().app.settings.grid.folderIcon === folderIcon, FOLDER_ICON);
+		const changedPicture = await lastSentPictures(testPage);
+		testPage.check('...and a picture it changed as it is now', testPage.same(changedPicture, [KEPT_PICTURE, KEPT_PICTURE, FOLDER_ICON]), changedPicture);
+		await stopRecordingPictures(testPage);
+		await changeSettings(testPage, { grid: { rows: 3 } });
+		await testPage.waitFor('the open Settings page to follow', () => frameWindow('dial').GridRows.value === '3');
 
 		// ----- Backup -----
 		await testPage.loadSettings('backup');

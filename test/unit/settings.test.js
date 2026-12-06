@@ -255,7 +255,8 @@ test('new settings from the Settings page are answered once they are stored; a w
 	const ROWS = 7, ROWS_NOT_STORED = 8;
 	const answer = app.Messages._setSettings(withRows(ROWS));
 	assert.notEqual(sandbox.browser.store.settings.grid.rows, ROWS, 'not stored yet');
-	assert.equal((await answer).grid.rows, ROWS);
+	assert.equal(await answer, true, 'the answer is true, not the settings again');
+	assert.equal(app.settings.grid.rows, ROWS);
 	assert.equal(sandbox.browser.store.settings.grid.rows, ROWS, 'stored by the time it answers');
 	sandbox.browser.storage.local.set = () => Promise.reject(new Error('disk full'));
 	const error = await rejectionOf(app.Messages._setSettings(withRows(ROWS_NOT_STORED)));
@@ -311,6 +312,25 @@ test('pictures: a changed one is written alone; a cleared one is removed', async
 	await sandbox.app.Settings.update(cleared);
 	assert.deepEqual(plain(storageWrites(sandbox)), [['set', ['version', 'settings', 'node']], ['remove', ['picture_background', 'picture_backIcon']]]);
 	assert.ok(!Object.keys(sandbox.browser.store).some(key => key.startsWith('picture_')));
+});
+
+test('pictures: new settings from the Settings page keep a picture sent as kept ("1"), and write nothing for it', async () => {
+	const sandbox = loadBackground(), { app } = sandbox;
+	await init(sandbox);
+	await settle();
+	app.Language.apply = () => new Promise(() => {}); // what follows new settings (the pages, the menus) is not this test's
+	await app.Settings.update(Object.assign(plain(app.settings), { backgroundImage: BACKGROUND_PICTURE }));
+	const KEPT_PICTURE = '1', ROWS = 6, sent = plain(app.settings);
+	sent.backgroundImage = KEPT_PICTURE;
+	sent.grid.backIcon = KEPT_PICTURE;
+	sent.grid.folderIcon = ICON_PICTURE;
+	sent.grid.rows = ROWS;
+	sandbox.browser.calls.length = 0;
+	assert.equal(await app.Messages._setSettings(sent), true);
+	const inUse = app.settings;
+	assert.deepEqual([inUse.backgroundImage, inUse.grid.backIcon, inUse.grid.folderIcon, inUse.grid.rows], [BACKGROUND_PICTURE, 'url(/img/back.svg)', ICON_PICTURE, ROWS],
+		'the pictures kept are the ones in use (the user\'s and a built-in one), the new one and the other settings are taken');
+	assert.deepEqual(plain(storageWrites(sandbox)), [['set', ['version', 'settings', 'node', 'picture_folderIcon']]], 'the kept background is not written again');
 });
 
 test('pictures: inline in the stored settings (older versions) move to their own keys once', async () => {
