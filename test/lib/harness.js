@@ -38,7 +38,7 @@ async function serve(rootDir) {
 	const server = http.createServer((request, response) => {
 		const filePath = path.join(rootDir, decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
 		if (!filePath.startsWith(rootDir) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) { response.writeHead(404); return response.end(); }
-		response.writeHead(200, { 'Content-Type': CONTENT_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream' });
+		response.writeHead(200, { 'Content-Type': CONTENT_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream', 'Content-Length': fs.statSync(filePath).size });
 		fs.createReadStream(filePath).pipe(response);
 	});
 	await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

@@ -98,8 +98,9 @@ app.TilePictures._takes = function(gridNode, kind){
 	if(kind == QDCommon.TilePicture.page) return isIcon || gridNode.image != '1';
 	return !isIcon;
 };
+app.TilePictures.APPLY_AT_ONCE = 4; // Apply to tiles: this many tiles get their pictures at the same time (each downloads its site)
 /** Settings › Tiles › Apply to tiles: every tile in every folder that takes a picture of the kind `kind` (see _takes)
- * gets one, a tile at a time; onTile() is called after each. Resolves with the number of those tiles.
+ * gets one, APPLY_AT_ONCE tiles at a time; onTile() is called after each. Resolves with the number of those tiles.
  * @param {number} kind one of QDCommon.TilePicture @param {() => void} [onTile] @returns {Promise<number>} */
 app.TilePictures.applyToTiles = async function(kind, onTile){
 	const TilePictures = app.TilePictures;
@@ -112,10 +113,15 @@ app.TilePictures.applyToTiles = async function(kind, onTile){
 		}
 	};
 	collect(app.node);
-	for(const gridNode of tiles){
-		await TilePictures._loadOnce(gridNode, () => TilePictures._takes(gridNode, kind) ? TilePictures._make(gridNode, kind) : null); // It may have changed meanwhile
-		if(onTile) onTile();
-	}
+	let started = 0;
+	const worker = async () => { // Takes the next tile until none is left
+		while(started < tiles.length){
+			const gridNode = tiles[started++];
+			await TilePictures._loadOnce(gridNode, () => TilePictures._takes(gridNode, kind) ? TilePictures._make(gridNode, kind) : null); // It may have changed meanwhile
+			if(onTile) onTile();
+		}
+	};
+	await Promise.all(Array.from({ length: TilePictures.APPLY_AT_ONCE }, worker));
 	return tiles.length;
 };
 /** "Use site icon": the tile's picture becomes the site's icon (a letter tile when the site has none), and Refresh
