@@ -53,7 +53,7 @@ app.IconSets.download = function(name){
 };
 app.IconSets._download = async function(name){
 	const catalog = await app.IconSets.catalog();
-	const set = Object.prototype.hasOwnProperty.call(catalog.sets, name) ? catalog.sets[name] : null; // not "constructor" or "__proto__"
+	const set = Object.hasOwn(catalog.sets, name) ? catalog.sets[name] : null; // not "constructor" or "__proto__"
 	if(!set) throw new Error('no icon set ' + name);
 	const response = await fetch(set.url, { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
 	if(app.IconSets.GONE.includes(response.status)) throw Object.assign(new Error('HTTP ' + response.status), { gone: true });

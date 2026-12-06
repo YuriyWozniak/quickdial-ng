@@ -113,7 +113,7 @@ app.Messages.handlers = (function(){
 app.Messages.init = function(){
 	browser.runtime.onMessage.addListener(request => {
 		const handlers = app.Messages.handlers;
-		if(!request || !Object.prototype.hasOwnProperty.call(handlers, request.cmd)) return undefined; // Not a command of ours
+		if(!request || !Object.hasOwn(handlers, request.cmd)) return undefined; // Not a command of ours
 		return Promise.resolve().then(() => handlers[request.cmd](request)); // A handler that throws: the page's promise rejects
 	});
 };

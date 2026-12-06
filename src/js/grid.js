@@ -16,59 +16,89 @@ dial.init = function(){
 };
 
 // ----- Styles: one stylesheet built from the settings, replaced as a whole when they change -----
+dial.TILE = '.qd-grid td>a'; // A tile: its first <div> is the picture, its last the title
+// What a smooth hover fades on a tile and on its picture and title
+dial.TILE_FADES = ['margin', 'width', 'height', 'border-color', 'border-width', 'border-radius', 'opacity', 'box-shadow', 'transform', 'backdrop-filter'];
+dial.TITLE_FADES = ['color', 'background-color', 'height', 'line-height', 'font-size', 'border-color'];
+// ...and with reduced motion (e.g. Windows' "Show animations" off): colours, borders, opacity and shadows still fade,
+// but nothing moves or grows: no lift or zoom, and sizes change at once
+dial.STILL_TILE_FADES = ['border-color', 'opacity', 'box-shadow', 'backdrop-filter'];
+dial.STILL_TITLE_FADES = ['color', 'background-color', 'border-color'];
+
 dial.initStyles = function(){
-	const applyImageMode = QDCommon.applyImageMode; // on CSS rules here; ImageMode.inherit leaves a rule's own values
-	const oldStyle = dial.styleElement;
+	const oldStyle = dial.styleElement, c = app.settings.grid.cells;
 	dial.styleElement = document.createElement('style');
 	document.head.appendChild(dial.styleElement);
-	dial.styles = {};
-	const s = app.settings, c = s.grid.cells, Themes = QDThemes;
-	function rule(text){ const sheet = dial.styleElement.sheet; return sheet.cssRules[sheet.insertRule(text, sheet.cssRules.length)].style; }
-	const smooth = (+c.hoverEffect || Themes.HoverEffect.instant) != Themes.HoverEffect.instant;
-	const hoverTransform = Themes.hoverTransform(c.hoverEffect);
-	const titleOverlay = c.titlePosition == Themes.TitlePosition.over;
-	dial.styles.html = rule('html { height: 100%; }');
-	dial.styles.body = rule('body { user-select: none; display: flex; width: 100%; height: 100%; margin: 0; padding: 0; background-color: ' + s.backgroundColor + '; background-image: ' + Themes.background(s.backgroundImage, s.backgroundGradient) + '; }');
-	applyImageMode(s.backgroundMode, dial.styles.body);
-	dial.styles.grid = {};
-	dial.styles.grid.grid = rule('.qd-grid { border-collapse: collapse; margin: auto; }');
-	dial.styles.grid.cell = rule('.qd-grid td { margin: 0; padding: 0; }');
-	dial.styles.grid.cellHover = rule('.qd-grid td:hover {}');
-	dial.styles.grid.link = rule('.qd-grid td>a { display: block; position: relative; z-index: 0; outline: none; overflow: hidden; text-decoration: none;'
-		+ ' margin: ' + c.margin + 'px; opacity: ' + c.opacity + '; border: ' + c.borderSize + 'px solid ' + c.borderColor + '; border-radius: ' + c.borderRadius + 'px;'
-		+ ' box-shadow: ' + Themes.shadow(c.shadow) + '; backdrop-filter: ' + (c.blur > 0 ? 'blur(' + c.blur + 'px)' : 'none') + ';'
-		+ (smooth ? ' transition: margin .2s, width .2s, height .2s, border-color .2s, border-width .2s, border-radius .2s, opacity .2s, box-shadow .2s, transform .2s, backdrop-filter .2s;' : '') + ' }');
-	dial.styles.grid.linkHover = rule('.qd-grid td>a:hover { z-index: 1; border-color: ' + c.borderColorHover + '; border-width: ' + c.borderSizeHover + 'px; margin: ' + c.marginHover + 'px; opacity: ' + c.opacityHover + '; border-radius: ' + c.borderRadiusHover + 'px;'
-		+ ' box-shadow: ' + Themes.shadow(c.shadowHover) + '; backdrop-filter: ' + (c.blurHover > 0 ? 'blur(' + c.blurHover + 'px)' : 'none') + ';'
-		+ (hoverTransform ? ' transform: ' + hoverTransform + ';' : '') + ' }');
-	if(smooth) rule('.qd-grid td>a>div { transition: color .2s, background-color .2s, height .2s, line-height .2s, font-size .2s, border-color .2s; }');
-	// Reduced motion (e.g. Windows' "Show animations" off): the hover still fades colours, borders, opacity and shadows,
-	// but nothing moves or grows: no lift or zoom, and sizes change at once
-	rule('@media (prefers-reduced-motion: reduce) { .qd-grid td>a { transition-property: border-color, opacity, box-shadow, backdrop-filter !important; }'
-		+ ' .qd-grid td>a>div { transition-property: color, background-color, border-color !important; } .qd-grid td>a:hover { transform: none !important; } }');
-	dial.styles.grid.linkPanel = rule('.qd-grid td>a>div:first-child { background-repeat: no-repeat; }');
-	if(c.backgroundColor) dial.styles.grid.linkPanel.backgroundColor = Themes.rgba(c.backgroundColor, c.backgroundOpacity);
-	dial.styles.grid.linkPanelHover = rule('.qd-grid td>a:hover>div:first-child { }');
-	dial.styles.grid.linkPanelHover.backgroundColor = Themes.rgba(c.backgroundColorHover, c.backgroundOpacityHover);
-	dial.styles.grid.linkTitle = rule('.qd-grid td>a>div:last-child { display: ' + (c.title ? 'block' : 'none') + '; height: ' + c.titleHeight + 'px; line-height: ' + c.titleHeight + 'px; padding: 0 4px;'
-		+ ' font-size: ' + c.titleFontSize + 'pt; font-family: ' + c.titleFont + '; font-weight: ' + (c.titleBold ? '600' : 'normal') + ';'
-		+ ' text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: ' + c.titleColor + '; border-top: ' + c.titleBorderSize + 'px solid ' + c.borderColor + ';'
-		+ ' background-color: ' + Themes.rgba(c.titleBackgroundColor, c.titleBackgroundOpacity) + ';'
-		+ (titleOverlay ? ' position: absolute; left: 0; right: 0; bottom: 0;' : '') + ' }');
-	dial.styles.grid.linkTitleHover = rule('.qd-grid td>a:hover>div:last-child { display: ' + (c.titleHover ? 'block' : 'none') + '; height: ' + c.titleHeightHover + 'px; line-height: ' + c.titleHeightHover + 'px;'
-		+ ' font-size: ' + c.titleFontSizeHover + 'pt; color: ' + c.titleColorHover + '; border-top-width: ' + c.titleBorderSizeHover + 'px; border-top-color: ' + c.borderColorHover + ';'
-		+ ' background-color: ' + Themes.rgba(c.titleBackgroundColorHover, c.titleBackgroundOpacityHover) + '; }');
-	dial.styles.grid.linkEmpty = rule('.qd-grid td>a.is-empty { display: none; }');
-	dial.styles.grid.linkBack = rule('.qd-grid td>a.is-back :first-child { background-image: ' + s.grid.backIcon + '; }');
-	applyImageMode(s.grid.backIconMode, dial.styles.grid.linkBack);
-	// Folder and bookmark pictures are stretched unless a mode says otherwise (no-repeat comes from linkPanel)
-	dial.styles.grid.linkFolder = rule('.qd-grid td>a.is-folder :first-child { background-image: ' + s.grid.folderIcon + '; background-size: 100% 100%; }');
-	applyImageMode(s.grid.folderIconMode, dial.styles.grid.linkFolder);
-	dial.styles.grid.linkBookmark = rule('.qd-grid td>a.is-bookmark :first-child { background-size: 100% 100%; }');
-	dial.styles.grid.linkLoading = rule('.qd-grid td>a.is-loading :first-child { background-image: ' + dial.LOADING_ICON + '; background-size: auto; background-position: center; }');
-	Themes.clickEffectRules('.qd-grid td>a', c.clickEffect, c.titleColorHover).forEach(rule);
+	const sheet = dial.styleElement.sheet;
+	const insert = text => sheet.cssRules[sheet.insertRule(text, sheet.cssRules.length)].style;
+	// Adds a rule from its declarations ('property: value'; one that is false or empty is left out).
+	// Returns the rule's style, for the values set later.
+	const add = (selector, declarations = []) => insert(selector + ' { ' + declarations.filter(Boolean).map(declaration => declaration + ';').join(' ') + ' }');
+	dial._addPageRules(add);
+	dial.layoutRules = dial._addTileRules(add, insert);
+	dial._addTitleRules(add);
+	dial._addPictureRules(add);
+	QDThemes.clickEffectRules(dial.TILE, c.clickEffect, c.titleColorHover).forEach(insert);
 	dial.applyAccent();
 	if(oldStyle) document.head.removeChild(oldStyle);
+};
+dial._addPageRules = function(add){ // The page and its background
+	const s = app.settings;
+	add('html', ['height: 100%']);
+	const body = add('body', ['user-select: none', 'display: flex', 'width: 100%', 'height: 100%', 'margin: 0', 'padding: 0',
+		'background-color: ' + s.backgroundColor, 'background-image: ' + QDThemes.background(s.backgroundImage, s.backgroundGradient)]);
+	QDCommon.applyImageMode(s.backgroundMode, body);
+};
+// The grid, its cells, and the tiles with their pictures' panels, as they are and under the pointer.
+// Returns the rules updateGridLayout sizes for the window.
+dial._addTileRules = function(add, insert){
+	const c = app.settings.grid.cells, Themes = QDThemes, TILE = dial.TILE;
+	const smooth = (+c.hoverEffect || Themes.HoverEffect.instant) != Themes.HoverEffect.instant;
+	const hoverTransform = Themes.hoverTransform(c.hoverEffect);
+	const blur = radius => 'backdrop-filter: ' + (radius > 0 ? 'blur(' + radius + 'px)' : 'none');
+	const fading = properties => 'transition: ' + properties.map(property => property + ' .2s').join(', ');
+	add('.qd-grid', ['border-collapse: collapse', 'margin: auto']);
+	const cell = add('.qd-grid td', ['margin: 0', 'padding: 0']);
+	const cellHover = add('.qd-grid td:hover');
+	const tile = add(TILE, ['display: block', 'position: relative', 'z-index: 0', 'outline: none', 'overflow: hidden', 'text-decoration: none',
+		'margin: ' + c.margin + 'px', 'opacity: ' + c.opacity, 'border: ' + c.borderSize + 'px solid ' + c.borderColor,
+		'border-radius: ' + c.borderRadius + 'px', 'box-shadow: ' + Themes.shadow(c.shadow), blur(c.blur), smooth && fading(dial.TILE_FADES)]);
+	const tileHover = add(TILE + ':hover', ['z-index: 1', 'border-color: ' + c.borderColorHover, 'border-width: ' + c.borderSizeHover + 'px',
+		'margin: ' + c.marginHover + 'px', 'opacity: ' + c.opacityHover, 'border-radius: ' + c.borderRadiusHover + 'px',
+		'box-shadow: ' + Themes.shadow(c.shadowHover), blur(c.blurHover), hoverTransform && 'transform: ' + hoverTransform]);
+	if(smooth) add(TILE + '>div', [fading(dial.TITLE_FADES)]);
+	insert('@media (prefers-reduced-motion: reduce) { '
+		+ TILE + ' { transition-property: ' + dial.STILL_TILE_FADES.join(', ') + ' !important; } '
+		+ TILE + '>div { transition-property: ' + dial.STILL_TITLE_FADES.join(', ') + ' !important; } '
+		+ TILE + ':hover { transform: none !important; } }');
+	const panel = add(TILE + '>div:first-child', ['background-repeat: no-repeat']);
+	if(c.backgroundColor) panel.backgroundColor = Themes.rgba(c.backgroundColor, c.backgroundOpacity);
+	const panelHover = add(TILE + ':hover>div:first-child');
+	panelHover.backgroundColor = Themes.rgba(c.backgroundColorHover, c.backgroundOpacityHover);
+	return { cell, cellHover, tile, tileHover, panel, panelHover };
+};
+dial._addTitleRules = function(add){ // The titles, as they are and under the pointer
+	const c = app.settings.grid.cells, Themes = QDThemes, TILE = dial.TILE;
+	const shown = isShown => 'display: ' + (isShown ? 'block' : 'none');
+	const overPicture = c.titlePosition == Themes.TitlePosition.over ? ['position: absolute', 'left: 0', 'right: 0', 'bottom: 0'] : [];
+	add(TILE + '>div:last-child', [shown(c.title), 'height: ' + c.titleHeight + 'px', 'line-height: ' + c.titleHeight + 'px', 'padding: 0 4px',
+		'font-size: ' + c.titleFontSize + 'pt', 'font-family: ' + c.titleFont, 'font-weight: ' + (c.titleBold ? '600' : 'normal'),
+		'text-align: center', 'overflow: hidden', 'white-space: nowrap', 'text-overflow: ellipsis', 'color: ' + c.titleColor,
+		'border-top: ' + c.titleBorderSize + 'px solid ' + c.borderColor,
+		'background-color: ' + Themes.rgba(c.titleBackgroundColor, c.titleBackgroundOpacity), ...overPicture]);
+	add(TILE + ':hover>div:last-child', [shown(c.titleHover), 'height: ' + c.titleHeightHover + 'px', 'line-height: ' + c.titleHeightHover + 'px',
+		'font-size: ' + c.titleFontSizeHover + 'pt', 'color: ' + c.titleColorHover, 'border-top-width: ' + c.titleBorderSizeHover + 'px',
+		'border-top-color: ' + c.borderColorHover, 'background-color: ' + Themes.rgba(c.titleBackgroundColorHover, c.titleBackgroundOpacityHover)]);
+};
+// What each kind of cell shows. A picture mode (QDCommon.applyImageMode) changes a rule's own values, unless it is ImageMode.inherit.
+dial._addPictureRules = function(add){
+	const g = app.settings.grid, TILE = dial.TILE, applyImageMode = QDCommon.applyImageMode;
+	add(TILE + '.is-empty', ['display: none']);
+	applyImageMode(g.backIconMode, add(TILE + '.is-back :first-child', ['background-image: ' + g.backIcon]));
+	// Folder and bookmark pictures are stretched unless a mode says otherwise (no-repeat comes from the panel's rule)
+	applyImageMode(g.folderIconMode, add(TILE + '.is-folder :first-child', ['background-image: ' + g.folderIcon, 'background-size: 100% 100%']));
+	add(TILE + '.is-bookmark :first-child', ['background-size: 100% 100%']);
+	add(TILE + '.is-loading :first-child', ['background-image: ' + dial.LOADING_ICON, 'background-size: auto', 'background-position: center']);
 };
 // The theme's accent colour for the dialogs and popups, once js/ui.js is loaded (js/dial.js loads it when first needed)
 dial.applyAccent = function(){
@@ -111,12 +141,12 @@ dial.nodeIndex = function(cellIndex){ // position in the folder of the tile show
 	return (dial.page - 1) * g.rows * g.columns + cellIndex - (dial.isBackShown() ? dial.page : 0);
 };
 dial.updateGridLayout = function(){ // Cell and tile sizes for this window (normal and hover)
-	const g = app.settings.grid, c = g.cells, rules = dial.styles.grid;
+	const g = app.settings.grid, c = g.cells, rules = dial.layoutRules;
 	const titleBelow = c.titlePosition != QDThemes.TitlePosition.over; // a title over the picture takes no room of its own
 	const parentWidth = dial.grid.parentElement.offsetWidth;
 	const parentHeight = dial.grid.parentElement.offsetHeight;
 	const px = v => v + 'px';
-	const layout = (suffix, cell, link, panel) => { // suffix: '' or 'Hover'
+	const layout = (suffix, cell, tile, panel) => { // suffix: '' or 'Hover'
 		const margin = c['margin' + suffix], border = c['borderSize' + suffix], titleBorder = titleBelow ? c['titleBorderSize' + suffix] : 0;
 		let cellWidth = (parentWidth - 2 * g.margin) / g.columns;
 		let cellHeight = (parentHeight - 2 * g.margin) / g.rows;
@@ -126,111 +156,111 @@ dial.updateGridLayout = function(){ // Cell and tile sizes for this window (norm
 		const linkHeight = cellHeight - 2 * (margin + 1) - 2 * border - titleBorder;
 		cell.width = px(cellWidth);
 		cell.height = px(cellHeight);
-		link.width = px(linkWidth);
-		link.height = px(linkHeight);
+		tile.width = px(linkWidth);
+		tile.height = px(linkHeight);
 		panel.height = px(titleBelow && c['title' + suffix] ? linkHeight - c['titleHeight' + suffix] - 1 - c['titleBorderSize' + suffix] : linkHeight);
 	};
-	layout('', rules.cell, rules.link, rules.linkPanel);
-	layout('Hover', rules.cellHover, rules.linkHover, rules.linkPanelHover);
+	layout('', rules.cell, rules.tile, rules.panel);
+	layout('Hover', rules.cellHover, rules.tileHover, rules.panelHover);
 };
 
+// ----- Tiles: what each cell of the current page shows -----
 // Fills the cells of the current page from app.node. Returns what it could not finish:
 //   pending: [{ link, node }] whose pictures are stored apart and not in memory yet (js/dial.js loads them, then showImages)
 //   missing: links of bookmarks with no picture at all, shown loading (js/dial.js has their pictures made)
 dial.populateGrid = function(){
-	const NodeType = QDCommon.NodeType, OpenIn = QDCommon.OpenIn, ImageMode = QDCommon.ImageMode, g = app.settings.grid;
-	const pending = [], missing = [];
-	const setImage = (link, id, src) => { // id: the node whose stored picture this is (null for a picture kept in the node)
-		link._imageId = id;
-		link._imageSrc = src;
-	};
-	const applyImage = (link, node) => { // Returns false when the node has no image yet
-		const style = link.firstChild.style;
-		if(!node.image || node.image == '0'){
-			setImage(link, null, null);
-			style.backgroundImage = '';
-			return node.image == '0';
-		}
-		if(node.image == '1'){ // Stored separately, loaded on demand
-			const cached = app.getCachedImage(node.id);
-			if(cached){ // Already in memory: show it in this same frame (no message, no copy)
-				if(link._imageSrc != cached) style.backgroundImage = 'url("' + cached + '")';
-				setImage(link, node.id, cached);
-				return true;
-			}
-			if(link._imageId != node.id) style.backgroundImage = '';
-			pending.push({ link, node });
-			return true;
-		}
-		setImage(link, null, null);
-		style.backgroundImage = QDCommon.toCssUrl(node.image);
-		return true;
-	};
-	const reset = (link, node, className) => {
-		link.gridNode = node;
-		link.className = className;
-		link.onclick = null;
-		const mode = node && (node.imageMode || node.imageMode == 0) ? node.imageMode : ImageMode.inherit;
-		QDCommon.applyImageMode(mode, link.firstChild.style);
-		if(!node){
-			setImage(link, null, null);
-			link.firstChild.style.backgroundImage = '';
-		}
-	};
-	const openIn = (link, method) => { // method: OpenIn
-		if(method == OpenIn.newTab) link.target = '_blank';
-		else link.removeAttribute('target');
-	};
-	const populateEmpty = link => {
-		reset(link, null, 'is-empty');
-		openIn(link, OpenIn.thisTab);
-		link.removeAttribute('href');
-	};
-	const populateBack = link => {
-		reset(link, null, 'is-back');
-		link.lastChild.innerText = QDCommon.text('tileBack');
-		openIn(link, OpenIn.thisTab);
-		link.href = '#';
-		link.onclick = () => { window.history.back(); };
-	};
-	const populateFolder = (link, node) => {
-		reset(link, node, 'is-folder');
-		applyImage(link, node);
-		link.lastChild.innerText = node.title;
-		openIn(link, g.openFolderMethod);
-		link.href = '?bg=' + encodeURIComponent(app.settings.backgroundColor) + '&path=' + encodeURIComponent(app.path + node.title);
-	};
-	const populateBookmark = (link, node) => {
-		reset(link, node, 'is-bookmark');
-		if(!applyImage(link, node)){
-			dial.showLoading(link);
-			missing.push(link);
-		}
-		link.lastChild.innerText = node.title;
-		openIn(link, g.openBookmarkMethod);
-		link.href = node.url;
-	};
-
-	const cellCount = g.rows * g.columns;
-	let cellsPerPage = cellCount, linkIndex = 0;
-	if(dial.isBackShown()){
-		populateBack(dial.grid.getLink(linkIndex++));
-		cellsPerPage -= 1;
-	}
+	const NodeType = QDCommon.NodeType, g = app.settings.grid, unfinished = { pending: [], missing: [] };
+	const cellCount = g.rows * g.columns, backShown = dial.isBackShown(), cellsPerPage = cellCount - (backShown ? 1 : 0);
+	let linkIndex = 0;
+	if(backShown) dial._showBack(dial.grid.getLink(linkIndex++));
 	const children = app.node.children;
 	dial.maxPage = Math.max(1, Math.ceil(children.length / cellsPerPage)); // an empty folder still has its first page
 	if(dial.page > dial.maxPage) dial.page = dial.maxPage;
-	const first = dial.page > 1 ? (dial.page - 1) * cellsPerPage : 0;
+	const first = (dial.page - 1) * cellsPerPage;
 	for(const node of children.slice(first, first + cellsPerPage)){
 		const link = dial.grid.getLink(linkIndex++);
-		switch(node.type){
-			case NodeType.folder: populateFolder(link, node); break;
-			case NodeType.bookmark: populateBookmark(link, node); break;
-			default: populateEmpty(link);
-		}
+		if(node.type == NodeType.folder) dial._showFolder(link, node, unfinished);
+		else if(node.type == NodeType.bookmark) dial._showBookmark(link, node, unfinished);
+		else dial._showEmpty(link);
 	}
-	while(linkIndex < cellCount) populateEmpty(dial.grid.getLink(linkIndex++));
-	return { pending, missing };
+	while(linkIndex < cellCount) dial._showEmpty(dial.grid.getLink(linkIndex++));
+	return unfinished;
+};
+dial._showEmpty = function(link){
+	dial._resetTile(link, null, 'is-empty');
+	link.removeAttribute('href');
+};
+dial._showBack = function(link){
+	dial._resetTile(link, null, 'is-back');
+	link.lastChild.innerText = QDCommon.text('tileBack');
+	link.href = '#';
+	link.onclick = () => { window.history.back(); };
+};
+dial._showFolder = function(link, node, unfinished){
+	dial._resetTile(link, node, 'is-folder');
+	dial._showPicture(link, node, unfinished);
+	link.lastChild.innerText = node.title;
+	dial._openIn(link, app.settings.grid.openFolderMethod);
+	link.href = '?bg=' + encodeURIComponent(app.settings.backgroundColor) + '&path=' + encodeURIComponent(app.path + node.title);
+};
+dial._showBookmark = function(link, node, unfinished){
+	dial._resetTile(link, node, 'is-bookmark');
+	if(!dial._showPicture(link, node, unfinished)){
+		dial.showLoading(link);
+		unfinished.missing.push(link);
+	}
+	link.lastChild.innerText = node.title;
+	dial._openIn(link, app.settings.grid.openBookmarkMethod);
+	link.href = node.url;
+};
+// A cell before it shows `node` (none: an empty cell or Back): no click handler, opening in this tab, the node's
+// picture mode, and no picture left from the tile it showed before
+dial._resetTile = function(link, node, className){
+	const ImageMode = QDCommon.ImageMode;
+	link.gridNode = node;
+	link.className = className;
+	link.onclick = null;
+	dial._openIn(link, QDCommon.OpenIn.thisTab);
+	const mode = node && (node.imageMode || node.imageMode == 0) ? node.imageMode : ImageMode.inherit;
+	QDCommon.applyImageMode(mode, link.firstChild.style);
+	if(!node){
+		dial._setPicture(link, null, null);
+		link.firstChild.style.backgroundImage = '';
+	}
+};
+dial._openIn = function(link, method){ // method: QDCommon.OpenIn
+	if(method == QDCommon.OpenIn.newTab) link.target = '_blank';
+	else link.removeAttribute('target');
+};
+// What a tile shows: the node whose stored picture it is (id; null for none, or one kept in the node itself) and
+// the picture (src), so the same picture is not set again
+dial._setPicture = function(link, id, src){
+	link._imageId = id;
+	link._imageSrc = src;
+};
+// A node's picture on its tile. A picture stored apart that is not in memory yet goes on unfinished.pending.
+// Returns false when the node has no picture yet (and none was tried: '0' means none could be made).
+dial._showPicture = function(link, node, unfinished){
+	const style = link.firstChild.style;
+	if(!node.image || node.image == '0'){
+		dial._setPicture(link, null, null);
+		style.backgroundImage = '';
+		return node.image == '0';
+	}
+	if(node.image != '1'){ // Kept in the node itself
+		dial._setPicture(link, null, null);
+		style.backgroundImage = QDCommon.toCssUrl(node.image);
+		return true;
+	}
+	const cached = app.getCachedImage(node.id); // Stored apart, loaded on demand
+	if(cached){ // Already in memory: show it in this same frame (no message, no copy)
+		if(link._imageSrc != cached) style.backgroundImage = 'url("' + cached + '")';
+		dial._setPicture(link, node.id, cached);
+	} else {
+		if(link._imageId != node.id) style.backgroundImage = '';
+		unfinished.pending.push({ link, node });
+	}
+	return true;
 };
 // The pictures populateGrid left pending: images is { node id: data URL }. A tile that shows another node by now is left alone.
 dial.showImages = function(pending, images){

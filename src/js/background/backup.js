@@ -25,6 +25,11 @@ app.Backup._loadRoot = async function(rootPath){ // Promise<bookmark subtree of 
 	if(!item) throw new Error(QDCommon.text('backupNoBookmarksFolder', rootPath));
 	return (await browser.bookmarks.getSubTree(item.id))[0];
 };
+// Whether an entry of a backup's tile tree is a tile: a folder, or a bookmark with an address
+app.Backup._isTile = function(child){
+	const NodeType = QDCommon.NodeType;
+	return !!child && (child.type == NodeType.folder || (child.type == NodeType.bookmark && !!child.url));
+};
 // Links each tile to a bookmark (by id, then URL / folder name), creating missing ones; cell positions are kept
 app.Backup._attachBookmarks = async function(gridNode, folder, idMap, stats){
 	const NodeType = QDCommon.NodeType;
@@ -42,38 +47,39 @@ app.Backup._attachBookmarks = async function(gridNode, folder, idMap, stats){
 		const same = pick(b => b.id == child.id && (child.type == NodeType.folder ? b.type == 'folder' : b.url == child.url));
 		if(same) child.__match = same;
 	}
+	// Pass 2. The bookmark for a tile: the one with its id (pass 1), else one with its address or folder name that no
+	// tile has taken yet, else a new one
+	const bookmarkFor = async child => {
+		const isFolder = child.type == NodeType.folder;
+		const match = child.__match || pick(b => isFolder ? b.type == 'folder' && b.title == child.title : b.type == 'bookmark' && b.url == child.url);
+		delete child.__match;
+		if(match){
+			stats.matched++;
+			return match;
+		}
+		const info = { parentId: folder.id, title: child.title || child.url || 'Folder' };
+		if(!isFolder) info.url = child.url;
+		const created = await browser.bookmarks.create(info);
+		if(isFolder) created.children = [];
+		stats.created++;
+		return created;
+	};
 	for(let i = 0; i < children.length; i++){
 		const child = children[i];
-		if(!child || (child.type != NodeType.bookmark && child.type != NodeType.folder) || (child.type == NodeType.bookmark && !child.url)){
+		if(!app.Backup._isTile(child)){
 			children[i] = { type: NodeType.empty }; // Empty cell (or unusable entry): keeps the gap
 			continue;
 		}
-		const oldId = child.id;
-		let match = child.__match;
-		delete child.__match;
-		if(!match){
-			match = child.type == NodeType.folder
-				? pick(b => b.type == 'folder' && b.title == child.title)
-				: pick(b => b.type == 'bookmark' && b.url == child.url);
-		}
-		if(match){
-			stats.matched++;
-		} else {
-			const info = { parentId: folder.id, title: child.title || child.url || 'Folder' };
-			if(child.type == NodeType.bookmark) info.url = child.url;
-			match = await browser.bookmarks.create(info);
-			if(child.type == NodeType.folder) match.children = [];
-			stats.created++;
-		}
+		const oldId = child.id, match = await bookmarkFor(child);
 		child.id = match.id;
 		if(oldId) idMap[oldId] = match.id;
-		if(child.type == NodeType.folder){
-			stats.folders++;
-			if(!child.children) child.children = [];
-			await app.Backup._attachBookmarks(child, match, idMap, stats);
-		} else {
+		if(child.type != NodeType.folder){
 			stats.tiles++;
+			continue;
 		}
+		stats.folders++;
+		if(!child.children) child.children = [];
+		await app.Backup._attachBookmarks(child, match, idMap, stats);
 	}
 	gridNode.children = children;
 	app.GridNodes._trimEmpty(gridNode);

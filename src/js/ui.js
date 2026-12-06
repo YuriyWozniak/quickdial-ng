@@ -5,59 +5,68 @@
 // eslint-disable-next-line no-var -- a window property: the pages and the dial (loaded on demand) use it
 var QDUI = (function(){
 	'use strict';
+	const CLOSING_TIME = 120; // ms a popup or dialog takes to fade out (css/ui.css, qd-fade-out) before it is removed
 
 	// ---------- popup frame ----------
 	// The dial shows the Properties page in a modal frame (openPopup); the page inside reaches its frame through
 	// window.frameElement.popup (closePopup, fitPopup).
 	let shownPopup = null;
-	function PopupPanel(width, height){
-		const self = this;
-		this.overlay = document.createElement('div');
-		this.overlay.className = 'qd qd-overlay';
-		this.panel = document.createElement('div');
-		this.panel.className = 'qd-frame';
-		this.panel.style.width = width + 'px';
-		this.panel.style.height = height + 'px';
-		this.overlay.appendChild(this.panel);
-		this._onContextMenu = function(e){ e.preventDefault(); };
-		this._onKeyDown = function(e){ if(e.key == 'Escape') self.close(); }; // when focus is outside the frame
-		this.overlay.addEventListener('mousedown', e => { // keep focus in the frame
-			if(e.target === self.overlay){ e.preventDefault(); const frame = self.panel.querySelector('iframe'); if(frame) frame.focus(); }
+	// A modal frame, at most width x height pixels: { panel, show(), fit(), close(immediate) }
+	function createPopup(width, height){
+		const overlay = document.createElement('div');
+		overlay.className = 'qd qd-overlay';
+		const panel = document.createElement('div');
+		panel.className = 'qd-frame';
+		panel.style.width = width + 'px';
+		panel.style.height = height + 'px';
+		overlay.appendChild(panel);
+		let closed = false;
+		const onContextMenu = e => { e.preventDefault(); };
+		const onKeyDown = e => { if(e.key == 'Escape') popup.close(); }; // when focus is outside the frame
+		overlay.addEventListener('mousedown', e => { // keep focus in the frame
+			const frame = panel.querySelector('iframe');
+			if(e.target !== overlay) return;
+			e.preventDefault();
+			if(frame) frame.focus();
 		});
-		this.popup = function(){
-			if(shownPopup) shownPopup.close(true);
-			shownPopup = self;
-			window.addEventListener('contextmenu', self._onContextMenu, false);
-			window.addEventListener('keydown', self._onKeyDown, false);
-			document.body.appendChild(self.overlay);
+		const popup = {
+			panel,
+			show(){ // One at a time: this one takes the place of the popup shown
+				if(shownPopup) shownPopup.close(true);
+				shownPopup = popup;
+				window.addEventListener('contextmenu', onContextMenu, false);
+				window.addEventListener('keydown', onKeyDown, false);
+				document.body.appendChild(overlay);
+			},
+			fit(){ // Called by the page inside: shrink the frame to its content (never above the requested height)
+				const frame = panel.querySelector('iframe'), frameDocument = frame && frame.contentDocument;
+				if(!frameDocument) return;
+				const content = frameDocument.querySelector('.qd-content');
+				let needed = 2;
+				if(content) content.style.flex = '0 0 auto'; // natural height instead of "fill the frame"
+				for(const child of frameDocument.body.children) needed += child.offsetHeight;
+				if(content) content.style.flex = '';
+				panel.style.height = Math.min(height, Math.ceil(needed)) + 'px';
+			},
+			close(immediate){ // immediate: without the closing animation
+				if(closed) return;
+				closed = true;
+				if(shownPopup === popup) shownPopup = null;
+				window.removeEventListener('contextmenu', onContextMenu, false);
+				window.removeEventListener('keydown', onKeyDown, false);
+				if(immediate) overlay.remove();
+				else { overlay.classList.add('is-closing'); setTimeout(() => { overlay.remove(); }, CLOSING_TIME); }
+			}
 		};
-		this.fit = function(){ // Called by the page inside: shrink the frame to its content (never above the requested height)
-			const frame = self.panel.querySelector('iframe'), frameDocument = frame && frame.contentDocument;
-			if(!frameDocument) return;
-			const content = frameDocument.querySelector('.qd-content');
-			let needed = 2;
-			if(content) content.style.flex = '0 0 auto'; // natural height instead of "fill the frame"
-			for(const element of frameDocument.body.children) needed += element.offsetHeight;
-			if(content) content.style.flex = '';
-			self.panel.style.height = Math.min(height, Math.ceil(needed)) + 'px';
-		};
-		this.close = function(immediate){
-			if(self._closed) return;
-			self._closed = true;
-			if(shownPopup === self) shownPopup = null;
-			window.removeEventListener('contextmenu', self._onContextMenu, false);
-			window.removeEventListener('keydown', self._onKeyDown, false);
-			if(immediate) self.overlay.remove();
-			else { self.overlay.classList.add('is-closing'); setTimeout(() => { self.overlay.remove(); }, 120); }
-		};
+		return popup;
 	}
 	function openPopup(src, width, height){ // A page (src) in a modal frame; one at a time
-		const popup = new PopupPanel(width, height);
+		const popup = createPopup(width, height);
 		const iframe = document.createElement('iframe');
 		iframe.src = src;
 		iframe.popup = popup;
 		popup.panel.appendChild(iframe);
-		popup.popup();
+		popup.show();
 		iframe.focus();
 	}
 	function closePopup(){
@@ -72,9 +81,9 @@ var QDUI = (function(){
 	// ---------- tabs ----------
 	// Buttons with role="tab" and aria-controls="<panel id>" inside `list`.
 	function initTabs(list, onChange){
-		const buttons = Array.prototype.slice.call(list.querySelectorAll('[role=tab]'));
+		const buttons = [...list.querySelectorAll('[role=tab]')];
 		function select(btn, focus){
-			if(typeof btn == 'string') btn = buttons.filter(b => b.id == btn || b.getAttribute('aria-controls') == btn)[0];
+			if(typeof btn == 'string') btn = buttons.find(b => b.id == btn || b.getAttribute('aria-controls') == btn);
 			if(!btn) return;
 			buttons.forEach(button => {
 				const selected = button === btn;
@@ -96,7 +105,7 @@ var QDUI = (function(){
 				if(next){ e.preventDefault(); select(next, true); }
 			});
 		});
-		return { select: select };
+		return { select };
 	}
 
 	// ---------- unsaved changes ----------
@@ -124,11 +133,11 @@ var QDUI = (function(){
 		document.addEventListener('change', onEvent, true);
 		render();
 		return {
-			mark: mark,
-			start: function(){ ready = true; }, // Call after the form has been filled in
-			isDirty: function(){ return dirty; },
-			markSaved: function(text){ done(text || QDCommon.text('statusApplied'), true); },
-			markDiscarded: function(text){ done(text || QDCommon.text('statusDiscarded'), false); }
+			mark,
+			start(){ ready = true; }, // Call after the form has been filled in
+			isDirty(){ return dirty; },
+			markSaved(text){ done(text || QDCommon.text('statusApplied'), true); },
+			markDiscarded(text){ done(text || QDCommon.text('statusDiscarded'), false); }
 		};
 	}
 
@@ -164,16 +173,17 @@ var QDUI = (function(){
 
 	// Lets the user drop an image file on `zone` (and optionally paste one anywhere on the page);
 	// the file is handed to `input` as if it had been chosen in the file dialog.
+	const IMAGE_TYPE = /^image\//; // a file's type when it is a picture
 	function imageDrop(zone, input, options){
 		options = options || {};
 		let depth = 0;
 		function isImage(transfer){
 			if(!transfer) return false;
-			if(transfer.items && transfer.items.length) return Array.prototype.some.call(transfer.items, i => i.kind == 'file' && /^image\//.test(i.type));
-			return transfer.types && Array.prototype.indexOf.call(transfer.types, 'Files') >= 0;
+			if(transfer.items && transfer.items.length) return [...transfer.items].some(item => item.kind == 'file' && IMAGE_TYPE.test(item.type));
+			return !!transfer.types && [...transfer.types].includes('Files');
 		}
 		function give(files){
-			const file = Array.prototype.filter.call(files || [], f => /^image\//.test(f.type))[0];
+			const file = [...(files || [])].find(candidate => IMAGE_TYPE.test(candidate.type));
 			if(!file) return false;
 			const transfer = new DataTransfer();
 			transfer.items.add(file);
@@ -206,7 +216,7 @@ var QDUI = (function(){
 			return;
 		}
 		const rgb = parseInt(hex.slice(1), 16);
-		const lin = function(channel){ channel /= 255; return channel <= .03928 ? channel / 12.92 : Math.pow((channel + .055) / 1.055, 2.4); };
+		const lin = channel => { channel /= 255; return channel <= .03928 ? channel / 12.92 : Math.pow((channel + .055) / 1.055, 2.4); };
 		const lum = .2126 * lin(rgb >> 16 & 255) + .7152 * lin(rgb >> 8 & 255) + .0722 * lin(rgb & 255);
 		root.style.setProperty('--qd-user-accent', hex);
 		root.style.setProperty('--qd-user-accent-text', lum > .4 ? '#15141a' : '#ffffff'); // whichever reads better on it
@@ -221,49 +231,12 @@ var QDUI = (function(){
 	// `validate` gets the same result and returns an error message ('' when fine). Cancel resolves to null.
 	function dialog(options){
 		return new Promise(resolve => {
-			const fields = options.fields || (options.value !== undefined ? [{ value: options.value, placeholder: options.placeholder }] : []);
-			const overlay = document.createElement('div');
-			overlay.className = 'qd qd-overlay';
-			const box = document.createElement('div');
-			box.className = 'qd-dialog';
-			box.setAttribute('role', options.danger ? 'alertdialog' : 'dialog');
-			box.setAttribute('aria-modal', 'true');
-			const heading = document.createElement('h1'); heading.className = 'qd-title'; heading.textContent = options.title || ''; heading.id = 'qd-dialog-title';
-			box.setAttribute('aria-labelledby', heading.id);
-			box.appendChild(heading);
-			if(options.message){ const message = document.createElement('p'); message.className = 'qd-dialog-message'; message.textContent = options.message; box.appendChild(message); }
-			const inputs = fields.map((field, i) => {
-				const input = document.createElement('input');
-				input.type = 'text';
-				input.value = field.value || '';
-				input.spellcheck = false;
-				input.id = 'qd-dialog-field-' + i;
-				if(field.placeholder) input.placeholder = field.placeholder;
-				if(field.label){
-					const label = document.createElement('label'); label.className = 'qd-dialog-label'; label.htmlFor = input.id; label.textContent = field.label;
-					box.appendChild(label);
-				}
-				box.appendChild(input);
-				return input;
-			});
-			let error = null;
-			if(inputs.length){
-				error = document.createElement('div'); error.className = 'qd-dialog-error';
-				box.appendChild(error);
-				box.addEventListener('input', () => { inputs.forEach(i => { i.classList.remove('is-invalid'); }); error.textContent = ''; });
-			}
-			const actions = document.createElement('div'); actions.className = 'qd-dialog-actions';
-			const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'qd-btn'; cancel.textContent = options.cancelText || QDCommon.text('buttonCancel');
-			const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'qd-btn ' + (options.danger ? 'is-danger' : 'is-primary'); ok.textContent = options.okText || QDCommon.text('buttonOk');
-			actions.appendChild(cancel); actions.appendChild(ok);
-			box.appendChild(actions);
-			overlay.appendChild(box);
-
+			const { overlay, inputs, error, ok, cancel } = buildDialog(options);
 			const previousFocus = document.activeElement;
 			function finish(result){
 				window.removeEventListener('keydown', onKey, true);
 				overlay.classList.add('is-closing');
-				setTimeout(() => { overlay.remove(); }, 120);
+				setTimeout(() => { overlay.remove(); }, CLOSING_TIME);
 				if(previousFocus && previousFocus.focus) try { previousFocus.focus(); } catch(e) {}
 				resolve(result);
 			}
@@ -281,20 +254,70 @@ var QDUI = (function(){
 			function onKey(e){ // Capture phase on window: runs before the page's own shortcuts
 				if(e.key == 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); finish(null); }
 				else if(e.key == 'Enter' && !(e.target && e.target.tagName == 'BUTTON')){ e.preventDefault(); e.stopImmediatePropagation(); accept(); }
-				else if(e.key == 'Tab'){ // keep focus inside the dialog
-					const focusable = box.querySelectorAll('input, button'), first = focusable[0], last = focusable[focusable.length - 1];
-					if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
-					else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
-				}
+				else if(e.key == 'Tab') keepFocusInside(overlay, e);
 			}
 			ok.onclick = accept;
-			cancel.onclick = function(){ finish(null); };
+			cancel.onclick = () => { finish(null); };
 			overlay.addEventListener('mousedown', e => { if(e.target === overlay) finish(null); });
 			overlay.addEventListener('contextmenu', e => { e.preventDefault(); });
 			window.addEventListener('keydown', onKey, true);
 			document.body.appendChild(overlay);
 			if(inputs.length){ inputs[0].focus(); inputs[0].select(); } else (options.danger ? cancel : ok).focus();
 		});
+	}
+	// Tab on the last field or button of `container` goes to its first, Shift+Tab on the first to its last
+	function keepFocusInside(container, e){
+		const focusable = container.querySelectorAll('input, button'), first = focusable[0], last = focusable[focusable.length - 1];
+		if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+		else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+	}
+	// A new element with a class and a text (both optional)
+	function element(tagName, className, text){
+		const created = document.createElement(tagName);
+		if(className) created.className = className;
+		if(text != null) created.textContent = text;
+		return created;
+	}
+	// The dialog's elements, not yet in the page: { overlay, inputs, error, ok, cancel }; error is null without fields
+	function buildDialog(options){
+		const fields = options.fields || (options.value !== undefined ? [{ value: options.value, placeholder: options.placeholder }] : []);
+		const overlay = element('div', 'qd qd-overlay'), box = element('div', 'qd-dialog');
+		box.setAttribute('role', options.danger ? 'alertdialog' : 'dialog');
+		box.setAttribute('aria-modal', 'true');
+		const heading = element('h1', 'qd-title', options.title || '');
+		heading.id = 'qd-dialog-title';
+		box.setAttribute('aria-labelledby', heading.id);
+		box.appendChild(heading);
+		if(options.message) box.appendChild(element('p', 'qd-dialog-message', options.message));
+		const inputs = fields.map((field, i) => {
+			const input = document.createElement('input');
+			input.type = 'text';
+			input.value = field.value || '';
+			input.spellcheck = false;
+			input.id = 'qd-dialog-field-' + i;
+			if(field.placeholder) input.placeholder = field.placeholder;
+			if(field.label){
+				const label = element('label', 'qd-dialog-label', field.label);
+				label.htmlFor = input.id;
+				box.appendChild(label);
+			}
+			box.appendChild(input);
+			return input;
+		});
+		let error = null;
+		if(inputs.length){
+			error = element('div', 'qd-dialog-error');
+			box.appendChild(error);
+			box.addEventListener('input', () => { inputs.forEach(input => { input.classList.remove('is-invalid'); }); error.textContent = ''; });
+		}
+		const actions = element('div', 'qd-dialog-actions');
+		const cancel = element('button', 'qd-btn', options.cancelText || QDCommon.text('buttonCancel'));
+		const ok = element('button', 'qd-btn ' + (options.danger ? 'is-danger' : 'is-primary'), options.okText || QDCommon.text('buttonOk'));
+		cancel.type = ok.type = 'button';
+		actions.append(cancel, ok);
+		box.appendChild(actions);
+		overlay.appendChild(box);
+		return { overlay, inputs, error, ok, cancel };
 	}
 
 	// ---------- page texts ----------

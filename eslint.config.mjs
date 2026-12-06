@@ -77,7 +77,12 @@ export default [
 			'no-redeclare': ['error', { builtinGlobals: true }], // e.g. a page variable called Image
 			'no-implicit-globals': 'error',
 			'no-shadow-restricted-names': 'error',
-			'prefer-arrow-callback': ['error', { allowUnboundThis: false }]
+			'prefer-arrow-callback': ['error', { allowUnboundThis: false }],
+			// CODE_STYLE.md, Formatting: lines of at most 180 characters (a tab counts as one; the two kinds of long text a line can't break
+			// are left out), functions of at most 60 lines of code and 16 paths through them
+			'max-len': ['error', { code: 180, tabWidth: 1, ignoreUrls: true, ignorePattern: 'backgroundGradient: \'|exportSnippet = "' }],
+			'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }],
+			complexity: ['error', 16]
 		}
 	},
 	// The scripts that define those globals (with `var` and an /* exported */ comment, so they are window properties)

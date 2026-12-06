@@ -46,7 +46,8 @@ app.SiteIcons.find = async function(url){
 			icons.push(icon);
 		}
 		icons.sort((first, second) => SiteIcons._rank(second) - SiteIcons._rank(first));
-		return { title: page.title, icons: icons.map(icon => ({ picture: SiteIcons._compose(icon), width: icon.isVector ? 0 : icon.width, height: icon.isVector ? 0 : icon.height, isVector: icon.isVector })) };
+		const choice = icon => ({ picture: SiteIcons._compose(icon), width: icon.isVector ? 0 : icon.width, height: icon.isVector ? 0 : icon.height, isVector: icon.isVector });
+		return { title: page.title, icons: icons.map(choice) };
 	} catch(e) {
 		console.warn('Quick Dial NG: no site icons for ' + url, e);
 		return { title: null, icons: [] };

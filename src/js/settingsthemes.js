@@ -24,7 +24,7 @@ app.Themes.isBuiltinName = function(name){
 };
 app.Themes.find = function(name){
 	name = String(name).trim().toLowerCase();
-	return app.Themes.list.filter(t => t.name.toLowerCase() == name)[0] || null;
+	return app.Themes.list.find(t => t.name.toLowerCase() == name) || null;
 };
 app.Themes.store = function(list, callback){
 	QDClient.setThemes(list).then(saved => {
@@ -37,7 +37,13 @@ app.Themes.render = function(){
 	ThemeList.replaceChildren();
 	app.Themes.cards = app.Themes.all().map(theme => {
 		function makeElement(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text) e.textContent = text; return e; }
-		function button(text, title, onclick, cls){ const control = makeElement('button', 'qd-btn is-small' + (cls ? ' ' + cls : ''), text); control.type = 'button'; control.title = title; control.onclick = onclick; return control; }
+		function button(text, title, onclick, cls){
+			const control = makeElement('button', 'qd-btn is-small' + (cls ? ' ' + cls : ''), text);
+			control.type = 'button';
+			control.title = title;
+			control.onclick = onclick;
+			return control;
+		}
 		const card = makeElement('article', 'qd-theme');
 		const preview = makeElement('div', 'qd-theme-preview');
 		preview.style.backgroundColor = theme.style.backgroundColor;
@@ -127,13 +133,14 @@ app.Themes.useSiteIcons = function(){
 // Asks for a name and description: resolves to { name, description } or null
 app.Themes.ask = function(title, okText, forSaving){
 	const style = QDThemes.extract(app.formSettings());
-	const match = app.Themes.all().filter(t => QDThemes.equal(style, t.style))[0];
+	const match = app.Themes.all().find(t => QDThemes.equal(style, t.style));
+	const own = match && !match.builtin ? match : null; // The user's own theme the form shows: its name and description are offered again
 	return QDUI.dialog({
 		title: title,
 		message: QDCommon.text('themeDialogMessage'),
 		fields: [
-			{ name: 'name', label: QDCommon.text('themeName'), value: match && !match.builtin ? match.name : QDCommon.text('themeNamePlaceholder'), placeholder: QDCommon.text('themeNamePlaceholder') },
-			{ name: 'description', label: QDCommon.text('themeDescription'), value: match && !match.builtin ? match.description : '', placeholder: QDCommon.text('themeDescriptionPlaceholder') }
+			{ name: 'name', label: QDCommon.text('themeName'), value: own ? own.name : QDCommon.text('themeNamePlaceholder'), placeholder: QDCommon.text('themeNamePlaceholder') },
+			{ name: 'description', label: QDCommon.text('themeDescription'), value: own ? own.description : '', placeholder: QDCommon.text('themeDescriptionPlaceholder') }
 		],
 		okText: okText,
 		validate: function(answer){
@@ -147,7 +154,9 @@ app.Themes.ask = function(title, okText, forSaving){
 // Adds a theme to the list; a theme with the same name is replaced after confirmation
 app.Themes.add = function(theme, done){
 	const existing = app.Themes.find(theme.name);
-	(existing ? QDUI.dialog({ title: QDCommon.text('themeReplaceTitle', existing.name), message: QDCommon.text('themeReplaceMessage'), okText: QDCommon.text('themeReplace'), danger: true }) : Promise.resolve(true)).then(ok => {
+	const confirmed = !existing ? Promise.resolve(true)
+		: QDUI.dialog({ title: QDCommon.text('themeReplaceTitle', existing.name), message: QDCommon.text('themeReplaceMessage'), okText: QDCommon.text('themeReplace'), danger: true });
+	confirmed.then(ok => {
 		if(!ok) return;
 		app.Themes.store([theme].concat(app.Themes.list.filter(t => t !== existing)), done);
 	});
@@ -173,7 +182,8 @@ app.Themes.importFile = function(data){
 	app.Themes.add(theme, () => { app.showStatus(ThemeStatus, QDCommon.text('themeImported', theme.name)); });
 };
 app.Themes.remove = function(theme){
-	QDUI.dialog({ title: QDCommon.text('themeDeleteTitle', theme.name), message: QDCommon.text('themeDeleteMessage'), okText: QDCommon.text('themeDelete'), danger: true }).then(ok => {
+	const question = { title: QDCommon.text('themeDeleteTitle', theme.name), message: QDCommon.text('themeDeleteMessage'), okText: QDCommon.text('themeDelete'), danger: true };
+	QDUI.dialog(question).then(ok => {
 		if(ok) app.Themes.store(app.Themes.list.filter(t => t !== theme));
 	});
 };

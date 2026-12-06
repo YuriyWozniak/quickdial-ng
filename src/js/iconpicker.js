@@ -92,7 +92,8 @@ app.Icons.showSet = function(info){
 		link(info.licenseUrl, QDCommon.text('propertiesIconSetLicense', info.license)));
 	IconSetDownload.hidden = info.state == State.ready && !info.downloading;
 	IconSetDownload.disabled = info.downloading;
-	IconSetDownload.textContent = QDCommon.text(info.downloading ? 'propertiesIconSetDownloading' : (info.state == State.old ? 'propertiesIconSetUpdate' : 'propertiesIconSetDownload'));
+	IconSetDownload.textContent = info.downloading ? QDCommon.text('propertiesIconSetDownloading')
+		: (info.state == State.old ? QDCommon.text('propertiesIconSetUpdate') : QDCommon.text('propertiesIconSetDownload'));
 	IconSetRemove.hidden = info.state == State.missing || info.downloading;
 };
 app.Icons.download = function(set){

@@ -105,23 +105,27 @@ var QDThemes = (function(){
 	const COLOR = /^#[0-9a-f]{6}$/i; // QDCommon.HEX_COLOR: themes.js loads without common.js (unit tests), so it keeps its own copy
 	const FONT = /^[\w\s,"'-]{1,200}$/;
 	const GRADIENT = /^\s*(repeating-)?(linear|radial|conic)-gradient\(/i;
+	function cleanNumber(range, value, fallback){ // a number in its range ([min, max, step]), rounded to its step; text that is a number counts
+		const [min, max, step] = range;
+		const number = typeof value == 'string' && value.trim() !== '' ? +value : value;
+		if(typeof number != 'number' || !isFinite(number)) return fallback;
+		return +(Math.round(Math.min(max, Math.max(min, number)) / step) * step).toFixed(2);
+	}
+	const GRADIENT_MAX_LENGTH = 2000, NOT_IN_A_GRADIENT = /url\s*\(|[;{}<>\\]/i; // no url() (no outside requests), nothing that could end the CSS declaration
+	const isText = (value, pattern) => typeof value == 'string' && pattern.test(value);
+	const CLEANERS = { // by kind of value: (value, fallback) => a valid value, or the fallback
+		'color': (value, fallback) => isText(value, COLOR) ? value.toLowerCase() : fallback,
+		'color?': (value, fallback) => value === null ? null : CLEANERS.color(value, fallback),
+		'bool': (value, fallback) => typeof value == 'boolean' ? value : fallback,
+		'font': (value, fallback) => isText(value, FONT) ? value.trim() : fallback,
+		'gradient': (value, fallback) => {
+			if(value === null) return null;
+			return isText(value, GRADIENT) && value.length <= GRADIENT_MAX_LENGTH && !NOT_IN_A_GRADIENT.test(value) ? value.trim() : fallback;
+		}
+	};
 	function clean(valueRule, value, fallback){ // a valid value, or the fallback
-		if(Array.isArray(valueRule)){
-			value = typeof value == 'string' && value.trim() !== '' ? +value : value;
-			if(typeof value != 'number' || !isFinite(value)) return fallback;
-			value = Math.min(valueRule[1], Math.max(valueRule[0], value));
-			return +(Math.round(value / valueRule[2]) * valueRule[2]).toFixed(2);
-		}
-		switch(valueRule){
-			case 'color': return typeof value == 'string' && COLOR.test(value) ? value.toLowerCase() : fallback;
-			case 'color?': return value === null ? null : (typeof value == 'string' && COLOR.test(value) ? value.toLowerCase() : fallback);
-			case 'bool': return typeof value == 'boolean' ? value : fallback;
-			case 'font': return typeof value == 'string' && FONT.test(value) ? value.trim() : fallback;
-			case 'gradient': // gradients only: no url() (no outside requests), nothing that could end the CSS declaration
-				if(value === null) return null;
-				return typeof value == 'string' && value.length <= 2000 && GRADIENT.test(value) && !/url\s*\(|[;{}<>\\]/i.test(value) ? value.trim() : fallback;
-		}
-		return fallback;
+		if(Array.isArray(valueRule)) return cleanNumber(valueRule, value, fallback);
+		return Object.hasOwn(CLEANERS, valueRule) ? CLEANERS[valueRule](value, fallback) : fallback;
 	}
 
 	// Calls visit(path, classicValue) for every style key ("grid.cells.margin", 4)
