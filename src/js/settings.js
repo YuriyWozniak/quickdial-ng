@@ -107,9 +107,17 @@ app.fillForm = function(settings){
 // step; `fallback` when it is empty or not a number. A list (<select>) declares none: its value is taken as it is.
 app.readNumber = function(element, fallback){
 	if(element.value === '' || isNaN(+element.value)) return fallback;
-	const limit = (text, none) => text == null || text === '' || isNaN(+text) ? none : +text;
-	const value = Math.min(limit(element.max, Infinity), Math.max(limit(element.min, -Infinity), +element.value));
-	return element.type == 'number' && !element.step ? Math.round(value) : value;
+	if(element.type != 'number') return +element.value;
+	const limit = text => text === '' || isNaN(+text) ? undefined : +text;
+	return QDCommon.withinLimits(+element.value, { min: limit(element.min), max: limit(element.max), step: limit(element.step) });
+};
+// The fields of number settings that are not part of a theme get their limits from QDCommon.NUMBER_LIMITS (a theme's
+// fields declare theirs in the page)
+app.setNumberLimits = function(){
+	for(const field of FIELDS){
+		const limits = QDCommon.NUMBER_LIMITS[field.path], element = document.getElementById(field.id);
+		if(limits) for(const key of ['min', 'max', 'step']) if(limits[key] != null) element[key] = limits[key];
+	}
 };
 // form -> settings (written into `settings`, which is returned)
 app.readForm = function(settings){
@@ -171,6 +179,7 @@ app.describeChanges = function(){
 app.init = function(){
 	// Settings has its own tab (opened from the toolbar button, the dial's menu or Firefox's Add-ons page)
 	QDUI.localize();
+	app.setNumberLimits();
 	try { Version.textContent = QDCommon.text('settingsVersion', browser.runtime.getManifest().version); } catch(e) { Version.textContent = ''; }
 	for(const tab of Tabs.querySelectorAll('[role=tab]')) tab.title = tab.textContent.trim(); // a narrow window shows only the icons
 	app.tabs = QDUI.initTabs(Tabs, btn => {

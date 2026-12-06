@@ -92,6 +92,16 @@ var QDCommon = Object.freeze({
 	// Tile shape (width : height) of a new install, and wherever the setting is missing
 	TILE_RATIO_X: 4,
 	TILE_RATIO_Y: 3,
+	// Limits of the number settings that are not part of a theme (a theme's are the RULES in themes.js):
+	// { settings path: { min, max, step } }, each optional. The Settings page gives its fields these limits, and stored
+	// settings are brought within them (app.Settings.limitValues), both with withinLimits.
+	NUMBER_LIMITS: {
+		'grid.rows': { min: 1, max: 50 },
+		'grid.columns': { min: 1, max: 50 },
+		'grid.ratioX': { min: 1 },
+		'grid.ratioY': { min: 1 },
+		'grid.cells.snapshotDelay': { min: 300, max: 10000, step: 100 } // ms; the step is only the field's arrows
+	},
 	// A full backup file (Settings › Backup): { format, version, settings, node, images, themes }
 	BACKUP_FORMAT: 'quickdial-ng',
 	// A colour as a colour field gives it: #rrggbb
@@ -217,6 +227,12 @@ var QDCommon = Object.freeze({
 	setPath(object, path, value){
 		const keys = path.split('.'), last = keys.pop();
 		keys.reduce((level, key) => level[key] || (level[key] = {}), object)[last] = value;
+	},
+	// A number kept within limits ({ min, max, step }, each optional, as NUMBER_LIMITS or a number field gives them),
+	// and whole when there is no step
+	withinLimits(value, limits){
+		const limited = Math.min(limits.max ?? Infinity, Math.max(limits.min ?? -Infinity, value));
+		return limits.step ? limited : Math.round(limited);
 	},
 
 	/**

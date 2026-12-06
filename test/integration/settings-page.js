@@ -3,9 +3,9 @@
 // It is used as the user would: clicks, typing, files chosen (setInputFiles), dialogs answered (testPage.answer),
 // downloads caught (testPage.download). The page is opened in the "dial" frame (testPage.loadSettings).
 //
-// Starts from: a fresh profile with the standard bookmarks (lib/fixtures.js), Classic look, no themes.
-// The steps build on each other:
-//   1. the form: rows end up at 3 and the toolbar button back at "settings"; the footer counts what isn't applied;
+// Starts from: a fresh profile with the standard bookmarks (lib/fixtures.js), Classic look, no themes; rows stored
+// beyond their limit, then a restart. The steps build on each other:
+//   1. the form: rows brought within their limit at the start; rows end up at 3 and the toolbar button back at "settings"; the footer counts what isn't applied;
 //      numbers beyond their limits, a save that fails, Ctrl+S while a save is under way (rows and columns end as they were);
 //      Tiles shows its tile or title rows and marks the Hover values that are the Normal ones
 //   2. a background picture applied (as a smaller WebP), then cleared; a folder picture applied, rows applied (the
@@ -40,8 +40,10 @@ const pictureSize = (testPage, cssValue) => testPage.inHost(value => new Promise
 const RIPPLE = '3';
 // What new tiles get (QDCommon.TilePicture), as the list's values, and how many choices the list has
 const TILE_PICTURE = { page: '0', siteIconOrPage: '2' }, TILE_PICTURE_CHOICES = 3;
-// The most rows or columns the grid can have (the fields' max in html/settings.html)
+// The most rows or columns the grid can have (QDCommon.NUMBER_LIMITS)
 const GRID_SIDE_MAX = 50;
+// Rows stored beyond that, as an earlier version could (no limit before 0.9.1)
+const ROWS_BEYOND_LIMIT = 80;
 // The command the background page sends an open Settings page to show a section (js/settings.js)
 const SHOW_SETTINGS_TAB = 209;
 // A background picture larger than the limit (2560 pixels wide), and what it is made into
@@ -84,6 +86,9 @@ module.exports = {
 	title: 'Settings: sections, Apply / Discard / Ctrl+S, backup and theme buttons',
 	async run(testPage) {
 		await freshProfile(testPage);
+		// Rows stored beyond their limit, as before 0.9.1, then a restart
+		await testPage.inHost(rows => { mockState.storage.settings.grid.rows = rows; }, ROWS_BEYOND_LIMIT);
+		await testPage.loadBg();
 
 		// ----- sections and the form -----
 		await testPage.loadSettings('grid');
@@ -92,6 +97,11 @@ module.exports = {
 		const opened = await form();
 		testPage.check('?tab= opens that section, with nothing to apply', opened.title === 'Grid' && opened.intro.startsWith('How many tiles') && opened.grid && opened.toolbar === 'settings'
 			&& opened.apply && opened.discard, opened);
+		await testPage.dial().locator('#GridColumns').fill(String(+opened.columns + 1));
+		const oneEdit = { form: await form(), stored: await testPage.inHost(() => mockState.storage.settings.grid.rows) };
+		testPage.check('rows stored beyond their limit were brought within it at the start, so one edit counts as one change',
+			opened.rows === String(GRID_SIDE_MAX) && oneEdit.stored === GRID_SIDE_MAX && oneEdit.form.status.startsWith('Not applied yet: 1 change ·'), { opened, oneEdit });
+		await testPage.dial().locator('#BtnDiscard').click();
 		const rowsInUse = opened.rows;
 		await testPage.dial().locator('#GridRows').fill('9');
 		const edited = await form();

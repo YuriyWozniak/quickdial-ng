@@ -130,6 +130,38 @@ test('migrate: every step runs (the same for the stored settings and an imported
 	assert.equal(Settings.migrate(null), false);
 });
 
+// Settings stored beyond their limits (an earlier version had none for some), with the value each is brought to
+const BEYOND_LIMITS = { 'grid.rows': [80, 50], 'grid.columns': [0, 1], 'grid.ratioX': [2.6, 3], 'grid.cells.snapshotDelay': [50, 300], 'grid.margin': [500, 200],
+	'grid.cells.borderRadius': [300, 200], 'grid.cells.titleFontSize': [100, 72], 'grid.cells.opacity': [-1, 0] };
+
+test('limitValues: values beyond their limits are brought within them, a style value that isn\'t valid takes the Classic one; the rest stays', () => {
+	const sandbox = loadBackground(), { Settings } = sandbox.app, { getPath, setPath } = sandbox.QDCommon;
+	const settings = Settings.defaults();
+	for (const [path, [stored]] of Object.entries(BEYOND_LIMITS)) setPath(settings, path, stored);
+	Object.assign(settings.grid.cells, { borderColor: 'red', titleColor: '#ABCDEF' });
+	settings.grid.backIcon = 'url("data:image/webp;base64,AA==")';
+	assert.equal(Settings.limitValues(settings), true);
+	const limited = Object.fromEntries(Object.keys(BEYOND_LIMITS).map(path => [path, getPath(settings, path)]));
+	assert.deepEqual(limited, Object.fromEntries(Object.entries(BEYOND_LIMITS).map(([path, [, within]]) => [path, within])));
+	assert.deepEqual([settings.grid.cells.borderColor, settings.grid.cells.titleColor], [sandbox.QDThemes.CLASSIC.grid.cells.borderColor, '#abcdef'], 'not a colour: Classic\'s');
+	assert.deepEqual([settings.grid.backIcon, settings.grid.root, settings.grid.ratioY], ['url("data:image/webp;base64,AA==")', 'Quick Dial', 3], 'the rest as it was');
+	assert.equal(Settings.limitValues(settings), false, 'nothing left to do');
+	assert.equal(Settings.limitValues(Settings.defaults()), false, 'the defaults are within their limits');
+	assert.equal(Settings.limitValues(null), false);
+});
+
+test('init: values beyond their limits are stored within them once', async () => {
+	const sandbox = loadBackground(), { setPath } = sandbox.QDCommon;
+	await init(sandbox);
+	await settle();
+	for (const [path, [stored]] of Object.entries(BEYOND_LIMITS)) setPath(sandbox.browser.store.settings, path, stored);
+	const restarted = await restartedFrom(sandbox);
+	assert.deepEqual([restarted.app.settings.grid.rows, restarted.browser.store.settings.grid.rows], [50, 50], 'in use and stored');
+	assert.equal(restarted.browser.calls.filter(([call, keys]) => call === 'set' && keys.includes('settings')).length, 1, 'stored once');
+	const restartedAgain = await restartedFrom(restarted);
+	assert.deepEqual(restartedAgain.browser.calls, [], 'nothing left to bring within the limits');
+});
+
 test('_upgrade: version 4 fields of the original 4.x releases', () => {
 	const sandbox = loadBackground();
 	const version4 = { version: ORIGINAL_VERSION, node: {}, settings: { menuShowAdd: false, openQuickDialInNewPage: false,
