@@ -65,7 +65,7 @@ app.Themes.render = function(){
 			tile.appendChild(makeElement('div', 'qd-tile-title', QDCommon.text(hover ? 'tileHover' : 'tileExample')));
 			slot.appendChild(tile);
 			preview.appendChild(slot);
-			QDThemes.paintTile(tile, theme.style.grid.cells, hover, ratio, app.SAMPLE_TILE_WIDTH, app.SAMPLE_TILE_MAX_HEIGHT);
+			QDThemes.paintTile(tile, theme.style.grid.cells, hover, ratio, app.Previews.SAMPLE_TILE_WIDTH, app.Previews.SAMPLE_TILE_MAX_HEIGHT);
 		});
 		card.appendChild(preview);
 		const body = makeElement('div', 'qd-theme-body');
@@ -89,7 +89,7 @@ app.Themes.render = function(){
 		ThemeList.appendChild(card);
 		return { theme: theme, card: card, current: current, use: use };
 	});
-	app.Themes.markCurrent(app.formSettings());
+	app.Themes.markCurrent(app.Form.current());
 };
 app.Themes.markCurrent = function(settings){ // highlights the theme the form currently matches
 	const style = QDThemes.extract(settings);
@@ -112,9 +112,9 @@ app.Themes.icon = function(paths){ // built from our own markup above, never fro
 	return document.importNode(svg, true);
 };
 app.Themes.use = function(theme){
-	const s = QDThemes.apply(app.formSettings(), theme.style);
-	app.fillForm(s);
-	app.updatePreviews();
+	const s = QDThemes.apply(app.Form.current(), theme.style);
+	app.Form.fill(s);
+	app.Previews.update();
 	app.changes.mark();
 	// A theme drawn for icons offers site icons for new tiles, unless they get icons already
 	const offersIcons = theme.suggestsIcons && +GridNewTilePicture.value == QDCommon.TilePicture.page;
@@ -132,7 +132,7 @@ app.Themes.useSiteIcons = function(){
 };
 // Asks for a name and description: resolves to { name, description } or null
 app.Themes.ask = function(title, okText, forSaving){
-	const style = QDThemes.extract(app.formSettings());
+	const style = QDThemes.extract(app.Form.current());
 	const match = app.Themes.all().find(t => QDThemes.equal(style, t.style));
 	const own = match && !match.builtin ? match : null; // The user's own theme the form shows: its name and description are offered again
 	return QDUI.dialog({
@@ -164,14 +164,14 @@ app.Themes.add = function(theme, done){
 app.Themes.saveCurrent = function(){
 	app.Themes.ask(QDCommon.text('themeSaveTitle'), QDCommon.text('themeSave'), true).then(answer => {
 		if(!answer) return;
-		const theme = { name: answer.name, description: answer.description, style: QDThemes.extract(app.formSettings()) };
+		const theme = { name: answer.name, description: answer.description, style: QDThemes.extract(app.Form.current()) };
 		app.Themes.add(theme, () => { app.showStatus(ThemeStatus, QDCommon.text('themeSaved', theme.name)); });
 	});
 };
 app.Themes.exportCurrent = function(){
 	app.Themes.ask(QDCommon.text('themeExportTitle'), QDCommon.text('themeExportButton'), false).then(answer => {
 		if(!answer) return;
-		app.download(QDThemes.toFile({ name: answer.name, description: answer.description, style: QDThemes.extract(app.formSettings()) }), QDThemes.fileName(answer.name));
+		app.download(QDThemes.toFile({ name: answer.name, description: answer.description, style: QDThemes.extract(app.Form.current()) }), QDThemes.fileName(answer.name));
 	});
 };
 app.Themes.importFile = function(data){

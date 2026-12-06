@@ -1,5 +1,6 @@
-// The Settings page (html/settings.html, js/settings.js, settingsthemes.js, settingsbackup.js; its own tab since 0.5.0): sections, Apply /
-// Discard / Ctrl+S, the background picture, and the buttons of the Backup and Themes sections.
+// The Settings page (html/settings.html, js/settings.js, settingsform.js, settingspreviews.js, settingsthemes.js,
+// settingsbackup.js; its own tab since 0.5.0): sections, Apply / Discard / Ctrl+S, the background picture, and the
+// buttons of the Backup and Themes sections.
 // It is used as the user would: clicks, typing, files chosen (setInputFiles), dialogs answered (testPage.answer),
 // downloads caught (testPage.download). The page is opened in the "dial" frame (testPage.loadSettings).
 //
@@ -191,7 +192,7 @@ module.exports = {
 
 		// ----- the click effect: picked from the list, it plays on the sample tile and is applied like the rest -----
 		await testPage.dial().locator('#GridCellsClickEffect').selectOption(RIPPLE);
-		const picked = await testPage.inDial(() => ({ playing: TileHover.classList.contains('is-clicked'), css: app.clickEffectStyle.textContent, apply: BtnApply.disabled }));
+		const picked = await testPage.inDial(() => ({ playing: TileHover.classList.contains('is-clicked'), css: app.Previews.clickEffectStyle.textContent, apply: BtnApply.disabled }));
 		testPage.check('a click effect picked plays on the Hover sample, with its rules', picked.playing && picked.css.includes('qd-click-ripple') && !picked.apply, picked);
 		await testPage.waitFor('the effect to end', () => !frameWindow('dial').TileHover.classList.contains('is-clicked'));
 		await testPage.dial().locator('#TileNormal').click();
