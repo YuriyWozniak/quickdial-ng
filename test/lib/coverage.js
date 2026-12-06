@@ -8,6 +8,9 @@ const { SRC } = require('./harness');
 
 // Lines that are no code of their own: comments, closing brackets, blank lines
 const NOT_CODE_LINE = /^\s*(\/\/|\/\*|\*|[})\];,]+\s*$|$)/;
+// The list of code that never ran (uncovered): a piece counts from this many characters that say something, and
+// is shown up to this length
+const COMMENT_LINE = /^\s*(\/\/|\/\*|\*)/, NOT_CODE_CHARACTERS = /[\s{}();,]/g, MIN_UNCOVERED_LENGTH = 8, MAX_UNCOVERED_SHOWN = 120;
 
 class Coverage {
 	constructor() { this.files = {}; } // js/x.js -> { source, hit: Uint8Array (per character), calls: Map(name@offset -> calls) }
@@ -76,6 +79,34 @@ class Coverage {
 		walk('js');
 		if (neverLoaded.length) rows.push('never loaded: ' + neverLoaded.join(', '));
 		return rows.join('\n');
+	}
+
+	// The code no test ran, as a Markdown list by file: each piece with its line number. A piece is the part of a
+	// line that never ran (a whole statement, or a branch such as "? fallback"); comments and pieces that only
+	// close something don't count.
+	uncovered() {
+		const sections = [];
+		let pieceCount = 0;
+		for (const [name, file] of Object.entries(this.files).sort()) {
+			const pieces = [];
+			let lineStart = 0;
+			file.source.split('\n').forEach((line, lineIndex) => {
+				let piece = '';
+				const endPiece = () => {
+					const text = piece.trim();
+					if (text.replace(NOT_CODE_CHARACTERS, '').length >= MIN_UNCOVERED_LENGTH) pieces.push(`    ${lineIndex + 1}: ${text.slice(0, MAX_UNCOVERED_SHOWN)}`);
+					piece = '';
+				};
+				if (!COMMENT_LINE.test(line)) {
+					for (let i = 0; i < line.length; i++) { if (file.hit[lineStart + i]) endPiece(); else piece += line[i]; }
+					endPiece();
+				}
+				lineStart += line.length + 1;
+			});
+			pieceCount += pieces.length;
+			if (pieces.length) sections.push(`\n## ${name}: ${pieces.length}\n`, ...pieces);
+		}
+		return [`# Code no test ran: ${pieceCount} pieces of src/js`, ...sections].join('\n') + '\n';
 	}
 }
 

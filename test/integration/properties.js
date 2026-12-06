@@ -251,7 +251,39 @@ module.exports = {
 			picture: ImagePreview.style.backgroundImage.slice(0, 20), apply: BtnApply.disabled })) };
 		testPage.check('the search finds an icon by its words; chosen, it is the picture (WebP) and Icon is pressed', testPage.same(outlineChosen.pressed, [false, false, true, false])
 			&& testPage.same(outlineChosen.cells, [['star', 'true']]) && outlineChosen.picture === 'url("data:image/webp' && !outlineChosen.apply, outlineChosen);
+		// The colours under the icons: each change draws the chosen icon again
+		const iconPicture = () => inPopup(testPage, () => ImagePreview.style.backgroundImage);
+		// Sets a colour field or the background switch as the user would, and waits for the picture drawn from it
+		const recolour = async (fieldId, value) => {
+			const before = await iconPicture();
+			await inPopup(testPage, ([id, newValue]) => {
+				const field = document.getElementById(id);
+				if (typeof newValue == 'boolean') field.checked = newValue; else field.value = newValue;
+				field.dispatchEvent(new Event('change', { bubbles: true }));
+			}, [fieldId, value]);
+			await testPage.waitFor('the icon drawn again', shownBefore => frameWindow('dial').document.querySelector('.qd-frame iframe').contentWindow.ImagePreview.style.backgroundImage !== shownBefore, before);
+			return iconPicture();
+		};
+		const themeColours = await inPopup(testPage, () => [IconColor.value, IconBackgroundColor.value, IconBackground.checked]);
+		const inThemeColours = await iconPicture();
+		const inRed = await recolour('IconColor', '#ff0000');
+		const onBlue = await recolour('IconBackgroundColor', '#0000ff');
+		const backgroundSwitchedOn = await inPopup(testPage, () => IconBackground.checked);
+		const withoutBackground = await recolour('IconBackground', false);
+		testPage.check('the icon starts in the theme\'s title colour without a background; a new colour redraws it, a background colour switches the background on, and off it is gone again',
+			testPage.same(themeColours, ['#ffffff', '#3a72c8', false]) && new Set([inThemeColours, inRed, onBlue]).size === 3 && backgroundSwitchedOn && withoutBackground === inRed,
+			[themeColours, backgroundSwitchedOn, [inThemeColours, inRed, onBlue, withoutBackground].map(picture => picture.length)]);
 		await popup.locator('#IconSearch').fill('');
+		await testPage.waitFor('both icons', () => frameWindow('dial').document.querySelector('.qd-frame iframe').contentWindow.IconGrid.querySelectorAll('.qd-icon-cell').length === 2);
+		// A long set is shown a part at a time: here one icon at a time, the next when the grid is scrolled to its end
+		await inPopup(testPage, () => { window.qdIconsPerPage = app.Icons.PER_PAGE; app.Icons.PER_PAGE = 1; app.Icons.showIcons(); });
+		await testPage.waitFor('the first part', () => frameWindow('dial').document.querySelector('.qd-frame iframe').contentWindow.IconGrid.querySelectorAll('.qd-icon-cell').length === 1);
+		const cellsBeforeScroll = (await pickerState()).cells;
+		await inPopup(testPage, () => { IconGrid.dispatchEvent(new Event('scroll')); app.Icons.PER_PAGE = window.qdIconsPerPage; });
+		const cellsAfterScroll = (await pickerState()).cells;
+		testPage.check('the grid shows a set a part at a time, and the next part when scrolled to its end; the chosen icon stays marked',
+			testPage.same(cellsBeforeScroll, ['home']) && testPage.same(cellsAfterScroll, ['home', 'star'])
+			&& (await inPopup(testPage, () => IconGrid.querySelector('[aria-pressed="true"]').title)) === 'star', [cellsBeforeScroll, cellsAfterScroll]);
 		await popup.locator('#IconSet').selectOption('pixel');
 		await testPage.waitFor('the pixel set', () => frameWindow('dial').document.querySelector('.qd-frame iframe').contentWindow.IconSetAbout.textContent.startsWith('Test pixel 1'));
 		await popup.locator('#IconSetDownload').click();

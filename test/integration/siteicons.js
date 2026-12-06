@@ -123,5 +123,21 @@ module.exports = {
 		const letterTile = await useSiteIcon(testPage, 'b2', 'https://site2.example/');
 		testPage.check('a site without icons gets a letter tile', letterTile.tile.imageSource === ImageSource.siteIcon && letterTile.tile.image === '1'
 			&& isCentredSquare(letterTile.drawn, ICON_SIDE), letterTile);
+
+		// ----- an icon of the icon picker (drawIcon): what a page may ask the background page to draw -----
+		const iconDrawings = await testPage.inHost(async () => {
+			const drawIcon = backgroundPage().app.SiteIcons.drawIcon, ICON_SIZE = 24, TOO_LARGE = 5000;
+			const canvas = document.createElement('canvas');
+			canvas.width = canvas.height = ICON_SIZE;
+			canvas.getContext('2d').fillRect(0, 0, ICON_SIZE, ICON_SIZE);
+			const image = canvas.toDataURL('image/png'), icon = { image, width: ICON_SIZE, height: ICON_SIZE, isVector: false };
+			const refused = [await drawIcon(null), await drawIcon({ ...icon, image: 'https://site1.example/icon.png' }), await drawIcon({ ...icon, image: 42 }),
+				await drawIcon({ ...icon, width: 0 }), await drawIcon({ ...icon, height: TOO_LARGE }), await drawIcon({ ...icon, image: 'data:image/png;base64,AAAA' })];
+			const plain = await drawIcon(icon), onSquare = await drawIcon({ ...icon, background: '#336699' }), badColour = await drawIcon({ ...icon, background: 'url(x)' });
+			return { refused, drawn: [plain, onSquare].map(picture => picture.slice(0, 'data:image/webp'.length)), squareDiffers: onSquare !== plain, badColourIgnored: badColour === plain };
+		});
+		testPage.check('drawIcon draws a picture, on a square only for a #rrggbb colour, and refuses what is no picture, has no size or is too large',
+			iconDrawings.refused.every(drawn => drawn === null) && testPage.same(iconDrawings.drawn, ['data:image/webp', 'data:image/webp'])
+			&& iconDrawings.squareDiffers && iconDrawings.badColourIgnored, iconDrawings);
 	}
 };

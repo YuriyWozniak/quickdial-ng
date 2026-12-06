@@ -1,0 +1,143 @@
+// The dial page (dial.html, js/dial.js, js/grid.js) when it can't draw everything at once, and its keyboard and
+// window handling: pictures that are in storage only (after a restart), a dial that reaches the background page
+// through messages alone (mockState.messagesOnly, as in a private window), Page Up, Enter on a tile, a resized
+// window, tiles that open in a new tab, the Back tile's click, and drags that must be refused.
+// The everyday paths (pictures in memory, Page Down, the wheel, drag and drop) are in dial.js.
+//
+// Starts from: the standard bookmarks (lib/fixtures.js) with every tile holding a picture (makeVersion4), and the
+// background page restarted, so no picture is in memory.
+// The steps build on each other:
+//   1. pictures loaded from storage; late pictures for a tile that shows something else by now
+//   2. messages only: tiles, pictures, a changed colour and a changed picture arrive through messages
+//   3. keyboard and window: the grid set to 1 row of 3 cells (3 pages), then 2 rows of 4 (1 page)
+//   4. bookmarks set to open in a new tab; the folder "Folder" (f1) for Back and the refused drags
+'use strict';
+const { freshProfile, makeVersion4, changeSettings } = require('../lib/fixtures');
+
+// Values of settings that are a choice from a list (QDCommon.OpenIn, QDThemes.ClickEffect)
+const OpenIn = { newTab: 1 }, ClickEffect = { none: 0, pulseRing: 5 };
+// A picture's data URL longer than this is one of the large test screenshots, shorter the small new one
+const LARGE_PICTURE = 1000;
+// The dial's frame is 1200 pixels wide (index.html); narrowed to this, the cells get smaller
+const NARROW_FRAME = 600;
+const BOOKMARK_IDS = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'];
+
+// Waits until the six bookmark tiles show their WebP pictures
+const picturesShown = testPage => testPage.waitFor('the pictures', () => [...frameWindow('dial').document.querySelectorAll('table.qd-grid a.is-bookmark')]
+	.filter(link => link.firstChild.style.backgroundImage.includes('data:image/webp')).length === 6);
+// How many of the bookmark tiles' pictures the background page holds in memory
+const picturesInMemory = testPage => testPage.inHost(ids => ids.filter(id => backgroundPage().app.Images.cached(id)).length, BOOKMARK_IDS);
+// [page, last page, then the titles on the page ('-' for an empty cell)]
+const currentPage = testPage => testPage.inDial(() => [dial.page, dial.maxPage, ...[...document.querySelectorAll('table.qd-grid a')].map(link => link.className === 'is-empty' ? '-' : link.lastChild.innerText)]);
+const pressKey = (testPage, type, key, repeat = false) => testPage.inDial(([eventType, eventKey, isRepeat]) => window.dispatchEvent(new KeyboardEvent(eventType, { key: eventKey, repeat: isRepeat })), [type, key, repeat]);
+
+module.exports = {
+	title: 'Dial: pictures from storage, messages only, Page Up, Enter, resize, new tab, Back, refused drags',
+	async run(testPage) {
+		await freshProfile(testPage);
+		await makeVersion4(testPage);
+		await testPage.loadBg(); // moves the pictures to their own keys
+		await testPage.loadBg(); // a restart: the pictures are in storage only
+
+		// ----- pictures loaded from storage -----
+		const inMemoryAtStart = await picturesInMemory(testPage);
+		testPage.check('after a restart no tile picture is in memory', inMemoryAtStart === 0, inMemoryAtStart);
+		await testPage.loadDial();
+		await picturesShown(testPage);
+		const loaded = { shown: await testPage.inDial(() => [...document.querySelectorAll('table.qd-grid a.is-bookmark')].map(link => link._imageId)), inMemory: await picturesInMemory(testPage) };
+		testPage.check('the dial loads its tiles\' pictures from storage, and they stay in memory', testPage.same(loaded.shown, BOOKMARK_IDS) && loaded.inMemory === 6, loaded);
+		const latePictures = await testPage.inDial(() => {
+			const links = document.querySelectorAll('table.qd-grid a.is-bookmark'), shownBefore = [links[1], links[2]].map(link => link.firstChild.style.backgroundImage);
+			// Site 1's picture arrives for the cell that shows Site 2 by now; none arrives for Site 3
+			dial.showImages([{ link: links[1], node: links[0].gridNode }, { link: links[2], node: links[2].gridNode }], { [links[0].gridNode.id]: 'data:image/webp;base64,AAAA' });
+			return [links[1], links[2]].map((link, index) => link.firstChild.style.backgroundImage === shownBefore[index]);
+		});
+		testPage.check('a late picture for a tile that shows another bookmark by now, or no picture at all, changes nothing', testPage.same(latePictures, [true, true]), latePictures);
+
+		// ----- messages only: the background page's window can't be reached -----
+		await testPage.inHost(() => { mockState.messagesOnly = true; });
+		await testPage.loadDial();
+		await picturesShown(testPage);
+		const throughMessages = await testPage.inDial(() => ({ direct: !!app.bg, title: document.title, tiles: [...document.querySelectorAll('table.qd-grid a:not(.is-empty)')].map(link => link.lastChild.innerText) }));
+		testPage.check('through messages alone the dial shows its tiles and their pictures', !throughMessages.direct && throughMessages.title === 'Quick Dial'
+			&& testPage.same(throughMessages.tiles, ['Site 1', 'Site 2', 'Site 3', 'Site 4', 'Site 5', 'Site 6', 'Folder']), throughMessages);
+		await changeSettings(testPage, { backgroundColor: '#123456' });
+		await testPage.waitFor('the new colour', () => frameWindow('dial').getComputedStyle(frameWindow('dial').document.body).backgroundColor === 'rgb(18, 52, 86)');
+		await picturesShown(testPage);
+		await testPage.inHost(() => {
+			const app = backgroundPage().app, canvas = document.createElement('canvas');
+			canvas.width = 40; canvas.height = 30;
+			return app.Images.setNodeImage(app.node.children[0], canvas.toDataURL('image/webp')).then(() => app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded));
+		});
+		const newPictureSize = await testPage.waitFor('the new picture', maxSize => { const size = frameWindow('dial').document.querySelector('table.qd-grid a').firstChild.style.backgroundImage.length; return size > 0 && size < maxSize && size; }, LARGE_PICTURE);
+		testPage.check('...and follows a changed setting and a changed picture', newPictureSize > 0, newPictureSize);
+		await testPage.inHost(() => { mockState.messagesOnly = false; });
+
+		// ----- keyboard and window -----
+		await testPage.loadDial();
+		await changeSettings(testPage, { grid: { rows: 1, columns: 3, cells: { clickEffect: ClickEffect.pulseRing } } });
+		await testPage.waitFor('the 3-cell grid', () => frameWindow('dial').document.querySelectorAll('table.qd-grid td').length === 3);
+		await pressKey(testPage, 'keyup', 'PageDown');
+		await pressKey(testPage, 'keyup', 'PageDown');
+		const pagesSeen = [await currentPage(testPage)];
+		await pressKey(testPage, 'keyup', 'PageUp'); pagesSeen.push(await currentPage(testPage));
+		await pressKey(testPage, 'keyup', 'PageUp'); pagesSeen.push(await currentPage(testPage));
+		await pressKey(testPage, 'keyup', 'PageUp'); pagesSeen.push(await currentPage(testPage));
+		testPage.check('Page Up turns back, and stops at the first page', testPage.same(pagesSeen, [[3, 3, 'Folder', '-', '-'], [2, 3, 'Site 4', 'Site 5', 'Site 6'],
+			[1, 3, 'Site 1', 'Site 2', 'Site 3'], [1, 3, 'Site 1', 'Site 2', 'Site 3']]), pagesSeen);
+		// Enter on the focused tile; whether the tile then plays the click effect
+		const enterOnTile = repeat => testPage.inDial(isRepeat => {
+			const link = document.querySelector('table.qd-grid a.is-bookmark');
+			link.focus();
+			window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: isRepeat }));
+			const playing = link.classList.contains('is-clicked');
+			link.classList.remove('is-clicked');
+			link.blur();
+			return playing;
+		}, repeat);
+		const effectOnEnter = [await enterOnTile(false), await enterOnTile(true)];
+		await pressKey(testPage, 'keydown', 'Enter'); // no tile has the focus
+		testPage.check('Enter on a tile plays the click effect once, not while the key is held', testPage.same(effectOnEnter, [true, false]), effectOnEnter);
+		const cellWidth = () => testPage.inDial(() => parseFloat(dial.styles.grid.cell.width));
+		const widthBefore = await cellWidth();
+		await testPage.inHost(width => { document.getElementById('dial').style.width = width + 'px'; }, NARROW_FRAME);
+		const widthNarrow = await testPage.waitFor('the cells to follow the window', before => { const width = parseFloat(frameWindow('dial').dial.styles.grid.cell.width); return width < before && width; }, widthBefore);
+		testPage.check('a resized window gets cells that fit it', widthNarrow > 0 && widthNarrow <= NARROW_FRAME / 3, [widthBefore, widthNarrow]);
+		await pressKey(testPage, 'keyup', 'PageDown');
+		await pressKey(testPage, 'keyup', 'PageDown');
+		await changeSettings(testPage, { grid: { rows: 2, columns: 4, cells: { clickEffect: ClickEffect.none } } });
+		await testPage.waitFor('the 8-cell grid', () => frameWindow('dial').document.querySelectorAll('table.qd-grid td').length === 8);
+		const pageInLargerGrid = (await currentPage(testPage)).slice(0, 4);
+		testPage.check('a larger grid with fewer pages shows its last page instead of a page that is gone', testPage.same(pageInLargerGrid, [1, 1, 'Site 1', 'Site 2']), pageInLargerGrid);
+
+		// ----- where tiles open -----
+		const targets = () => testPage.inDial(() => ['a.is-bookmark', 'a.is-folder'].map(selector => document.querySelector('table.qd-grid ' + selector).getAttribute('target')));
+		const targetsByDefault = await targets();
+		await changeSettings(testPage, { grid: { openBookmarkMethod: OpenIn.newTab } });
+		await testPage.waitFor('the dial to follow', () => frameWindow('dial').document.querySelector('table.qd-grid a.is-bookmark').target === '_blank');
+		const targetsInNewTab = await targets();
+		testPage.check('bookmarks set to open in a new tab do, folders still open in this one', testPage.same(targetsByDefault, [null, null]) && testPage.same(targetsInNewTab, ['_blank', null]), [targetsByDefault, targetsInNewTab]);
+
+		// ----- a folder: Back, and drags that are refused -----
+		await testPage.loadDial('?path=%2FFolder');
+		const wentBack = await testPage.inDial(() => {
+			let calls = 0;
+			window.history.back = () => { calls++; };
+			document.querySelector('table.qd-grid a.is-back').onclick();
+			return calls;
+		});
+		testPage.check('the Back tile goes back in the tab\'s history', wentBack === 1, wentBack);
+		// Whether a drag can start at a cell (Back: 0, Site 7: 1, an empty cell: 2)
+		const dragStarts = await testPage.inDial(() => [0, 1, 2].map(cellIndex => {
+			const link = document.querySelectorAll('table.qd-grid td')[cellIndex].firstChild;
+			return link.dispatchEvent(new DragEvent('dragstart', { dataTransfer: new DataTransfer(), bubbles: true, cancelable: true }));
+		}));
+		testPage.check('only a tile can be dragged: not Back, not an empty cell', testPage.same(dragStarts, [false, true, false]), dragStarts);
+		const foreignDrop = await testPage.inDial(() => {
+			const dataTransfer = { getData: () => 'some text dragged from a web page', dropEffect: '' };
+			app._onDragOver({ target: document.querySelectorAll('table.qd-grid td')[2].firstChild, dataTransfer, preventDefault() {} });
+			return dataTransfer.dropEffect;
+		});
+		testPage.check('something else dragged over the grid (text) is refused', foreignDrop === 'none', foreignDrop);
+	}
+};
