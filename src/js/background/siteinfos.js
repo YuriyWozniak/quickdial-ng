@@ -27,7 +27,7 @@ app.SiteInfos._canvas = function(size){ // A canvas at CANVAS_SCALE of the previ
 app.SiteInfos.LOAD_POLL = 300; // How often Capture page checks whether its tab has finished loading (ms)
 app.SiteInfos.LOAD_TIMEOUT = 30000; // A page still loading after this long is captured as it is (endless loaders)
 app.SiteInfos.DOWNLOAD_TIMEOUT = 10000; // Refresh: how long the page's download may take (ms)
-app.SiteInfos.MAX_PAGE_BYTES = 20 * 1024 * 1024; // Refresh: an answer that says it is larger is not downloaded (a file, a video: no page to draw)
+app.SiteInfos.MAX_PAGE_BYTES = 20 * 1024 * 1024; // Refresh: a larger answer is not downloaded, or stops at this size (a file, a video: no page to draw)
 app.SiteInfos.DRAW_TIMEOUT = 6000; // Refresh: a downloaded page that hasn't finished loading its parts after this long is drawn as it is (ms)
 
 // Opens the page in a background tab, then shows it for a moment to capture it ("Capture page").
@@ -107,26 +107,6 @@ app.SiteInfos._fromFrame = function(url, done){ // done(infos), or done(null) wh
 		fail();
 		return;
 	}
-	const size = app.SiteInfos.pictureSize();
-	let iframe;
-	const pageLoaded = () => { // onload, or a timeout for pages that never finish: whichever comes first
-		if(!iframe) return;
-		const title = iframe.contentWindow.document.title || url;
-		const { canvas, ctx } = app.SiteInfos._canvas(size);
-		try {
-			ctx.drawWindow(iframe.contentWindow, 0, 0, size.width, size.height, 'rgb(255, 255, 255)');
-		} catch(e) { // drawWindow is refused to extensions in recent Firefox versions: no picture
-			iframe.remove();
-			iframe = null;
-			fail();
-			return;
-		}
-		ctx.restore();
-		const screenshot = canvas.toDataURL('image/webp', app.Images.quality);
-		iframe.remove();
-		iframe = null;
-		done({ url, title, screenshot });
-	};
 	const xhr = new XMLHttpRequest();
 	xhr.timeout = app.SiteInfos.DOWNLOAD_TIMEOUT;
 	try {
@@ -136,29 +116,55 @@ app.SiteInfos._fromFrame = function(url, done){ // done(infos), or done(null) wh
 		return;
 	}
 	xhr.responseType = 'arraybuffer'; // the bytes: read as text here, a page that names its encoding in a <meta> tag would be read as UTF-8
+	const tooLarge = byteCount => byteCount > app.SiteInfos.MAX_PAGE_BYTES;
 	xhr.onload = () => {
-		iframe = document.createElement('iframe');
-		iframe.width = size.width;
-		iframe.height = size.height;
-		iframe.style.position = 'absolute';
-		iframe.scrolling = 'no';
-		// The downloaded page is only drawn, never run: the sandbox (no allow-scripts) blocks all of its scripts,
-		// forms, pop-ups and navigation, on top of the extension's own content security policy.
-		// allow-same-origin keeps the frame readable for its title and for drawWindow.
-		iframe.setAttribute('sandbox', 'allow-same-origin');
-		iframe.setAttribute('referrerpolicy', 'no-referrer');
-		const base = '<base href="' + url.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '">';
-		const html = app.SiteInfos.decodePage(xhr.response, xhr.getResponseHeader('Content-Type'));
-		let content = html.replace(/<head(\s[^>]*)?>/i, tag => tag + base); // Relative links resolve against the site
-		if(content == html) content = base + html;
-		document.body.appendChild(iframe);
-		iframe.onload = pageLoaded;
-		iframe.srcdoc = content;
-		setTimeout(pageLoaded, app.SiteInfos.DRAW_TIMEOUT);
+		// No page: the download was stopped by the last onprogress, after it had already finished
+		if(!xhr.response || tooLarge(xhr.response.byteLength)) fail();
+		else app.SiteInfos._drawPage(url, app.SiteInfos.decodePage(xhr.response, xhr.getResponseHeader('Content-Type')), done);
 	};
-	xhr.onreadystatechange = () => { // The size is known once the headers are in
-		if(xhr.readyState == XMLHttpRequest.HEADERS_RECEIVED && +xhr.getResponseHeader('Content-Length') > app.SiteInfos.MAX_PAGE_BYTES) xhr.abort();
+	// A page larger than MAX_PAGE_BYTES stops downloading as soon as that is known: once the headers are in when its
+	// Content-Length says so, else when more than that has come in
+	xhr.onreadystatechange = () => {
+		if(xhr.readyState == XMLHttpRequest.HEADERS_RECEIVED && tooLarge(+xhr.getResponseHeader('Content-Length'))) xhr.abort();
+	};
+	xhr.onprogress = e => {
+		if(tooLarge(e.loaded)) xhr.abort();
 	};
 	xhr.onabort = xhr.onerror = xhr.ontimeout = fail;
 	xhr.send();
+};
+// Draws a downloaded page (html, from url) in a hidden frame: done(infos), or done(null) when it can't be drawn
+app.SiteInfos._drawPage = function(url, html, done){
+	const size = app.SiteInfos.pictureSize();
+	let iframe = document.createElement('iframe');
+	const pageLoaded = () => { // onload, or a timeout for pages that never finish: whichever comes first
+		if(!iframe) return;
+		const title = iframe.contentWindow.document.title || url;
+		const { canvas, ctx } = app.SiteInfos._canvas(size);
+		let screenshot = null;
+		try {
+			ctx.drawWindow(iframe.contentWindow, 0, 0, size.width, size.height, 'rgb(255, 255, 255)');
+			ctx.restore();
+			screenshot = canvas.toDataURL('image/webp', app.Images.quality);
+		} catch(e) {} // drawWindow is refused to extensions in recent Firefox versions: no picture
+		iframe.remove();
+		iframe = null;
+		done(screenshot && { url, title, screenshot });
+	};
+	iframe.width = size.width;
+	iframe.height = size.height;
+	iframe.style.position = 'absolute';
+	iframe.scrolling = 'no';
+	// The downloaded page is only drawn, never run: the sandbox (no allow-scripts) blocks all of its scripts,
+	// forms, pop-ups and navigation, on top of the extension's own content security policy.
+	// allow-same-origin keeps the frame readable for its title and for drawWindow.
+	iframe.setAttribute('sandbox', 'allow-same-origin');
+	iframe.setAttribute('referrerpolicy', 'no-referrer');
+	const base = '<base href="' + url.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '">';
+	let content = html.replace(/<head(\s[^>]*)?>/i, tag => tag + base); // Relative links resolve against the site
+	if(content == html) content = base + html;
+	document.body.appendChild(iframe);
+	iframe.onload = pageLoaded;
+	iframe.srcdoc = content;
+	setTimeout(pageLoaded, app.SiteInfos.DRAW_TIMEOUT);
 };

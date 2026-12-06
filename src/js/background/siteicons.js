@@ -146,11 +146,10 @@ app.SiteIcons._readPage = async function(url){
 	const SiteIcons = app.SiteIcons, Guessed = SiteIcons.GUESSED_SIZE;
 	const candidates = [];
 	let title = null, pageUrl = url;
-	const read = response => response.arrayBuffer().then(buffer => ({ url: response.url || url, html: app.SiteInfos.decodePage(buffer, response.headers.get('content-type')) }));
-	const page = await SiteIcons._download(url, read, SiteIcons.MAX_PAGE_BYTES);
+	const page = await SiteIcons._download(url, SiteIcons.MAX_PAGE_BYTES);
 	if(page){
 		pageUrl = page.url;
-		const doc = new DOMParser().parseFromString(page.html, 'text/html');
+		const doc = new DOMParser().parseFromString(app.SiteInfos.decodePage(page.bytes, page.type), 'text/html');
 		title = (doc.title || '').trim() || null;
 		const baseElement = doc.querySelector('base[href]');
 		const base = (baseElement && SiteIcons._resolve(baseElement.getAttribute('href'), pageUrl)) || pageUrl;
@@ -174,7 +173,9 @@ app.SiteIcons._readPage = async function(url){
 // The icons of a web app manifest, but those made to be drawn in one colour only (purpose "monochrome")
 app.SiteIcons._manifestIcons = async function(manifestUrl){
 	const SiteIcons = app.SiteIcons;
-	const manifest = await SiteIcons._download(manifestUrl, response => response.json(), SiteIcons.MAX_PAGE_BYTES);
+	const download = await SiteIcons._download(manifestUrl, SiteIcons.MAX_PAGE_BYTES);
+	let manifest = null;
+	try { manifest = download && JSON.parse(new TextDecoder().decode(download.bytes)); } catch(e) {} // Not JSON: no icons
 	if(!manifest || !Array.isArray(manifest.icons)) return [];
 	const candidates = [];
 	for(const icon of manifest.icons){
@@ -207,8 +208,9 @@ app.SiteIcons._resolve = function(href, base){
 // isn't a picture that can be drawn (a missing icon often comes back as a web page), or is too large.
 app.SiteIcons._load = async function(candidate){
 	const SiteIcons = app.SiteIcons;
-	let blob = await SiteIcons._download(candidate.href, response => response.blob(), SiteIcons.MAX_ICON_BYTES);
-	if(!blob || blob.size == 0 || blob.size > SiteIcons.MAX_ICON_BYTES) return null;
+	const download = await SiteIcons._download(candidate.href, SiteIcons.MAX_ICON_BYTES);
+	if(!download || download.bytes.length == 0) return null;
+	let blob = new Blob([download.bytes], { type: download.type.split(';')[0].trim().toLowerCase() }); // The type without its parameters, as fetch's blob() has it
 	const isVector = /svg/i.test(blob.type) || (!blob.type.startsWith('image/') && /\.svg([?#]|$)/i.test(candidate.href));
 	if(isVector && !/svg/i.test(blob.type)) blob = new Blob([blob], { type: 'image/svg+xml' }); // SVG served as text: drawn only with its own type
 	const dataUrl = await new Promise(resolve => {
@@ -225,20 +227,46 @@ app.SiteIcons._load = async function(candidate){
 	if(!image.naturalWidth || !image.naturalHeight) return null;
 	return { image, dataUrl, width: image.naturalWidth, height: image.naturalHeight, isVector };
 };
-// Downloads href with the user's cookies (the icons a site shows when logged in) and reads the answer with
-// read(response). Resolves with what read gives, or null when the download or the reading failed or took too long.
-// An answer that says it is larger than maxBytes (Content-Length) is not read: its download stops there.
-app.SiteIcons._download = async function(href, read, maxBytes){
+// Downloads href with the user's cookies (the icons a site shows when logged in). Resolves with { url, type, bytes }:
+// the address the answer came from (after redirects), its Content-Type and its body; or with null when the download
+// failed, took too long or is larger than maxBytes. A larger answer stops downloading as soon as that is known: at
+// once when its Content-Length says so, else when more than maxBytes have come in.
+app.SiteIcons._download = async function(href, maxBytes){
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), app.SiteIcons.DOWNLOAD_TIMEOUT);
 	try {
 		const response = await fetch(href, { credentials: 'include', referrerPolicy: 'no-referrer', signal: controller.signal });
-		if(response.ok && !(+response.headers.get('content-length') > maxBytes)) return await read(response);
-		controller.abort();
-		return null;
+		const fits = response.ok && !(+response.headers.get('content-length') > maxBytes);
+		const bytes = fits ? await app.SiteIcons._readBody(response, maxBytes) : null;
+		if(!bytes){
+			controller.abort();
+			return null;
+		}
+		return { url: response.url || href, type: response.headers.get('content-type') || '', bytes };
 	} catch(e) {
 		return null;
 	} finally {
 		clearTimeout(timer);
 	}
+};
+// The body of a response as bytes, read piece by piece: null as soon as it is larger than maxBytes (the rest is not read)
+app.SiteIcons._readBody = async function(response, maxBytes){
+	if(!response.body) return new Uint8Array(0);
+	const reader = response.body.getReader(), pieces = [];
+	let length = 0;
+	for(let piece = await reader.read(); !piece.done; piece = await reader.read()){
+		length += piece.value.byteLength;
+		if(length > maxBytes){
+			reader.cancel().catch(() => {});
+			return null;
+		}
+		pieces.push(piece.value);
+	}
+	const bytes = new Uint8Array(length);
+	let offset = 0;
+	for(const piece of pieces){
+		bytes.set(piece, offset);
+		offset += piece.byteLength;
+	}
+	return bytes;
 };
