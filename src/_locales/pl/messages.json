@@ -139,6 +139,10 @@
     "message": "Zastosowano zmiany na panelu"
   },
 
+  "statusNotSaved": {
+    "message": "Nie udało się zapisać zmian. Spróbuj ponownie."
+  },
+
   "statusDiscarded": {
     "message": "Odrzucono zmiany"
   },

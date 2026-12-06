@@ -139,6 +139,10 @@
     "message": "Modifiche applicate all’accesso rapido"
   },
 
+  "statusNotSaved": {
+    "message": "Impossibile salvare le modifiche. Riprova."
+  },
+
   "statusDiscarded": {
     "message": "Modifiche annullate"
   },

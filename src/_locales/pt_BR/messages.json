@@ -139,6 +139,10 @@
     "message": "Alterações aplicadas à discagem rápida"
   },
 
+  "statusNotSaved": {
+    "message": "Não foi possível salvar as alterações. Tente novamente."
+  },
+
   "statusDiscarded": {
     "message": "Alterações descartadas"
   },

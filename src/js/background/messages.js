@@ -34,10 +34,11 @@ app.Messages._onTile = action => request => {
 // A change that takes a while (a new bookmark, a tile's picture): the pages show the tiles again once it is done. Answers true.
 app.Messages._thenTilesChanged = promise => Promise.resolve(promise).then(() => { app.Messages.tilesChanged(); return true; });
 
-// New settings from the Settings page. Answers them; the pages, the menus and (for another root folder) the tiles follow.
+// New settings from the Settings page. Answers them once they are stored, and rejects when they could not be (they
+// are in use all the same); the pages, the menus and (for another root folder) the tiles follow.
 app.Messages._setSettings = function(settings){
 	const rootChanged = app.settings.grid.root != settings.grid.root;
-	app.Settings.update(settings);
+	const stored = app.Settings.update(settings);
 	app.Language.apply().then(() => { // The pages and the menus get the texts of a new language with the change
 		app.Messages.broadcast(app.Messages.Commands.settingsChanged);
 		if(rootChanged){
@@ -49,7 +50,7 @@ app.Messages._setSettings = function(settings){
 		}
 		app.ContextMenus.updateMenu();
 	});
-	return app.settings;
+	return stored.then(() => app.settings);
 };
 // Changes from Properties. Answers false when the tile is gone (deleted while its Properties window was open).
 app.Messages._updateNode = function(request){

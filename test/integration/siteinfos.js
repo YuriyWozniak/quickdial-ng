@@ -10,7 +10,7 @@
 // (b3 with a locked title, then b2 with a locked picture), f1 captured, b4 failed captures and then one of
 // a page that never finished loading (with shorter waiting times, set back at the end).
 'use strict';
-const { freshProfile, stubDrawWindow, sitePage, changeSettings } = require('../lib/fixtures');
+const { freshProfile, stubDrawWindow, sitePage, cyrillicPage, changeSettings } = require('../lib/fixtures');
 
 // The id of the pretend tab fakeTabs opens; the size of its page and screenshot
 const FAKE_TAB_ID = 7, FAKE_TAB_SIZE = { width: 1200, height: 1600 };
@@ -62,6 +62,9 @@ module.exports = {
 			drawn: backgroundPage().qdDrawn, ran: window.qdRan || backgroundPage().qdRan || null, frames: backgroundPage().document.querySelectorAll('iframe').length })), pageAddress + '?a=1&b="2"');
 		testPage.check('Refresh draws the page in a sandbox without scripts, reads its title, removes the frame', sandboxed.infos && sandboxed.infos.title === 'Sandboxed page' && sandboxed.infos.picture
 			&& sandboxed.drawn.sandbox === 'allow-same-origin' && sandboxed.drawn.base.endsWith('/site/page.html?a=1&b=%222%22') && sandboxed.ran === null && sandboxed.frames === 0, sandboxed);
+		const cyrillic = cyrillicPage(testPage);
+		const cyrillicTitle = await testPage.inHost(url => backgroundPage().app.SiteInfos.fromFrame(url).then(infos => infos && infos.title), cyrillic.address);
+		testPage.check('a page that names its encoding (not UTF-8) in a <meta> tag has its title read in that encoding', cyrillicTitle === cyrillic.title, cyrillicTitle);
 		const notDownloaded = await testPage.inHost(() => Promise.all(['javascript:alert(1)', 'place:sort=8', 'file:///C:/x.html', 'http://a b/']
 			.map(address => backgroundPage().app.SiteInfos.fromFrame(address).then(infos => infos === null))));
 		testPage.check('addresses that aren\'t web pages are not downloaded', notDownloaded.every(Boolean), notDownloaded);

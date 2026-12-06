@@ -139,6 +139,10 @@
     "message": "Modifications appliquées à l’accès rapide"
   },
 
+  "statusNotSaved": {
+    "message": "Les modifications n'ont pas pu être enregistrées. Réessayez."
+  },
+
   "statusDiscarded": {
     "message": "Modifications abandonnées"
   },

@@ -8,7 +8,7 @@
 // Related: Refresh, Capture page and Properties' changes of the picture's source are unit/tilepictures.test.js;
 // choosing an icon in Properties is properties.js (js/properties.js, js/iconpicker.js); the menu item is dial-edit.js and toolbar-menus.js.
 'use strict';
-const { freshProfile, sitePage } = require('../lib/fixtures');
+const { freshProfile, sitePage, cyrillicPage } = require('../lib/fixtures');
 
 // The sizes of the PNG icons served with the page (pixels)
 const SMALL_ICON = 16, TOUCH_ICON = 180, LARGE_ICON = 512;
@@ -96,6 +96,9 @@ module.exports = {
 		const vector = await findIcons(testPage, vectorPage);
 		testPage.check('an SVG icon comes first, found through the page\'s <base>, and is drawn at the full icon size',
 			vector.icons.length === 2 && vector.icons.every(icon => icon.isVector && icon.width === 0) && isCentredSquare(vector.icons[0].drawn, ICON_SIDE), vector);
+		const cyrillic = cyrillicPage(testPage);
+		const cyrillicFound = await findIcons(testPage, cyrillic.address);
+		testPage.check('a page that names its encoding (not UTF-8) in a <meta> tag has its title read in that encoding', cyrillicFound.title === cyrillic.title, cyrillicFound.title);
 
 		// ----- no icons -----
 		const stubSite = await findIcons(testPage, 'https://site1.example/');

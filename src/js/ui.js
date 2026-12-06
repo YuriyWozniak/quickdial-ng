@@ -137,6 +137,7 @@ var QDUI = (function(){
 			start(){ ready = true; }, // Call after the form has been filled in
 			isDirty(){ return dirty; },
 			markSaved(text){ done(text || QDCommon.text('statusApplied'), true); },
+			markFailed(text){ mark(); statusEl.textContent = text; }, // Still to apply, with what went wrong in the status line
 			markDiscarded(text){ done(text || QDCommon.text('statusDiscarded'), false); }
 		};
 	}

@@ -79,6 +79,24 @@ app.SiteInfos._fromScreenshot = async function(tab, image){
 	return { url: tab.url, title: tab.title, screenshot: canvas.toDataURL('image/webp', app.Images.quality) };
 };
 
+// The text of a downloaded page (buffer: its bytes), read as a browser reads it: in the encoding of its byte order
+// mark, else of its Content-Type header, else of a <meta> tag among its first bytes, else UTF-8. An encoding the
+// browser doesn't know is passed over.
+app.SiteInfos.META_SCAN_BYTES = 1024;
+app.SiteInfos.decodePage = function(buffer, contentType){
+	const bytes = new Uint8Array(buffer);
+	const marks = { 'utf-8': [0xEF, 0xBB, 0xBF], 'utf-16be': [0xFE, 0xFF], 'utf-16le': [0xFF, 0xFE] };
+	const marked = Object.keys(marks).find(encoding => marks[encoding].every((byte, index) => bytes[index] == byte));
+	const named = text => (/charset\s*=\s*["']?([\w.:-]+)/i.exec(text) || [])[1];
+	// The tags are ASCII in every encoding a page can name this way, so any one-byte encoding reads them
+	const start = new TextDecoder('windows-1252').decode(bytes.subarray(0, app.SiteInfos.META_SCAN_BYTES));
+	const metaTag = /<meta\s[^>]*charset[^>]*>/i.exec(start);
+	for(const encoding of [marked, named(contentType || ''), metaTag && named(metaTag[0])]){
+		if(!encoding) continue;
+		try { return new TextDecoder(encoding).decode(bytes); } catch(e) {} // not an encoding: the next one
+	}
+	return new TextDecoder().decode(bytes);
+};
 // Downloads the page and draws it in a hidden frame ("Refresh"). Only http and https pages.
 app.SiteInfos.fromFrame = function(url){
 	return new Promise(resolve => app.SiteInfos._fromFrame(url, resolve));
@@ -117,6 +135,7 @@ app.SiteInfos._fromFrame = function(url, done){ // done(infos), or done(null) wh
 		fail();
 		return;
 	}
+	xhr.responseType = 'arraybuffer'; // the bytes: read as text here, a page that names its encoding in a <meta> tag would be read as UTF-8
 	xhr.onload = () => {
 		iframe = document.createElement('iframe');
 		iframe.width = size.width;
@@ -129,7 +148,7 @@ app.SiteInfos._fromFrame = function(url, done){ // done(infos), or done(null) wh
 		iframe.setAttribute('sandbox', 'allow-same-origin');
 		iframe.setAttribute('referrerpolicy', 'no-referrer');
 		const base = '<base href="' + url.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '">';
-		const html = xhr.responseText;
+		const html = app.SiteInfos.decodePage(xhr.response, xhr.getResponseHeader('Content-Type'));
 		let content = html.replace(/<head(\s[^>]*)?>/i, tag => tag + base); // Relative links resolve against the site
 		if(content == html) content = base + html;
 		document.body.appendChild(iframe);

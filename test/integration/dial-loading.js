@@ -54,6 +54,21 @@ module.exports = {
 		});
 		testPage.check('a late picture for a tile that shows another bookmark by now, or no picture at all, changes nothing', testPage.same(latePictures, [true, true]), latePictures);
 
+		// ----- a tile whose picture is being made keeps its spinner when the dial is drawn again -----
+		const setLoading = isLoading => testPage.inHost(loading => {
+			const tile = backgroundPage().app.GridNodes.getNodeById('b2');
+			if (loading) tile.__isLoading = true; else delete tile.__isLoading;
+			backgroundPage().app.Messages.tilesChanged();
+		}, isLoading);
+		await setLoading(true);
+		await testPage.waitFor('the dial to be drawn again', () => frameWindow('dial').document.querySelectorAll('table.qd-grid a.is-loading').length === 1);
+		const whileLoading = await testPage.inDial(() => [...document.querySelectorAll('table.qd-grid a')].slice(0, 3).map(link => [link.className, link.firstChild.style.backgroundImage.includes('loading.svg')]));
+		testPage.check('a tile whose picture is being made keeps its spinner when the dial is drawn again; the others show their pictures',
+			testPage.same(whileLoading, [['is-bookmark', false], ['is-loading', true], ['is-bookmark', false]]), whileLoading);
+		await setLoading(false);
+		await picturesShown(testPage);
+		testPage.check('...and its picture once it is made', true);
+
 		// ----- messages only: the background page's window can't be reached -----
 		await testPage.inHost(() => { mockState.messagesOnly = true; });
 		await testPage.loadDial();

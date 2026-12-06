@@ -146,7 +146,8 @@ app.SiteIcons._readPage = async function(url){
 	const SiteIcons = app.SiteIcons, Guessed = SiteIcons.GUESSED_SIZE;
 	const candidates = [];
 	let title = null, pageUrl = url;
-	const page = await SiteIcons._download(url, response => response.text().then(html => ({ url: response.url || url, html })), SiteIcons.MAX_PAGE_BYTES);
+	const read = response => response.arrayBuffer().then(buffer => ({ url: response.url || url, html: app.SiteInfos.decodePage(buffer, response.headers.get('content-type')) }));
+	const page = await SiteIcons._download(url, read, SiteIcons.MAX_PAGE_BYTES);
 	if(page){
 		pageUrl = page.url;
 		const doc = new DOMParser().parseFromString(page.html, 'text/html');

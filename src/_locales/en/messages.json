@@ -140,6 +140,10 @@
     "message": "Changes applied to the dial"
   },
 
+  "statusNotSaved": {
+    "message": "The changes could not be saved. Try again."
+  },
+
   "statusDiscarded": {
     "message": "Changes discarded"
   },

@@ -245,6 +245,24 @@ test('save: a failed write rejects with the error, and is written on the next sa
 	assert.deepEqual(plain(sandbox.browser.store.node.children), [{ id: 'x', type: NodeType.bookmark }]);
 });
 
+test('new settings from the Settings page are answered once they are stored; a write that fails rejects, and they are in use all the same', async () => {
+	const sandbox = loadBackground(), { app } = sandbox;
+	silenceConsole(sandbox);
+	await init(sandbox);
+	await settle();
+	app.Language.apply = () => new Promise(() => {}); // what follows new settings (the pages, the menus) is not this test's
+	const withRows = rows => { const settings = plain(app.settings); settings.grid.rows = rows; return settings; };
+	const ROWS = 7, ROWS_NOT_STORED = 8;
+	const answer = app.Messages._setSettings(withRows(ROWS));
+	assert.notEqual(sandbox.browser.store.settings.grid.rows, ROWS, 'not stored yet');
+	assert.equal((await answer).grid.rows, ROWS);
+	assert.equal(sandbox.browser.store.settings.grid.rows, ROWS, 'stored by the time it answers');
+	sandbox.browser.storage.local.set = () => Promise.reject(new Error('disk full'));
+	const error = await rejectionOf(app.Messages._setSettings(withRows(ROWS_NOT_STORED)));
+	assert.equal(error && error.message, 'disk full');
+	assert.deepEqual([app.settings.grid.rows, sandbox.browser.store.settings.grid.rows], [ROWS_NOT_STORED, ROWS], 'in use, not stored');
+});
+
 // ----- pictures picked in Settings: their own storage keys -----
 const BACKGROUND_PICTURE = 'url(data:image/png;base64,QkFDSw==)', ICON_PICTURE = 'url(data:image/png;base64,SUNPTg==)', NEW_BACKGROUND_PICTURE = 'url(data:image/png;base64,TkVX)';
 // The writes to storage (set and remove calls) since browser.calls was emptied

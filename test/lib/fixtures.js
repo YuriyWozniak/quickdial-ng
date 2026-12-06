@@ -124,6 +124,15 @@ function sitePage(testPage, fileName, html) {
 	return testPage.base + 'site/' + fileName;
 }
 
+// A page in windows-1251 that says so only in a <meta> tag (served as .htm: the test server names no encoding for
+// that). Returns { address, title }.
+const CYRILLIC_TITLE = 'Привіт', CYRILLIC_TITLE_1251 = [0xCF, 0xF0, 0xE8, 0xE2, 0xB3, 0xF2];
+function cyrillicPage(testPage) {
+	const html = Buffer.concat([Buffer.from('<!doctype html><html><head><meta charset="windows-1251"><title>'), Buffer.from(CYRILLIC_TITLE_1251),
+		Buffer.from('</title></head><body></body></html>')]);
+	return { address: sitePage(testPage, 'cyrillic.htm', html), title: CYRILLIC_TITLE };
+}
+
 // The names of the built-in themes, in the order Settings › Themes lists them (src/js/themes.js)
 const BUILTIN_THEMES = ['Classic', 'Anori', 'Plum', 'Desktop', 'Dusk', 'Retro PC', 'Retro Mono'];
 
@@ -134,4 +143,4 @@ const messagesOf = lang => Object.fromEntries(Object.entries(JSON.parse(fs.readF
 const ENGLISH_MESSAGES = messagesOf('en');
 const englishText = key => ENGLISH_MESSAGES[key];
 
-module.exports = { BUILTIN_THEMES, seedBookmarks, freshProfile, makeVersion4, pictures, changeSettings, spyTabs, stubDrawWindow, sitePage, messagesOf, englishText };
+module.exports = { BUILTIN_THEMES, seedBookmarks, freshProfile, makeVersion4, pictures, changeSettings, spyTabs, stubDrawWindow, sitePage, cyrillicPage, messagesOf, englishText };

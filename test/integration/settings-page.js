@@ -6,6 +6,7 @@
 // Starts from: a fresh profile with the standard bookmarks (lib/fixtures.js), Classic look, no themes.
 // The steps build on each other:
 //   1. the form: rows end up at 3 and the toolbar button back at "settings"; the footer counts what isn't applied;
+//      numbers beyond their limits and a save that fails (rows and columns end as they were);
 //      Tiles shows its tile or title rows and marks the Hover values that are the Normal ones
 //   2. a background picture applied (as a smaller WebP), then cleared; a folder picture applied, then reset
 //   3. Backup: export; wrong files refused; the export imported (with rows changed to 2), first
@@ -38,6 +39,8 @@ const pictureSize = (testPage, cssValue) => testPage.inHost(value => new Promise
 const RIPPLE = '3';
 // What new tiles get (QDCommon.TilePicture), as the list's values, and how many choices the list has
 const TILE_PICTURE = { page: '0', siteIconOrPage: '2' }, TILE_PICTURE_CHOICES = 3;
+// The most rows or columns the grid can have (the fields' max in html/settings.html)
+const GRID_SIDE_MAX = 50;
 // The command the background page sends an open Settings page to show a section (js/settings.js)
 const SHOW_SETTINGS_TAB = 209;
 // A background picture larger than the limit (2560 pixels wide), and what it is made into
@@ -67,12 +70,41 @@ module.exports = {
 			&& String(await testPage.inHost(() => backgroundPage().app.settings.grid.rows)) === rowsInUse, discarded);
 		await testPage.dial().locator('#GridRows').fill('6');
 		await testPage.dial().locator('#GridRows').press('Control+s');
-		await testPage.waitFor('Ctrl+S to apply', () => backgroundPage().app.settings.grid.rows === 6);
-		testPage.check('Ctrl+S applies', (await form()).apply);
+		await testPage.waitFor('Ctrl+S to apply', () => backgroundPage().app.settings.grid.rows === 6 && frameWindow('dial').BtnApply.disabled);
+		testPage.check('Ctrl+S applies: once the settings are stored, nothing is left to apply', (await testPage.inHost(() => mockState.storage.settings.grid.rows)) === 6 && (await form()).apply);
 		await changeSettings(testPage, { grid: { rows: 3 }, toolbarAction: 'current' });
 		await testPage.waitFor('the open Settings page to follow', () => frameWindow('dial').GridRows.value === '3');
 		const appliedElsewhere = await form();
 		testPage.check('settings applied elsewhere show up while nothing is pending', appliedElsewhere.rows === '3' && appliedElsewhere.toolbar === 'current', appliedElsewhere);
+
+		// ----- a number beyond its field's limits is brought within them; a save that fails is said, and Apply tries again -----
+		const applied = what => testPage.waitFor(what, () => frameWindow('dial').BtnApply.disabled && /applied to the dial/.test(frameWindow('dial').Status.textContent));
+		await testPage.dial().locator('#GridRows').fill('0');
+		await testPage.dial().locator('#GridColumns').fill('999.4');
+		await testPage.dial().locator('#BtnApply').click();
+		await applied('the numbers to be applied');
+		const limited = { form: await form(), stored: await testPage.inHost(() => { const grid = backgroundPage().app.settings.grid; return [grid.rows, grid.columns]; }) };
+		testPage.check('Apply brings a number within its field\'s limits (rows and columns: 1 to 50, whole), and the form shows what is stored',
+			testPage.same(limited.stored, [1, GRID_SIDE_MAX]) && limited.form.rows === '1' && limited.form.columns === String(GRID_SIDE_MAX), limited);
+		await testPage.inHost(() => {
+			const page = backgroundPage();
+			page.qdWorking = { set: page.browser.storage.local.set, error: page.console.error };
+			page.browser.storage.local.set = () => Promise.reject(new Error('disk full'));
+			page.console.error = () => {}; // the failure is logged there
+		});
+		await testPage.dial().locator('#GridRows').fill('5');
+		await testPage.dial().locator('#BtnApply').click();
+		await testPage.waitFor('the failed save to be said', () => /could not be saved/.test(frameWindow('dial').Status.textContent));
+		const notSaved = { form: await form(), inUse: await testPage.inHost(() => backgroundPage().app.settings.grid.rows) };
+		testPage.check('a save that fails is said in the footer (not "applied"); the dial uses the settings all the same, and Apply stays ready',
+			!notSaved.form.apply && notSaved.form.rows === '5' && notSaved.inUse === 5, notSaved);
+		await testPage.inHost(() => { const page = backgroundPage(); page.browser.storage.local.set = page.qdWorking.set; page.console.error = page.qdWorking.error; });
+		await testPage.dial().locator('#BtnApply').click();
+		await applied('the settings to be saved');
+		testPage.check('Apply again saves them', (await testPage.inHost(() => mockState.storage.settings.grid.rows)) === 5);
+		await changeSettings(testPage, { grid: { rows: 3, columns: +appliedElsewhere.columns } });
+		await testPage.waitFor('the open Settings page to follow', () => frameWindow('dial').GridRows.value === '3');
+
 		await testPage.dial().locator('#TabTilesButton').click();
 		await testPage.inHost(command => fireEvent('rt.onMessage.dial', { cmd: command, tab: 'themes' }, {}, () => {}), SHOW_SETTINGS_TAB);
 		const switched = await testPage.inDial(() => ({ themes: !TabThemes.hidden, title: PanelTitle.textContent, url: location.search }));
