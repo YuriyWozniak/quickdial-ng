@@ -15,7 +15,7 @@ const { freshProfile, stubDrawWindow, sitePage } = require('../lib/fixtures');
 // The titles of the tiles the dial shows
 const shownTitles = testPage => testPage.inDial(() => [...document.querySelectorAll('table.qd-grid a:not(.is-empty)')].map(link => link.lastChild.innerText));
 // What the context menu does: the dial remembers the tile under the mouse, the background page sends the command.
-// Returns the tile's class right after the command (e.g. is-loading).
+// Returns the tile's class right after the command (e.g. "is-bookmark is-loading").
 const menuCommand = (testPage, command, tileTitle) => testPage.inDial(([cmd, title]) => {
 	const link = title && [...document.querySelectorAll('table.qd-grid a:not(.is-empty)')].find(tile => tile.lastChild.innerText === title);
 	if (title && !link) throw new Error('no tile "' + title + '"');
@@ -96,7 +96,7 @@ module.exports = {
 		sitePage(testPage, 'news.html', '<!doctype html><html><head><title>News, updated</title></head><body></body></html>');
 		const classWhileRefreshing = await menuCommand(testPage, MenuCommand.refresh, 'News page');
 		await testPage.waitFor('the new title', () => [...frameWindow('dial').document.querySelectorAll('table.qd-grid a')].some(link => link.lastChild.innerText === 'News, updated'));
-		testPage.check('Refresh shows the loading picture, then the new title', classWhileRefreshing === 'is-loading', classWhileRefreshing);
+		testPage.check('Refresh shows the loading picture on the tile, still a bookmark tile, then the new title', classWhileRefreshing === 'is-bookmark is-loading', classWhileRefreshing);
 		const loadingPicture = await testPage.inDial(() => [...dial.styleElement.sheet.cssRules].find(rule => (rule.selectorText || '').includes('.is-loading')).style.backgroundImage);
 		testPage.check('the loading picture is the built-in spinner', loadingPicture.includes('/img/loading.svg'), loadingPicture);
 
@@ -111,9 +111,13 @@ module.exports = {
 		await menuCommand(testPage, MenuCommand.capture, 'site2.example');
 		const capturedIds = await testPage.waitFor('the capture request', () => backgroundPage().qdCaptured.length && backgroundPage().qdCaptured);
 		testPage.check('Capture page asks for the tile under the mouse', testPage.same(capturedIds, ['b2']), capturedIds);
+		const classForFolderCapture = await menuCommand(testPage, MenuCommand.capture, 'Keyboard');
+		const folderCaptured = await testPage.waitFor('the folder\'s capture request', () => backgroundPage().qdCaptured.length === 2
+			&& backgroundPage().qdCaptured[1] === backgroundPage().app.node.children.find(tile => tile.title === 'Keyboard').id);
+		testPage.check('on a folder too, the loading picture shows and the tile stays a folder tile', folderCaptured && classForFolderCapture === 'is-folder is-loading', classForFolderCapture);
 		const classForSiteIcon = await menuCommand(testPage, MenuCommand.useSiteIcon, 'site4.example');
 		const siteIconIds = await testPage.waitFor('the site icon request', () => backgroundPage().qdSiteIcons.length && backgroundPage().qdSiteIcons);
-		testPage.check('Use site icon asks for the tile under the mouse, which shows the loading picture', testPage.same(siteIconIds, ['b4']) && classForSiteIcon === 'is-loading', [siteIconIds, classForSiteIcon]);
+		testPage.check('Use site icon asks for the tile under the mouse, which shows the loading picture', testPage.same(siteIconIds, ['b4']) && classForSiteIcon === 'is-bookmark is-loading', [siteIconIds, classForSiteIcon]);
 		await menuCommand(testPage, MenuCommand.editProperties, 'site3.example');
 		const popupAddress = await testPage.waitFor('the Properties popup', () => { const popup = frameWindow('dial').document.querySelector('.qd-frame iframe'); return popup && popup.getAttribute('src'); });
 		testPage.check('Properties opens in a popup for that tile', popupAddress === '/html/properties.html?id=b3', popupAddress);
