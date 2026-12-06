@@ -146,7 +146,7 @@ app.SiteInfos._drawPage = function(url, html, done){
 			ctx.drawWindow(iframe.contentWindow, 0, 0, size.width, size.height, 'rgb(255, 255, 255)');
 			ctx.restore();
 			screenshot = canvas.toDataURL('image/webp', app.Images.quality);
-		} catch(e) {} // drawWindow is refused to extensions in recent Firefox versions: no picture
+		} catch(e) {} // drawWindow (allowed with <all_urls>) is deprecated and may be removed from Firefox: then no picture
 		iframe.remove();
 		iframe = null;
 		done(screenshot && { url, title, screenshot });
