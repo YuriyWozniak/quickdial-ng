@@ -7,7 +7,8 @@
 //     other  "Other"        unrelated bookmarks: changes there must be ignored
 // So the dial starts with 7 tiles: b1-b6, then the folder f1.
 // Sites other than the test server answer with a stub page titled with their host ("site1.example");
-// sitePage() serves a local page where a page's content matters.
+// sitePage() serves a local page where a page's content matters, largePage() and padded() large files for the
+// download limits (asked for with ?unsized, the test server sends them without their size: see lib/harness.js).
 'use strict';
 const fs = require('fs'), path = require('path');
 
@@ -133,6 +134,18 @@ function cyrillicPage(testPage) {
 	return { address: sitePage(testPage, 'cyrillic.htm', html), title: CYRILLIC_TITLE };
 }
 
+// Downloads larger than their limits: suites lower a limit to DOWNLOAD_LIMIT (bytes) for the test, and their large
+// files are PADDING_BYTES larger than they would be (well under the shipped limits, so they are read with those)
+const DOWNLOAD_LIMIT = 64 * 1024, PADDING_BYTES = 8 * DOWNLOAD_LIMIT;
+// content (a string or a Buffer) followed by PADDING_BYTES zero bytes
+const padded = content => Buffer.concat([Buffer.from(content), Buffer.alloc(PADDING_BYTES)]);
+// A page of the test server titled title, made PADDING_BYTES larger by a comment; returns its address
+function largePage(testPage, fileName, title) {
+	return sitePage(testPage, fileName, `<!doctype html><html><head><title>${title}</title></head><body><!--${' '.repeat(PADDING_BYTES)}--></body></html>`);
+}
+// Whether the test server's answer (testPage.waitForSent) was stopped by the browser before a padded file's end
+const stoppedEarly = sent => !sent.complete && sent.bytes < PADDING_BYTES;
+
 // The names of the built-in themes, in the order Settings › Themes lists them (src/js/themes.js)
 const BUILTIN_THEMES = ['Classic', 'Anori', 'Plum', 'Desktop', 'Dusk', 'Retro PC', 'Retro Mono'];
 
@@ -143,4 +156,5 @@ const messagesOf = lang => Object.fromEntries(Object.entries(JSON.parse(fs.readF
 const ENGLISH_MESSAGES = messagesOf('en');
 const englishText = key => ENGLISH_MESSAGES[key];
 
-module.exports = { BUILTIN_THEMES, seedBookmarks, freshProfile, makeVersion4, pictures, changeSettings, spyTabs, stubDrawWindow, sitePage, cyrillicPage, messagesOf, englishText };
+module.exports = { BUILTIN_THEMES, DOWNLOAD_LIMIT, seedBookmarks, freshProfile, makeVersion4, pictures, changeSettings, spyTabs, stubDrawWindow, sitePage, cyrillicPage,
+	padded, largePage, stoppedEarly, messagesOf, englishText };

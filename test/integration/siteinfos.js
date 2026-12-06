@@ -8,9 +8,10 @@
 // opens a pretend tab (loading once, then complete) and returns a blank screenshot, or fails in one of its ways.
 // The steps build on each other only through the tiles: b1 ends without a picture, b2 and b3 captured
 // (b3 with a locked title, then b2 with a locked picture), f1 captured, b4 failed captures and then one of
-// a page that never finished loading (with shorter waiting times, set back at the end).
+// a page that never finished loading (with shorter waiting times, set back at the end). The size limit of Refresh's
+// download is lowered for its own steps and set back after them.
 'use strict';
-const { freshProfile, stubDrawWindow, sitePage, cyrillicPage, changeSettings } = require('../lib/fixtures');
+const { DOWNLOAD_LIMIT, freshProfile, stubDrawWindow, sitePage, cyrillicPage, largePage, stoppedEarly, changeSettings } = require('../lib/fixtures');
 
 // The id of the pretend tab fakeTabs opens; the size of its page and screenshot
 const FAKE_TAB_ID = 7, FAKE_TAB_SIZE = { width: 1200, height: 1600 };
@@ -48,6 +49,16 @@ const lastTabCall = testPage => testPage.inHost(() => backgroundPage().qdTabs.sl
 // How often and how long SiteInfos checks whether a tab has loaded (ms): shortened for the test, and as shipped
 const SHORT_LOAD_WAIT = { poll: 20, timeout: 200 }, SHIPPED_LOAD_WAIT = { poll: 300, timeout: 30000 };
 const setLoadWait = (testPage, wait) => testPage.inHost(({ poll, timeout }) => { const SiteInfos = backgroundPage().app.SiteInfos; SiteInfos.LOAD_POLL = poll; SiteInfos.LOAD_TIMEOUT = timeout; }, wait);
+// Sets the size of the largest page Refresh downloads (bytes); resolves with the one it replaced
+const setPageLimit = (testPage, limit) => testPage.inHost(maxBytes => {
+	const SiteInfos = backgroundPage().app.SiteInfos, replaced = SiteInfos.MAX_PAGE_BYTES;
+	SiteInfos.MAX_PAGE_BYTES = maxBytes;
+	return replaced;
+}, limit);
+// Refresh of a page (SiteInfos.fromFrame): the title it read, or null when it failed
+const refreshedTitle = (testPage, address) => testPage.inHost(url => backgroundPage().app.SiteInfos.fromFrame(url).then(infos => infos && infos.title), address);
+// The title of the large page served for the download limit
+const LARGE_PAGE_TITLE = 'Large page';
 
 module.exports = {
 	title: 'Refresh (sandboxed download) and Capture page (screenshot of a tab)',
@@ -63,11 +74,24 @@ module.exports = {
 		testPage.check('Refresh draws the page in a sandbox without scripts, reads its title, removes the frame', sandboxed.infos && sandboxed.infos.title === 'Sandboxed page' && sandboxed.infos.picture
 			&& sandboxed.drawn.sandbox === 'allow-same-origin' && sandboxed.drawn.base.endsWith('/site/page.html?a=1&b=%222%22') && sandboxed.ran === null && sandboxed.frames === 0, sandboxed);
 		const cyrillic = cyrillicPage(testPage);
-		const cyrillicTitle = await testPage.inHost(url => backgroundPage().app.SiteInfos.fromFrame(url).then(infos => infos && infos.title), cyrillic.address);
+		const cyrillicTitle = await refreshedTitle(testPage, cyrillic.address);
 		testPage.check('a page that names its encoding (not UTF-8) in a <meta> tag has its title read in that encoding', cyrillicTitle === cyrillic.title, cyrillicTitle);
 		const notDownloaded = await testPage.inHost(() => Promise.all(['javascript:alert(1)', 'place:sort=8', 'file:///C:/x.html', 'http://a b/']
 			.map(address => backgroundPage().app.SiteInfos.fromFrame(address).then(infos => infos === null))));
 		testPage.check('addresses that aren\'t web pages are not downloaded', notDownloaded.every(Boolean), notDownloaded);
+
+		// ----- a page larger than the limit (lowered for these steps, then set back) -----
+		const largePageAddress = largePage(testPage, 'large-refresh-page.html', LARGE_PAGE_TITLE);
+		const titleWithShippedLimit = await refreshedTitle(testPage, largePageAddress);
+		testPage.check('with the shipped limit a large page is drawn', titleWithShippedLimit === LARGE_PAGE_TITLE, titleWithShippedLimit);
+		const shippedLimit = await setPageLimit(testPage, DOWNLOAD_LIMIT);
+		const limitedTitles = [await refreshedTitle(testPage, largePageAddress), await refreshedTitle(testPage, largePageAddress + '?unsized')];
+		const unsizedSent = await testPage.waitForSent(largePageAddress + '?unsized');
+		await setPageLimit(testPage, shippedLimit);
+		testPage.check('a page larger than the limit is not drawn, whether its size is announced or not', limitedTitles.every(title => title === null), limitedTitles);
+		testPage.check('...and one whose size isn\'t announced stops downloading at the limit', stoppedEarly(unsizedSent), unsizedSent);
+
+		// ----- Refresh without drawWindow -----
 		await testPage.inHost(() => { delete backgroundPage().CanvasRenderingContext2D.prototype.drawWindow; });
 		const withoutDrawWindow = await testPage.inHost(url => backgroundPage().app.SiteInfos.fromFrame(url), pageAddress);
 		testPage.check('without drawWindow (refused in recent Firefox) Refresh gives up cleanly', withoutDrawWindow === null, withoutDrawWindow);

@@ -46,7 +46,7 @@ async function main() {
 	const worker = async () => {
 		for (let suiteName; (suiteName = queue.shift());) {
 			const suite = require(path.join(SUITES_DIR, suiteName)), suiteStartedAt = Date.now();
-			const testPage = await TestPage.open(browser, server.port, { dir: extensionCopy, coverage });
+			const testPage = await TestPage.open(browser, server.port, { dir: extensionCopy, coverage, sent: server.sent });
 			try { await suite.run(testPage); }
 			catch (e) { testPage.check('suite stopped: ' + String(e && e.message || e).split('\n')[0], false); }
 			await testPage.close();

@@ -33,16 +33,42 @@ function prepare({ prefix = 'qdng-test-', pageScript = '' } = {}) {
 
 const CONTENT_TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json',
 	'.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.gif': 'image/gif', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
-// Serves a folder on a free local port. Resolves to { port, close }.
+const contentTypeOf = filePath => CONTENT_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
+// A file asked for with ?unsized is sent without its size (no Content-Length), in pieces of this many bytes with this
+// pause between them (ms), as a server streams a large answer: so a browser that stops reading stops it midway
+const UNSIZED_PIECE_BYTES = 16 * 1024, UNSIZED_PIECE_PAUSE = 5;
+function sendInPieces(filePath, response, sent) {
+	const content = fs.readFileSync(filePath);
+	response.writeHead(200, { 'Content-Type': contentTypeOf(filePath) });
+	const sendNext = () => {
+		if (response.destroyed) return; // The browser closed the connection
+		if (sent.bytes >= content.length) { sent.complete = true; response.end(); return; }
+		const piece = content.subarray(sent.bytes, sent.bytes + UNSIZED_PIECE_BYTES);
+		sent.bytes += piece.length;
+		response.write(piece);
+		setTimeout(sendNext, UNSIZED_PIECE_PAUSE);
+	};
+	sendNext();
+}
+// Serves a folder on a free local port. Resolves to { port, close, sent }: sent lists what was sent for each request,
+// as { address (path and query), bytes, complete, over }; over once the answer is finished or the connection closed.
 async function serve(rootDir) {
+	const sentList = [];
 	const server = http.createServer((request, response) => {
-		const filePath = path.join(rootDir, decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
+		const requestUrl = new URL(request.url, 'http://localhost');
+		const filePath = path.join(rootDir, decodeURIComponent(requestUrl.pathname));
 		if (!filePath.startsWith(rootDir) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) { response.writeHead(404); return response.end(); }
-		response.writeHead(200, { 'Content-Type': CONTENT_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream', 'Content-Length': fs.statSync(filePath).size });
+		const sent = { address: requestUrl.pathname + requestUrl.search, bytes: 0, complete: false, over: false };
+		sentList.push(sent);
+		response.on('close', () => { sent.over = true; });
+		if (requestUrl.searchParams.has('unsized')) return sendInPieces(filePath, response, sent);
+		const size = fs.statSync(filePath).size;
+		response.writeHead(200, { 'Content-Type': contentTypeOf(filePath), 'Content-Length': size });
+		response.on('finish', () => { sent.bytes = size; sent.complete = true; });
 		fs.createReadStream(filePath).pipe(response);
 	});
 	await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-	return { port: server.address().port, close: () => new Promise(resolve => server.close(resolve)) };
+	return { port: server.address().port, close: () => new Promise(resolve => server.close(resolve)), sent: sentList };
 }
 
 // Playwright's own Chromium, or else Edge / Chrome if it isn't downloaded.
@@ -64,6 +90,8 @@ const EXPECTED_CONSOLE_ERRORS = [/no receiver/, /^Failed to load resource/, /'al
 const VIEWPORT = { width: 1240, height: 1440 };
 // How long waitFor and download wait by default (ms); at most this many script errors are reported per suite
 const WAIT_TIMEOUT = 10000, DIALOG_TIMEOUT = 5000, MAX_REPORTED_ERRORS = 10;
+// How often waitForSent looks whether the test server's answer is over (ms)
+const SENT_POLL = 20;
 
 const show = value => value === undefined ? '' : (typeof value === 'string' ? value : JSON.stringify(value));
 const same = (first, second) => JSON.stringify(first) === JSON.stringify(second);
@@ -71,11 +99,12 @@ const same = (first, second) => JSON.stringify(first) === JSON.stringify(second)
 // One suite's page: a fresh browser context (empty storage, no bookmarks) with index.html loaded.
 // The methods below are what suites use; code passed to inHost/waitFor runs in the page, not in Node.
 class TestPage {
-	static async open(browser, port, { dir, coverage } = {}) {
+	static async open(browser, port, { dir, coverage, sent = [] } = {}) {
 		const testPage = new TestPage();
 		testPage.port = port;
 		testPage.base = `http://127.0.0.1:${port}/`;
 		testPage.dir = dir;
+		testPage.sentList = sent;
 		testPage.lines = [];
 		testPage.passed = 0;
 		testPage.failed = 0;
@@ -157,6 +186,17 @@ class TestPage {
 		// This same dialog still open (another one may have opened after it): it refused the values
 		const error = await dialogElement.evaluate(dialog => dialog.isConnected && !dialog.parentNode.classList.contains('is-closing') ? dialog.querySelector('.qd-dialog-error').textContent : null);
 		return { title, error };
+	}
+	/** What the test server sent for an address of the test server (the last request for it), once that answer is over:
+	 * { bytes, complete }, complete false when the browser stopped the download. */
+	async waitForSent(address) {
+		const { pathname, search } = new URL(address), deadline = Date.now() + WAIT_TIMEOUT;
+		for (;;) {
+			const sent = this.sentList.filter(entry => entry.address === pathname + search).pop();
+			if (sent && sent.over) return { bytes: sent.bytes, complete: sent.complete };
+			if (Date.now() > deadline) throw new Error('timed out waiting for the test server to answer ' + pathname + search);
+			await new Promise(resolve => setTimeout(resolve, SENT_POLL));
+		}
 	}
 	/** Runs action() and returns the file it downloads: { name, text }. */
 	async download(action) {

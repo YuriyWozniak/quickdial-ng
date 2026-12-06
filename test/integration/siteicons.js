@@ -1,6 +1,7 @@
 // A site's own icon as a tile picture, and the letter tile (js/background/siteicons.js): which icons a page
-// offers (its links, its web app manifest, /favicon.ico) and which it doesn't, what isn't an icon, how an icon is
-// drawn on its tile picture, and "Use site icon" on a tile. Called on the background page directly.
+// offers (its links, its web app manifest, /favicon.ico) and which it doesn't, what isn't an icon, downloads larger
+// than their limits, how an icon is drawn on its tile picture, and "Use site icon" on a tile. Called on the
+// background page directly.
 //
 // Starts from: a fresh profile with the standard bookmarks (lib/fixtures.js). The icons are PNGs made in the
 // browser and SVG, served by the test server next to the pages; other sites are the stub page (no icons).
@@ -8,7 +9,7 @@
 // Related: Refresh, Capture page and Properties' changes of the picture's source are unit/tilepictures.test.js;
 // choosing an icon in Properties is properties.js (js/properties.js, js/iconpicker.js); the menu item is dial-edit.js and toolbar-menus.js.
 'use strict';
-const { freshProfile, sitePage, cyrillicPage } = require('../lib/fixtures');
+const { DOWNLOAD_LIMIT, freshProfile, sitePage, cyrillicPage, padded, largePage, stoppedEarly } = require('../lib/fixtures');
 
 // The sizes of the PNG icons served with the page (pixels)
 const SMALL_ICON = 16, TOUCH_ICON = 180, LARGE_ICON = 512;
@@ -57,6 +58,15 @@ const defineDrawnBox = testPage => testPage.inHost(opaqueFrom => {
 const isCentredSquare = (drawn, side) => drawn.width === PICTURE_SIZE.width && drawn.height === PICTURE_SIZE.height
 	&& [drawn.boxWidth, drawn.boxHeight].every(length => Math.abs(length - side) <= EDGE_TOLERANCE)
 	&& Math.abs(drawn.left - (PICTURE_SIZE.width - side) / 2) <= EDGE_TOLERANCE && Math.abs(drawn.top - (PICTURE_SIZE.height - side) / 2) <= EDGE_TOLERANCE;
+// Sets SiteIcons' download limits ({ icon, page }, in bytes); resolves with the ones it replaced
+const setDownloadLimits = (testPage, limits) => testPage.inHost(({ icon, page }) => {
+	const SiteIcons = backgroundPage().app.SiteIcons, replaced = { icon: SiteIcons.MAX_ICON_BYTES, page: SiteIcons.MAX_PAGE_BYTES };
+	SiteIcons.MAX_ICON_BYTES = icon;
+	SiteIcons.MAX_PAGE_BYTES = page;
+	return replaced;
+}, limits);
+// The titles of the pages served for the download limits: a large one, and one with a padded icon
+const LARGE_PAGE_TITLE = 'Large page', PADDED_ICON_TITLE = 'Padded icon';
 // A node of the background page by id
 const nodeById = (testPage, id) => testPage.inHost(nodeId => backgroundPage().app.GridNodes.getNodeById(nodeId), id);
 // "Use site icon" on a tile, at an address of the test; resolves with the tile and where its picture is drawn
@@ -106,6 +116,25 @@ module.exports = {
 		const notWeb = await testPage.inHost(() => Promise.all(['javascript:alert(1)', 'place:sort=8', 'file:///C:/x.html', '']
 			.map(address => backgroundPage().app.SiteIcons.find(address).then(result => result.title === null && result.icons.length === 0))));
 		testPage.check('addresses that aren\'t web pages are not downloaded', notWeb.every(Boolean), notWeb);
+
+		// ----- downloads larger than their limits (lowered for these steps, then set back) -----
+		const paddedIcon = sitePage(testPage, 'padded.png', padded(await pngIcon(testPage, LARGE_ICON, '#aa3366')));
+		const paddedIconPage = sitePage(testPage, 'padded-icon.html', '<!doctype html><html><head><title>' + PADDED_ICON_TITLE + '</title>'
+			+ `<link rel="icon" href="padded.png" sizes="${LARGE_ICON}x${LARGE_ICON}"><link rel="apple-touch-icon" href="padded.png?unsized"></head><body></body></html>`);
+		const largePageAddress = largePage(testPage, 'large-icon-page.html', LARGE_PAGE_TITLE);
+		const withShippedLimits = { icons: (await findIcons(testPage, paddedIconPage)).icons, title: (await findIcons(testPage, largePageAddress)).title };
+		testPage.check('with the shipped limits a padded icon and a large page are read', withShippedLimits.icons.length === 1 && withShippedLimits.icons[0].width === LARGE_ICON
+			&& withShippedLimits.title === LARGE_PAGE_TITLE, withShippedLimits);
+		const shippedLimits = await setDownloadLimits(testPage, { icon: DOWNLOAD_LIMIT, page: DOWNLOAD_LIMIT });
+		const limitedIcons = await findIcons(testPage, paddedIconPage);
+		const unsizedIconSent = await testPage.waitForSent(paddedIcon + '?unsized');
+		testPage.check('an icon larger than its limit is not used, whether its size is announced or not', limitedIcons.title === PADDED_ICON_TITLE && limitedIcons.icons.length === 0, limitedIcons);
+		testPage.check('...and one whose size isn\'t announced stops downloading at the limit', stoppedEarly(unsizedIconSent), unsizedIconSent);
+		const limitedTitles = [(await findIcons(testPage, largePageAddress)).title, (await findIcons(testPage, largePageAddress + '?unsized')).title];
+		const unsizedPageSent = await testPage.waitForSent(largePageAddress + '?unsized');
+		await setDownloadLimits(testPage, shippedLimits);
+		testPage.check('a page larger than its limit is not read, whether its size is announced or not', limitedTitles.every(title => title === null), limitedTitles);
+		testPage.check('...and one whose size isn\'t announced stops downloading at the limit', stoppedEarly(unsizedPageSent), unsizedPageSent);
 
 		// ----- letter tiles -----
 		const letters = await testPage.inHost(async () => {
