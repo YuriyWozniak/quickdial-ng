@@ -59,6 +59,7 @@ module.exports = {
 		const dialogBox = testPage.dial().locator(OPEN_OVERLAY + ' > .qd-dialog');
 		await testPage.inDial(() => app.createFolder());
 		await dialogBox.waitFor();
+		await testPage.settled('.qd-dialog');
 		const focusSeen = [await dialogFocus(testPage)];
 		await dialogBox.locator('input').press('Shift+Tab'); focusSeen.push(await dialogFocus(testPage));
 		await dialogBox.locator('.qd-btn').last().press('Tab'); focusSeen.push(await dialogFocus(testPage));
@@ -90,6 +91,7 @@ module.exports = {
 				const popup = frameWindow('dial').document.querySelector('.qd-overlay:not(.is-closing) .qd-frame iframe');
 				return popup && popup.src.endsWith('id=' + nodeId) && popup.contentWindow.app && popup.contentWindow.app.node;
 			}, id);
+			await testPage.settled('.qd-frame');
 		};
 		// Whether the dial's own context menu would open (the popup keeps it away while it is open)
 		const dialMenuAllowed = () => testPage.inDial(() => window.dispatchEvent(new MouseEvent('contextmenu', { cancelable: true })));

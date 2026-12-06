@@ -64,6 +64,7 @@ async function openProperties(testPage, id) {
 		const popup = frameWindow('dial').document.querySelector('.qd-frame iframe');
 		return popup && popup.contentWindow.app && popup.contentWindow.app.node && popup.contentWindow.document.getElementById('Title').value;
 	});
+	await testPage.settled('.qd-frame');
 	return testPage.dial().frameLocator('.qd-frame iframe');
 }
 // Runs pageFunction(arg) in the popup
