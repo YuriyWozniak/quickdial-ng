@@ -3,7 +3,7 @@
 // dialogs, the page margin and every tile and title style. It never holds the number of rows and
 // columns, the tile shape, the background picture or any behaviour, so applying one keeps the grid.
 // Loaded by the background page (defaults), the Settings page (theme gallery, import/export) and the Properties
-// page (the tile drawn as on the dial).
+// page (the tile drawn as on the dial). Always loaded after common.js (QDCommon).
 /* exported QDThemes */
 // eslint-disable-next-line no-var -- a window property: the background page, Settings and the tests use it
 var QDThemes = (function(){
@@ -102,7 +102,6 @@ var QDThemes = (function(){
 		return null;
 	}
 
-	const COLOR = /^#[0-9a-f]{6}$/i; // QDCommon.HEX_COLOR: themes.js loads without common.js (unit tests), so it keeps its own copy
 	const FONT = /^[\w\s,"'-]{1,200}$/;
 	const GRADIENT = /^\s*(repeating-)?(linear|radial|conic)-gradient\(/i;
 	function cleanNumber(range, value, fallback){ // a number in its range ([min, max, step]), rounded to its step; text that is a number counts
@@ -114,7 +113,7 @@ var QDThemes = (function(){
 	const GRADIENT_MAX_LENGTH = 2000, NOT_IN_A_GRADIENT = /url\s*\(|[;{}<>\\]/i; // no url() (no outside requests), nothing that could end the CSS declaration
 	const isText = (value, pattern) => typeof value == 'string' && pattern.test(value);
 	const CLEANERS = { // by kind of value: (value, fallback) => a valid value, or the fallback
-		'color': (value, fallback) => isText(value, COLOR) ? value.toLowerCase() : fallback,
+		'color': (value, fallback) => isText(value, QDCommon.HEX_COLOR) ? value.toLowerCase() : fallback,
 		'color?': (value, fallback) => value === null ? null : CLEANERS.color(value, fallback),
 		'bool': (value, fallback) => typeof value == 'boolean' ? value : fallback,
 		'font': (value, fallback) => isText(value, FONT) ? value.trim() : fallback,
@@ -301,7 +300,6 @@ var QDThemes = (function(){
 	// ---------- theme files ----------
 	const FILE_FORMAT = 'quickdial-ng-theme';
 	const FILE_VERSION = 1; // the newest theme file version this code reads
-	const BACKUP_FORMAT = 'quickdial-ng'; // QDCommon.BACKUP_FORMAT: themes.js loads without common.js (unit tests), so it keeps its own copy
 	const NAME_MAX_LENGTH = 60;
 	const DESCRIPTION_MAX_LENGTH = 300;
 	// eslint-disable-next-line no-control-regex -- control characters are what it removes
@@ -315,7 +313,7 @@ var QDThemes = (function(){
 	// of the text that tells the user why (themes.js doesn't read the language files; Settings shows the text).
 	function fromFile(data){
 		if(!data || typeof data != 'object' || data.format != FILE_FORMAT || !data.style || typeof data.style != 'object'){
-			throw new Error(data && data.format == BACKUP_FORMAT ? 'themeFileIsBackup' : 'themeFileInvalid');
+			throw new Error(data && data.format == QDCommon.BACKUP_FORMAT ? 'themeFileIsBackup' : 'themeFileInvalid');
 		}
 		if(data.version > FILE_VERSION) throw new Error('themeFileNewer');
 		const name = cleanText(data.name, NAME_MAX_LENGTH);

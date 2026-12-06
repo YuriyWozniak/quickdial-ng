@@ -1,7 +1,7 @@
 // QDThemes (js/themes.js): the style rules, theme files and CSS helpers, shared by the background page,
 // the dial and Settings.
 //
-// themes.js is loaded on its own into a sandbox (./load.js); it needs nothing else. A style is the part of
+// themes.js is loaded into a sandbox (./load.js) after common.js, as every page loads it. A style is the part of
 // the settings a theme sets (CLASSIC shows all its keys: colours, page margin, tile and title styles);
 // normalize() is the gate every style passes: valid values are kept, others replaced by Classic's.
 // Values made in the sandbox are compared through plain() (another realm's arrays and objects).
@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const { load, plain } = require('./load');
 const { BUILTIN_THEMES } = require('../lib/fixtures');
 
-const { QDThemes: Themes } = load('js/themes.js');
+const { QDThemes: Themes } = load('js/common.js', 'js/themes.js');
 // The tile style (grid.cells) a style comes out of normalize() with
 const normalizedCells = style => plain(Themes.normalize(style)).grid.cells;
 const CLASSIC = Themes.BUILTIN[0], ANORI = Themes.BUILTIN[1];
