@@ -183,3 +183,21 @@ test('sync: bookmarks that can\'t be read leave the tree as it is, unlocked; the
 	await sync(sandbox);
 	assert.deepEqual(cellIds(sandbox.app.node), ['a', 'b']);
 });
+
+test('a burst of bookmark events syncs once more for all of them and tells the pages once, after the last', async () => {
+	const sandbox = await setup([bookmark('a')]);
+	await sync(sandbox);
+	const { Bookmarks, Messages } = sandbox.app, folder = sandbox.browser.bookmarks.find('qd');
+	const told = [];
+	Messages.broadcast = cmd => { told.push([cmd, cellIds(sandbox.app.node)]); };
+	for (const id of ['b', 'c', 'd']) { // three bookmarks created one after the other, as when a folder is pasted
+		folder.children.push(bookmark(id));
+		Bookmarks._onCreated(id, { parentId: 'qd' });
+	}
+	await settle();
+	assert.deepEqual(told, [[Messages.Commands.gridNodesLoaded, ['a', 'b', 'c', 'd']]], 'once, with every tile there');
+	folder.children.push(bookmark('e'));
+	Bookmarks._onCreated('e', { parentId: 'qd' });
+	await settle();
+	assert.equal(told.length, 2, 'a later event tells them again');
+});

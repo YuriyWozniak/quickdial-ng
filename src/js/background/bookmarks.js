@@ -6,8 +6,14 @@ app.Bookmarks._isTracked = function(...ids){ // True if any of the given bookmar
 	if(!app.node || !app.node.id) return true;
 	return ids.some(id => id && app.GridNodes.getNodeById(id));
 };
+// Bookmark events often come in a burst (a folder of bookmarks moved in, an import in the Library): GridNodes.sync runs
+// once more for all that came while it ran, and the pages are told once, after the last of them
+app.Bookmarks._resyncsAsked = 0;
 app.Bookmarks._resync = function(){
-	app.GridNodes.sync(app.node, app.settings.grid.root).then(() => app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded));
+	const asked = ++app.Bookmarks._resyncsAsked;
+	app.GridNodes.sync(app.node, app.settings.grid.root).then(() => {
+		if(asked == app.Bookmarks._resyncsAsked) app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded);
+	});
 };
 app.Bookmarks._onCreated = function(id, bookmark){ if(app.Bookmarks._isTracked(bookmark && bookmark.parentId)) app.Bookmarks._resync(); };
 app.Bookmarks._onChanged = function(id){ if(app.Bookmarks._isTracked(id)) app.Bookmarks._resync(); };

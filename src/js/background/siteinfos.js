@@ -27,6 +27,7 @@ app.SiteInfos._canvas = function(size){ // A canvas at CANVAS_SCALE of the previ
 app.SiteInfos.LOAD_POLL = 300; // How often Capture page checks whether its tab has finished loading (ms)
 app.SiteInfos.LOAD_TIMEOUT = 30000; // A page still loading after this long is captured as it is (endless loaders)
 app.SiteInfos.DOWNLOAD_TIMEOUT = 10000; // Refresh: how long the page's download may take (ms)
+app.SiteInfos.MAX_PAGE_BYTES = 20 * 1024 * 1024; // Refresh: an answer that says it is larger is not downloaded (a file, a video: no page to draw)
 app.SiteInfos.DRAW_TIMEOUT = 6000; // Refresh: a downloaded page that hasn't finished loading its parts after this long is drawn as it is (ms)
 
 // Opens the page in a background tab, then shows it for a moment to capture it ("Capture page").
@@ -135,6 +136,9 @@ app.SiteInfos._fromFrame = function(url, done){ // done(infos), or done(null) wh
 		iframe.onload = pageLoaded;
 		iframe.srcdoc = content;
 		setTimeout(pageLoaded, app.SiteInfos.DRAW_TIMEOUT);
+	};
+	xhr.onreadystatechange = () => { // The size is known once the headers are in
+		if(xhr.readyState == XMLHttpRequest.HEADERS_RECEIVED && +xhr.getResponseHeader('Content-Length') > app.SiteInfos.MAX_PAGE_BYTES) xhr.abort();
 	};
 	xhr.onabort = xhr.onerror = xhr.ontimeout = fail;
 	xhr.send();

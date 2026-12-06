@@ -7,6 +7,7 @@ app.SiteIcons = {};
 
 app.SiteIcons.DOWNLOAD_TIMEOUT = 10000; // How long the page, its manifest and each icon may take to download (ms)
 app.SiteIcons.MAX_ICON_BYTES = 1024 * 1024; // Larger files are skipped: no real icon is that big
+app.SiteIcons.MAX_PAGE_BYTES = 5 * 1024 * 1024; // A larger page or manifest is not read: the address is a file to download, not a page with icons
 app.SiteIcons.MAX_DOWNLOADS = 6; // At most this many icons are downloaded per site, the most promising first
 app.SiteIcons.ICON_SHARE = 0.56; // The icon's side, as a share of the picture's shorter side
 app.SiteIcons.ICON_ON_SQUARE = 0.6; // An icon on a rounded square (the icon picker's Background): its side, as a share of the square's
@@ -145,7 +146,7 @@ app.SiteIcons._readPage = async function(url){
 	const SiteIcons = app.SiteIcons, Guessed = SiteIcons.GUESSED_SIZE;
 	const candidates = [];
 	let title = null, pageUrl = url;
-	const page = await SiteIcons._download(url, response => response.text().then(html => ({ url: response.url || url, html })));
+	const page = await SiteIcons._download(url, response => response.text().then(html => ({ url: response.url || url, html })), SiteIcons.MAX_PAGE_BYTES);
 	if(page){
 		pageUrl = page.url;
 		const doc = new DOMParser().parseFromString(page.html, 'text/html');
@@ -172,7 +173,7 @@ app.SiteIcons._readPage = async function(url){
 // The icons of a web app manifest, but those made to be drawn in one colour only (purpose "monochrome")
 app.SiteIcons._manifestIcons = async function(manifestUrl){
 	const SiteIcons = app.SiteIcons;
-	const manifest = await SiteIcons._download(manifestUrl, response => response.json());
+	const manifest = await SiteIcons._download(manifestUrl, response => response.json(), SiteIcons.MAX_PAGE_BYTES);
 	if(!manifest || !Array.isArray(manifest.icons)) return [];
 	const candidates = [];
 	for(const icon of manifest.icons){
@@ -205,7 +206,7 @@ app.SiteIcons._resolve = function(href, base){
 // isn't a picture that can be drawn (a missing icon often comes back as a web page), or is too large.
 app.SiteIcons._load = async function(candidate){
 	const SiteIcons = app.SiteIcons;
-	let blob = await SiteIcons._download(candidate.href, response => response.blob());
+	let blob = await SiteIcons._download(candidate.href, response => response.blob(), SiteIcons.MAX_ICON_BYTES);
 	if(!blob || blob.size == 0 || blob.size > SiteIcons.MAX_ICON_BYTES) return null;
 	const isVector = /svg/i.test(blob.type) || (!blob.type.startsWith('image/') && /\.svg([?#]|$)/i.test(candidate.href));
 	if(isVector && !/svg/i.test(blob.type)) blob = new Blob([blob], { type: 'image/svg+xml' }); // SVG served as text: drawn only with its own type
@@ -225,12 +226,15 @@ app.SiteIcons._load = async function(candidate){
 };
 // Downloads href with the user's cookies (the icons a site shows when logged in) and reads the answer with
 // read(response). Resolves with what read gives, or null when the download or the reading failed or took too long.
-app.SiteIcons._download = async function(href, read){
+// An answer that says it is larger than maxBytes (Content-Length) is not read: its download stops there.
+app.SiteIcons._download = async function(href, read, maxBytes){
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), app.SiteIcons.DOWNLOAD_TIMEOUT);
 	try {
 		const response = await fetch(href, { credentials: 'include', referrerPolicy: 'no-referrer', signal: controller.signal });
-		return response.ok ? await read(response) : null;
+		if(response.ok && !(+response.headers.get('content-length') > maxBytes)) return await read(response);
+		controller.abort();
+		return null;
 	} catch(e) {
 		return null;
 	} finally {

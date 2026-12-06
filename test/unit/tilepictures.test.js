@@ -311,3 +311,24 @@ test('an icon chosen in the icon picker is the user\'s own picture: Refresh keep
 	assert.equal(await TilePictures.applyToTiles(TilePicture.page), 0);
 	assert.equal(storedPicture(sandbox, tile), PICKED_PICTURE);
 });
+
+test('Apply to tiles makes the pictures of a few tiles at a time, and of every tile in the end', async () => {
+	const TILE_COUNT = 10;
+	const sandbox = await setup(Array.from({ length: TILE_COUNT }, (unused, index) => bookmark('t' + index)));
+	await sync(sandbox);
+	const { TilePictures } = sandbox.app, finishers = [], made = [];
+	let underWay = 0, mostAtOnce = 0, shown = 0;
+	TilePictures._make = tile => new Promise(resolve => { // a picture that is made when the test says so
+		mostAtOnce = Math.max(mostAtOnce, ++underWay);
+		finishers.push(() => { underWay--; made.push(tile.id); resolve(null); });
+	});
+	const applied = TilePictures.applyToTiles(TilePicture.siteIcon, () => { shown++; });
+	await settle(0);
+	assert.equal(finishers.length, TilePictures.APPLY_AT_ONCE, 'started together');
+	while (made.length < TILE_COUNT) {
+		finishers.shift()();
+		await settle(0);
+	}
+	assert.equal(await applied, TILE_COUNT);
+	assert.deepEqual([mostAtOnce, shown, made.length], [TilePictures.APPLY_AT_ONCE, TILE_COUNT, TILE_COUNT], 'never more at once; the pages told after each');
+});
