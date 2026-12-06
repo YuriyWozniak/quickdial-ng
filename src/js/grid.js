@@ -278,8 +278,10 @@ dial.showImages = function(pending, images){
 dial.showClick = function(link, pointerX, pointerY){
 	if(+app.settings.grid.cells.clickEffect && !link.classList.contains('is-empty')) QDThemes.playClickEffect(link, pointerX, pointerY);
 };
-dial.showLoading = function(link){ // A spinner until the background page sends the new picture
-	link.className = 'is-loading';
+// A spinner until the background page sends the new picture. The tile keeps its own class (is-bookmark, is-folder):
+// is-loading comes after their rules, so its picture wins. The next redraw sets the class again (_resetTile).
+dial.showLoading = function(link){
+	link.classList.add('is-loading');
 	dial._setPicture(link, null, null); // Show the result even if the picture comes back unchanged
 	link.firstChild.style.backgroundImage = dial.LOADING_ICON;
 };

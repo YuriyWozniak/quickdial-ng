@@ -62,9 +62,10 @@ module.exports = {
 		}, isLoading);
 		await setLoading(true);
 		await testPage.waitFor('the dial to be drawn again', () => frameWindow('dial').document.querySelectorAll('table.qd-grid a.is-loading').length === 1);
-		const whileLoading = await testPage.inDial(() => [...document.querySelectorAll('table.qd-grid a')].slice(0, 3).map(link => [link.className, link.firstChild.style.backgroundImage.includes('loading.svg')]));
-		testPage.check('a tile whose picture is being made keeps its spinner when the dial is drawn again; the others show their pictures',
-			testPage.same(whileLoading, [['is-bookmark', false], ['is-loading', true], ['is-bookmark', false]]), whileLoading);
+		const whileLoading = await testPage.inDial(() => [...document.querySelectorAll('table.qd-grid a')].slice(0, 3)
+			.map(link => [link.className, link.firstChild.style.backgroundImage.includes('loading.svg'), getComputedStyle(link.firstChild).backgroundSize]));
+		testPage.check('a tile whose picture is being made keeps its spinner (at its own size) when the dial is drawn again; the others show their pictures',
+			testPage.same(whileLoading, [['is-bookmark', false, '100% 100%'], ['is-bookmark is-loading', true, 'auto'], ['is-bookmark', false, '100% 100%']]), whileLoading);
 		await setLoading(false);
 		await picturesShown(testPage);
 		testPage.check('...and its picture once it is made', true);
