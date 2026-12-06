@@ -4,7 +4,7 @@
 //
 // Starts from: a fresh profile with the standard bookmarks (lib/fixtures.js), no pictures.
 // Stand-ins: Chromium has no drawWindow (Firefox's way to draw a page): stubDrawWindow records what it was
-// asked to draw, and is removed again to test Firefox versions that refuse it. Capture needs tabs: fakeTabs
+// asked to draw, and is removed again to test a Firefox without it (it is deprecated). Capture needs tabs: fakeTabs
 // opens a pretend tab (loading once, then complete) and returns a blank screenshot, or fails in one of its ways.
 // The steps build on each other only through the tiles: b1 ends without a picture, b2 and b3 captured
 // (b3 with a locked title, then b2 with a locked picture), f1 captured, b4 failed captures and then one of
@@ -94,7 +94,7 @@ module.exports = {
 		// ----- Refresh without drawWindow -----
 		await testPage.inHost(() => { delete backgroundPage().CanvasRenderingContext2D.prototype.drawWindow; });
 		const withoutDrawWindow = await testPage.inHost(url => backgroundPage().app.SiteInfos.fromFrame(url), pageAddress);
-		testPage.check('without drawWindow (refused in recent Firefox) Refresh gives up cleanly', withoutDrawWindow === null, withoutDrawWindow);
+		testPage.check('without drawWindow (deprecated, may be removed from Firefox) Refresh gives up cleanly', withoutDrawWindow === null, withoutDrawWindow);
 		await refresh(testPage, 'b1');
 		await testPage.idle();
 		const refreshedTile = await nodeById(testPage, 'b1');
