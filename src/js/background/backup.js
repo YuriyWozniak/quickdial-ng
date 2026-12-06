@@ -76,7 +76,7 @@ app.Backup._attachBookmarks = async function(gridNode, folder, idMap, stats){
 		}
 	}
 	gridNode.children = children;
-	while(children.length && children[children.length - 1].type == NodeType.empty) children.pop();
+	app.GridNodes._trimEmpty(gridNode);
 };
 app.Backup.import = async function(data){ // Accepts a quickdial-ng backup or an original Quick Dial data dump ({ version: 4, settings, node })
 	if(!data || !data.settings || !data.node || !data.settings.grid) throw new Error(QDCommon.text('backupNotABackup'));

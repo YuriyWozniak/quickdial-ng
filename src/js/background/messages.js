@@ -69,7 +69,6 @@ app.Messages.handlers = (function(){
 		[Commands.setSettings]: request => Messages._setSettings(request.settings),
 		[Commands.getThemes]: () => app.Themes.list,
 		[Commands.setThemes]: request => app.Themes.save(request.themes),
-		[Commands.openSettings]: request => app.openSettings(request.tab),
 		[Commands.exportData]: () => app.Backup.export(),
 		[Commands.importData]: request => app.Backup.import(request.data),
 		// Tiles

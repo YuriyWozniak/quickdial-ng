@@ -212,7 +212,7 @@ app.GridNodes._place = function(gridNode, newGridNode){ // Into the first gap, o
 /** New bookmark in a folder. Resolves with its node, or null when the bookmark could not be created.
  * @param {GridNode} gridNode @param {string} url @param {string} title @returns {Promise<GridNode|null>} */
 app.GridNodes.createBookmark = function(gridNode, url, title){
-	const fullUrl = /^[a-z][a-z0-9+.-]*:/i.test(url) ? url : 'http://' + url; // "example.com" gets a scheme; "about:config" keeps its own
+	const fullUrl = QDCommon.hasScheme(url) ? url : 'http://' + url; // "example.com" gets a scheme; "about:config" keeps its own
 	return app.Bookmarks.quietly('onCreated', () => browser.bookmarks.create({ parentId: gridNode.id, title: title || url, url: fullUrl })).then(bookmarkItem => {
 		const newGridNode = { id: bookmarkItem.id, type: QDCommon.NodeType.bookmark, url: fullUrl, title };
 		app.GridNodes._place(gridNode, newGridNode);

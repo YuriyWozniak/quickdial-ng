@@ -9,11 +9,6 @@ app.IconSets = {};
 app.IconSets.CATALOG = '/iconsets.json';
 app.IconSets.infoKey = set => 'iconSetInfo.' + set; // storage: { sha256, source } of a downloaded set
 app.IconSets.iconsKey = set => 'iconSetIcons.' + set; // storage: the set itself, as in its file
-app.IconSets.State = Object.freeze({
-	missing: 'missing', // not downloaded
-	ready: 'ready', // downloaded, the one iconsets.json names
-	old: 'old' // downloaded for an older iconsets.json: usable, and can be updated
-});
 app.IconSets.HASH = 'SHA-256';
 // The answers for a file that isn't there (any more): an old release taken down once few copies still use it. The error
 // is marked gone, and the picker asks the user to update Quick Dial NG, whose iconsets.json names the current files.
@@ -38,7 +33,7 @@ app.IconSets.list = async function(){
 	const stored = await browser.storage.local.get(names.map(app.IconSets.infoKey));
 	return names.map(name => {
 		const set = catalog.sets[name], info = stored[app.IconSets.infoKey(name)];
-		const state = !info ? app.IconSets.State.missing : (info.sha256 == set.sha256 ? app.IconSets.State.ready : app.IconSets.State.old);
+		const State = QDCommon.IconSetState, state = !info ? State.missing : (info.sha256 == set.sha256 ? State.ready : State.old);
 		return { name, source: set.source, homepage: set.homepage, license: set.license, licenseUrl: set.licenseUrl,
 			count: set.count, bytes: set.bytes, state, downloading: app.IconSets._downloads.has(name) };
 	});

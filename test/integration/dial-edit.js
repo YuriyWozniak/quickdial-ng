@@ -10,7 +10,7 @@
 // The steps build on each other: "News page" (cell 7) stays and is refreshed later; the other tiles and
 // folders made here are deleted again. Capture is only checked up to the request (siteinfos.js tests it).
 'use strict';
-const { freshProfile, spyTabs, stubDrawWindow, sitePage } = require('../lib/fixtures');
+const { freshProfile, stubDrawWindow, sitePage } = require('../lib/fixtures');
 
 // The titles of the tiles the dial shows
 const shownTitles = testPage => testPage.inDial(() => [...document.querySelectorAll('table.qd-grid a:not(.is-empty)')].map(link => link.lastChild.innerText));
@@ -121,12 +121,6 @@ module.exports = {
 		await testPage.dial().locator('body').press('Escape');
 		await testPage.waitFor('the popup to close', () => !frameWindow('dial').document.querySelector('.qd-overlay'));
 		testPage.check('Escape closes the popup', true);
-
-		// ----- the dial's Settings items open the Settings tab (0.5.0) -----
-		await spyTabs(testPage);
-		await testPage.inDial(() => { app.editSettings('backup'); app.editSettings(new MouseEvent('click')); });
-		const openedTabs = await testPage.waitFor('the tabs', () => backgroundPage().qdTabs.length === 2 && backgroundPage().qdTabs);
-		testPage.check('the dial\'s Settings items open the Settings tab', testPage.same(openedTabs, [['create', { url: 'html/settings.html?tab=backup' }], ['create', { url: 'html/settings.html' }]]), openedTabs);
 
 		// ----- the tile menu also opens on a folder's Back tile: its items do nothing there -----
 		await testPage.loadDial('?path=%2FFolder');

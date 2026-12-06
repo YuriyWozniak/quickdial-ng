@@ -75,7 +75,7 @@ app.SiteInfos._fromScreenshot = async function(tab, image){
 		ctx.drawImage(img, 0, 0, tab.width, tab.height, 0, 0, size.width, size.height);
 	}
 	ctx.restore();
-	return { url: tab.url, title: tab.title, icon: tab.favIconUrl, screenshot: canvas.toDataURL('image/webp', app.Images.quality) };
+	return { url: tab.url, title: tab.title, screenshot: canvas.toDataURL('image/webp', app.Images.quality) };
 };
 
 // Downloads the page and draws it in a hidden frame ("Refresh"). Only http and https pages.
@@ -106,7 +106,7 @@ app.SiteInfos._fromFrame = function(url, done){ // done(infos), or done(null) wh
 		const screenshot = canvas.toDataURL('image/webp', app.Images.quality);
 		iframe.remove();
 		iframe = null;
-		done({ url, title, icon: null, screenshot });
+		done({ url, title, screenshot });
 	};
 	const xhr = new XMLHttpRequest();
 	xhr.timeout = app.SiteInfos.DOWNLOAD_TIMEOUT;

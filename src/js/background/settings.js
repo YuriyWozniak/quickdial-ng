@@ -229,21 +229,14 @@ app.Settings.update = function(settings){ // Save new settings: the user's own. 
 // several megabytes. In app.settings they stay CSS values like the built-in ones, so the pages use them as
 // before; in storage each has its own key and the stored settings hold STORED_PICTURE in its place. Saving
 // a tile change then writes a few kilobytes, not the pictures again. { storage key: path in the settings }
-app.Settings.PICTURES = { 'picture_background': ['backgroundImage'], 'picture_backIcon': ['grid', 'backIcon'], 'picture_folderIcon': ['grid', 'folderIcon'] };
+app.Settings.PICTURES = { 'picture_background': 'backgroundImage', 'picture_backIcon': 'grid.backIcon', 'picture_folderIcon': 'grid.folderIcon' };
 app.Settings.STORED_PICTURE = '1';
 app.Settings._savedPictures = {}; // { storage key: value } as stored, to write only the pictures that changed
 app.Settings.isPicture = value => typeof value == 'string' && value.includes('data:'); // The user's own picture, not a built-in one
-app.Settings._field = function(settings, path, value){ // Reads a field at `path`, or sets it when `value` is given
-	const owner = path.length == 1 ? settings : settings && settings[path[0]];
-	if(!owner) return undefined;
-	const name = path[path.length - 1];
-	if(arguments.length > 2) owner[name] = value;
-	return owner[name];
-};
 app.Settings._pictures = function(settings){ // { storage key: data URL } of the user's own pictures in `settings`
 	const result = {};
 	for(const key in app.Settings.PICTURES){
-		const value = app.Settings._field(settings, app.Settings.PICTURES[key]);
+		const value = QDCommon.getPath(settings, app.Settings.PICTURES[key]);
 		if(app.Settings.isPicture(value)) result[key] = value;
 	}
 	return result;
@@ -256,13 +249,13 @@ app.Settings.resolvePictures = function(settings, stored){
 	let defaults = null;
 	for(const key in app.Settings.PICTURES){
 		const path = app.Settings.PICTURES[key];
-		if(app.Settings._field(settings, path) != app.Settings.STORED_PICTURE) continue;
+		if(QDCommon.getPath(settings, path) != app.Settings.STORED_PICTURE) continue;
 		if(stored && app.Settings.isPicture(stored[key])){
-			app.Settings._field(settings, path, stored[key]);
+			QDCommon.setPath(settings, path, stored[key]);
 			resolved.push(key);
 		} else {
 			if(!defaults) defaults = app.Settings.defaults();
-			app.Settings._field(settings, path, app.Settings._field(defaults, path));
+			QDCommon.setPath(settings, path, QDCommon.getPath(defaults, path));
 			missing.push(key);
 		}
 	}
@@ -274,7 +267,7 @@ app.Settings._serialize = function(){ // Settings and node tree only: no picture
 	if(Object.keys(pictures).length){ // A copy of the levels that hold them; app.settings keeps its pictures
 		settings = Object.assign({}, settings);
 		if(settings.grid) settings.grid = Object.assign({}, settings.grid);
-		for(const key in pictures) app.Settings._field(settings, app.Settings.PICTURES[key], app.Settings.STORED_PICTURE);
+		for(const key in pictures) QDCommon.setPath(settings, app.Settings.PICTURES[key], app.Settings.STORED_PICTURE);
 	}
 	return JSON.stringify({ version: app.Settings.DATA_VERSION, settings, node: app.node }, (key, value) => key.startsWith('__') ? undefined : value);
 };

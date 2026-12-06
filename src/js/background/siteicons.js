@@ -76,7 +76,6 @@ app.SiteIcons.letter = function(url, title){
 	return canvas.toDataURL('image/webp', app.Images.quality);
 };
 
-app.SiteIcons.COLOR = /^#[0-9a-f]{6}$/i; // The background colour of an icon from the icon picker
 /**
  * An icon of the icon picker (Properties › Picture › Icon) as a tile picture, drawn the way a site's icon is, on a
  * rounded square of the colour `background` if it has one. Resolves with null for anything that isn't a picture.
@@ -89,7 +88,7 @@ app.SiteIcons.drawIcon = async function(icon){
 	if(!icon || typeof icon.image != 'string' || !icon.image.startsWith('data:image/')) return null;
 	const width = Math.round(+icon.width), height = Math.round(+icon.height);
 	if(!(width > 0 && height > 0 && Math.max(width, height) <= SiteIcons.VECTOR_SIZE)) return null;
-	const background = typeof icon.background == 'string' && SiteIcons.COLOR.test(icon.background) ? icon.background : null;
+	const background = typeof icon.background == 'string' && QDCommon.HEX_COLOR.test(icon.background) ? icon.background : null;
 	const image = new Image();
 	image.src = icon.image;
 	try { await image.decode(); } catch(e) { return null; }

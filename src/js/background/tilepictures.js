@@ -156,7 +156,7 @@ app.TilePictures._refreshFromSite = async function(gridNode, isNewIcon, found){
 		if(picture) app.Images.setNodeImage(gridNode, picture);
 	}
 	app.TilePictures._saved(gridNode);
-	return { url: gridNode.url, title: gridNode.title, icon: null, screenshot: picture };
+	return { url: gridNode.url, title: gridNode.title, screenshot: picture };
 };
 /** Capture page. @param {GridNode} gridNode @returns {Promise<object|null>} */
 app.TilePictures.capturePage = function(gridNode){

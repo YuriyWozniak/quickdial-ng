@@ -5,8 +5,8 @@
 // eslint-disable-next-line no-var -- a global shared by the page's other scripts
 var QDCommon = Object.freeze({
 	// Message commands between the background page (js/background/) and the pages.
-	// 202 and 208 (the menu's Settings and Import items, sent to the dial) are unused since 0.5.0:
-	// those items open the Settings tab.
+	// 16, 202 and 208 (Settings and Import asked for by the dial or sent to it) are unused since 0.5.0:
+	// the menus' items open the Settings tab themselves.
 	Commands: Object.freeze({
 		getSettings: 0,
 		setSettings: 1,
@@ -24,7 +24,6 @@ var QDCommon = Object.freeze({
 		importData: 13,
 		getThemes: 14,
 		setThemes: 15,
-		openSettings: 16,
 		findSiteIcons: 17,
 		useSiteIcon: 18,
 		applyTilePicture: 19,
@@ -91,6 +90,14 @@ var QDCommon = Object.freeze({
 	TILE_RATIO_Y: 3,
 	// A full backup file (Settings › Backup): { format, version, settings, node, images, themes }
 	BACKUP_FORMAT: 'quickdial-ng',
+	// A colour as a colour field gives it: #rrggbb
+	HEX_COLOR: /^#[0-9a-f]{6}$/i,
+	// An icon set of the icon picker (js/background/iconsets.js lists them, js/iconpicker.js shows them)
+	IconSetState: Object.freeze({
+		missing: 'missing', // not downloaded
+		ready: 'ready', // downloaded, the one iconsets.json names
+		old: 'old' // downloaded for an older iconsets.json: usable, and can be updated
+	}),
 
 	// Pictures that are uploaded or imported are stored as WebP, longest side at most IMAGE_MAX_SIZE pixels.
 	// The page background fills the whole screen, so it may be larger: BACKGROUND_MAX_SIZE.
@@ -198,6 +205,16 @@ var QDCommon = Object.freeze({
 		style.backgroundPosition = 'center';
 	},
 
+	// Whether an address names its scheme ("https://a.example", "about:config"), unlike "a.example"
+	hasScheme(address){ return /^[a-z][a-z0-9+.-]*:/i.test(address); },
+	// A value inside nested objects, by its path ('grid.backIcon'): undefined when a level is missing
+	getPath(object, path){ return path.split('.').reduce((level, key) => level == null ? undefined : level[key], object); },
+	// Sets it, making the levels that are missing
+	setPath(object, path, value){
+		const keys = path.split('.'), last = keys.pop();
+		keys.reduce((level, key) => level[key] || (level[key] = {}), object)[last] = value;
+	},
+
 	/**
 	 * A picture as a CSS background-image value: a data URL or an address becomes url("..."), a url(...) value
 	 * is kept as it is. No picture (empty, or '0': none could be made) gives null.
@@ -293,7 +310,6 @@ var QDClient = (function(){
 		setThemes: themes => send(Commands.setThemes, { themes }),
 		exportData: () => send(Commands.exportData),
 		importData: data => send(Commands.importData, { data }),
-		openSettings: tab => send(Commands.openSettings, { tab: typeof tab == 'string' ? tab : null }).catch(() => {}), // tab: a section ('backup'), optional
 		// Tiles: `path` is the folder's path on the dial ("/", "/Work/"), `id` the tile's bookmark id
 		getNode: path => send(Commands.getNode, { path }),
 		getNodeById: id => send(Commands.getNodeById, { id }),

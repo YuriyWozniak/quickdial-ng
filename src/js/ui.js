@@ -199,7 +199,7 @@ var QDUI = (function(){
 	// ui.css derives the hover, pressed, soft and dark-mode shades from it.
 	function setAccent(hex){
 		const root = document.documentElement;
-		if(!hex || !/^#[0-9a-f]{6}$/i.test(hex)){
+		if(!hex || !QDCommon.HEX_COLOR.test(hex)){
 			root.classList.remove('qd-accented');
 			root.style.removeProperty('--qd-user-accent');
 			root.style.removeProperty('--qd-user-accent-text');
