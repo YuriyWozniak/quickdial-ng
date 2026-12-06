@@ -190,10 +190,26 @@ app.Settings.addMissing = function(settings){
 	return true;
 };
 
+// Values stored outside their limits come within them, as the Settings page's Apply brings them (0.9.1 gave rows,
+// columns and the style numbers upper limits): numbers by QDCommon.NUMBER_LIMITS, the style as a theme's is checked
+// (QDThemes: its limits, and the Classic value for one that isn't valid at all). Otherwise Settings would count each
+// such value as a change the user didn't make. Returns true when `settings` changed.
+app.Settings.limitValues = function(settings){
+	if(!settings || !settings.grid) return false;
+	const withoutPictures = () => JSON.stringify(settings, (key, value) => app.Settings.PICTURE_KEYS.has(key) ? undefined : value); // they can be megabytes
+	const before = withoutPictures();
+	for(const path in QDCommon.NUMBER_LIMITS){
+		const value = QDCommon.getPath(settings, path);
+		if(typeof value == 'number' && isFinite(value)) QDCommon.setPath(settings, path, QDCommon.withinLimits(value, QDCommon.NUMBER_LIMITS[path]));
+	}
+	QDThemes.apply(settings, QDThemes.extract(settings));
+	return withoutPictures() != before;
+};
+
 // Brings settings written by an earlier Quick Dial NG, or by the original Quick Dial, up to date, in place: the stored
 // settings at every start (Settings._read) and the settings of a backup being imported (Backup.import), so both
 // always get the same steps. Each step returns true when it changed something; so does migrate.
-app.Settings.MIGRATIONS = [app.Settings.dropObsolete, app.Settings.migrateToolbar, app.Settings.migrateIcons, app.Settings.addMissing];
+app.Settings.MIGRATIONS = [app.Settings.dropObsolete, app.Settings.migrateToolbar, app.Settings.migrateIcons, app.Settings.addMissing, app.Settings.limitValues];
 app.Settings.migrate = function(settings){
 	return app.Settings.MIGRATIONS.map(step => step(settings)).includes(true);
 };
@@ -214,6 +230,7 @@ app.Settings.update = function(settings){ // Save new settings: the user's own. 
 // before; in storage each has its own key and the stored settings hold STORED_PICTURE in its place. Saving
 // a tile change then writes a few kilobytes, not the pictures again. { storage key: path in the settings }
 app.Settings.PICTURES = { 'picture_background': 'backgroundImage', 'picture_backIcon': 'grid.backIcon', 'picture_folderIcon': 'grid.folderIcon' };
+app.Settings.PICTURE_KEYS = new Set(Object.values(app.Settings.PICTURES).map(path => path.split('.').pop())); // their keys in the settings: backIcon...
 app.Settings.STORED_PICTURE = QDCommon.KEPT_PICTURE;
 app.Settings._savedPictures = {}; // { storage key: value } as stored, to write only the pictures that changed
 app.Settings.isPicture = value => typeof value == 'string' && value.includes('data:'); // The user's own picture, not a built-in one
