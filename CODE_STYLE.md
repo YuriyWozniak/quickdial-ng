@@ -7,6 +7,7 @@ How the code of Quick Dial NG is written and named. `npm run check` ([ESLint](es
 - Indent with tabs.
 - `src/` keeps the compact style it inherited from the original Quick Dial: `if(x){`, `function(){`, `} else {`. The tests (`test/`) use the usual Node spacing: `if (x) {`. Follow the file you are editing.
 - Single quotes for strings; end statements with a semicolon.
+- Size, in `src/js` (ESLint reports more): a line has at most 180 characters, a function at most 60 lines of code and 16 paths through it (`complexity`). A long line is usually a comment that belongs on the line above, or a value that deserves a name; a long function is usually several steps that each deserve one.
 - No build step and no modules: each page loads plain scripts that share a few globals (see [README.md](README.md#development)).
 
 ## Names

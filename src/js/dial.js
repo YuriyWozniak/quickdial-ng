@@ -213,7 +213,8 @@ app.createBookmark = function(){
 };
 app.createFolder = function(){
 	app.loadUI().then(ui => {
-		return ui.dialog({ title: QDCommon.text('dialogNewFolder'), message: QDCommon.text('dialogNewFolderPrompt'), value: QDCommon.text('dialogNewFolderName'), okText: QDCommon.text('dialogCreate') });
+		return ui.dialog({ title: QDCommon.text('dialogNewFolder'), message: QDCommon.text('dialogNewFolderPrompt'),
+			value: QDCommon.text('dialogNewFolderName'), okText: QDCommon.text('dialogCreate') });
 	}).then(name => { if(name) QDClient.createFolder(app.path, name); });
 };
 app.deleteNode = function(link){ // Delete: asks first

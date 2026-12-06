@@ -98,10 +98,10 @@ module.exports = {
 		const effectOnEnter = [await enterOnTile(false), await enterOnTile(true)];
 		await pressKey(testPage, 'keydown', 'Enter'); // no tile has the focus
 		testPage.check('Enter on a tile plays the click effect once, not while the key is held', testPage.same(effectOnEnter, [true, false]), effectOnEnter);
-		const cellWidth = () => testPage.inDial(() => parseFloat(dial.styles.grid.cell.width));
+		const cellWidth = () => testPage.inDial(() => parseFloat(dial.layoutRules.cell.width));
 		const widthBefore = await cellWidth();
 		await testPage.inHost(width => { document.getElementById('dial').style.width = width + 'px'; }, NARROW_FRAME);
-		const widthNarrow = await testPage.waitFor('the cells to follow the window', before => { const width = parseFloat(frameWindow('dial').dial.styles.grid.cell.width); return width < before && width; }, widthBefore);
+		const widthNarrow = await testPage.waitFor('the cells to follow the window', before => { const width = parseFloat(frameWindow('dial').dial.layoutRules.cell.width); return width < before && width; }, widthBefore);
 		testPage.check('a resized window gets cells that fit it', widthNarrow > 0 && widthNarrow <= NARROW_FRAME / 3, [widthBefore, widthNarrow]);
 		await pressKey(testPage, 'keyup', 'PageDown');
 		await pressKey(testPage, 'keyup', 'PageDown');

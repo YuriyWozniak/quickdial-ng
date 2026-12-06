@@ -131,7 +131,7 @@ var QDCommon = Object.freeze({
 		if(chosen === undefined){
 			try { chosen = JSON.parse(localStorage.getItem(QDCommon.LANGUAGE_KEY)); } catch(e){ chosen = null; }
 		}
-		const valid = !!chosen && Object.prototype.hasOwnProperty.call(QDCommon.LANGUAGES, chosen.language) && !!chosen.messages && typeof chosen.messages == 'object';
+		const valid = !!chosen && Object.hasOwn(QDCommon.LANGUAGES, chosen.language) && !!chosen.messages && typeof chosen.messages == 'object';
 		QDCommon._chosen.language = valid ? chosen.language : '';
 		QDCommon._chosen.messages = valid ? chosen.messages : null;
 	},

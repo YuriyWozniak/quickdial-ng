@@ -97,7 +97,7 @@ module.exports = {
 		const classWhileRefreshing = await menuCommand(testPage, MenuCommand.refresh, 'News page');
 		await testPage.waitFor('the new title', () => [...frameWindow('dial').document.querySelectorAll('table.qd-grid a')].some(link => link.lastChild.innerText === 'News, updated'));
 		testPage.check('Refresh shows the loading picture, then the new title', classWhileRefreshing === 'is-loading', classWhileRefreshing);
-		const loadingPicture = await testPage.inDial(() => dial.styles.grid.linkLoading.backgroundImage);
+		const loadingPicture = await testPage.inDial(() => [...dial.styleElement.sheet.cssRules].find(rule => (rule.selectorText || '').includes('.is-loading')).style.backgroundImage);
 		testPage.check('the loading picture is the built-in spinner', loadingPicture.includes('/img/loading.svg'), loadingPicture);
 
 		// ----- Capture page, Use site icon and Properties: the dial asks the background page / opens the popup for the tile under the mouse -----

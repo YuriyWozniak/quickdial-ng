@@ -59,7 +59,8 @@ app.Settings._load = function(retries){ // Promise: resolves once app.settings a
 };
 app.Settings._read = function(){
 	const pictureKeys = Object.keys(app.Settings.PICTURES); // Read with the settings: the dial needs them for its first paint
-	return browser.storage.local.get(['version', 'settings', 'node', 'themes'].concat(pictureKeys)).then(data => { // Tile pictures are stored under their own keys and loaded on demand (see app.Images)
+	// Tile pictures are stored under their own keys and loaded on demand (see app.Images)
+	return browser.storage.local.get(['version', 'settings', 'node', 'themes'].concat(pictureKeys)).then(data => {
 		app.Themes.list = QDThemes.cleanList(data.themes);
 		delete data.themes;
 		const stored = {};

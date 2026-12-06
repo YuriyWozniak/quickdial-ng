@@ -57,7 +57,8 @@ app.TilePictures.refresh = function(gridNode){
 				return { title: gridNode.title };
 			case NodeType.bookmark:
 				if(TilePictures._hasOwnPicture(gridNode)) return TilePictures._refreshFromSite(gridNode, false);
-				if(!gridNode.image && gridNode.imageLocked != true) return TilePictures._make(gridNode, TilePictures.newTileKind()); // A new tile, or one whose picture went with its old address
+				// A new tile, or one whose picture went with its old address
+				if(!gridNode.image && gridNode.imageLocked != true) return TilePictures._make(gridNode, TilePictures.newTileKind());
 				return TilePictures._screenshot(gridNode);
 		}
 		return null;

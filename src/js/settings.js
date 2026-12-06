@@ -15,7 +15,8 @@ let folderIcon = null;
 // Sizes and times of this page
 app.SAMPLE_TILE_WIDTH = 152; // px: the sample tiles of the Tiles tab and the theme cards (.qd-tile-slot, css/page.css)
 app.SAMPLE_TILE_MAX_HEIGHT = 200; // px: taller shapes are cut off
-const GRID_PREVIEW_WIDTH = 256; // px: the cells of the grid preview (Grid tab) fit in this box, inside its stage (.qd-grid-preview-stage, css/settings.css: 176 px tall, as wide as the side column)
+// px: the cells of the grid preview (Grid tab) fit in this box, inside its stage (.qd-grid-preview-stage, css/settings.css: 176 px tall, as wide as the side column)
+const GRID_PREVIEW_WIDTH = 256;
 const GRID_PREVIEW_HEIGHT = 150;
 const GRID_PREVIEW_GAP = 2; // px between its cells
 const GRID_PREVIEW_MIN_CELL = 1; // px: a cell is drawn at least this large, however many there are
@@ -84,7 +85,7 @@ app.fillForm = function(settings){
 			case 'pct': element.value = Math.round((value == null ? 1 : value) * 100); break;
 			case 'color?': document.getElementById(field.nullToggle).checked = (value == null); element.value = value || field.nullColor; break;
 			case 'text':
-				if(element.tagName == 'SELECT' && value && !Array.prototype.some.call(element.options, o => o.value == value)){
+				if(element.tagName == 'SELECT' && value && ![...element.options].some(option => option.value == value)){
 					element.add(new Option(QDCommon.text('settingsCustomFont', value.split(',')[0].replace(/["']/g, '')), value)); // a font from an imported theme
 				}
 				element.value = value == null ? '' : value;
@@ -282,7 +283,8 @@ app.setupTiles = function(){
 // report(text, isBusy, isError) shows how it goes: under the button, or in the Themes tab's banner.
 app.applyTilePicture = function(report){
 	const kind = +GridNewTilePicture.value, label = GridNewTilePicture.selectedOptions[0].textContent;
-	QDUI.dialog({ title: QDCommon.text('tilePictureApplyTitle'), message: QDCommon.text('tilePictureApplyMessage', label), okText: QDCommon.text('tilePictureApplyButton') }).then(ok => {
+	const question = { title: QDCommon.text('tilePictureApplyTitle'), message: QDCommon.text('tilePictureApplyMessage', label), okText: QDCommon.text('tilePictureApplyButton') };
+	QDUI.dialog(question).then(ok => {
 		if(!ok) return;
 		BtnApplyTilePicture.disabled = true;
 		report(QDCommon.text('tilePictureApplying'), true);
