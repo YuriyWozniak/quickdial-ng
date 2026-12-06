@@ -96,7 +96,7 @@ export default [
 	{ files: ['src/js/settings*.js'], languageOptions: { globals: idsOf('./src/html/settings.html') } },
 	{ files: ['src/js/properties.js', 'src/js/iconpicker.js'], languageOptions: { globals: idsOf('./src/html/properties.html') } },
 	// A page's other scripts (its tabs, the icon picker) are loaded after its main one, which defines app
-	{ files: ['src/js/settingsthemes.js', 'src/js/settingsbackup.js', 'src/js/iconpicker.js'], languageOptions: { globals: { app: 'readonly' } } },
+	{ files: ['src/js/settingsform.js', 'src/js/settingspreviews.js', 'src/js/settingsthemes.js', 'src/js/settingsbackup.js', 'src/js/iconpicker.js'], languageOptions: { globals: { app: 'readonly' } } },
 
 	// Tests (Node). Functions passed to page.evaluate run in the test pages, so the integration tests may
 	// also use the host page's helpers (test/index.html, test/mock.js) and the pages' own globals.
