@@ -8,6 +8,7 @@
 //   backup.js        export and import
 //   menus.js         context menus
 //   bookmarks.js     the Quick Dial bookmarks folder and its events
+//   download.js      downloads from the sites on the dial (time and size limits), pages read as text
 //   siteinfos.js     page title and picture of a site (Refresh, Capture page)
 //   siteicons.js     a site's own icons, and letter tiles
 //   iconsets.js      the icon sets of the icon picker
