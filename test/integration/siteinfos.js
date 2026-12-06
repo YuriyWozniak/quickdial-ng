@@ -29,7 +29,7 @@ const fakeTabs = (testPage, options) => testPage.inHost(([failure, tabId, tabSiz
 		return Promise.resolve({ id });
 	};
 	page.browser.tabs.get = id => Promise.resolve({ id, windowId: 1, active, status: statusPolls++ && !failure.loading ? 'complete' : 'loading', ...tabSize,
-		url: 'https://shot.example/', title: 'Captured title', favIconUrl: null });
+		url: 'https://shot.example/', title: 'Captured title' });
 	page.browser.tabs.captureVisibleTab = () => {
 		if (failure.fail) return Promise.reject(new Error('no'));
 		const canvas = page.document.createElement('canvas');

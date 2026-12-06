@@ -21,7 +21,7 @@ const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const catalogEntry = (url, data) => ({ url, bytes: fileBytes(data).length, sha256: sha256(fileBytes(data)), count: data.icons.length, source: data.source,
 	homepage: 'https://example.test/', license: 'MIT', licenseUrl: 'https://example.test/LICENSE' });
 const CATALOG = { sets: { outline: catalogEntry(OUTLINE_URL, OUTLINE), pixel: catalogEntry(PIXEL_URL, PIXEL) } };
-// The states of a set (app.IconSets.State)
+// The states of a set (QDCommon.IconSetState)
 const State = { missing: 'missing', ready: 'ready', old: 'old' };
 
 // The background page with a fetch that answers files[url] (a Buffer, an object for JSON, or a number: that HTTP status).

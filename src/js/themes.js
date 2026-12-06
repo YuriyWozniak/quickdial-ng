@@ -102,7 +102,7 @@ var QDThemes = (function(){
 		return null;
 	}
 
-	const COLOR = /^#[0-9a-f]{6}$/i;
+	const COLOR = /^#[0-9a-f]{6}$/i; // QDCommon.HEX_COLOR: themes.js loads without common.js (unit tests), so it keeps its own copy
 	const FONT = /^[\w\s,"'-]{1,200}$/;
 	const GRADIENT = /^\s*(repeating-)?(linear|radial|conic)-gradient\(/i;
 	function clean(valueRule, value, fallback){ // a valid value, or the fallback

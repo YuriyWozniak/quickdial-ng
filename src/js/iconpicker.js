@@ -7,7 +7,6 @@
 // The tile keeps that picture: removing the set later changes no tile. The popup gets the picture through app.usePicture.
 app.Icons = {
 	Sets: Object.freeze({ outline: 'outline', pixel: 'pixel', retro: 'retro' }), // The choices of IconSet (iconsets.json)
-	SetState: Object.freeze({ missing: 'missing', ready: 'ready', old: 'old' }), // As app.IconSets.State in the background page
 	MEGABYTE: 1 << 20,
 	SET_KEY: 'iconPickerSet', // localStorage: the set the picker showed last, shown first next time
 	PER_PAGE: 200, // The grid shows this many icons, and as many more each time it is scrolled to its end
@@ -15,7 +14,6 @@ app.Icons = {
 	SVG_SIZE: 24, // The SVG sets are drawn on a 24×24 grid
 	DEFAULT_COLOR: '#ffffff', // The icon's colour when the theme has no title colour,
 	DEFAULT_BACKGROUND: '#3a72c8', // and its background's when it has no accent colour (the Desktop theme's)
-	COLOR: /^#[0-9a-f]{6}$/i,
 	RETRO_PICTURE: /^data:image\/png;base64,/, // The retro set's picture, in its file
 	// How each SVG set is drawn: the attributes of its <svg> element, COLOR standing for the icon's colour
 	SVG_ATTRIBUTES: Object.freeze({
@@ -55,8 +53,8 @@ app.Icons.init = function(){
 };
 app.Icons.useThemeColors = function(settings){ // The colours the picker starts with
 	const cells = (settings.grid && settings.grid.cells) || {};
-	IconColor.value = app.Icons.COLOR.test(cells.titleColor || '') ? cells.titleColor : app.Icons.DEFAULT_COLOR;
-	IconBackgroundColor.value = app.Icons.COLOR.test(settings.accentColor || '') ? settings.accentColor : app.Icons.DEFAULT_BACKGROUND;
+	IconColor.value = QDCommon.HEX_COLOR.test(cells.titleColor || '') ? cells.titleColor : app.Icons.DEFAULT_COLOR;
+	IconBackgroundColor.value = QDCommon.HEX_COLOR.test(settings.accentColor || '') ? settings.accentColor : app.Icons.DEFAULT_BACKGROUND;
 	IconBackground.checked = false;
 };
 
@@ -77,7 +75,7 @@ app.Icons.setInfo = name => app.Icons.sets.find(set => set.name == name) || null
 
 // Where the set comes from, its size and licence; Download (or Update) and Remove as its state allows
 app.Icons.showSet = function(info){
-	const State = app.Icons.SetState;
+	const State = QDCommon.IconSetState;
 	IconSetAbout.replaceChildren();
 	IconSetDownload.hidden = IconSetRemove.hidden = !info;
 	if(!info) return;
@@ -148,7 +146,7 @@ app.Icons.load = function(set){
 // The chosen set: where it comes from, and its icons that match the search (every word of it is in the icon's name or
 // search words), or Download when it isn't downloaded
 app.Icons.showIcons = function(){
-	const Icons = app.Icons, set = IconSet.value, search = IconSearch.value.trim(), State = Icons.SetState;
+	const Icons = app.Icons, set = IconSet.value, search = IconSearch.value.trim(), State = QDCommon.IconSetState;
 	const info = Icons.setInfo(set), failed = Icons.failed[set];
 	const words = search.toLowerCase().split(/\s+/).filter(Boolean);
 	Icons.showSet(info);

@@ -68,19 +68,14 @@ test('QDClient sends each command with its fields, answers failures with empty v
 	await QDClient.updateNode('b1', { title: 'T' });
 	await QDClient.setNodeIndex('/Work/', 2, 5);
 	await QDClient.createBookmark('/', 'https://a.b/', 'https://a.b/');
-	await QDClient.openSettings({ type: 'click' }); // a button handler's event is not a section
-	await QDClient.openSettings('backup');
 	assert.deepEqual(sent, [
 		{ cmd: Commands.updateNode, id: 'b1', value: { title: 'T' } },
 		{ cmd: Commands.setNodeIndex, path: '/Work/', index: 2, newIndex: 5 },
-		{ cmd: Commands.createBookmark, path: '/', url: 'https://a.b/', title: 'https://a.b/' },
-		{ cmd: Commands.openSettings, tab: null },
-		{ cmd: Commands.openSettings, tab: 'backup' }
+		{ cmd: Commands.createBookmark, path: '/', url: 'https://a.b/', title: 'https://a.b/' }
 	]);
 	failing = true;
 	assert.deepEqual(plain(await QDClient.getImages(['b1'])), {});
 	assert.deepEqual(plain(await QDClient.getThemes()), []);
-	assert.equal(await QDClient.openSettings(), undefined);
 	assert.equal(await QDClient.drawIcon({ image: 'data:image/svg+xml,x' }), null);
 	assert.deepEqual(plain(await QDClient.iconSets()), []);
 	assert.equal(await QDClient.iconSet('outline'), null);

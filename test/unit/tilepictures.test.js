@@ -27,7 +27,7 @@ test('refresh and capture: one at a time per tile; asked again meanwhile, the on
 	assert.equal(TilePictures.capturePage(tile), first);
 	await settle();
 	assert.equal(download.calls, 1, 'downloaded once');
-	download.finish({ url: tile.url, title: 'Site A', icon: null, screenshot: WEBP_PICTURE });
+	download.finish({ url: tile.url, title: 'Site A', screenshot: WEBP_PICTURE });
 	assert.equal((await first).title, 'Site A');
 	assert.equal(tile.title, 'Site A');
 	assert.equal(tile.image, '1');
@@ -49,7 +49,7 @@ test('a tile deleted while its picture is made leaves no picture behind in stora
 	const refreshed = TilePictures.refresh(tile);
 	await settle();
 	GridNodes.deleteNode(sandbox.app.node, 'a');
-	download.finish({ url: tile.url, title: 'Late', icon: null, screenshot: WEBP_PICTURE });
+	download.finish({ url: tile.url, title: 'Late', screenshot: WEBP_PICTURE });
 	await refreshed;
 	await settle();
 	assert.ok(!('img_a' in sandbox.browser.store), 'nothing stored for the deleted tile');
@@ -66,7 +66,7 @@ test('updateNode: a new address is refreshed first, then the bookmark gets its n
 	assert.equal(tile.__isLoading, true);
 	await settle();
 	assert.equal(done, false, 'waits for the refresh');
-	download.finish({ url: tile.url, title: 'Moved', icon: null, screenshot: WEBP_PICTURE });
+	download.finish({ url: tile.url, title: 'Moved', screenshot: WEBP_PICTURE });
 	await updated;
 	assert.deepEqual(bookmarkUpdates().pop(), ['update', 'a', { title: 'Moved', url: 'https://moved.example/' }]);
 	sandbox.browser.calls.length = 0;
@@ -162,7 +162,7 @@ test('a tile whose own picture went with its old address gets a screenshot again
 	const refreshed = TilePictures.refresh(tile);
 	await settle();
 	assert.equal(download.calls, 1, 'downloaded for a screenshot');
-	download.finish({ url: tile.url, title: 'Elsewhere', icon: null, screenshot: WEBP_PICTURE });
+	download.finish({ url: tile.url, title: 'Elsewhere', screenshot: WEBP_PICTURE });
 	await refreshed;
 	assert.equal(tile.imageSource, undefined, 'a screenshot now');
 });
@@ -178,7 +178,7 @@ test('Capture page replaces an icon with a screenshot; a failed capture leaves t
 	assert.equal(tile.image, '1');
 	assert.equal(storedPicture(sandbox, tile), ICON_PICTURE, 'the icon stays');
 	assert.equal(tile.imageSource, ImageSource.siteIcon);
-	fakeCapture(sandbox, { url: tile.url, title: 'Shot', icon: null, screenshot: WEBP_PICTURE });
+	fakeCapture(sandbox, { url: tile.url, title: 'Shot', screenshot: WEBP_PICTURE });
 	await TilePictures.capturePage(tile);
 	assert.equal(storedPicture(sandbox, tile), WEBP_PICTURE);
 	assert.equal(tile.imageSource, undefined, 'a screenshot now');
@@ -196,7 +196,7 @@ test('updateNode saves the picture\'s source with it (Page is not stored), and c
 	assert.equal(storedPicture(sandbox, tile), ICON_PICTURE);
 	await GridNodes.updateNode(tile, { imageLocked: false });
 	assert.equal(storedPicture(sandbox, tile), ICON_PICTURE, 'also when only the lock is sent');
-	const capture = fakeCapture(sandbox, { url: tile.url, title: 'Shot', icon: null, screenshot: WEBP_PICTURE });
+	const capture = fakeCapture(sandbox, { url: tile.url, title: 'Shot', screenshot: WEBP_PICTURE });
 	await GridNodes.updateNode(tile, { image: ICON_PICTURE, imageSource: ImageSource.page, capturePage: true });
 	assert.equal(capture.calls, 1, 'the page is captured once saved');
 	assert.equal(tile.imageSource, undefined);
@@ -206,7 +206,7 @@ test('updateNode saves the picture\'s source with it (Page is not stored), and c
 // ----- the picture new tiles get (grid.newTilePicture), and Settings › Tiles › Apply to tiles -----
 // The kinds of picture (QDCommon.TilePicture)
 const TilePicture = { page: 0, siteIcon: 1, siteIconOrPage: 2 };
-const SCREENSHOT = { url: 'https://a.example/', title: 'Shot', icon: null, screenshot: WEBP_PICTURE };
+const SCREENSHOT = { url: 'https://a.example/', title: 'Shot', screenshot: WEBP_PICTURE };
 // A stand-in for Refresh's screenshot that answers at once with SCREENSHOT; the calls are counted
 const instantDownload = sandbox => {
 	const download = { calls: 0 };

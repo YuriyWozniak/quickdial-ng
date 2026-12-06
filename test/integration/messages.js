@@ -9,7 +9,7 @@
 // b1 and b2 swap cells; a bookmark is added in the folder (f1); a folder "Sub" is made and deleted;
 // b3 becomes a site icon tile, then every tile but the locked b1 does; the root folder is switched to "Other" and back.
 'use strict';
-const { freshProfile, spyTabs, stubDrawWindow, pictures } = require('../lib/fixtures');
+const { freshProfile, stubDrawWindow, pictures } = require('../lib/fixtures');
 
 // Sends a message to the background page as an extension page would, and returns the answer
 const ask = (testPage, message) => testPage.inHost(sentMessage => {
@@ -18,7 +18,7 @@ const ask = (testPage, message) => testPage.inHost(sentMessage => {
 }, message);
 // The command numbers used here (QDCommon.Commands)
 const Commands = { getSettings: 0, setSettings: 1, getNode: 2, getNodeById: 3, updateNode: 4, setNodeIndex: 5, createBookmark: 6, createFolder: 7, deleteNode: 8,
-	refreshNode: 9, getImages: 11, exportData: 12, importData: 13, getThemes: 14, setThemes: 15, openSettings: 16, findSiteIcons: 17, useSiteIcon: 18, applyTilePicture: 19 };
+	refreshNode: 9, getImages: 11, exportData: 12, importData: 13, getThemes: 14, setThemes: 15, findSiteIcons: 17, useSiteIcon: 18, applyTilePicture: 19 };
 // The picture source of a site icon tile (QDCommon.ImageSource), and the kind of picture "site icon" (QDCommon.TilePicture)
 const ImageSource = { siteIcon: 1 }, TilePicture = { siteIcon: 1 };
 // How a picture fills its tile (QDCommon.ImageMode): inherit is the "Default" fit
@@ -93,7 +93,7 @@ module.exports = {
 		const refreshedFolder = { node: await nodeById(testPage, 'f1'), key: await testPage.inHost(() => 'img_f1' in mockState.storage) };
 		testPage.check('refreshNode on a folder clears its picture (back to the folder icon)', !refreshedFolder.node.image && !refreshedFolder.key, refreshedFolder);
 
-		// ----- pictures, backups, themes, the Settings tab -----
+		// ----- pictures, backups, themes -----
 		const imagesAnswer = await ask(testPage, { cmd: Commands.getImages, ids: ['b1', 'b3'] });
 		testPage.check('getImages answers the pictures there are', Object.keys(imagesAnswer).join() === 'b1' && imagesAnswer.b1.startsWith('data:image/'), Object.keys(imagesAnswer));
 		const backup = await ask(testPage, { cmd: Commands.exportData });
@@ -106,10 +106,6 @@ module.exports = {
 		const savedThemes = await ask(testPage, { cmd: Commands.setThemes, themes: [{ name: 'Mine', style: {} }, { name: 'Anori', style: {} }] });
 		const listedThemes = await ask(testPage, { cmd: Commands.getThemes });
 		testPage.check('setThemes answers the cleaned list; getThemes', testPage.same(savedThemes.map(theme => theme.name), ['Mine']) && testPage.same(listedThemes.map(theme => theme.name), ['Mine']), [savedThemes, listedThemes]);
-		await spyTabs(testPage);
-		await ask(testPage, { cmd: Commands.openSettings, tab: 'themes' });
-		const openedTabs = await testPage.inHost(() => backgroundPage().qdTabs);
-		testPage.check('openSettings', testPage.same(openedTabs, [['create', { url: 'html/settings.html?tab=themes' }]]), openedTabs);
 
 		// ----- site icons: the icons Properties offers, and Use site icon on a tile -----
 		const siteIcons = await ask(testPage, { cmd: Commands.findSiteIcons, url: 'https://site3.example/', title: 'Site 3' });

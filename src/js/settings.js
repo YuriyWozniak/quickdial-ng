@@ -74,19 +74,11 @@ const FIELDS = (function(){
 	return fields;
 })();
 
-app.objectPath = {
-	get: function(obj, path){ return path.split('.').reduce((o, k) => o == null ? undefined : o[k], obj); },
-	set: function(obj, path, value){
-		const keys = path.split('.'), last = keys.pop();
-		keys.reduce((o, k) => o[k] || (o[k] = {}), obj)[last] = value;
-	}
-};
-app.clone = function(value){ return JSON.parse(JSON.stringify(value)); };
 
 // settings -> form
 app.fillForm = function(settings){
 	FIELDS.forEach(field => {
-		const element = document.getElementById(field.id), value = app.objectPath.get(settings, field.path);
+		const element = document.getElementById(field.id), value = QDCommon.getPath(settings, field.path);
 		switch(field.kind){
 			case 'bool': element.checked = !!value; break;
 			case 'pct': element.value = Math.round((value == null ? 1 : value) * 100); break;
@@ -117,12 +109,12 @@ app.readForm = function(settings){
 		let value;
 		switch(field.kind){
 			case 'bool': value = element.checked; break;
-			case 'num': value = element.value === '' || isNaN(+element.value) ? app.objectPath.get(settings, field.path) : +element.value; break;
-			case 'pct': value = element.value === '' || isNaN(+element.value) ? app.objectPath.get(settings, field.path) : Math.min(100, Math.max(0, +element.value)) / 100; break;
+			case 'num': value = element.value === '' || isNaN(+element.value) ? QDCommon.getPath(settings, field.path) : +element.value; break;
+			case 'pct': value = element.value === '' || isNaN(+element.value) ? QDCommon.getPath(settings, field.path) : Math.min(100, Math.max(0, +element.value)) / 100; break;
 			case 'color?': value = document.getElementById(field.nullToggle).checked ? null : element.value; break;
 			default: value = element.value;
 		}
-		app.objectPath.set(settings, field.path, value);
+		QDCommon.setPath(settings, field.path, value);
 	});
 	settings.backgroundImage = backgroundImage;
 	settings.backgroundGradient = backgroundGradient;
@@ -144,8 +136,8 @@ app.countChanges = function(){
 	if(!app.settings) return 0;
 	// null and an empty field are the same "nothing"; a colour reads the same in either case (#FFFFFF, #ffffff)
 	const comparable = value => value == null || value === '' ? 'null' : JSON.stringify(value).toLowerCase();
-	const form = app.formSettings(), differs = path => comparable(app.objectPath.get(form, path)) != comparable(app.objectPath.get(app.settings, path));
-	const pictureDiffers = path => (app.objectPath.get(form, path) || null) !== (app.objectPath.get(app.settings, path) || null); // as they are: no copy of a long data URL
+	const form = app.formSettings(), differs = path => comparable(QDCommon.getPath(form, path)) != comparable(QDCommon.getPath(app.settings, path));
+	const pictureDiffers = path => (QDCommon.getPath(form, path) || null) !== (QDCommon.getPath(app.settings, path) || null); // as they are: no copy of a long data URL
 	return FIELDS.filter(field => differs(field.path)).length + app.PICTURES.filter(pictureDiffers).length;
 };
 app.describeChanges = function(){

@@ -193,20 +193,21 @@ app.loadUI = function(){
 	return app._ui;
 };
 app.createBookmark = function(){
+	const withScheme = address => QDCommon.hasScheme(address) ? address : 'https://' + address; // "example.com" is a web address
 	app.loadUI().then(ui => {
 		return ui.dialog({
 			title: QDCommon.text('dialogNewBookmark'),
 			message: QDCommon.text('dialogNewBookmarkPrompt'),
 			value: 'https://', placeholder: 'https://example.com', okText: QDCommon.text('dialogAdd'),
 			validate: function(address){
-				const url = /^[a-z][a-z0-9+.-]*:/i.test(address) ? address : 'https://' + address;
+				const url = withScheme(address);
 				try { // web addresses need a host; other schemes (file:, about:...) are kept, except scripts and inline data
 					const parsed = new URL(url);
 					if(/^https?:$/.test(parsed.protocol) ? parsed.hostname : !app.BLOCKED_SCHEMES.test(parsed.protocol)) return '';
 				} catch(e) {}
 				return QDCommon.text('dialogInvalidAddress');
 			},
-			transform: function(address){ return /^[a-z][a-z0-9+.-]*:/i.test(address) ? address : 'https://' + address; }
+			transform: withScheme
 		});
 	}).then(url => { if(url) QDClient.createBookmark(app.path, url, url); });
 };
@@ -235,7 +236,4 @@ app.useSiteIcon = function(link){ // Use site icon: the site's own icon as the p
 };
 app.editProperties = function(link){
 	app.loadUI().then(ui => { ui.openPopup('/html/properties.html?id=' + link.gridNode.id, app.PROPERTIES_WIDTH, app.PROPERTIES_HEIGHT); });
-};
-app.editSettings = function(tab){ // Settings opens in its own tab; tab: optional section ('backup')
-	QDClient.openSettings(tab); // tab is the click event when this is a button's handler: QDClient leaves it out
 };
