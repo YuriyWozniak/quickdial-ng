@@ -149,6 +149,7 @@ class TestPage {
 	async answer({ values = [], ok = true, where } = {}) {
 		const dialogBox = (where || this.dial()).locator('.qd-overlay:not(.is-closing) > .qd-dialog');
 		await dialogBox.waitFor({ timeout: DIALOG_TIMEOUT }).catch(() => { throw new Error('no dialog appeared'); });
+		await dialogBox.evaluate(box => Promise.all(box.getAnimations().map(animation => animation.finished))); // popped in: see settled()
 		const dialogElement = await dialogBox.elementHandle();
 		const title = await dialogBox.locator('.qd-title').textContent();
 		for (let i = 0; i < values.length; i++) if (values[i] != null) await dialogBox.locator('input').nth(i).fill(values[i]);
@@ -161,6 +162,15 @@ class TestPage {
 	async download(action) {
 		const [download] = await Promise.all([this.page.waitForEvent('download', { timeout: WAIT_TIMEOUT }), action()]);
 		return { name: download.suggestedFilename(), text: fs.readFileSync(await download.path(), 'utf8') };
+	}
+
+	/** Waits until the dial's open popup or dialog (selector: its box) has popped in (css/ui.css, qd-pop): while it still
+	 * moves, a click can land beside its target. */
+	settled(selector) {
+		return this.inDial(boxSelector => {
+			const box = document.querySelector('.qd-overlay:not(.is-closing) > ' + boxSelector);
+			return box ? Promise.all(box.getAnimations().map(animation => animation.finished)).then(() => true) : false;
+		}, selector);
 	}
 
 	async close() {

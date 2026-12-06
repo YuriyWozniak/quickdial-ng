@@ -5,6 +5,8 @@
 //   bookmarkTree  the bookmarks (root > menu, toolbar)
 //   listeners     the event listeners, by event name ('bm.onCreated', 'rt.onMessage.dial'...)
 //   menus         the context menu titles; menuItems: everything passed to contextMenus.create
+//   messagesOnly  set to true: pages can't reach the background page's window (getBackgroundPage gives none),
+//                 as in a private window; they still exchange messages with it
 window.mockState = { storage: {}, writes: [], removes: [], frames: [], nextBookmarkId: 100, listeners: {} };
 mockState.bookmarkTree = { id: 'root________', title: '', children: [
 	{ id: 'menu________', title: 'menu', children: [] },
@@ -129,7 +131,7 @@ window.makeBrowser = function (frameWindow, role) {
 	const runtime = {
 		onMessage: mockEvent('rt.onMessage.' + role, role),
 		sendMessage,
-		getBackgroundPage: () => Promise.resolve((mockState.frames.filter(frame => frame.role === 'bg').pop() || {}).win),
+		getBackgroundPage: () => Promise.resolve(mockState.messagesOnly ? null : (mockState.frames.filter(frame => frame.role === 'bg').pop() || {}).win),
 		getURL: extensionPath => extensionPath,
 		getManifest: () => ({ version: '0.0.0' }) };
 

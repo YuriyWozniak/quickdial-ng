@@ -7,6 +7,7 @@
 //   node run.js --list           the suites and what they cover
 //   node run.js --jobs 1         one suite at a time (default: up to 4 at once)
 //   node run.js --coverage       also report which lines of src/js ran (unit tests included)
+//   node run.js --uncovered uncovered.md   --coverage, and write the code no test ran to that file
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawnSync } = require('child_process');
@@ -20,7 +21,8 @@ const args = process.argv.slice(2);
 const takeFlag = name => { const index = args.indexOf(name); if (index < 0) return false; args.splice(index, 1); return true; };
 // Takes an option with its value (--jobs 2) out of the arguments; its value, or defaultValue
 const takeOption = (name, defaultValue) => { const index = args.indexOf(name); if (index < 0) return defaultValue; const value = args[index + 1]; args.splice(index, 2); return value; };
-const listOnly = takeFlag('--list'), withCoverage = takeFlag('--coverage');
+const uncoveredFile = takeOption('--uncovered', null);
+const listOnly = takeFlag('--list'), withCoverage = takeFlag('--coverage') || !!uncoveredFile;
 const jobs = Math.max(1, +takeOption('--jobs', Math.min(MAX_JOBS, os.cpus().length)) || 1);
 const unknown = args.filter(arg => !allSuites.includes(arg));
 if (unknown.length) { console.error(`Unknown suite: ${unknown.join(', ')}. Suites: ${allSuites.join(', ')}`); process.exit(2); }
@@ -66,6 +68,7 @@ async function main() {
 		coverage.addNodeDir(coverageDir);
 		fs.rmSync(coverageDir, { recursive: true, force: true });
 		console.log('\n== Coverage of src/js (page suites run: ' + chosen.join(', ') + '; unit tests)\n' + coverage.report());
+		if (uncoveredFile) fs.writeFileSync(path.resolve(uncoveredFile), coverage.uncovered());
 	}
 
 	const failedSuites = results.filter(result => result.failed);

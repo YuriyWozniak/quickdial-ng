@@ -303,3 +303,20 @@ test('Themes.save keeps a clean list; an empty list removes the key', async () =
 	await sandbox.app.Themes.save([]);
 	assert.ok(!('themes' in sandbox.browser.store));
 });
+
+test('init: settings stored by an older version are brought up to date, stored once, and left alone from then on', async () => {
+	const sandbox = loadBackground();
+	await init(sandbox);
+	await settle();
+	const grid = sandbox.browser.store.settings.grid;
+	Object.assign(grid, { backIcon: 'url(/img/back.png)', folderIcon: 'url(/img/folder.png)', loadingIcon: 'url(/img/throbber.gif)' }); // as before 0.5.0
+	delete grid.newTilePicture; // added in 0.6.0
+	const restarted = await restartedFrom(sandbox), TilePicture = restarted.QDCommon.TilePicture;
+	const upToDate = { backIcon: 'url(/img/back.svg)', folderIcon: 'url(/img/folder.svg)', loadingIcon: undefined, newTilePicture: TilePicture.page };
+	const picked = settings => Object.fromEntries(Object.keys(upToDate).map(key => [key, settings.grid[key]]));
+	assert.deepEqual(picked(restarted.app.settings), upToDate, 'in use');
+	assert.deepEqual(picked(restarted.browser.store.settings), upToDate, 'stored');
+	assert.equal(restarted.browser.calls.filter(([call, keys]) => call === 'set' && keys.includes('settings')).length, 1, 'stored once');
+	const restartedAgain = await restartedFrom(restarted);
+	assert.deepEqual(restartedAgain.browser.calls, [], 'nothing left to bring up to date');
+});
