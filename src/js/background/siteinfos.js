@@ -26,7 +26,6 @@ app.SiteInfos._canvas = function(size){ // A canvas at CANVAS_SCALE of the previ
 
 app.SiteInfos.LOAD_POLL = 300; // How often Capture page checks whether its tab has finished loading (ms)
 app.SiteInfos.LOAD_TIMEOUT = 30000; // A page still loading after this long is captured as it is (endless loaders)
-app.SiteInfos.DOWNLOAD_TIMEOUT = 10000; // Refresh: how long the page's download may take (ms)
 app.SiteInfos.MAX_PAGE_BYTES = 20 * 1024 * 1024; // Refresh: a larger answer is not downloaded, or stops at this size (a file, a video: no page to draw)
 app.SiteInfos.DRAW_TIMEOUT = 6000; // Refresh: a downloaded page that hasn't finished loading its parts after this long is drawn as it is (ms)
 
@@ -79,59 +78,13 @@ app.SiteInfos._fromScreenshot = async function(tab, image){
 	return { url: tab.url, title: tab.title, screenshot: canvas.toDataURL('image/webp', app.Images.quality) };
 };
 
-// The text of a downloaded page (buffer: its bytes), read as a browser reads it: in the encoding of its byte order
-// mark, else of its Content-Type header, else of a <meta> tag among its first bytes, else UTF-8. An encoding the
-// browser doesn't know is passed over.
-app.SiteInfos.META_SCAN_BYTES = 1024;
-app.SiteInfos.decodePage = function(buffer, contentType){
-	const bytes = new Uint8Array(buffer);
-	const marks = { 'utf-8': [0xEF, 0xBB, 0xBF], 'utf-16be': [0xFE, 0xFF], 'utf-16le': [0xFF, 0xFE] };
-	const marked = Object.keys(marks).find(encoding => marks[encoding].every((byte, index) => bytes[index] == byte));
-	const named = text => (/charset\s*=\s*["']?([\w.:-]+)/i.exec(text) || [])[1];
-	// The tags are ASCII in every encoding a page can name this way, so any one-byte encoding reads them
-	const start = new TextDecoder('windows-1252').decode(bytes.subarray(0, app.SiteInfos.META_SCAN_BYTES));
-	const metaTag = /<meta\s[^>]*charset[^>]*>/i.exec(start);
-	for(const encoding of [marked, named(contentType || ''), metaTag && named(metaTag[0])]){
-		if(!encoding) continue;
-		try { return new TextDecoder(encoding).decode(bytes); } catch(e) {} // not an encoding: the next one
-	}
-	return new TextDecoder().decode(bytes);
-};
-// Downloads the page and draws it in a hidden frame ("Refresh"). Only http and https pages.
-app.SiteInfos.fromFrame = function(url){
-	return new Promise(resolve => app.SiteInfos._fromFrame(url, resolve));
-};
-app.SiteInfos._fromFrame = function(url, done){ // done(infos), or done(null) when it failed
-	const fail = () => done(null);
-	if(!/^https?:\/\//i.test(url)){ // Only web pages can be fetched (not place:, file:, javascript:...)
-		fail();
-		return;
-	}
-	const xhr = new XMLHttpRequest();
-	xhr.timeout = app.SiteInfos.DOWNLOAD_TIMEOUT;
-	try {
-		xhr.open('GET', url, true);
-	} catch(e) { // Not a valid address after all (e.g. "http://a b")
-		fail();
-		return;
-	}
-	xhr.responseType = 'arraybuffer'; // the bytes: read as text here, a page that names its encoding in a <meta> tag would be read as UTF-8
-	const tooLarge = byteCount => byteCount > app.SiteInfos.MAX_PAGE_BYTES;
-	xhr.onload = () => {
-		// No page: the download was stopped by the last onprogress, after it had already finished
-		if(!xhr.response || tooLarge(xhr.response.byteLength)) fail();
-		else app.SiteInfos._drawPage(url, app.SiteInfos.decodePage(xhr.response, xhr.getResponseHeader('Content-Type')), done);
-	};
-	// A page larger than MAX_PAGE_BYTES stops downloading as soon as that is known: once the headers are in when its
-	// Content-Length says so, else when more than that has come in
-	xhr.onreadystatechange = () => {
-		if(xhr.readyState == XMLHttpRequest.HEADERS_RECEIVED && tooLarge(+xhr.getResponseHeader('Content-Length'))) xhr.abort();
-	};
-	xhr.onprogress = e => {
-		if(tooLarge(e.loaded)) xhr.abort();
-	};
-	xhr.onabort = xhr.onerror = xhr.ontimeout = fail;
-	xhr.send();
+// Downloads the page and draws it in a hidden frame ("Refresh"). Only http and https pages. An error page (a 404)
+// is drawn too, as the site shows it.
+app.SiteInfos.fromFrame = async function(url){
+	if(!/^https?:\/\//i.test(url)) return null; // Only web pages can be fetched (not place:, file:, javascript:...)
+	const page = await app.Download.get(url, { maxBytes: app.SiteInfos.MAX_PAGE_BYTES, errorPages: true });
+	if(!page) return null;
+	return new Promise(resolve => app.SiteInfos._drawPage(url, app.Download.decodePage(page.bytes, page.type), resolve));
 };
 // Draws a downloaded page (html, from url) in a hidden frame: done(infos), or done(null) when it can't be drawn
 app.SiteInfos._drawPage = function(url, html, done){

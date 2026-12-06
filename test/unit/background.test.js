@@ -6,6 +6,7 @@
 //   app.Images (js/background/images.js)          picture values, storage and cache
 //   app.Bookmarks (js/background/bookmarks.js)    which events count, listening around our own changes
 //   app.Messages (js/background/messages.js)      a handler per command; a folder or tile gone meanwhile
+//   app.Download (js/background/download.js)      a downloaded page read in the encoding it names
 //
 // Loaded into a sandbox with a fake browser API (./load.js). Picture re-encoding (canvas) needs a
 // browser: integration/startup.js and backup.js cover it. A whole import is integration/backup.js.
@@ -184,8 +185,8 @@ test('Bookmarks: events outside the tree are ignored; quietly() always listens a
 	assert.deepEqual(plain(sandbox.browser.calls.at(-1)), ['update', 'a', { title: 'T' }]);
 });
 
-test('SiteInfos.decodePage reads a page in the encoding of its byte order mark, its header or its <meta> tag, else as UTF-8', () => {
-	const sandbox = loadBackground(), { decodePage } = sandbox.app.SiteInfos;
+test('Download.decodePage reads a page in the encoding of its byte order mark, its header or its <meta> tag, else as UTF-8', () => {
+	const sandbox = loadBackground(), { decodePage } = sandbox.app.Download;
 	sandbox.TextDecoder = TextDecoder;
 	const WORD = 'Привіт', WORD_1251 = [0xCF, 0xF0, 0xE8, 0xE2, 0xB3, 0xF2], UTF16_MARK = [0xFF, 0xFE];
 	const page = (head, titleBytes) => Buffer.concat([Buffer.from('<html><head>' + head + '<title>'), Buffer.from(titleBytes), Buffer.from('</title></head></html>')]);

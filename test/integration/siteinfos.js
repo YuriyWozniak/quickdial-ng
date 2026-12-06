@@ -1,4 +1,4 @@
-// A tile's title and picture from its site (js/background/siteinfos.js, tilepictures.js): Refresh downloads
+// A tile's title and picture from its site (js/background/siteinfos.js, download.js, tilepictures.js): Refresh downloads
 // the page and draws it in a sandboxed frame; Capture page opens it in a background tab and takes a
 // screenshot. Called on the background page directly; the dial's menu commands for them are in dial-edit.js.
 //
@@ -79,6 +79,9 @@ module.exports = {
 		const notDownloaded = await testPage.inHost(() => Promise.all(['javascript:alert(1)', 'place:sort=8', 'file:///C:/x.html', 'http://a b/']
 			.map(address => backgroundPage().app.SiteInfos.fromFrame(address).then(infos => infos === null))));
 		testPage.check('addresses that aren\'t web pages are not downloaded', notDownloaded.every(Boolean), notDownloaded);
+		const missingAddress = testPage.base + 'site/missing-page.html';
+		const missingTitle = await refreshedTitle(testPage, missingAddress);
+		testPage.check('an error page (404) is drawn as the site shows it, titled with its address', missingTitle === missingAddress, missingTitle);
 
 		// ----- a page larger than the limit (lowered for these steps, then set back) -----
 		const largePageAddress = largePage(testPage, 'large-refresh-page.html', LARGE_PAGE_TITLE);

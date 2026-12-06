@@ -36,6 +36,7 @@
       "js/background/backup.js",
       "js/background/menus.js",
       "js/background/bookmarks.js",
+      "js/background/download.js",
       "js/background/siteinfos.js",
       "js/background/siteicons.js",
       "js/background/iconsets.js",

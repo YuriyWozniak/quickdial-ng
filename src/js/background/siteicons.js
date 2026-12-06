@@ -5,7 +5,6 @@
 // around it. Neither function rejects: a site that can't be reached has no icons.
 app.SiteIcons = {};
 
-app.SiteIcons.DOWNLOAD_TIMEOUT = 10000; // How long the page, its manifest and each icon may take to download (ms)
 app.SiteIcons.MAX_ICON_BYTES = 1024 * 1024; // Larger files are skipped: no real icon is that big
 app.SiteIcons.MAX_PAGE_BYTES = 5 * 1024 * 1024; // A larger page or manifest is not read: the address is a file to download, not a page with icons
 app.SiteIcons.MAX_DOWNLOADS = 6; // At most this many icons are downloaded per site, the most promising first
@@ -149,7 +148,7 @@ app.SiteIcons._readPage = async function(url){
 	const page = await SiteIcons._download(url, SiteIcons.MAX_PAGE_BYTES);
 	if(page){
 		pageUrl = page.url;
-		const doc = new DOMParser().parseFromString(app.SiteInfos.decodePage(page.bytes, page.type), 'text/html');
+		const doc = new DOMParser().parseFromString(app.Download.decodePage(page.bytes, page.type), 'text/html');
 		title = (doc.title || '').trim() || null;
 		const baseElement = doc.querySelector('base[href]');
 		const base = (baseElement && SiteIcons._resolve(baseElement.getAttribute('href'), pageUrl)) || pageUrl;
@@ -227,46 +226,8 @@ app.SiteIcons._load = async function(candidate){
 	if(!image.naturalWidth || !image.naturalHeight) return null;
 	return { image, dataUrl, width: image.naturalWidth, height: image.naturalHeight, isVector };
 };
-// Downloads href with the user's cookies (the icons a site shows when logged in). Resolves with { url, type, bytes }:
-// the address the answer came from (after redirects), its Content-Type and its body; or with null when the download
-// failed, took too long or is larger than maxBytes. A larger answer stops downloading as soon as that is known: at
-// once when its Content-Length says so, else when more than maxBytes have come in.
-app.SiteIcons._download = async function(href, maxBytes){
-	const controller = new AbortController();
-	const timer = setTimeout(() => controller.abort(), app.SiteIcons.DOWNLOAD_TIMEOUT);
-	try {
-		const response = await fetch(href, { credentials: 'include', referrerPolicy: 'no-referrer', signal: controller.signal });
-		const fits = response.ok && !(+response.headers.get('content-length') > maxBytes);
-		const bytes = fits ? await app.SiteIcons._readBody(response, maxBytes) : null;
-		if(!bytes){
-			controller.abort();
-			return null;
-		}
-		return { url: response.url || href, type: response.headers.get('content-type') || '', bytes };
-	} catch(e) {
-		return null;
-	} finally {
-		clearTimeout(timer);
-	}
-};
-// The body of a response as bytes, read piece by piece: null as soon as it is larger than maxBytes (the rest is not read)
-app.SiteIcons._readBody = async function(response, maxBytes){
-	if(!response.body) return new Uint8Array(0);
-	const reader = response.body.getReader(), pieces = [];
-	let length = 0;
-	for(let piece = await reader.read(); !piece.done; piece = await reader.read()){
-		length += piece.value.byteLength;
-		if(length > maxBytes){
-			reader.cancel().catch(() => {});
-			return null;
-		}
-		pieces.push(piece.value);
-	}
-	const bytes = new Uint8Array(length);
-	let offset = 0;
-	for(const piece of pieces){
-		bytes.set(piece, offset);
-		offset += piece.byteLength;
-	}
-	return bytes;
+// Downloads href with the user's cookies (the icons a site shows when logged in), without telling the site where
+// the address came from. See app.Download.get.
+app.SiteIcons._download = function(href, maxBytes){
+	return app.Download.get(href, { maxBytes, request: { credentials: 'include', referrerPolicy: 'no-referrer' } });
 };

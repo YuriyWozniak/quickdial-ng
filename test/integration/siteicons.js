@@ -1,4 +1,4 @@
-// A site's own icon as a tile picture, and the letter tile (js/background/siteicons.js): which icons a page
+// A site's own icon as a tile picture, and the letter tile (js/background/siteicons.js, download.js): which icons a page
 // offers (its links, its web app manifest, /favicon.ico) and which it doesn't, what isn't an icon, downloads larger
 // than their limits, how an icon is drawn on its tile picture, and "Use site icon" on a tile. Called on the
 // background page directly.
