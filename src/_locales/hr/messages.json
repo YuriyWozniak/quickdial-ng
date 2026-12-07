@@ -1,0 +1,1374 @@
+{
+  "menuAddToQuickDial": {
+    "message": "Dodaj u Quick Dial NG",
+    "description": "Text of add bookmark menu item."
+  },
+
+  "menuNew": {
+    "message": "Novo",
+    "description": "Text of new menu item."
+  },
+
+  "menuNewBookmark": {
+    "message": "Zabilješka",
+    "description": "Text of add bookmark menu item."
+  },
+
+  "dialogNewBookmarkPrompt": {
+    "message": "Upiši adresu nove zabilješke:",
+    "description": "Text of the add bookmark prompt."
+  },
+
+  "menuNewFolder": {
+    "message": "Mapa",
+    "description": "Text of add folder menu item."
+  },
+
+  "dialogNewFolderPrompt": {
+    "message": "Upiši naziv nove mape:",
+    "description": "Text of the add folder prompt."
+  },
+
+  "dialogNewBookmark": {
+    "message": "Nova zabilješka",
+    "description": "Title of the new bookmark dialog."
+  },
+
+  "dialogNewFolder": {
+    "message": "Nova mapa",
+    "description": "Title of the new folder dialog."
+  },
+
+  "menuProperties": {
+    "message": "Svojstva",
+    "description": "Text of properties menu item."
+  },
+
+  "menuRefreshItem": {
+    "message": "Osvježi",
+    "description": "Text of refresh menu item."
+  },
+
+  "menuCapturePage": {
+    "message": "Snimi u novoj kartici",
+    "description": "Text of capture menu item."
+  },
+
+  "menuPicture": {
+    "message": "Slika"
+  },
+
+  "menuUseSiteIcon": {
+    "message": "Koristi ikonu web-stranice"
+  },
+
+  "menuDeleteItem": {
+    "message": "Izbriši",
+    "description": "Text of delete menu item."
+  },
+
+  "dialogDeleteConfirmation": {
+    "message": "Izbrisati $1?",
+    "description": "Text of delete confirmation."
+  },
+
+  "menuSettings": {
+    "message": "Postavke za Quick Dial NG",
+    "description": "Text of settings menu item."
+  },
+
+  "menuImportQuickDial": {
+    "message": "Uvezi iz Quick Diala…",
+    "description": "Text of the menu item that opens the import from the original Quick Dial."
+  },
+
+  "menuOpenDial": {
+    "message": "Otvori Quick Dial NG",
+    "description": "Toolbar button right-click menu: opens the dial in a new tab."
+  },
+
+  "extensionName": {
+    "message": "Quick Dial NG",
+    "description": "The extension's name (the same in every language)"
+  },
+
+  "extensionDescription": {
+    "message": "Brzo biranje na novoj kartici i početnoj stranici: pločice iz mape sa zabilješkama. Neovisan, optimiziran fork Quick Diala autora MatMoul.",
+    "description": "The extension's description in Firefox's Add-ons manager"
+  },
+
+  "buttonApply": {
+    "message": "Primijeni"
+  },
+
+  "buttonCancel": {
+    "message": "Odustani"
+  },
+
+  "buttonOk": {
+    "message": "U redu"
+  },
+
+  "buttonClose": {
+    "message": "Zatvori"
+  },
+
+  "optionNone": {
+    "message": "Nema",
+    "description": "A choice in lists and the \"None\" checkbox next to colours"
+  },
+
+  "optionDefault": {
+    "message": "Zadano",
+    "description": "A choice: use the default value"
+  },
+
+  "statusUnsaved": {
+    "message": "Nespremljene promjene"
+  },
+
+  "statusNotApplied": {
+    "message": "Još nije primijenjeno: $1 · Ctrl+S za primjenu",
+    "description": "$1: a number of changes (\"2 changes\")"
+  },
+
+  "statusApplied": {
+    "message": "Promjene su primijenjene"
+  },
+
+  "statusAppliedToDial": {
+    "message": "Promjene su primijenjene na brzo biranje"
+  },
+
+  "statusNotSaved": {
+    "message": "Promjene nisu spremljene. Pokušaj ponovo."
+  },
+
+  "statusDiscarded": {
+    "message": "Promjene su odbačene"
+  },
+
+  "dialogEnterValue": {
+    "message": "Upiši vrijednost."
+  },
+
+  "dialogAdd": {
+    "message": "Dodaj",
+    "description": "Button of the New bookmark dialog"
+  },
+
+  "dialogCreate": {
+    "message": "Stvori",
+    "description": "Button of the New folder dialog"
+  },
+
+  "dialogNewFolderName": {
+    "message": "Nova mapa",
+    "description": "Name a new folder starts with"
+  },
+
+  "dialogInvalidAddress": {
+    "message": "Upiši web-adresu, npr. https://example.com"
+  },
+
+  "tileBack": {
+    "message": "Natrag",
+    "description": "Title of the tile that goes back to the parent folder"
+  },
+
+  "tileExampleSite": {
+    "message": "Primjer stranice",
+    "description": "Title of the sample tiles in Settings"
+  },
+
+  "tileExample": {
+    "message": "Primjer",
+    "description": "Title of the small sample tile on a theme card"
+  },
+
+  "tileNormal": {
+    "message": "Obično",
+    "description": "A tile as it normally looks"
+  },
+
+  "tileHover": {
+    "message": "Pod pokazivačem",
+    "description": "A tile under the mouse pointer"
+  },
+
+  "imageDropHere": {
+    "message": "Dovuci sliku ovamo"
+  },
+
+  "imageDropToUse": {
+    "message": "Ispusti za korištenje ove slike"
+  },
+
+  "imageChoose": {
+    "message": "Odaberi sliku…"
+  },
+
+  "imageChooseShort": {
+    "message": "Odaberi…"
+  },
+
+  "imageFit": {
+    "message": "Prilagodba",
+    "description": "How a picture fills its box"
+  },
+
+  "fitStretch": {
+    "message": "Rastegni"
+  },
+
+  "fitCover": {
+    "message": "Ispuni"
+  },
+
+  "fitContain": {
+    "message": "Uklopi"
+  },
+
+  "fitCenter": {
+    "message": "Centriraj"
+  },
+
+  "settingsVersion": {
+    "message": "Verzija $1",
+    "description": "$1: the version number"
+  },
+
+  "settingsTitle": {
+    "message": "Postavke"
+  },
+
+  "settingsTabPage": {
+    "message": "Stranica"
+  },
+
+  "settingsTabGrid": {
+    "message": "Mreža"
+  },
+
+  "settingsTabTiles": {
+    "message": "Pločice"
+  },
+
+  "settingsTabThemes": {
+    "message": "Teme"
+  },
+
+  "settingsTabBackup": {
+    "message": "Sigurnosna kopija"
+  },
+
+  "settingsPageIntro": {
+    "message": "Pozadina brzog biranja, jezik i način otvaranja Quick Dial NG-a."
+  },
+
+  "settingsGridIntro": {
+    "message": "Koliko pločica ima stranica, njihov oblik i slike te gdje se otvaraju."
+  },
+
+  "settingsTilesIntro": {
+    "message": "Izgled pločica i njihovih naslova, obično i pod pokazivačem."
+  },
+
+  "settingsBackupIntro": {
+    "message": "Spremi postavke, pločice i teme u jednu datoteku i vrati ih iz nje."
+  },
+
+  "settingsOpenDial": {
+    "message": "Otvori Quick Dial NG"
+  },
+
+  "settingsWebsite": {
+    "message": "Web-stranica"
+  },
+
+  "settingsSourceCode": {
+    "message": "Izvorni kod i izdanja"
+  },
+
+  "settingsBackground": {
+    "message": "Pozadina"
+  },
+
+  "settingsColor": {
+    "message": "Boja"
+  },
+
+  "settingsRemove": {
+    "message": "Ukloni"
+  },
+
+  "settingsBackgroundDropHint": {
+    "message": "Ili dovuci sliku na pregled."
+  },
+
+  "settingsGradientHint": {
+    "message": "Tema dodaje gradijent koji se vidi iza slike."
+  },
+
+  "settingsGradientRemove": {
+    "message": "Ukloni gradijent"
+  },
+
+  "settingsInterface": {
+    "message": "Sučelje"
+  },
+
+  "settingsAccentColor": {
+    "message": "Boja isticanja"
+  },
+
+  "settingsAccentColorHint": {
+    "message": "Gumbi, prekidači, kartice i okviri fokusa u prozorima i dijalozima Quick Dial NG-a"
+  },
+
+  "settingsAccentCustom": {
+    "message": "Prilagođena"
+  },
+
+  "settingsBehavior": {
+    "message": "Ponašanje"
+  },
+
+  "settingsMenuShowAdd": {
+    "message": "Stavka izbornika „Dodaj u Quick Dial NG”"
+  },
+
+  "settingsMenuShowAddHint": {
+    "message": "U kontekstnom izborniku web-stranica"
+  },
+
+  "settingsToolbarButton": {
+    "message": "Gumb na alatnoj traci"
+  },
+
+  "settingsToolbarButtonHint": {
+    "message": "Što otvara gumb Quick Dial NG na alatnoj traci Firefoxa. U kontekstnom izborniku gumba dostupno je oboje."
+  },
+
+  "settingsToolbarSettings": {
+    "message": "Ove postavke"
+  },
+
+  "settingsToolbarNewTab": {
+    "message": "Brzo biranje u novoj kartici"
+  },
+
+  "settingsToolbarCurrentTab": {
+    "message": "Brzo biranje u trenutačnoj kartici"
+  },
+
+  "settingsStartPage": {
+    "message": "Početna stranica"
+  },
+
+  "settingsStartPageHint": {
+    "message": "Quick Dial NG je početna stranica Firefoxa: otvara se pri pokretanju Firefoxa i gumbom Početna stranica. Za odabir druge stranice otvori Postavke Firefoxa › Početna stranica."
+  },
+
+  "settingsLayout": {
+    "message": "Raspored"
+  },
+
+  "settingsRowsColumns": {
+    "message": "Redovi × stupci"
+  },
+
+  "settingsRows": {
+    "message": "Redovi"
+  },
+
+  "settingsColumns": {
+    "message": "Stupci"
+  },
+
+  "settingsTileShape": {
+    "message": "Oblik pločice"
+  },
+
+  "settingsRatioWidth": {
+    "message": "Omjer širine"
+  },
+
+  "settingsRatioHeight": {
+    "message": "Omjer visine"
+  },
+
+  "settingsTileShapeHint": {
+    "message": "širina : visina"
+  },
+
+  "settingsGridPreview": {
+    "message": "$1 na stranici",
+    "description": "$1: a number of tiles (\"96 tiles\"); under the small picture of the grid"
+  },
+
+  "settingsPageMargin": {
+    "message": "Margina stranice"
+  },
+
+  "settingsBookmarksFolder": {
+    "message": "Mapa sa zabilješkama"
+  },
+
+  "settingsBookmarksFolderHint": {
+    "message": "Mapa sa zabilješkama koju prikazuje brzo biranje"
+  },
+
+  "settingsOpening": {
+    "message": "Otvaranje"
+  },
+
+  "settingsOpenBookmarksIn": {
+    "message": "Otvaraj zabilješke u"
+  },
+
+  "settingsOpenFoldersIn": {
+    "message": "Otvaraj mape u"
+  },
+
+  "settingsOpenSameTab": {
+    "message": "Istoj kartici"
+  },
+
+  "settingsOpenNewTab": {
+    "message": "Novoj kartici"
+  },
+
+  "settingsFolderTiles": {
+    "message": "Pločice mapa"
+  },
+
+  "settingsBackNode": {
+    "message": "Prikaži pločicu „Natrag” u mapama"
+  },
+
+  "settingsBackPicture": {
+    "message": "Slika pločice „Natrag”"
+  },
+
+  "settingsBackPictureFit": {
+    "message": "Prilagodba slike „Natrag”"
+  },
+
+  "settingsFolderPicture": {
+    "message": "Slika mape"
+  },
+
+  "settingsFolderPictureFit": {
+    "message": "Prilagodba slike mape"
+  },
+
+  "settingsReset": {
+    "message": "Vrati zadano"
+  },
+
+  "settingsResetHint": {
+    "message": "Koristi ugrađenu sliku"
+  },
+
+  "settingsGroupTile": {
+    "message": "Pločica",
+    "description": "Heading of the tile style rows"
+  },
+
+  "settingsEffects": {
+    "message": "Efekti"
+  },
+
+  "settingsSameAsNormal": {
+    "message": "Crtkano: isto kao „Obično”",
+    "description": "Above the style table: a Hover value drawn dashed is the same as the Normal one"
+  },
+
+  "settingsSpacing": {
+    "message": "Razmak"
+  },
+
+  "settingsOpacity": {
+    "message": "Neprozirnost"
+  },
+
+  "settingsBorderWidth": {
+    "message": "Debljina obruba"
+  },
+
+  "settingsCornerRadius": {
+    "message": "Zaobljenost kutova"
+  },
+
+  "settingsBorderColor": {
+    "message": "Boja obruba"
+  },
+
+  "settingsBackgroundOpacity": {
+    "message": "Neprozirnost pozadine"
+  },
+
+  "settingsGlassBlur": {
+    "message": "Mutno staklo"
+  },
+
+  "settingsGlassBlurHint": {
+    "message": "Zamućuje pozadinu iza pločice"
+  },
+
+  "settingsShadow": {
+    "message": "Sjena"
+  },
+
+  "shadowSoft": {
+    "message": "Blaga"
+  },
+
+  "shadowStrong": {
+    "message": "Izražena"
+  },
+
+  "settingsHoverEffect": {
+    "message": "Efekt pod pokazivačem"
+  },
+
+  "hoverInstant": {
+    "message": "Trenutačno"
+  },
+
+  "hoverSmooth": {
+    "message": "Glatko"
+  },
+
+  "hoverLift": {
+    "message": "Glatko, uz podizanje"
+  },
+
+  "hoverGrow": {
+    "message": "Glatko, uz povećanje"
+  },
+
+  "settingsClickEffect": {
+    "message": "Efekt klika"
+  },
+
+  "settingsClickEffectHint": {
+    "message": "Klikni oglednu pločicu za ponovni prikaz efekta"
+  },
+
+  "settingsClickToPreview": {
+    "message": "Klikni za prikaz efekta klika"
+  },
+
+  "settingsReducedMotionHint": {
+    "message": "Animacije su isključene u postavkama sustava pa se pločice ne pomiču: efekti klika samo bljesnu ili izblijede, a glatka promjena pod pokazivačem odvija se bez podizanja i povećanja."
+  },
+
+  "clickPress": {
+    "message": "Pritisak"
+  },
+
+  "clickBounce": {
+    "message": "Odskok"
+  },
+
+  "clickRipple": {
+    "message": "Val"
+  },
+
+  "clickFlash": {
+    "message": "Bljesak"
+  },
+
+  "clickRing": {
+    "message": "Pulsiranje"
+  },
+
+  "settingsGroupTitle": {
+    "message": "Naslov",
+    "description": "Heading of the tile title rows"
+  },
+
+  "settingsTilesPartLabel": {
+    "message": "Stil za",
+    "description": "Before the Tile | Title switch above the Tiles style table"
+  },
+
+  "settingsTilesPartTileHint": {
+    "message": "Pločica: cijeli okvir – razmak, neprozirnost, obrub, kutovi, pozadina, zamućenje i sjena.",
+    "description": "Under the Tile | Title switch while Tile is chosen: what the tile rows are about"
+  },
+
+  "settingsTilesPartTitleHint": {
+    "message": "Naslov: naziv web-stranice na pločici – prikaz ili skrivanje, visina, veličina, razdjelnik, boje, font i položaj.",
+    "description": "Under the Tile | Title switch while Title is chosen: what the title rows are about"
+  },
+
+  "settingsShowTitle": {
+    "message": "Prikaži naslov"
+  },
+
+  "settingsHeight": {
+    "message": "Visina"
+  },
+
+  "settingsFontSize": {
+    "message": "Veličina fonta"
+  },
+
+  "settingsDividerWidth": {
+    "message": "Debljina razdjelnika",
+    "description": "The line between the picture and the title"
+  },
+
+  "settingsTextColor": {
+    "message": "Boja teksta"
+  },
+
+  "settingsFont": {
+    "message": "Font"
+  },
+
+  "settingsCustomFont": {
+    "message": "Prilagođen ($1)",
+    "description": "A font from an imported theme; $1: its name"
+  },
+
+  "settingsBold": {
+    "message": "Podebljano"
+  },
+
+  "settingsPosition": {
+    "message": "Položaj"
+  },
+
+  "titleBelow": {
+    "message": "Ispod slike"
+  },
+
+  "titleOver": {
+    "message": "Preko slike, pri dnu"
+  },
+
+  "settingsGroupThumbnails": {
+    "message": "Minijature"
+  },
+
+  "settingsCaptureDelay": {
+    "message": "Odgoda snimanja"
+  },
+
+  "settingsCaptureDelayUnit": {
+    "message": "ms nakon učitavanja stranice"
+  },
+
+  "settingsNewTilePicture": {
+    "message": "Slika novih pločica"
+  },
+
+  "settingsNewTilePictureHint": {
+    "message": "Slike koje odabereš ručno nikad se ne zamjenjuju."
+  },
+
+  "tilePicturePage": {
+    "message": "Snimka stranice"
+  },
+
+  "tilePictureSiteIcon": {
+    "message": "Ikona web-stranice (slovo ako je nema)"
+  },
+
+  "tilePictureSiteIconOrPage": {
+    "message": "Ikona web-stranice ili snimka ako je nema"
+  },
+
+  "settingsTilesYouHave": {
+    "message": "Postojeće pločice"
+  },
+
+  "settingsApplyTilePicture": {
+    "message": "Primijeni na pločice…"
+  },
+
+  "settingsApplyTilePictureHint": {
+    "message": "Izradi slike postojećih pločica na gore odabrani način"
+  },
+
+  "tilePictureApplyTitle": {
+    "message": "Primijeniti na tvoje pločice?"
+  },
+
+  "tilePictureApplyMessage": {
+    "message": "Pločice će dobiti nove slike: $1. Slike koje su ručno odabrane ili zadržane ostaju kakve jesu. Ako imaš mnogo pločica, to će potrajati."
+  },
+
+  "tilePictureApplyButton": {
+    "message": "Primijeni na pločice"
+  },
+
+  "tilePictureApplying": {
+    "message": "Izrada novih slika…"
+  },
+
+  "tilePictureApplied": {
+    "message": "Pločice s novim slikama: $1."
+  },
+
+  "tilePictureNothing": {
+    "message": "Sve pločice već imaju takvu sliku."
+  },
+
+  "tilePictureFailed": {
+    "message": "Izrada slika nije uspjela."
+  },
+
+  "settingsDiscard": {
+    "message": "Odbaci promjene"
+  },
+
+  "settingsDiscardHint": {
+    "message": "Vrati postavke koje brzo biranje sada koristi"
+  },
+
+  "settingsApplyHint": {
+    "message": "Primijeni promjene na brzo biranje (Ctrl+S)"
+  },
+
+  "settingsThemesIntro": {
+    "message": "Tema određuje izgled brzog biranja: boju pozadine, marginu stranice, stil pločica i naslova te boju isticanja. Pozadinska slika, broj redova i stupaca, oblik pločica i same pločice ne mijenjaju se. Odaberi <b>Koristi</b> za isprobavanje teme ovdje, a zatim <b>Primijeni</b> za primjenu na brzo biranje.",
+    "description": "Keep <b> and </b> around the words of the buttons"
+  },
+
+  "themeSaveCurrent": {
+    "message": "Spremi trenutačni izgled kao temu…"
+  },
+
+  "themeSaveCurrentHint": {
+    "message": "Dodaj trenutačni izgled u svoje teme"
+  },
+
+  "themeExportCurrent": {
+    "message": "Izvezi trenutačni izgled…"
+  },
+
+  "themeExportCurrentHint": {
+    "message": "Spremi trenutačni izgled kao .json datoteku"
+  },
+
+  "themeImport": {
+    "message": "Uvezi temu…"
+  },
+
+  "themeImportHint": {
+    "message": "Dodaj temu iz .json datoteke"
+  },
+
+  "themeBuiltIn": {
+    "message": "Ugrađena"
+  },
+
+  "themeInUse": {
+    "message": "U upotrebi"
+  },
+
+  "themeUse": {
+    "message": "Koristi"
+  },
+
+  "themeUseHint": {
+    "message": "Prikaži ovu temu ovdje; „Primijeni” je zadržava"
+  },
+
+  "themeExport": {
+    "message": "Izvezi…"
+  },
+
+  "themeExportHint": {
+    "message": "Spremi ovu temu kao .json datoteku"
+  },
+
+  "themeDelete": {
+    "message": "Izbriši"
+  },
+
+  "themeDeleteHint": {
+    "message": "Ukloni ovu temu s popisa"
+  },
+
+  "themeShownHere": {
+    "message": "Tema „$1” prikazana je samo ovdje. „Primijeni” je uključuje u brzom biranju, a „Odbaci promjene” vraća prethodni izgled.",
+    "description": "$1: the theme's name"
+  },
+
+  "themeSuitsIcons": {
+    "message": "Namijenjena je slikama s ikonama."
+  },
+
+  "themeUseSiteIcons": {
+    "message": "Koristi ikone web-stranica za nove pločice"
+  },
+
+  "themeSiteIconsChosen": {
+    "message": "Nakon primjene nove će pločice dobivati ikonu web-stranice. Postojeće pločice zadržavaju svoje slike, osim ako ikone primijeniš i na njih."
+  },
+
+  "themeDialogMessage": {
+    "message": "Iz trenutačnih postavki: boja pozadine, margina stranice, stil pločica i naslova te boja isticanja."
+  },
+
+  "themeName": {
+    "message": "Naziv"
+  },
+
+  "themeNamePlaceholder": {
+    "message": "Moja tema"
+  },
+
+  "themeDescription": {
+    "message": "Opis (neobavezno)"
+  },
+
+  "themeDescriptionPlaceholder": {
+    "message": "Kako izgleda"
+  },
+
+  "themeNameMissing": {
+    "message": "Upiši naziv."
+  },
+
+  "themeNameTooLong": {
+    "message": "Naziv je predug (najviše znakova: $1).",
+    "description": "$1: a number"
+  },
+
+  "themeNameBuiltIn": {
+    "message": "„$1” je naziv ugrađene teme. Odaberi drugi naziv.",
+    "description": "$1: the name typed"
+  },
+
+  "themeReplaceTitle": {
+    "message": "Zamijeniti „$1”?",
+    "description": "$1: the theme's name"
+  },
+
+  "themeReplaceMessage": {
+    "message": "Već imaš temu s tim nazivom."
+  },
+
+  "themeReplace": {
+    "message": "Zamijeni"
+  },
+
+  "themeSaveTitle": {
+    "message": "Spremi trenutačni izgled kao temu"
+  },
+
+  "themeSave": {
+    "message": "Spremi"
+  },
+
+  "themeSaved": {
+    "message": "Tema „$1” je spremljena.",
+    "description": "$1: the theme's name"
+  },
+
+  "themeExportTitle": {
+    "message": "Izvezi trenutačni izgled kao temu"
+  },
+
+  "themeExportButton": {
+    "message": "Izvezi"
+  },
+
+  "themeImported": {
+    "message": "Tema „$1” je uvezena. Odaberi „Koristi” za isprobavanje.",
+    "description": "$1: the theme's name"
+  },
+
+  "themeImportedName": {
+    "message": "$1 (uvezena)",
+    "description": "Name of an imported theme that has a built-in theme's name; $1: that name"
+  },
+
+  "themeDeleteTitle": {
+    "message": "Izbrisati „$1”?",
+    "description": "$1: the theme's name"
+  },
+
+  "themeDeleteMessage": {
+    "message": "Tema će se ukloniti s popisa. Trenutačne postavke ostaju kakve jesu."
+  },
+
+  "themeFileIsBackup": {
+    "message": "Ovo je potpuna sigurnosna kopija Quick Dial NG-a. Uvezi je na kartici „Sigurnosna kopija”."
+  },
+
+  "themeFileInvalid": {
+    "message": "Ova datoteka nije tema za Quick Dial NG."
+  },
+
+  "themeFileNewer": {
+    "message": "Ova je tema izrađena u novijoj verziji Quick Dial NG-a. Za uvoz teme aktualiziraj proširenje."
+  },
+
+  "themeFileNoName": {
+    "message": "Ova tema nema naziv."
+  },
+
+  "themeClassicName": {
+    "message": "Klasična"
+  },
+
+  "themeClassicDescription": {
+    "message": "Izvorni izgled Quick Diala: tamnosiva stranica, tanki obrubi, naslovi ispod slika."
+  },
+
+  "themeAnoriName": {
+    "message": "Anori",
+    "description": "A name: usually kept as it is"
+  },
+
+  "themeAnoriDescription": {
+    "message": "Po uzoru na proširenje Anori (anori.app): tamnozelena pozadina, pločice od mutnog stakla s jako zaobljenim kutovima, naslovi preko slika."
+  },
+
+  "themePlumName": {
+    "message": "Šljiva"
+  },
+
+  "themePlumDescription": {
+    "message": "Tamna pozadina boje šljive, svijetlosivi zaobljeni obrubi, naslovi ispod slika. Za veliku mrežu sa skupinama web-stranica i razmakom između njih."
+  },
+
+  "themeDesktopName": {
+    "message": "Radna površina"
+  },
+
+  "themeDesktopDescription": {
+    "message": "Ikone s nazivima ispod njih na noćnoplavoj pozadini ili tvojoj slici, kao na radnoj površini računala, s blagim isticanjem pod pokazivačem. Za kvadratne pločice i slike s ikonama."
+  },
+
+  "themeDuskName": {
+    "message": "Sumrak"
+  },
+
+  "themeDuskDescription": {
+    "message": "Ljubičaste staklene pločice na nebu u suton; pločica pod pokazivačem se povećava."
+  },
+
+  "themeRetroPcName": {
+    "message": "Retro PC"
+  },
+
+  "themeRetroPcDescription": {
+    "message": "Radna površina računala iz kasnih 1990-ih: tirkizna pozadina, ikone s bijelim nazivima, tamnoplavo istaknut naziv pod pokazivačem. Za kvadratne pločice i slike s ikonama."
+  },
+
+  "themeRetroMonoName": {
+    "message": "Retro mono"
+  },
+
+  "themeRetroMonoDescription": {
+    "message": "Rana crno-bijela radna površina: sitan sivi uzorak, crni nazivi na bijelim natpisima, s obrnutim bojama pod pokazivačem. Za kvadratne pločice i crno-bijele ikone."
+  },
+
+  "backupTitle": {
+    "message": "Sigurnosna kopija Quick Dial NG-a"
+  },
+
+  "backupIntro": {
+    "message": "Sprema postavke, pločice, slike i tvoje teme u jednu datoteku. Za vraćanje koristi gumb <b>Uvezi iz datoteke…</b> u nastavku.",
+    "description": "Keep <b> and </b>; the words inside are the button's"
+  },
+
+  "backupExport": {
+    "message": "Izvezi sigurnosnu kopiju"
+  },
+
+  "backupExportHint": {
+    "message": "Spremi postavke, pločice i slike u datoteku"
+  },
+
+  "backupImport": {
+    "message": "Uvezi iz datoteke…"
+  },
+
+  "backupImportHint": {
+    "message": "Uvezi izvoz iz izvornog Quick Diala ili sigurnosnu kopiju Quick Dial NG-a"
+  },
+
+  "backupOriginalTitle": {
+    "message": "Uvoz iz izvornog Quick Diala"
+  },
+
+  "backupOriginalIntro": {
+    "message": "Prenosi pločice (na istim mjestima u mreži), mape, slike te postavke mreže i stila. Zabilješke koje već postoje u tvojoj mapi Quick Dial ponovno se koriste, a one koje nedostaju se stvaraju."
+  },
+
+  "backupStep1": {
+    "message": "Otvori <code>about:debugging#/runtime/this-firefox</code>, pronađi izvorni <b>Quick Dial</b> i klikni <b>Ispitaj</b>.",
+    "description": "Keep the <code> part as it is; <b>Inspect</b>: the button's name in Firefox"
+  },
+
+  "backupStep2": {
+    "message": "Kopiraj kod za izvoz i zalijepi ga u karticu <b>Konzola</b> (ako Firefox to zatraži, najprije upiši <code>dozvoli ljepljenje</code>). Kod sprema datoteku <code>quickdial-export.json</code> u mapu Preuzimanja.",
+    "description": "<b>Console</b> and allow pasting: as Firefox shows them in this language"
+  },
+
+  "backupStep3": {
+    "message": "Odaberi tu datoteku gumbom <b>Uvezi iz datoteke…</b>"
+  },
+
+  "backupCopySnippet": {
+    "message": "Kopiraj kod za izvoz"
+  },
+
+  "backupCopied": {
+    "message": "Kopirano ✓"
+  },
+
+  "backupCopyPrompt": {
+    "message": "Kopiraj ovaj kod:"
+  },
+
+  "backupFileIsTheme": {
+    "message": "Ovo je tema. Uvezi je na kartici „Teme”."
+  },
+
+  "backupFileInvalid": {
+    "message": "Ova datoteka nije ni izvoz Quick Diala ni sigurnosna kopija Quick Dial NG-a."
+  },
+
+  "backupImportNgTitle": {
+    "message": "Uvesti ovu sigurnosnu kopiju Quick Dial NG-a?"
+  },
+
+  "backupImportOriginalTitle": {
+    "message": "Uvesti ovaj izvoz Quick Diala?"
+  },
+
+  "backupImportMessage": {
+    "message": "Trenutačne postavke i raspored pločica bit će zamijenjeni. Zabilješke u mapi Quick Dial ostaju, a one koje nedostaju bit će stvorene."
+  },
+
+  "backupImportButton": {
+    "message": "Uvezi"
+  },
+
+  "backupImporting": {
+    "message": "Uvoz…"
+  },
+
+  "backupImportResult": {
+    "message": "Uvezeno: $1, $2, $3 te postavke mreže i stila. Korištenih postojećih zabilješki: $4, stvorenih novih: $5.",
+    "description": "$1: \"7 tiles\", $2: \"2 folders\", $3: \"5 pictures\" (countTiles, countFolders, countPictures); $4, $5: numbers"
+  },
+
+  "backupImportFailed": {
+    "message": "Uvoz nije uspio: $1",
+    "description": "$1: what went wrong"
+  },
+
+  "backupNotABackup": {
+    "message": "Nije sigurnosna kopija Quick Diala"
+  },
+
+  "backupNoBookmarksFolder": {
+    "message": "Nije moguće otvoriti mapu sa zabilješkama „$1”",
+    "description": "$1: the folder's name"
+  },
+
+  "countTilesOne": {
+    "message": "$1 pločica"
+  },
+
+  "countTilesFew": {
+    "message": "$1 pločice"
+  },
+
+  "countTilesOther": {
+    "message": "$1 pločica"
+  },
+
+  "countChangesOne": {
+    "message": "$1 promjena"
+  },
+
+  "countChangesFew": {
+    "message": "$1 promjene"
+  },
+
+  "countChangesOther": {
+    "message": "$1 promjena"
+  },
+
+  "countFoldersOne": {
+    "message": "$1 mapa"
+  },
+
+  "countFoldersFew": {
+    "message": "$1 mape"
+  },
+
+  "countFoldersOther": {
+    "message": "$1 mapa"
+  },
+
+  "countPicturesOne": {
+    "message": "$1 slika"
+  },
+
+  "countPicturesFew": {
+    "message": "$1 slike"
+  },
+
+  "countPicturesOther": {
+    "message": "$1 slika"
+  },
+
+  "propertiesPageTitle": {
+    "message": "Svojstva pločice Quick Dial NG-a"
+  },
+
+  "propertiesTitle": {
+    "message": "Svojstva"
+  },
+
+  "propertiesFolder": {
+    "message": "Svojstva mape"
+  },
+
+  "propertiesBookmark": {
+    "message": "Svojstva zabilješke"
+  },
+
+  "propertiesFolderUntitled": {
+    "message": "Mapa",
+    "description": "Shown for a folder with no name"
+  },
+
+  "propertiesCloseHint": {
+    "message": "Zatvori (Esc)"
+  },
+
+  "propertiesOnDial": {
+    "message": "Na brzom biranju"
+  },
+
+  "propertiesInFolder": {
+    "message": "$1 · u mapi $2",
+    "description": "$1: the site (or the folder's name), $2: the folders the tile is in (\"Work › Servers\")"
+  },
+
+  "propertiesKeysHint": {
+    "message": "Enter sprema, Esc odustaje"
+  },
+
+  "propertiesTitleLabel": {
+    "message": "Naslov",
+    "description": "The tile's title"
+  },
+
+  "propertiesLockTitle": {
+    "message": "Zaključaj naslov"
+  },
+
+  "propertiesLockTitleHint": {
+    "message": "Zaključaj naslov da ga osvježavanje pločice ne promijeni"
+  },
+
+  "propertiesAddress": {
+    "message": "Adresa"
+  },
+
+  "propertiesPicture": {
+    "message": "Slika"
+  },
+
+  "propertiesNoPicture": {
+    "message": "Još nema slike"
+  },
+
+  "propertiesRevert": {
+    "message": "Poništi"
+  },
+
+  "propertiesRevertHint": {
+    "message": "Poništi promjene slike napravljene u ovom prozoru"
+  },
+
+  "propertiesUseDefault": {
+    "message": "Koristi zadanu"
+  },
+
+  "propertiesUseDefaultHint": {
+    "message": "Koristi zadanu sliku mape"
+  },
+
+  "propertiesPasteHint": {
+    "message": "Dovuci sliku na pregled ili je zalijepi pomoću Ctrl+V."
+  },
+
+  "propertiesSourcePage": {
+    "message": "Stranica"
+  },
+
+  "propertiesSourcePageHint": {
+    "message": "Snimka stranice"
+  },
+
+  "propertiesSourceSiteIcon": {
+    "message": "Ikona web-stranice"
+  },
+
+  "propertiesSourceSiteIconHint": {
+    "message": "Vlastita ikona web-stranice"
+  },
+
+  "propertiesSourceIcon": {
+    "message": "Ikona"
+  },
+
+  "propertiesSourceIconHint": {
+    "message": "Ikona iz skupa ikona koji preuzmeš"
+  },
+
+  "propertiesSourceFile": {
+    "message": "Datoteka"
+  },
+
+  "propertiesPageHint": {
+    "message": "Nakon primjene snimka stranice zamjenjuje ovu sliku."
+  },
+
+  "propertiesIconsSearching": {
+    "message": "Traženje ikona web-stranice…"
+  },
+
+  "propertiesIconsNone": {
+    "message": "Web-stranica nema ikonu: zamjenjuje je slovo."
+  },
+
+  "propertiesIconSize": {
+    "message": "$1 px"
+  },
+
+  "propertiesIconLetter": {
+    "message": "Slovo"
+  },
+
+  "propertiesIconSet": {
+    "message": "Skup ikona"
+  },
+
+  "propertiesIconSetOutline": {
+    "message": "Obrisi (Tabler)"
+  },
+
+  "propertiesIconSetPixel": {
+    "message": "Pikseli (Pixelarticons)"
+  },
+
+  "propertiesIconSetRetro": {
+    "message": "Retro u boji (SerenityOS)"
+  },
+
+  "propertiesIconSearch": {
+    "message": "Pretraži ikone (na engleskom)"
+  },
+
+  "propertiesIconChoose": {
+    "message": "Odaberi ikonu. Pretraga pronalazi ikone prema njihovim engleskim nazivima i riječima."
+  },
+
+  "propertiesIconsNoMatch": {
+    "message": "Nijedna ikona ne odgovara upitu „$1”."
+  },
+
+  "propertiesIconColor": {
+    "message": "Boja"
+  },
+
+  "propertiesIconBackground": {
+    "message": "Pozadina"
+  },
+
+  "propertiesIconBackgroundColor": {
+    "message": "Boja pozadine"
+  },
+
+  "propertiesIconSetSize": {
+    "message": "Broj ikona: $1, $2 MB"
+  },
+
+  "propertiesIconSetLicense": {
+    "message": "Licenca $1"
+  },
+
+  "propertiesIconSetDownload": {
+    "message": "Preuzmi"
+  },
+
+  "propertiesIconSetUpdate": {
+    "message": "Aktualiziraj"
+  },
+
+  "propertiesIconSetRemove": {
+    "message": "Ukloni"
+  },
+
+  "propertiesIconSetDownloading": {
+    "message": "Preuzimanje…"
+  },
+
+  "propertiesIconSetMissing": {
+    "message": "Ovaj skup nije preuzet. „Preuzmi” ga jednom dohvaća s projekta Quick Dial NG na GitHubu i čuva u ovom pregledniku, pa radi i bez interneta."
+  },
+
+  "propertiesIconSetOld": {
+    "message": "Dostupna je novija verzija ovog skupa. „Aktualiziraj” je preuzima; već odabrane ikone ostaju kakve jesu."
+  },
+
+  "propertiesIconSetFailed": {
+    "message": "Preuzimanje skupa nije uspjelo ($1). Pokušaj ponovo kasnije."
+  },
+
+  "propertiesIconSetGone": {
+    "message": "Ovaj skup više nije dostupan za ovu verziju Quick Dial NG-a. Aktualiziraj Quick Dial NG na najnoviju verziju i pokušaj ponovo. Već preuzeti skupovi i dalje rade."
+  },
+
+  "propertiesIconSetBadFile": {
+    "message": "datoteka nije ona koja se očekuje"
+  },
+
+  "propertiesKeepPicture": {
+    "message": "Zadrži ovu sliku"
+  },
+
+  "propertiesKeepPictureHint": {
+    "message": "Osvježavanje i snimanje neće je zamijeniti"
+  },
+
+  "propertiesTileGone": {
+    "message": "Ova pločica više ne postoji"
+  },
+
+  "propertiesTileDeleted": {
+    "message": "Pločica je izbrisana"
+  },
+
+  "settingsLanguage": {
+    "message": "Jezik"
+  },
+
+  "settingsLanguageHint": {
+    "message": "Za brzo biranje, ove postavke i izbornike",
+    "description": "Where the chosen language is used"
+  },
+
+  "settingsLanguageBrowser": {
+    "message": "Kao Firefox",
+    "description": "The first choice of the Language list; the list adds the name of Firefox's language in brackets"
+  }
+}

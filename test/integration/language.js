@@ -2,7 +2,7 @@
 // language by default, or one picked from the list. The simulated Firefox is in English.
 //
 // Starts from: a fresh profile with the standard bookmarks (lib/fixtures.js). The steps build on each other:
-//   1. the list: "Same as Firefox (English)", then the 11 languages in their own names
+//   1. the list: "Same as Firefox (English)", then the 12 languages in their own names
 //   2. Ukrainian applied: Settings is built again in it, the menus and the dial follow, and it is still
 //      Ukrainian after the background page restarts
 //   3. Hebrew: right to left
@@ -42,8 +42,8 @@ module.exports = {
 		testPage.check('the list starts with "Same as Firefox" and its language, which is chosen', firefoxOption[0] === '' && firefoxOption[1] === englishText('settingsLanguageBrowser') + ' (English)'
 			&& (await testPage.inDial(() => Language.value)) === '', firefoxOption);
 		const optionFor = value => languageOptions.find(option => option[0] === value);
-		testPage.check('then the 11 languages, each in its own name and language, in alphabetical order', options.length === 12
-			&& testPage.same(languageOptions.map(option => option[0]), ['de', 'en', 'es', 'fr', 'it', 'pl', 'pt_BR', 'ru', 'sr', 'uk', 'he_IL'])
+		testPage.check('then the 12 languages, each in its own name and language, in alphabetical order', options.length === 13
+			&& testPage.same(languageOptions.map(option => option[0]), ['de', 'en', 'es', 'fr', 'hr', 'it', 'pl', 'pt_BR', 'ru', 'sr', 'uk', 'he_IL'])
 			&& testPage.same(optionFor('he_IL'), ['he_IL', 'עברית', 'he-IL']) && testPage.same(optionFor('uk'), ['uk', 'Українська', 'uk']), languageOptions);
 		testPage.check('a new install uses Firefox\'s language', (await testPage.inHost(() => backgroundPage().app.settings.language)) === '' && (await settingsPageState(testPage)).lang === 'en');
 
