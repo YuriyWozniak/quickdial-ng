@@ -28,7 +28,7 @@ There are more in [screenshots/website](screenshots/website/). The sites in the 
 - **A picture for every tile.** A screenshot of the page, the site's own icon, a letter tile, an icon from an icon set, or any image you drop in. Site icons are fetched from the site itself and never from a favicon service, so no other server learns what is on your dial.
 - **Themes.** Seven are built in: Classic, Anori, Plum, Dusk, Desktop, Retro PC and Retro Mono. A theme changes colors and tile styles and leaves your wallpaper, grid and tiles alone. You can save your own look as a theme and share it as a `.json` file.
 - **Settings in its own tab.** Every change shows in a live preview before you apply it. Ctrl+S applies, and the page follows Firefox's light or dark mode.
-- **11 languages.** English, German, Spanish, French, Hebrew, Italian, Polish, Portuguese (Brazil), Russian, Serbian and Ukrainian. It follows Firefox's language unless you pick another one.
+- **12 languages.** English, German, Spanish, French, Hebrew, Croatian, Italian, Polish, Portuguese (Brazil), Russian, Serbian and Ukrainian. It follows Firefox's language unless you pick another one.
 - **Backup and restore.** One JSON file holds tiles, pictures, settings and themes. The same import reads an export from the original Quick Dial.
 - **Nothing leaves your browser.** No accounts, no statistics, no servers.
 

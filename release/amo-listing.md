@@ -59,7 +59,7 @@ No data is collected or sent anywhere. Settings and pictures stay in your Firefo
 - Menus: the right-click menu on the dial and on the toolbar button.
 - Storage: settings, themes and pictures.
 
-For Firefox on the desktop, version 140 or later. Available in English, German, Spanish, French, Hebrew, Italian, Polish, Portuguese (Brazil), Russian, Serbian and Ukrainian: it follows Firefox's language, or the one you choose in Settings.
+For Firefox on the desktop, version 140 or later. Available in English, German, Spanish, French, Hebrew, Croatian, Italian, Polish, Portuguese (Brazil), Russian, Serbian and Ukrainian: it follows Firefox's language, or the one you choose in Settings.
 
 Open source (MPL 2.0): [github.com/YuriyWozniak/quickdial-ng](https://github.com/YuriyWozniak/quickdial-ng)
 ```

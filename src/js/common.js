@@ -127,7 +127,7 @@ var QDCommon = Object.freeze({
 
 	// The languages of _locales (folder names, quoted as they are), each named in its own language (the Language list in Settings)
 	LANGUAGES: Object.freeze({
-		'de': 'Deutsch', 'en': 'English', 'es': 'Español', 'fr': 'Français', 'he_IL': 'עברית', 'it': 'Italiano',
+		'de': 'Deutsch', 'en': 'English', 'es': 'Español', 'fr': 'Français', 'he_IL': 'עברית', 'hr': 'Hrvatski', 'it': 'Italiano',
 		'pl': 'Polski', 'pt_BR': 'Português (Brasil)', 'ru': 'Русский', 'sr': 'Српски', 'uk': 'Українська'
 	}),
 	RTL_LANGUAGE: /^(ar|fa|he|ur|yi)([-_]|$)/, // languages written right to left, by their first subtag
