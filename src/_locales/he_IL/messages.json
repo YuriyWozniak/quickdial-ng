@@ -1,47 +1,38 @@
 {
   "menuAddToQuickDial": {
-    "message": "הוספה ל־Quick Dial NG",
-    "description": "Text of add bookmark menu item."
+    "message": "הוספה ל־Quick Dial NG"
   },
 
   "menuNew": {
-    "message": "חדש",
-    "description": "Text of new menu item."
+    "message": "חדש"
   },
 
   "menuNewBookmark": {
-    "message": "סימנייה",
-    "description": "Text of add bookmark menu item."
+    "message": "סימנייה"
   },
 
   "dialogNewBookmarkPrompt": {
-    "message": "נא להזין את כתובת הסימנייה החדשה:",
-    "description": "Text of the add bookmark prompt."
+    "message": "נא להזין את כתובת הסימנייה החדשה:"
   },
 
   "menuNewFolder": {
-    "message": "תיקייה",
-    "description": "Text of add folder menu item."
+    "message": "תיקייה"
   },
 
   "dialogNewFolderPrompt": {
-    "message": "נא להזין את שם התיקייה החדשה:",
-    "description": "Text of the add folder prompt."
+    "message": "נא להזין את שם התיקייה החדשה:"
   },
 
   "menuProperties": {
-    "message": "מאפיינים",
-    "description": "Text of properties menu item."
+    "message": "מאפיינים"
   },
 
   "menuRefreshItem": {
-    "message": "רענון",
-    "description": "Text of refresh menu item."
+    "message": "רענון"
   },
 
   "menuCapturePage": {
-    "message": "צילום בלשונית חדשה",
-    "description": "Text of capture menu item."
+    "message": "צילום בלשונית חדשה"
   },
 
   "menuPicture": {
@@ -53,48 +44,39 @@
   },
 
   "menuDeleteItem": {
-    "message": "מחיקה",
-    "description": "Text of delete menu item."
+    "message": "מחיקה"
   },
 
   "dialogDeleteConfirmation": {
-    "message": "למחוק את $1?",
-    "description": "Text of delete confirmation."
+    "message": "למחוק את $1?"
   },
 
   "menuSettings": {
-    "message": "הגדרות Quick Dial NG",
-    "description": "Text of settings menu item."
+    "message": "הגדרות Quick Dial NG"
   },
 
-  "dialogNewBookmark": {
-    "message": "סימנייה חדשה",
-    "description": "Title of the new bookmark dialog."
+  "dialogNewBookmarkTitle": {
+    "message": "סימנייה חדשה"
   },
 
-  "dialogNewFolder": {
-    "message": "תיקייה חדשה",
-    "description": "Title of the new folder dialog."
+  "dialogNewFolderTitle": {
+    "message": "תיקייה חדשה"
   },
 
   "menuImportQuickDial": {
-    "message": "ייבוא מ־Quick Dial…",
-    "description": "Text of the menu item that opens the import from the original Quick Dial."
+    "message": "ייבוא מ־Quick Dial…"
   },
 
   "menuOpenDial": {
-    "message": "פתיחת Quick Dial NG",
-    "description": "Toolbar button right-click menu: opens the dial in a new tab."
+    "message": "פתיחת Quick Dial NG"
   },
 
   "extensionName": {
-    "message": "Quick Dial NG",
-    "description": "The extension's name (the same in every language)"
+    "message": "Quick Dial NG"
   },
 
   "extensionDescription": {
-    "message": "חיוג מהיר בלשונית חדשה ובדף הבית, עם אריחים מתיקיית סימניות. פורק עצמאי ומשופר של Quick Dial מאת MatMoul.",
-    "description": "The extension's description in Firefox's Add-ons manager"
+    "message": "חיוג מהיר בלשונית חדשה ובדף הבית, עם אריחים מתיקיית סימניות. פורק עצמאי ומשופר של Quick Dial מאת MatMoul."
   },
 
   "buttonApply": {
@@ -114,20 +96,18 @@
   },
 
   "optionNone": {
-    "message": "ללא",
-    "description": "A choice in lists and the \"None\" checkbox next to colours"
+    "message": "ללא"
   },
 
   "optionDefault": {
-    "message": "ברירת מחדל",
-    "description": "A choice: use the default value"
+    "message": "ברירת מחדל"
   },
 
   "statusUnsaved": {
     "message": "שינויים שלא נשמרו"
   },
 
-  "statusNotApplied": {
+  "statusChangesNotApplied": {
     "message": "טרם הוחל: $1 · Ctrl+S להחלה"
   },
 
@@ -151,48 +131,40 @@
     "message": "נא להזין ערך."
   },
 
-  "dialogAdd": {
-    "message": "הוספה",
-    "description": "Button of the New bookmark dialog"
+  "dialogNewBookmarkAdd": {
+    "message": "הוספה"
   },
 
-  "dialogCreate": {
-    "message": "יצירה",
-    "description": "Button of the New folder dialog"
+  "dialogNewFolderCreate": {
+    "message": "יצירה"
   },
 
-  "dialogNewFolderName": {
-    "message": "תיקייה חדשה",
-    "description": "Name a new folder starts with"
+  "dialogNewFolderDefaultName": {
+    "message": "תיקייה חדשה"
   },
 
   "dialogInvalidAddress": {
     "message": "נא להזין כתובת אינטרנט, למשל https://example.com"
   },
 
-  "tileBack": {
-    "message": "חזרה",
-    "description": "Title of the tile that goes back to the parent folder"
+  "tileBackTitle": {
+    "message": "חזרה"
   },
 
-  "tileExampleSite": {
-    "message": "אתר לדוגמה",
-    "description": "Title of the sample tiles in Settings"
+  "settingsSampleTileTitle": {
+    "message": "אתר לדוגמה"
   },
 
-  "tileExample": {
-    "message": "דוגמה",
-    "description": "Title of the small sample tile on a theme card"
+  "themeSampleTileTitle": {
+    "message": "דוגמה"
   },
 
-  "tileNormal": {
-    "message": "רגיל",
-    "description": "A tile as it normally looks"
+  "tileStateNormal": {
+    "message": "רגיל"
   },
 
-  "tileHover": {
-    "message": "במעבר עכבר",
-    "description": "A tile under the mouse pointer"
+  "tileStateHover": {
+    "message": "במעבר עכבר"
   },
 
   "imageDropHere": {
@@ -212,8 +184,7 @@
   },
 
   "imageFit": {
-    "message": "התאמה",
-    "description": "How a picture fills its box"
+    "message": "התאמה"
   },
 
   "fitStretch": {
@@ -233,8 +204,7 @@
   },
 
   "settingsVersion": {
-    "message": "גרסה $1",
-    "description": "$1: the version number"
+    "message": "גרסה $1"
   },
 
   "settingsTitle": {
@@ -401,7 +371,7 @@
     "message": "רוחב : גובה"
   },
 
-  "settingsGridPreview": {
+  "settingsTilesOnPage": {
     "message": "$1 בעמוד"
   },
 
@@ -470,8 +440,7 @@
   },
 
   "settingsGroupTile": {
-    "message": "אריח",
-    "description": "Heading of the tile style rows"
+    "message": "אריח"
   },
 
   "settingsEffects": {
@@ -583,10 +552,9 @@
   },
 
   "settingsGroupTitle": {
-    "message": "כותרת",
-    "description": "Heading of the tile title rows"
+    "message": "כותרת"
   },
-  "settingsTilesPartLabel": {
+  "settingsTilesPartSwitchLabel": {
     "message": "סגנון של"
   },
   "settingsTilesPartTileHint": {
@@ -608,9 +576,8 @@
     "message": "גודל גופן"
   },
 
-  "settingsDividerWidth": {
-    "message": "עובי המפריד",
-    "description": "The line between the picture and the title"
+  "settingsTitleDividerWidth": {
+    "message": "עובי המפריד"
   },
 
   "settingsTextColor": {
@@ -622,8 +589,7 @@
   },
 
   "settingsCustomFont": {
-    "message": "מותאם אישית ($1)",
-    "description": "A font from an imported theme; $1: its name"
+    "message": "מותאם אישית ($1)"
   },
 
   "settingsBold": {
@@ -727,8 +693,7 @@
   },
 
   "settingsThemesIntro": {
-    "message": "ערכת נושא קובעת את מראה החיוג המהיר: צבע הרקע, שולי הדף, סגנון האריחים והכותרות וצבע ההדגשה. תמונת הרקע, מספר השורות והעמודות, צורת האריחים והאריחים עצמם לא משתנים. יש לבחור <b>שימוש</b> כדי לנסות ערכת נושא כאן, ואז <b>החלה</b> כדי להפעיל אותה בחיוג המהיר.",
-    "description": "Keep <b> and </b> around the words of the buttons"
+    "message": "ערכת נושא קובעת את מראה החיוג המהיר: צבע הרקע, שולי הדף, סגנון האריחים והכותרות וצבע ההדגשה. תמונת הרקע, מספר השורות והעמודות, צורת האריחים והאריחים עצמם לא משתנים. יש לבחור <b>שימוש</b> כדי לנסות ערכת נושא כאן, ואז <b>החלה</b> כדי להפעיל אותה בחיוג המהיר."
   },
 
   "themeSaveCurrent": {
@@ -788,8 +753,7 @@
   },
 
   "themeShownHere": {
-    "message": "\"$1\" מוצגת כאן בלבד. \"החלה\" תפעיל אותה בחיוג המהיר, ו\"ביטול השינויים\" יחזיר את המראה הקודם.",
-    "description": "$1: the theme's name"
+    "message": "\"$1\" מוצגת כאן בלבד. \"החלה\" תפעיל אותה בחיוג המהיר, ו\"ביטול השינויים\" יחזיר את המראה הקודם."
   },
 
   "themeSuitsIcons": {
@@ -829,18 +793,15 @@
   },
 
   "themeNameTooLong": {
-    "message": "השם ארוך מדי (עד $1 תווים).",
-    "description": "$1: a number"
+    "message": "השם ארוך מדי (עד $1 תווים)."
   },
 
   "themeNameBuiltIn": {
-    "message": "\"$1\" כבר שמה של ערכת נושא מובנית. נא לבחור שם אחר.",
-    "description": "$1: the name typed"
+    "message": "\"$1\" כבר שמה של ערכת נושא מובנית. נא לבחור שם אחר."
   },
 
   "themeReplaceTitle": {
-    "message": "להחליף את \"$1\"?",
-    "description": "$1: the theme's name"
+    "message": "להחליף את \"$1\"?"
   },
 
   "themeReplaceMessage": {
@@ -860,8 +821,7 @@
   },
 
   "themeSaved": {
-    "message": "\"$1\" נשמרה בערכות הנושא שלך.",
-    "description": "$1: the theme's name"
+    "message": "\"$1\" נשמרה בערכות הנושא שלך."
   },
 
   "themeExportTitle": {
@@ -873,18 +833,15 @@
   },
 
   "themeImported": {
-    "message": "\"$1\" יובאה. אפשר לבחור \"שימוש\" כדי לנסות אותה.",
-    "description": "$1: the theme's name"
+    "message": "\"$1\" יובאה. אפשר לבחור \"שימוש\" כדי לנסות אותה."
   },
 
-  "themeImportedName": {
-    "message": "$1 (מיובאת)",
-    "description": "Name of an imported theme that has a built-in theme's name; $1: that name"
+  "themeImportedNameTaken": {
+    "message": "$1 (מיובאת)"
   },
 
   "themeDeleteTitle": {
-    "message": "למחוק את \"$1\"?",
-    "description": "$1: the theme's name"
+    "message": "למחוק את \"$1\"?"
   },
 
   "themeDeleteMessage": {
@@ -916,8 +873,7 @@
   },
 
   "themeAnoriName": {
-    "message": "Anori",
-    "description": "A name: usually kept as it is"
+    "message": "Anori"
   },
 
   "themeAnoriDescription": {
@@ -969,8 +925,7 @@
   },
 
   "backupIntro": {
-    "message": "שומר את ההגדרות, האריחים, התמונות וערכות הנושא שלך בקובץ אחד. לשחזור יש להשתמש ב<b>ייבוא מקובץ…</b> שלמטה.",
-    "description": "Keep <b> and </b>; the words inside are the button's"
+    "message": "שומר את ההגדרות, האריחים, התמונות וערכות הנושא שלך בקובץ אחד. לשחזור יש להשתמש ב<b>ייבוא מקובץ…</b> שלמטה."
   },
 
   "backupExport": {
@@ -998,13 +953,11 @@
   },
 
   "backupStep1": {
-    "message": "יש לפתוח את <code>about:debugging#/runtime/this-firefox</code>, למצוא את <b>Quick Dial</b> המקורי וללחוץ על <b>בדיקה</b>.",
-    "description": "Keep the <code> part as it is; <b>Inspect</b>: the button's name in Firefox"
+    "message": "יש לפתוח את <code>about:debugging#/runtime/this-firefox</code>, למצוא את <b>Quick Dial</b> המקורי וללחוץ על <b>בדיקה</b>."
   },
 
   "backupStep2": {
-    "message": "יש להעתיק את קוד הייצוא ולהדביק אותו בלשונית <b>מסוף</b> (אם Firefox מבקש, יש להקליד קודם <code>allow pasting</code>). הקוד שומר את הקובץ <code>quickdial-export.json</code> בתיקיית ההורדות.",
-    "description": "<b>Console</b> and allow pasting: as Firefox shows them in this language"
+    "message": "יש להעתיק את קוד הייצוא ולהדביק אותו בלשונית <b>מסוף</b> (אם Firefox מבקש, יש להקליד קודם <code>allow pasting</code>). הקוד שומר את הקובץ <code>quickdial-export.json</code> בתיקיית ההורדות."
   },
 
   "backupStep3": {
@@ -1052,13 +1005,11 @@
   },
 
   "backupImportResult": {
-    "message": "יובאו: $1, $2, $3, וגם הגדרות הרשת והסגנון. סימניות קיימות שנוצלו: $4, חדשות: $5.",
-    "description": "$1: \"7 tiles\", $2: \"2 folders\", $3: \"5 pictures\" (countTiles, countFolders, countPictures); $4, $5: numbers"
+    "message": "יובאו: $1, $2, $3, וגם הגדרות הרשת והסגנון. סימניות קיימות שנוצלו: $4, חדשות: $5."
   },
 
   "backupImportFailed": {
-    "message": "הייבוא נכשל: $1",
-    "description": "$1: what went wrong"
+    "message": "הייבוא נכשל: $1"
   },
 
   "backupNotABackup": {
@@ -1066,8 +1017,7 @@
   },
 
   "backupNoBookmarksFolder": {
-    "message": "לא ניתן לפתוח את תיקיית הסימניות \"$1\"",
-    "description": "$1: the folder's name"
+    "message": "לא ניתן לפתוח את תיקיית הסימניות \"$1\""
   },
 
   "countTilesOne": {
@@ -1122,7 +1072,7 @@
     "message": "מאפייני אריח של Quick Dial NG"
   },
 
-  "propertiesTitle": {
+  "propertiesWindowTitle": {
     "message": "מאפיינים"
   },
 
@@ -1135,8 +1085,7 @@
   },
 
   "propertiesFolderUntitled": {
-    "message": "תיקייה",
-    "description": "Shown for a folder with no name"
+    "message": "תיקייה"
   },
 
   "propertiesCloseHint": {
@@ -1147,7 +1096,7 @@
     "message": "בחיוג המהיר"
   },
 
-  "propertiesInFolder": {
+  "propertiesNameInFolders": {
     "message": "$1 · בתיקייה $2"
   },
 
@@ -1155,9 +1104,8 @@
     "message": "Enter לשמירה, Esc לביטול"
   },
 
-  "propertiesTitleLabel": {
-    "message": "כותרת",
-    "description": "The tile's title"
+  "propertiesTileTitle": {
+    "message": "כותרת"
   },
 
   "propertiesLockTitle": {
@@ -1355,12 +1303,10 @@
   },
 
   "settingsLanguageHint": {
-    "message": "לחיוג המהיר, להגדרות האלה ולתפריטים",
-    "description": "Where the chosen language is used"
+    "message": "לחיוג המהיר, להגדרות האלה ולתפריטים"
   },
 
   "settingsLanguageBrowser": {
-    "message": "כמו Firefox",
-    "description": "The first choice of the Language list; the list adds the name of Firefox's language in brackets"
+    "message": "כמו Firefox"
   }
 }

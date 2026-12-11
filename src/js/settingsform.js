@@ -146,5 +146,5 @@ app.Form.countChanges = function(){
 };
 app.Form.describeChanges = function(){
 	const count = app.Form.countChanges();
-	return count ? QDCommon.text('statusNotApplied', QDCommon.countText('countChanges', count)) : QDCommon.text('statusUnsaved');
+	return count ? QDCommon.text('statusChangesNotApplied', QDCommon.countText('countChanges', count)) : QDCommon.text('statusUnsaved');
 };

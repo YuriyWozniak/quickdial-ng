@@ -1,57 +1,46 @@
 {
   "menuAddToQuickDial": {
-    "message": "Додати до Quick Dial NG",
-    "description": "Text of add bookmark menu item."
+    "message": "Додати до Quick Dial NG"
   },
 
   "menuNew": {
-    "message": "Додати",
-    "description": "Text of new menu item."
+    "message": "Додати"
   },
 
   "menuNewBookmark": {
-    "message": "Закладку",
-    "description": "Text of add bookmark menu item."
+    "message": "Закладку"
   },
 
   "dialogNewBookmarkPrompt": {
-    "message": "Введіть адресу нової закладки:",
-    "description": "Text of the add bookmark prompt."
+    "message": "Введіть адресу нової закладки:"
   },
 
   "menuNewFolder": {
-    "message": "Теку",
-    "description": "Text of add folder menu item."
+    "message": "Теку"
   },
 
   "dialogNewFolderPrompt": {
-    "message": "Введіть назву нової теки:",
-    "description": "Text of the add folder prompt."
+    "message": "Введіть назву нової теки:"
   },
 
-  "dialogNewBookmark": {
-    "message": "Нова закладка",
-    "description": "Title of the new bookmark dialog."
+  "dialogNewBookmarkTitle": {
+    "message": "Нова закладка"
   },
 
-  "dialogNewFolder": {
-    "message": "Нова тека",
-    "description": "Title of the new folder dialog."
+  "dialogNewFolderTitle": {
+    "message": "Нова тека"
   },
 
   "menuProperties": {
-    "message": "Властивості",
-    "description": "Text of properties menu item."
+    "message": "Властивості"
   },
 
   "menuRefreshItem": {
-    "message": "Оновити",
-    "description": "Text of refresh menu item."
+    "message": "Оновити"
   },
 
   "menuCapturePage": {
-    "message": "Зробити знімок у новій вкладці",
-    "description": "Text of capture menu item."
+    "message": "Зробити знімок у новій вкладці"
   },
 
   "menuPicture": {
@@ -63,38 +52,31 @@
   },
 
   "menuDeleteItem": {
-    "message": "Видалити",
-    "description": "Text of delete menu item."
+    "message": "Видалити"
   },
 
   "dialogDeleteConfirmation": {
-    "message": "Видалити $1?",
-    "description": "Text of delete confirmation."
+    "message": "Видалити $1?"
   },
 
   "menuSettings": {
-    "message": "Налаштування Quick Dial NG",
-    "description": "Text of settings menu item."
+    "message": "Налаштування Quick Dial NG"
   },
 
   "menuImportQuickDial": {
-    "message": "Імпортувати з Quick Dial…",
-    "description": "Text of the menu item that opens the import from the original Quick Dial."
+    "message": "Імпортувати з Quick Dial…"
   },
 
   "menuOpenDial": {
-    "message": "Відкрити Quick Dial NG",
-    "description": "Toolbar button right-click menu: opens the dial in a new tab."
+    "message": "Відкрити Quick Dial NG"
   },
 
   "extensionName": {
-    "message": "Quick Dial NG",
-    "description": "The extension's name (the same in every language)"
+    "message": "Quick Dial NG"
   },
 
   "extensionDescription": {
-    "message": "Швидкий набір на новій вкладці та домашній сторінці: плитки з вашої теки закладок. Незалежний оптимізований форк Quick Dial від MatMoul.",
-    "description": "The extension's description in Firefox's Add-ons manager"
+    "message": "Швидкий набір на новій вкладці та домашній сторінці: плитки з вашої теки закладок. Незалежний оптимізований форк Quick Dial від MatMoul."
   },
 
   "buttonApply": {
@@ -114,20 +96,18 @@
   },
 
   "optionNone": {
-    "message": "Немає",
-    "description": "A choice in lists and the \"None\" checkbox next to colours"
+    "message": "Немає"
   },
 
   "optionDefault": {
-    "message": "Типово",
-    "description": "A choice: use the default value"
+    "message": "Типово"
   },
 
   "statusUnsaved": {
     "message": "Незбережені зміни"
   },
 
-  "statusNotApplied": {
+  "statusChangesNotApplied": {
     "message": "Ще не застосовано: $1 · Ctrl+S — застосувати"
   },
 
@@ -151,48 +131,40 @@
     "message": "Введіть значення."
   },
 
-  "dialogAdd": {
-    "message": "Додати",
-    "description": "Button of the New bookmark dialog"
+  "dialogNewBookmarkAdd": {
+    "message": "Додати"
   },
 
-  "dialogCreate": {
-    "message": "Створити",
-    "description": "Button of the New folder dialog"
+  "dialogNewFolderCreate": {
+    "message": "Створити"
   },
 
-  "dialogNewFolderName": {
-    "message": "Нова тека",
-    "description": "Name a new folder starts with"
+  "dialogNewFolderDefaultName": {
+    "message": "Нова тека"
   },
 
   "dialogInvalidAddress": {
     "message": "Введіть вебадресу, наприклад https://example.com"
   },
 
-  "tileBack": {
-    "message": "Назад",
-    "description": "Title of the tile that goes back to the parent folder"
+  "tileBackTitle": {
+    "message": "Назад"
   },
 
-  "tileExampleSite": {
-    "message": "Приклад сайту",
-    "description": "Title of the sample tiles in Settings"
+  "settingsSampleTileTitle": {
+    "message": "Приклад сайту"
   },
 
-  "tileExample": {
-    "message": "Приклад",
-    "description": "Title of the small sample tile on a theme card"
+  "themeSampleTileTitle": {
+    "message": "Приклад"
   },
 
-  "tileNormal": {
-    "message": "Звичайна",
-    "description": "A tile as it normally looks"
+  "tileStateNormal": {
+    "message": "Звичайна"
   },
 
-  "tileHover": {
-    "message": "Під курсором",
-    "description": "A tile under the mouse pointer"
+  "tileStateHover": {
+    "message": "Під курсором"
   },
 
   "imageDropHere": {
@@ -212,8 +184,7 @@
   },
 
   "imageFit": {
-    "message": "Розміщення",
-    "description": "How a picture fills its box"
+    "message": "Розміщення"
   },
 
   "fitStretch": {
@@ -233,8 +204,7 @@
   },
 
   "settingsVersion": {
-    "message": "Версія $1",
-    "description": "$1: the version number"
+    "message": "Версія $1"
   },
 
   "settingsTitle": {
@@ -401,7 +371,7 @@
     "message": "ширина : висота"
   },
 
-  "settingsGridPreview": {
+  "settingsTilesOnPage": {
     "message": "$1 на сторінці"
   },
 
@@ -470,8 +440,7 @@
   },
 
   "settingsGroupTile": {
-    "message": "Плитка",
-    "description": "Heading of the tile style rows"
+    "message": "Плитка"
   },
 
   "settingsEffects": {
@@ -583,10 +552,9 @@
   },
 
   "settingsGroupTitle": {
-    "message": "Назва",
-    "description": "Heading of the tile title rows"
+    "message": "Назва"
   },
-  "settingsTilesPartLabel": {
+  "settingsTilesPartSwitchLabel": {
     "message": "Стиль для"
   },
   "settingsTilesPartTileHint": {
@@ -608,9 +576,8 @@
     "message": "Розмір шрифту"
   },
 
-  "settingsDividerWidth": {
-    "message": "Товщина роздільника",
-    "description": "The line between the picture and the title"
+  "settingsTitleDividerWidth": {
+    "message": "Товщина роздільника"
   },
 
   "settingsTextColor": {
@@ -622,8 +589,7 @@
   },
 
   "settingsCustomFont": {
-    "message": "Власний ($1)",
-    "description": "A font from an imported theme; $1: its name"
+    "message": "Власний ($1)"
   },
 
   "settingsBold": {
@@ -727,8 +693,7 @@
   },
 
   "settingsThemesIntro": {
-    "message": "Тема визначає вигляд швидкого набору: колір тла, поля сторінки, стиль плиток і назв, акцентний колір. Фонове зображення, кількість рядків і стовпців, форма плиток і самі плитки не змінюються. Натисніть <b>Використати</b>, щоб приміряти тему тут, а потім <b>Застосувати</b>, щоб увімкнути її у швидкому наборі.",
-    "description": "Keep <b> and </b> around the words of the buttons"
+    "message": "Тема визначає вигляд швидкого набору: колір тла, поля сторінки, стиль плиток і назв, акцентний колір. Фонове зображення, кількість рядків і стовпців, форма плиток і самі плитки не змінюються. Натисніть <b>Використати</b>, щоб приміряти тему тут, а потім <b>Застосувати</b>, щоб увімкнути її у швидкому наборі."
   },
 
   "themeSaveCurrent": {
@@ -788,8 +753,7 @@
   },
 
   "themeShownHere": {
-    "message": "Тему «$1» показано лише тут. Кнопка «Застосувати» ввімкне її у швидкому наборі, а «Скасувати зміни» поверне попередній вигляд.",
-    "description": "$1: the theme's name"
+    "message": "Тему «$1» показано лише тут. Кнопка «Застосувати» ввімкне її у швидкому наборі, а «Скасувати зміни» поверне попередній вигляд."
   },
 
   "themeSuitsIcons": {
@@ -829,18 +793,15 @@
   },
 
   "themeNameTooLong": {
-    "message": "Задовга назва (максимум — $1).",
-    "description": "$1: a number"
+    "message": "Задовга назва (максимум — $1)."
   },
 
   "themeNameBuiltIn": {
-    "message": "«$1» — назва вбудованої теми. Виберіть іншу.",
-    "description": "$1: the name typed"
+    "message": "«$1» — назва вбудованої теми. Виберіть іншу."
   },
 
   "themeReplaceTitle": {
-    "message": "Замінити «$1»?",
-    "description": "$1: the theme's name"
+    "message": "Замінити «$1»?"
   },
 
   "themeReplaceMessage": {
@@ -860,8 +821,7 @@
   },
 
   "themeSaved": {
-    "message": "Тему «$1» збережено.",
-    "description": "$1: the theme's name"
+    "message": "Тему «$1» збережено."
   },
 
   "themeExportTitle": {
@@ -873,18 +833,15 @@
   },
 
   "themeImported": {
-    "message": "Тему «$1» імпортовано. Натисніть «Використати», щоб приміряти її.",
-    "description": "$1: the theme's name"
+    "message": "Тему «$1» імпортовано. Натисніть «Використати», щоб приміряти її."
   },
 
-  "themeImportedName": {
-    "message": "$1 (імпортована)",
-    "description": "Name of an imported theme that has a built-in theme's name; $1: that name"
+  "themeImportedNameTaken": {
+    "message": "$1 (імпортована)"
   },
 
   "themeDeleteTitle": {
-    "message": "Видалити «$1»?",
-    "description": "$1: the theme's name"
+    "message": "Видалити «$1»?"
   },
 
   "themeDeleteMessage": {
@@ -916,8 +873,7 @@
   },
 
   "themeAnoriName": {
-    "message": "Anori",
-    "description": "A name: usually kept as it is"
+    "message": "Anori"
   },
 
   "themeAnoriDescription": {
@@ -969,8 +925,7 @@
   },
 
   "backupIntro": {
-    "message": "Налаштування, плитки, зображення та ваші теми зберігаються в один файл. Щоб відновити їх, скористайтеся кнопкою <b>Імпортувати з файлу…</b> нижче.",
-    "description": "Keep <b> and </b>; the words inside are the button's"
+    "message": "Налаштування, плитки, зображення та ваші теми зберігаються в один файл. Щоб відновити їх, скористайтеся кнопкою <b>Імпортувати з файлу…</b> нижче."
   },
 
   "backupExport": {
@@ -998,13 +953,11 @@
   },
 
   "backupStep1": {
-    "message": "Відкрийте <code>about:debugging#/runtime/this-firefox</code>, знайдіть оригінальний <b>Quick Dial</b> і натисніть <b>Дослідити</b>.",
-    "description": "Keep the <code> part as it is; <b>Inspect</b>: the button's name in Firefox"
+    "message": "Відкрийте <code>about:debugging#/runtime/this-firefox</code>, знайдіть оригінальний <b>Quick Dial</b> і натисніть <b>Дослідити</b>."
   },
 
   "backupStep2": {
-    "message": "Скопіюйте код експорту й вставте його на вкладці <b>Консоль</b> (якщо Firefox попросить, спершу введіть <code>allow pasting</code>). Код збереже файл <code>quickdial-export.json</code> у теку «Завантаження».",
-    "description": "<b>Console</b> and allow pasting: as Firefox shows them in this language"
+    "message": "Скопіюйте код експорту й вставте його на вкладці <b>Консоль</b> (якщо Firefox попросить, спершу введіть <code>allow pasting</code>). Код збереже файл <code>quickdial-export.json</code> у теку «Завантаження»."
   },
 
   "backupStep3": {
@@ -1052,13 +1005,11 @@
   },
 
   "backupImportResult": {
-    "message": "Імпортовано: $1, $2, $3, а також налаштування сітки й стилю. Наявних закладок використано: $4, нових створено: $5.",
-    "description": "$1: \"7 tiles\", $2: \"2 folders\", $3: \"5 pictures\" (countTiles, countFolders, countPictures); $4, $5: numbers"
+    "message": "Імпортовано: $1, $2, $3, а також налаштування сітки й стилю. Наявних закладок використано: $4, нових створено: $5."
   },
 
   "backupImportFailed": {
-    "message": "Не вдалося імпортувати: $1",
-    "description": "$1: what went wrong"
+    "message": "Не вдалося імпортувати: $1"
   },
 
   "backupNotABackup": {
@@ -1066,8 +1017,7 @@
   },
 
   "backupNoBookmarksFolder": {
-    "message": "Не вдалося відкрити теку закладок «$1»",
-    "description": "$1: the folder's name"
+    "message": "Не вдалося відкрити теку закладок «$1»"
   },
 
   "countTilesOne": {
@@ -1138,7 +1088,7 @@
     "message": "Властивості плитки Quick Dial NG"
   },
 
-  "propertiesTitle": {
+  "propertiesWindowTitle": {
     "message": "Властивості"
   },
 
@@ -1151,8 +1101,7 @@
   },
 
   "propertiesFolderUntitled": {
-    "message": "Тека",
-    "description": "Shown for a folder with no name"
+    "message": "Тека"
   },
 
   "propertiesCloseHint": {
@@ -1163,7 +1112,7 @@
     "message": "На швидкому наборі"
   },
 
-  "propertiesInFolder": {
+  "propertiesNameInFolders": {
     "message": "$1 · у теці $2"
   },
 
@@ -1171,9 +1120,8 @@
     "message": "Enter — зберегти, Esc — скасувати"
   },
 
-  "propertiesTitleLabel": {
-    "message": "Назва",
-    "description": "The tile's title"
+  "propertiesTileTitle": {
+    "message": "Назва"
   },
 
   "propertiesLockTitle": {
@@ -1371,12 +1319,10 @@
   },
 
   "settingsLanguageHint": {
-    "message": "Для швидкого набору, цих налаштувань і меню",
-    "description": "Where the chosen language is used"
+    "message": "Для швидкого набору, цих налаштувань і меню"
   },
 
   "settingsLanguageBrowser": {
-    "message": "Як у Firefox",
-    "description": "The first choice of the Language list; the list adds the name of Firefox's language in brackets"
+    "message": "Як у Firefox"
   }
 }

@@ -1,47 +1,38 @@
 {
   "menuAddToQuickDial": {
-    "message": "Ajouter à Quick Dial NG",
-    "description": "Text of add bookmark menu item."
+    "message": "Ajouter à Quick Dial NG"
   },
 
   "menuNew": {
-    "message": "Nouveau",
-    "description": "Text of new menu item."
+    "message": "Nouveau"
   },
 
   "menuNewBookmark": {
-    "message": "Marque-page",
-    "description": "Text of add bookmark menu item."
+    "message": "Marque-page"
   },
 
   "dialogNewBookmarkPrompt": {
-    "message": "Adresse du nouveau marque-page :",
-    "description": "Text of the add bookmark prompt."
+    "message": "Adresse du nouveau marque-page :"
   },
 
   "menuNewFolder": {
-    "message": "Dossier",
-    "description": "Text of add folder menu item."
+    "message": "Dossier"
   },
 
   "dialogNewFolderPrompt": {
-    "message": "Nom du nouveau dossier :",
-    "description": "Text of the add folder prompt."
+    "message": "Nom du nouveau dossier :"
   },
 
   "menuProperties": {
-    "message": "Propriétés",
-    "description": "Text of properties menu item."
+    "message": "Propriétés"
   },
 
   "menuRefreshItem": {
-    "message": "Actualiser",
-    "description": "Text of refresh menu item."
+    "message": "Actualiser"
   },
 
   "menuCapturePage": {
-    "message": "Capturer dans un nouvel onglet",
-    "description": "Text of capture menu item."
+    "message": "Capturer dans un nouvel onglet"
   },
 
   "menuPicture": {
@@ -53,48 +44,39 @@
   },
 
   "menuDeleteItem": {
-    "message": "Supprimer",
-    "description": "Text of delete menu item."
+    "message": "Supprimer"
   },
 
   "dialogDeleteConfirmation": {
-    "message": "Supprimer $1 ?",
-    "description": "Text of delete confirmation."
+    "message": "Supprimer $1 ?"
   },
 
   "menuSettings": {
-    "message": "Paramètres de Quick Dial NG",
-    "description": "Text of settings menu item."
+    "message": "Paramètres de Quick Dial NG"
   },
 
-  "dialogNewBookmark": {
-    "message": "Nouveau marque-page",
-    "description": "Title of the new bookmark dialog."
+  "dialogNewBookmarkTitle": {
+    "message": "Nouveau marque-page"
   },
 
-  "dialogNewFolder": {
-    "message": "Nouveau dossier",
-    "description": "Title of the new folder dialog."
+  "dialogNewFolderTitle": {
+    "message": "Nouveau dossier"
   },
 
   "menuImportQuickDial": {
-    "message": "Importer depuis Quick Dial…",
-    "description": "Text of the menu item that opens the import from the original Quick Dial."
+    "message": "Importer depuis Quick Dial…"
   },
 
   "menuOpenDial": {
-    "message": "Ouvrir Quick Dial NG",
-    "description": "Toolbar button right-click menu: opens the dial in a new tab."
+    "message": "Ouvrir Quick Dial NG"
   },
 
   "extensionName": {
-    "message": "Quick Dial NG",
-    "description": "The extension's name (the same in every language)"
+    "message": "Quick Dial NG"
   },
 
   "extensionDescription": {
-    "message": "Accès rapide sur les nouveaux onglets et la page d’accueil, avec des vignettes tirées d’un dossier de marque-pages. Fork indépendant et optimisé du Quick Dial de MatMoul.",
-    "description": "The extension's description in Firefox's Add-ons manager"
+    "message": "Accès rapide sur les nouveaux onglets et la page d’accueil, avec des vignettes tirées d’un dossier de marque-pages. Fork indépendant et optimisé du Quick Dial de MatMoul."
   },
 
   "buttonApply": {
@@ -114,20 +96,18 @@
   },
 
   "optionNone": {
-    "message": "Aucun",
-    "description": "A choice in lists and the \"None\" checkbox next to colours"
+    "message": "Aucun"
   },
 
   "optionDefault": {
-    "message": "Par défaut",
-    "description": "A choice: use the default value"
+    "message": "Par défaut"
   },
 
   "statusUnsaved": {
     "message": "Modifications non enregistrées"
   },
 
-  "statusNotApplied": {
+  "statusChangesNotApplied": {
     "message": "Pas encore appliqué : $1 · Ctrl+S pour appliquer"
   },
 
@@ -151,48 +131,40 @@
     "message": "Saisissez une valeur."
   },
 
-  "dialogAdd": {
-    "message": "Ajouter",
-    "description": "Button of the New bookmark dialog"
+  "dialogNewBookmarkAdd": {
+    "message": "Ajouter"
   },
 
-  "dialogCreate": {
-    "message": "Créer",
-    "description": "Button of the New folder dialog"
+  "dialogNewFolderCreate": {
+    "message": "Créer"
   },
 
-  "dialogNewFolderName": {
-    "message": "Nouveau dossier",
-    "description": "Name a new folder starts with"
+  "dialogNewFolderDefaultName": {
+    "message": "Nouveau dossier"
   },
 
   "dialogInvalidAddress": {
     "message": "Saisissez une adresse web, par ex. https://example.com"
   },
 
-  "tileBack": {
-    "message": "Retour",
-    "description": "Title of the tile that goes back to the parent folder"
+  "tileBackTitle": {
+    "message": "Retour"
   },
 
-  "tileExampleSite": {
-    "message": "Site d’exemple",
-    "description": "Title of the sample tiles in Settings"
+  "settingsSampleTileTitle": {
+    "message": "Site d’exemple"
   },
 
-  "tileExample": {
-    "message": "Exemple",
-    "description": "Title of the small sample tile on a theme card"
+  "themeSampleTileTitle": {
+    "message": "Exemple"
   },
 
-  "tileNormal": {
-    "message": "Normal",
-    "description": "A tile as it normally looks"
+  "tileStateNormal": {
+    "message": "Normal"
   },
 
-  "tileHover": {
-    "message": "Au survol",
-    "description": "A tile under the mouse pointer"
+  "tileStateHover": {
+    "message": "Au survol"
   },
 
   "imageDropHere": {
@@ -212,8 +184,7 @@
   },
 
   "imageFit": {
-    "message": "Ajustement",
-    "description": "How a picture fills its box"
+    "message": "Ajustement"
   },
 
   "fitStretch": {
@@ -233,8 +204,7 @@
   },
 
   "settingsVersion": {
-    "message": "Version $1",
-    "description": "$1: the version number"
+    "message": "Version $1"
   },
 
   "settingsTitle": {
@@ -401,7 +371,7 @@
     "message": "largeur : hauteur"
   },
 
-  "settingsGridPreview": {
+  "settingsTilesOnPage": {
     "message": "$1 par page"
   },
 
@@ -470,8 +440,7 @@
   },
 
   "settingsGroupTile": {
-    "message": "Vignette",
-    "description": "Heading of the tile style rows"
+    "message": "Vignette"
   },
 
   "settingsEffects": {
@@ -583,10 +552,9 @@
   },
 
   "settingsGroupTitle": {
-    "message": "Titre",
-    "description": "Heading of the tile title rows"
+    "message": "Titre"
   },
-  "settingsTilesPartLabel": {
+  "settingsTilesPartSwitchLabel": {
     "message": "Style de"
   },
   "settingsTilesPartTileHint": {
@@ -608,9 +576,8 @@
     "message": "Taille de police"
   },
 
-  "settingsDividerWidth": {
-    "message": "Épaisseur du séparateur",
-    "description": "The line between the picture and the title"
+  "settingsTitleDividerWidth": {
+    "message": "Épaisseur du séparateur"
   },
 
   "settingsTextColor": {
@@ -622,8 +589,7 @@
   },
 
   "settingsCustomFont": {
-    "message": "Personnalisée ($1)",
-    "description": "A font from an imported theme; $1: its name"
+    "message": "Personnalisée ($1)"
   },
 
   "settingsBold": {
@@ -727,8 +693,7 @@
   },
 
   "settingsThemesIntro": {
-    "message": "Un thème définit l’apparence de l’accès rapide : couleur de fond, marge de la page, style des vignettes et des titres, couleur d’accent. Votre image d’arrière-plan, le nombre de lignes et de colonnes, la forme des vignettes et les vignettes elles-mêmes ne changent pas. Choisissez <b>Utiliser</b> pour essayer un thème ici, puis <b>Appliquer</b> pour l’adopter dans l’accès rapide.",
-    "description": "Keep <b> and </b> around the words of the buttons"
+    "message": "Un thème définit l’apparence de l’accès rapide : couleur de fond, marge de la page, style des vignettes et des titres, couleur d’accent. Votre image d’arrière-plan, le nombre de lignes et de colonnes, la forme des vignettes et les vignettes elles-mêmes ne changent pas. Choisissez <b>Utiliser</b> pour essayer un thème ici, puis <b>Appliquer</b> pour l’adopter dans l’accès rapide."
   },
 
   "themeSaveCurrent": {
@@ -788,8 +753,7 @@
   },
 
   "themeShownHere": {
-    "message": "« $1 » n’est affiché qu’ici. « Appliquer » l’active dans l’accès rapide ; « Abandonner les modifications » rétablit l’apparence précédente.",
-    "description": "$1: the theme's name"
+    "message": "« $1 » n’est affiché qu’ici. « Appliquer » l’active dans l’accès rapide ; « Abandonner les modifications » rétablit l’apparence précédente."
   },
 
   "themeSuitsIcons": {
@@ -829,18 +793,15 @@
   },
 
   "themeNameTooLong": {
-    "message": "Nom trop long ($1 caractères au maximum).",
-    "description": "$1: a number"
+    "message": "Nom trop long ($1 caractères au maximum)."
   },
 
   "themeNameBuiltIn": {
-    "message": "« $1 » est déjà un thème intégré. Choisissez un autre nom.",
-    "description": "$1: the name typed"
+    "message": "« $1 » est déjà un thème intégré. Choisissez un autre nom."
   },
 
   "themeReplaceTitle": {
-    "message": "Remplacer « $1 » ?",
-    "description": "$1: the theme's name"
+    "message": "Remplacer « $1 » ?"
   },
 
   "themeReplaceMessage": {
@@ -860,8 +821,7 @@
   },
 
   "themeSaved": {
-    "message": "« $1 » a été ajouté à vos thèmes.",
-    "description": "$1: the theme's name"
+    "message": "« $1 » a été ajouté à vos thèmes."
   },
 
   "themeExportTitle": {
@@ -873,18 +833,15 @@
   },
 
   "themeImported": {
-    "message": "« $1 » importé. Choisissez « Utiliser » pour l’essayer.",
-    "description": "$1: the theme's name"
+    "message": "« $1 » importé. Choisissez « Utiliser » pour l’essayer."
   },
 
-  "themeImportedName": {
-    "message": "$1 (importé)",
-    "description": "Name of an imported theme that has a built-in theme's name; $1: that name"
+  "themeImportedNameTaken": {
+    "message": "$1 (importé)"
   },
 
   "themeDeleteTitle": {
-    "message": "Supprimer « $1 » ?",
-    "description": "$1: the theme's name"
+    "message": "Supprimer « $1 » ?"
   },
 
   "themeDeleteMessage": {
@@ -916,8 +873,7 @@
   },
 
   "themeAnoriName": {
-    "message": "Anori",
-    "description": "A name: usually kept as it is"
+    "message": "Anori"
   },
 
   "themeAnoriDescription": {
@@ -969,8 +925,7 @@
   },
 
   "backupIntro": {
-    "message": "Enregistre les paramètres, les vignettes, les images et vos thèmes dans un seul fichier. Pour les restaurer, utilisez <b>Importer depuis un fichier…</b> ci-dessous.",
-    "description": "Keep <b> and </b>; the words inside are the button's"
+    "message": "Enregistre les paramètres, les vignettes, les images et vos thèmes dans un seul fichier. Pour les restaurer, utilisez <b>Importer depuis un fichier…</b> ci-dessous."
   },
 
   "backupExport": {
@@ -998,13 +953,11 @@
   },
 
   "backupStep1": {
-    "message": "Ouvrez <code>about:debugging#/runtime/this-firefox</code>, trouvez le <b>Quick Dial</b> original et cliquez sur <b>Examiner</b>.",
-    "description": "Keep the <code> part as it is; <b>Inspect</b>: the button's name in Firefox"
+    "message": "Ouvrez <code>about:debugging#/runtime/this-firefox</code>, trouvez le <b>Quick Dial</b> original et cliquez sur <b>Examiner</b>."
   },
 
   "backupStep2": {
-    "message": "Copiez le code d’export et collez-le dans l’onglet <b>Console</b> (si Firefox le demande, tapez d’abord <code>allow pasting</code>). Le code enregistre <code>quickdial-export.json</code> dans Téléchargements.",
-    "description": "<b>Console</b> and allow pasting: as Firefox shows them in this language"
+    "message": "Copiez le code d’export et collez-le dans l’onglet <b>Console</b> (si Firefox le demande, tapez d’abord <code>allow pasting</code>). Le code enregistre <code>quickdial-export.json</code> dans Téléchargements."
   },
 
   "backupStep3": {
@@ -1052,13 +1005,11 @@
   },
 
   "backupImportResult": {
-    "message": "Importé : $1, $2, $3, ainsi que les paramètres de grille et de style. Marque-pages existants réutilisés : $4, nouveaux : $5.",
-    "description": "$1: \"7 tiles\", $2: \"2 folders\", $3: \"5 pictures\" (countTiles, countFolders, countPictures); $4, $5: numbers"
+    "message": "Importé : $1, $2, $3, ainsi que les paramètres de grille et de style. Marque-pages existants réutilisés : $4, nouveaux : $5."
   },
 
   "backupImportFailed": {
-    "message": "Échec de l’importation : $1",
-    "description": "$1: what went wrong"
+    "message": "Échec de l’importation : $1"
   },
 
   "backupNotABackup": {
@@ -1066,8 +1017,7 @@
   },
 
   "backupNoBookmarksFolder": {
-    "message": "Impossible d’ouvrir le dossier de marque-pages « $1 »",
-    "description": "$1: the folder's name"
+    "message": "Impossible d’ouvrir le dossier de marque-pages « $1 »"
   },
 
   "countTilesOne": {
@@ -1122,7 +1072,7 @@
     "message": "Propriétés de la vignette Quick Dial NG"
   },
 
-  "propertiesTitle": {
+  "propertiesWindowTitle": {
     "message": "Propriétés"
   },
 
@@ -1135,8 +1085,7 @@
   },
 
   "propertiesFolderUntitled": {
-    "message": "Dossier",
-    "description": "Shown for a folder with no name"
+    "message": "Dossier"
   },
 
   "propertiesCloseHint": {
@@ -1147,7 +1096,7 @@
     "message": "Dans l’accès rapide"
   },
 
-  "propertiesInFolder": {
+  "propertiesNameInFolders": {
     "message": "$1 · dans le dossier $2"
   },
 
@@ -1155,9 +1104,8 @@
     "message": "Entrée enregistre, Échap annule"
   },
 
-  "propertiesTitleLabel": {
-    "message": "Titre",
-    "description": "The tile's title"
+  "propertiesTileTitle": {
+    "message": "Titre"
   },
 
   "propertiesLockTitle": {
@@ -1355,12 +1303,10 @@
   },
 
   "settingsLanguageHint": {
-    "message": "Pour l’accès rapide, ces paramètres et les menus",
-    "description": "Where the chosen language is used"
+    "message": "Pour l’accès rapide, ces paramètres et les menus"
   },
 
   "settingsLanguageBrowser": {
-    "message": "Comme Firefox",
-    "description": "The first choice of the Language list; the list adds the name of Firefox's language in brackets"
+    "message": "Comme Firefox"
   }
 }

@@ -1,57 +1,46 @@
 {
   "menuAddToQuickDial": {
-    "message": "Dodaj u Quick Dial NG",
-    "description": "Text of add bookmark menu item."
+    "message": "Dodaj u Quick Dial NG"
   },
 
   "menuNew": {
-    "message": "Novo",
-    "description": "Text of new menu item."
+    "message": "Novo"
   },
 
   "menuNewBookmark": {
-    "message": "Zabilješka",
-    "description": "Text of add bookmark menu item."
+    "message": "Zabilješka"
   },
 
   "dialogNewBookmarkPrompt": {
-    "message": "Upiši adresu nove zabilješke:",
-    "description": "Text of the add bookmark prompt."
+    "message": "Upiši adresu nove zabilješke:"
   },
 
   "menuNewFolder": {
-    "message": "Mapa",
-    "description": "Text of add folder menu item."
+    "message": "Mapa"
   },
 
   "dialogNewFolderPrompt": {
-    "message": "Upiši naziv nove mape:",
-    "description": "Text of the add folder prompt."
+    "message": "Upiši naziv nove mape:"
   },
 
-  "dialogNewBookmark": {
-    "message": "Nova zabilješka",
-    "description": "Title of the new bookmark dialog."
+  "dialogNewBookmarkTitle": {
+    "message": "Nova zabilješka"
   },
 
-  "dialogNewFolder": {
-    "message": "Nova mapa",
-    "description": "Title of the new folder dialog."
+  "dialogNewFolderTitle": {
+    "message": "Nova mapa"
   },
 
   "menuProperties": {
-    "message": "Svojstva",
-    "description": "Text of properties menu item."
+    "message": "Svojstva"
   },
 
   "menuRefreshItem": {
-    "message": "Osvježi",
-    "description": "Text of refresh menu item."
+    "message": "Osvježi"
   },
 
   "menuCapturePage": {
-    "message": "Snimi u novoj kartici",
-    "description": "Text of capture menu item."
+    "message": "Snimi u novoj kartici"
   },
 
   "menuPicture": {
@@ -63,38 +52,31 @@
   },
 
   "menuDeleteItem": {
-    "message": "Izbriši",
-    "description": "Text of delete menu item."
+    "message": "Izbriši"
   },
 
   "dialogDeleteConfirmation": {
-    "message": "Izbrisati $1?",
-    "description": "Text of delete confirmation."
+    "message": "Izbrisati $1?"
   },
 
   "menuSettings": {
-    "message": "Postavke za Quick Dial NG",
-    "description": "Text of settings menu item."
+    "message": "Postavke za Quick Dial NG"
   },
 
   "menuImportQuickDial": {
-    "message": "Uvezi iz Quick Diala…",
-    "description": "Text of the menu item that opens the import from the original Quick Dial."
+    "message": "Uvezi iz Quick Diala…"
   },
 
   "menuOpenDial": {
-    "message": "Otvori Quick Dial NG",
-    "description": "Toolbar button right-click menu: opens the dial in a new tab."
+    "message": "Otvori Quick Dial NG"
   },
 
   "extensionName": {
-    "message": "Quick Dial NG",
-    "description": "The extension's name (the same in every language)"
+    "message": "Quick Dial NG"
   },
 
   "extensionDescription": {
-    "message": "Brzo biranje na novoj kartici i početnoj stranici: pločice iz mape sa zabilješkama. Neovisan, optimiziran fork Quick Diala autora MatMoul.",
-    "description": "The extension's description in Firefox's Add-ons manager"
+    "message": "Brzo biranje na novoj kartici i početnoj stranici: pločice iz mape sa zabilješkama. Neovisan, optimiziran fork Quick Diala autora MatMoul."
   },
 
   "buttonApply": {
@@ -114,22 +96,19 @@
   },
 
   "optionNone": {
-    "message": "Nema",
-    "description": "A choice in lists and the \"None\" checkbox next to colours"
+    "message": "Nema"
   },
 
   "optionDefault": {
-    "message": "Zadano",
-    "description": "A choice: use the default value"
+    "message": "Zadano"
   },
 
   "statusUnsaved": {
     "message": "Nespremljene promjene"
   },
 
-  "statusNotApplied": {
-    "message": "Još nije primijenjeno: $1 · Ctrl+S za primjenu",
-    "description": "$1: a number of changes (\"2 changes\")"
+  "statusChangesNotApplied": {
+    "message": "Još nije primijenjeno: $1 · Ctrl+S za primjenu"
   },
 
   "statusApplied": {
@@ -152,48 +131,40 @@
     "message": "Upiši vrijednost."
   },
 
-  "dialogAdd": {
-    "message": "Dodaj",
-    "description": "Button of the New bookmark dialog"
+  "dialogNewBookmarkAdd": {
+    "message": "Dodaj"
   },
 
-  "dialogCreate": {
-    "message": "Stvori",
-    "description": "Button of the New folder dialog"
+  "dialogNewFolderCreate": {
+    "message": "Stvori"
   },
 
-  "dialogNewFolderName": {
-    "message": "Nova mapa",
-    "description": "Name a new folder starts with"
+  "dialogNewFolderDefaultName": {
+    "message": "Nova mapa"
   },
 
   "dialogInvalidAddress": {
     "message": "Upiši web-adresu, npr. https://example.com"
   },
 
-  "tileBack": {
-    "message": "Natrag",
-    "description": "Title of the tile that goes back to the parent folder"
+  "tileBackTitle": {
+    "message": "Natrag"
   },
 
-  "tileExampleSite": {
-    "message": "Primjer stranice",
-    "description": "Title of the sample tiles in Settings"
+  "settingsSampleTileTitle": {
+    "message": "Primjer stranice"
   },
 
-  "tileExample": {
-    "message": "Primjer",
-    "description": "Title of the small sample tile on a theme card"
+  "themeSampleTileTitle": {
+    "message": "Primjer"
   },
 
-  "tileNormal": {
-    "message": "Obično",
-    "description": "A tile as it normally looks"
+  "tileStateNormal": {
+    "message": "Obično"
   },
 
-  "tileHover": {
-    "message": "Pod pokazivačem",
-    "description": "A tile under the mouse pointer"
+  "tileStateHover": {
+    "message": "Pod pokazivačem"
   },
 
   "imageDropHere": {
@@ -213,8 +184,7 @@
   },
 
   "imageFit": {
-    "message": "Prilagodba",
-    "description": "How a picture fills its box"
+    "message": "Prilagodba"
   },
 
   "fitStretch": {
@@ -234,8 +204,7 @@
   },
 
   "settingsVersion": {
-    "message": "Verzija $1",
-    "description": "$1: the version number"
+    "message": "Verzija $1"
   },
 
   "settingsTitle": {
@@ -402,9 +371,8 @@
     "message": "širina : visina"
   },
 
-  "settingsGridPreview": {
-    "message": "$1 na stranici",
-    "description": "$1: a number of tiles (\"96 tiles\"); under the small picture of the grid"
+  "settingsTilesOnPage": {
+    "message": "$1 na stranici"
   },
 
   "settingsPageMargin": {
@@ -472,8 +440,7 @@
   },
 
   "settingsGroupTile": {
-    "message": "Pločica",
-    "description": "Heading of the tile style rows"
+    "message": "Pločica"
   },
 
   "settingsEffects": {
@@ -481,8 +448,7 @@
   },
 
   "settingsSameAsNormal": {
-    "message": "Crtkano: isto kao „Obično”",
-    "description": "Above the style table: a Hover value drawn dashed is the same as the Normal one"
+    "message": "Crtkano: isto kao „Obično”"
   },
 
   "settingsSpacing": {
@@ -586,23 +552,19 @@
   },
 
   "settingsGroupTitle": {
-    "message": "Naslov",
-    "description": "Heading of the tile title rows"
+    "message": "Naslov"
   },
 
-  "settingsTilesPartLabel": {
-    "message": "Stil za",
-    "description": "Before the Tile | Title switch above the Tiles style table"
+  "settingsTilesPartSwitchLabel": {
+    "message": "Stil za"
   },
 
   "settingsTilesPartTileHint": {
-    "message": "Pločica: cijeli okvir – razmak, neprozirnost, obrub, kutovi, pozadina, zamućenje i sjena.",
-    "description": "Under the Tile | Title switch while Tile is chosen: what the tile rows are about"
+    "message": "Pločica: cijeli okvir – razmak, neprozirnost, obrub, kutovi, pozadina, zamućenje i sjena."
   },
 
   "settingsTilesPartTitleHint": {
-    "message": "Naslov: naziv web-stranice na pločici – prikaz ili skrivanje, visina, veličina, razdjelnik, boje, font i položaj.",
-    "description": "Under the Tile | Title switch while Title is chosen: what the title rows are about"
+    "message": "Naslov: naziv web-stranice na pločici – prikaz ili skrivanje, visina, veličina, razdjelnik, boje, font i položaj."
   },
 
   "settingsShowTitle": {
@@ -617,9 +579,8 @@
     "message": "Veličina fonta"
   },
 
-  "settingsDividerWidth": {
-    "message": "Debljina razdjelnika",
-    "description": "The line between the picture and the title"
+  "settingsTitleDividerWidth": {
+    "message": "Debljina razdjelnika"
   },
 
   "settingsTextColor": {
@@ -631,8 +592,7 @@
   },
 
   "settingsCustomFont": {
-    "message": "Prilagođen ($1)",
-    "description": "A font from an imported theme; $1: its name"
+    "message": "Prilagođen ($1)"
   },
 
   "settingsBold": {
@@ -736,8 +696,7 @@
   },
 
   "settingsThemesIntro": {
-    "message": "Tema određuje izgled brzog biranja: boju pozadine, marginu stranice, stil pločica i naslova te boju isticanja. Pozadinska slika, broj redova i stupaca, oblik pločica i same pločice ne mijenjaju se. Odaberi <b>Koristi</b> za isprobavanje teme ovdje, a zatim <b>Primijeni</b> za primjenu na brzo biranje.",
-    "description": "Keep <b> and </b> around the words of the buttons"
+    "message": "Tema određuje izgled brzog biranja: boju pozadine, marginu stranice, stil pločica i naslova te boju isticanja. Pozadinska slika, broj redova i stupaca, oblik pločica i same pločice ne mijenjaju se. Odaberi <b>Koristi</b> za isprobavanje teme ovdje, a zatim <b>Primijeni</b> za primjenu na brzo biranje."
   },
 
   "themeSaveCurrent": {
@@ -797,8 +756,7 @@
   },
 
   "themeShownHere": {
-    "message": "Tema „$1” prikazana je samo ovdje. „Primijeni” je uključuje u brzom biranju, a „Odbaci promjene” vraća prethodni izgled.",
-    "description": "$1: the theme's name"
+    "message": "Tema „$1” prikazana je samo ovdje. „Primijeni” je uključuje u brzom biranju, a „Odbaci promjene” vraća prethodni izgled."
   },
 
   "themeSuitsIcons": {
@@ -838,18 +796,15 @@
   },
 
   "themeNameTooLong": {
-    "message": "Naziv je predug (najviše znakova: $1).",
-    "description": "$1: a number"
+    "message": "Naziv je predug (najviše znakova: $1)."
   },
 
   "themeNameBuiltIn": {
-    "message": "„$1” je naziv ugrađene teme. Odaberi drugi naziv.",
-    "description": "$1: the name typed"
+    "message": "„$1” je naziv ugrađene teme. Odaberi drugi naziv."
   },
 
   "themeReplaceTitle": {
-    "message": "Zamijeniti „$1”?",
-    "description": "$1: the theme's name"
+    "message": "Zamijeniti „$1”?"
   },
 
   "themeReplaceMessage": {
@@ -869,8 +824,7 @@
   },
 
   "themeSaved": {
-    "message": "Tema „$1” je spremljena.",
-    "description": "$1: the theme's name"
+    "message": "Tema „$1” je spremljena."
   },
 
   "themeExportTitle": {
@@ -882,18 +836,15 @@
   },
 
   "themeImported": {
-    "message": "Tema „$1” je uvezena. Odaberi „Koristi” za isprobavanje.",
-    "description": "$1: the theme's name"
+    "message": "Tema „$1” je uvezena. Odaberi „Koristi” za isprobavanje."
   },
 
-  "themeImportedName": {
-    "message": "$1 (uvezena)",
-    "description": "Name of an imported theme that has a built-in theme's name; $1: that name"
+  "themeImportedNameTaken": {
+    "message": "$1 (uvezena)"
   },
 
   "themeDeleteTitle": {
-    "message": "Izbrisati „$1”?",
-    "description": "$1: the theme's name"
+    "message": "Izbrisati „$1”?"
   },
 
   "themeDeleteMessage": {
@@ -925,8 +876,7 @@
   },
 
   "themeAnoriName": {
-    "message": "Anori",
-    "description": "A name: usually kept as it is"
+    "message": "Anori"
   },
 
   "themeAnoriDescription": {
@@ -978,8 +928,7 @@
   },
 
   "backupIntro": {
-    "message": "Sprema postavke, pločice, slike i tvoje teme u jednu datoteku. Za vraćanje koristi gumb <b>Uvezi iz datoteke…</b> u nastavku.",
-    "description": "Keep <b> and </b>; the words inside are the button's"
+    "message": "Sprema postavke, pločice, slike i tvoje teme u jednu datoteku. Za vraćanje koristi gumb <b>Uvezi iz datoteke…</b> u nastavku."
   },
 
   "backupExport": {
@@ -1007,13 +956,11 @@
   },
 
   "backupStep1": {
-    "message": "Otvori <code>about:debugging#/runtime/this-firefox</code>, pronađi izvorni <b>Quick Dial</b> i klikni <b>Ispitaj</b>.",
-    "description": "Keep the <code> part as it is; <b>Inspect</b>: the button's name in Firefox"
+    "message": "Otvori <code>about:debugging#/runtime/this-firefox</code>, pronađi izvorni <b>Quick Dial</b> i klikni <b>Ispitaj</b>."
   },
 
   "backupStep2": {
-    "message": "Kopiraj kod za izvoz i zalijepi ga u karticu <b>Konzola</b> (ako Firefox to zatraži, najprije upiši <code>dozvoli ljepljenje</code>). Kod sprema datoteku <code>quickdial-export.json</code> u mapu Preuzimanja.",
-    "description": "<b>Console</b> and allow pasting: as Firefox shows them in this language"
+    "message": "Kopiraj kod za izvoz i zalijepi ga u karticu <b>Konzola</b> (ako Firefox to zatraži, najprije upiši <code>dozvoli ljepljenje</code>). Kod sprema datoteku <code>quickdial-export.json</code> u mapu Preuzimanja."
   },
 
   "backupStep3": {
@@ -1061,13 +1008,11 @@
   },
 
   "backupImportResult": {
-    "message": "Uvezeno: $1, $2, $3 te postavke mreže i stila. Korištenih postojećih zabilješki: $4, stvorenih novih: $5.",
-    "description": "$1: \"7 tiles\", $2: \"2 folders\", $3: \"5 pictures\" (countTiles, countFolders, countPictures); $4, $5: numbers"
+    "message": "Uvezeno: $1, $2, $3 te postavke mreže i stila. Korištenih postojećih zabilješki: $4, stvorenih novih: $5."
   },
 
   "backupImportFailed": {
-    "message": "Uvoz nije uspio: $1",
-    "description": "$1: what went wrong"
+    "message": "Uvoz nije uspio: $1"
   },
 
   "backupNotABackup": {
@@ -1075,8 +1020,7 @@
   },
 
   "backupNoBookmarksFolder": {
-    "message": "Nije moguće otvoriti mapu sa zabilješkama „$1”",
-    "description": "$1: the folder's name"
+    "message": "Nije moguće otvoriti mapu sa zabilješkama „$1”"
   },
 
   "countTilesOne": {
@@ -1131,7 +1075,7 @@
     "message": "Svojstva pločice Quick Dial NG-a"
   },
 
-  "propertiesTitle": {
+  "propertiesWindowTitle": {
     "message": "Svojstva"
   },
 
@@ -1144,8 +1088,7 @@
   },
 
   "propertiesFolderUntitled": {
-    "message": "Mapa",
-    "description": "Shown for a folder with no name"
+    "message": "Mapa"
   },
 
   "propertiesCloseHint": {
@@ -1156,18 +1099,16 @@
     "message": "Na brzom biranju"
   },
 
-  "propertiesInFolder": {
-    "message": "$1 · u mapi $2",
-    "description": "$1: the site (or the folder's name), $2: the folders the tile is in (\"Work › Servers\")"
+  "propertiesNameInFolders": {
+    "message": "$1 · u mapi $2"
   },
 
   "propertiesKeysHint": {
     "message": "Enter sprema, Esc odustaje"
   },
 
-  "propertiesTitleLabel": {
-    "message": "Naslov",
-    "description": "The tile's title"
+  "propertiesTileTitle": {
+    "message": "Naslov"
   },
 
   "propertiesLockTitle": {
@@ -1363,12 +1304,10 @@
   },
 
   "settingsLanguageHint": {
-    "message": "Za brzo biranje, ove postavke i izbornike",
-    "description": "Where the chosen language is used"
+    "message": "Za brzo biranje, ove postavke i izbornike"
   },
 
   "settingsLanguageBrowser": {
-    "message": "Kao Firefox",
-    "description": "The first choice of the Language list; the list adds the name of Firefox's language in brackets"
+    "message": "Kao Firefox"
   }
 }

@@ -192,7 +192,7 @@ dial._showEmpty = function(link){
 };
 dial._showBack = function(link){
 	dial._resetTile(link, null, 'is-back');
-	link.lastChild.innerText = QDCommon.text('tileBack');
+	link.lastChild.innerText = QDCommon.text('tileBackTitle');
 	link.href = '#';
 	link.onclick = () => { window.history.back(); };
 };

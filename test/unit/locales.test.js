@@ -97,6 +97,13 @@ test('locales: every language has every English text with the same placeholders 
 	}
 });
 
+test('locales: an entry is its message only', () => {
+	for (const lang of ['en', ...otherLanguages]) {
+		const withMore = Object.entries(messagesOf(lang)).filter(([, entry]) => Object.keys(entry).join() !== 'message').map(([key]) => key);
+		assert.deepEqual(withMore, [], `${lang}: fields other than the message`);
+	}
+});
+
 test('locales: every plural form a language needs is there', () => {
 	const { plurals } = usedKeys();
 	for (const lang of ['en', ...otherLanguages]) {

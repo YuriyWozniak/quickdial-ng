@@ -107,7 +107,7 @@ app.initNode = function(node, folders){
 		ImageDefault.hidden = true;
 		Url.value = node.url;
 	}
-	if(folders && folders.length) HeaderSubtitle.textContent = QDCommon.text('propertiesInFolder', HeaderSubtitle.textContent, folders.join(' › '));
+	if(folders && folders.length) HeaderSubtitle.textContent = QDCommon.text('propertiesNameInFolders', HeaderSubtitle.textContent, folders.join(' › '));
 	picture = app.originalPicture();
 	source = app.originalSource();
 	app.Icons.useThemeColors(app.settings);

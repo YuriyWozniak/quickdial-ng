@@ -51,6 +51,7 @@ How the code of Quick Dial NG is written and named. `npm run check` ([ESLint](es
 ## Translations
 
 - Message keys in `src/_locales/*/messages.json` are camelCase and start with where they are used: `menu*` for menu items, `dialog*` for dialogs (`dialogNewBookmarkPrompt`, `dialogDeleteConfirmation`).
+- An entry is its `message` only, with no `description`: the files are part of the package in every language. The key says what the text is and where it is shown (`dialogNewFolderDefaultName`, `settingsTitleDividerWidth`, `propertiesWindowTitle`), so a translator needs no note.
 - English (`en`) is the default locale: add new keys there first. A key that is no longer used is removed from every locale.
 - Every language has every key (`test/unit/locales.test.js` checks it): a new text is translated in the same change, or added in English to the other languages and noted for translation.
 - A count is a set of keys, one per plural form: `countTilesOne`, `countTilesFew`, `countTilesMany`, `countTilesOther`, read with `QDCommon.countText('countTiles', n)`. Each language has the forms its plural rules use (`Intl.PluralRules`), always with `Other`.
