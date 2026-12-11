@@ -120,7 +120,7 @@
   },
 
   "statusNotSaved": {
-    "message": "Les modifications n'ont pas pu être enregistrées. Réessayez."
+    "message": "Les modifications n’ont pas pu être enregistrées. Réessayez."
   },
 
   "statusDiscarded": {
@@ -957,7 +957,7 @@
   },
 
   "backupStep2": {
-    "message": "Copiez le code d’export et collez-le dans l’onglet <b>Console</b> (si Firefox le demande, tapez d’abord <code>allow pasting</code>). Le code enregistre <code>quickdial-export.json</code> dans Téléchargements."
+    "message": "Copiez le code d’export et collez-le dans l’onglet <b>Console</b> (si Firefox le demande, tapez d’abord <code>autoriser le collage</code>). Le code enregistre <code>quickdial-export.json</code> dans Téléchargements."
   },
 
   "backupStep3": {

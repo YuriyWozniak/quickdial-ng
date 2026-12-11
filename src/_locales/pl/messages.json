@@ -336,7 +336,7 @@
   },
 
   "settingsStartPageHint": {
-    "message": "Quick Dial NG jest teraz stroną startową Firefoksa: otwiera się po uruchomieniu przeglądarki i po kliknięciu przycisku Strona startowa. Aby wybrać inną stronę, przejdź do Ustawienia Firefoksa › Strona startowa."
+    "message": "Quick Dial NG jest teraz stroną startową Firefoksa: otwiera się po uruchomieniu przeglądarki i po kliknięciu przycisku Strona startowa. Aby wybrać inną stronę, przejdź do Ustawienia Firefoksa › Uruchamianie."
   },
 
   "settingsLayout": {
@@ -793,7 +793,7 @@
   },
 
   "themeNameTooLong": {
-    "message": "Za długa nazwa (maksimum: $1)."
+    "message": "Za długa nazwa (maksymalna liczba znaków: $1)."
   },
 
   "themeNameBuiltIn": {
@@ -957,7 +957,7 @@
   },
 
   "backupStep2": {
-    "message": "Skopiuj kod eksportu i wklej go na karcie <b>Konsola</b> (jeśli Firefox o to poprosi, najpierw wpisz <code>allow pasting</code>). Kod zapisze plik <code>quickdial-export.json</code> w folderze Pobrane."
+    "message": "Skopiuj kod eksportu i wklej go na karcie <b>Konsola</b> (jeśli Firefox o to poprosi, najpierw wpisz <code>zezwalaj na wklejanie</code>). Kod zapisze plik <code>quickdial-export.json</code> w folderze Pobrane."
   },
 
   "backupStep3": {

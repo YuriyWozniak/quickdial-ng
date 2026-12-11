@@ -32,7 +32,7 @@
   },
 
   "menuCapturePage": {
-    "message": "Capturar em uma nova guia"
+    "message": "Capturar em uma nova aba"
   },
 
   "menuPicture": {
@@ -577,7 +577,7 @@
   },
 
   "settingsTitleDividerWidth": {
-    "message": "Largura do divisor"
+    "message": "Espessura do divisor"
   },
 
   "settingsTextColor": {
@@ -957,7 +957,7 @@
   },
 
   "backupStep2": {
-    "message": "Copie o código de exportação e cole-o na aba <b>Console</b> (se o Firefox pedir, digite antes <code>allow pasting</code>). O código salva <code>quickdial-export.json</code> em Downloads."
+    "message": "Copie o código de exportação e cole-o na aba <b>Console</b> (se o Firefox pedir, digite antes <code>permitir colar</code>). O código salva <code>quickdial-export.json</code> em Downloads."
   },
 
   "backupStep3": {
