@@ -62,7 +62,7 @@ app.Themes.render = function(){
 		[false, true].forEach(hover => {
 			const slot = makeElement('div', 'qd-tile-slot'), tile = makeElement('div', 'qd-tile');
 			tile.appendChild(makeElement('div', 'qd-tile-img'));
-			tile.appendChild(makeElement('div', 'qd-tile-title', QDCommon.text(hover ? 'tileHover' : 'tileExample')));
+			tile.appendChild(makeElement('div', 'qd-tile-title', QDCommon.text(hover ? 'tileStateHover' : 'themeSampleTileTitle')));
 			slot.appendChild(tile);
 			preview.appendChild(slot);
 			QDThemes.paintTile(tile, theme.style.grid.cells, hover, ratio, app.Previews.SAMPLE_TILE_WIDTH, app.Previews.SAMPLE_TILE_MAX_HEIGHT);
@@ -178,7 +178,7 @@ app.Themes.importFile = function(data){
 	let theme;
 	try { theme = QDThemes.fromFile(data); }
 	catch(e){ app.showStatus(ThemeStatus, QDCommon.text(data ? e.message : 'themeFileInvalid'), true); return; }
-	if(app.Themes.isBuiltinName(theme.name)) theme.name = QDCommon.text('themeImportedName', theme.name);
+	if(app.Themes.isBuiltinName(theme.name)) theme.name = QDCommon.text('themeImportedNameTaken', theme.name);
 	app.Themes.add(theme, () => { app.showStatus(ThemeStatus, QDCommon.text('themeImported', theme.name)); });
 };
 app.Themes.remove = function(theme){

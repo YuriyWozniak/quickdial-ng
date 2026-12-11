@@ -75,5 +75,5 @@ app.Previews.paintGrid = function(s, ratio, dialBackground){
 	style.height = Math.round(rows * cellHeight + (rows - 1) * gap) + 'px';
 	style.backgroundImage = 'linear-gradient(' + color + ', ' + color + ')';
 	style.backgroundSize = cellWidth + 'px ' + cellHeight + 'px';
-	GridPreviewCaption.textContent = QDCommon.text('settingsGridPreview', QDCommon.countText('countTiles', rows * columns));
+	GridPreviewCaption.textContent = QDCommon.text('settingsTilesOnPage', QDCommon.countText('countTiles', rows * columns));
 };

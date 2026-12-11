@@ -196,9 +196,9 @@ app.createBookmark = function(){
 	const withScheme = address => QDCommon.hasScheme(address) ? address : 'https://' + address; // "example.com" is a web address
 	app.loadUI().then(ui => {
 		return ui.dialog({
-			title: QDCommon.text('dialogNewBookmark'),
+			title: QDCommon.text('dialogNewBookmarkTitle'),
 			message: QDCommon.text('dialogNewBookmarkPrompt'),
-			value: 'https://', placeholder: 'https://example.com', okText: QDCommon.text('dialogAdd'),
+			value: 'https://', placeholder: 'https://example.com', okText: QDCommon.text('dialogNewBookmarkAdd'),
 			validate: function(address){
 				const url = withScheme(address);
 				try { // web addresses need a host; other schemes (file:, about:...) are kept, except scripts and inline data
@@ -213,8 +213,8 @@ app.createBookmark = function(){
 };
 app.createFolder = function(){
 	app.loadUI().then(ui => {
-		return ui.dialog({ title: QDCommon.text('dialogNewFolder'), message: QDCommon.text('dialogNewFolderPrompt'),
-			value: QDCommon.text('dialogNewFolderName'), okText: QDCommon.text('dialogCreate') });
+		return ui.dialog({ title: QDCommon.text('dialogNewFolderTitle'), message: QDCommon.text('dialogNewFolderPrompt'),
+			value: QDCommon.text('dialogNewFolderDefaultName'), okText: QDCommon.text('dialogNewFolderCreate') });
 	}).then(name => { if(name) QDClient.createFolder(app.path, name); });
 };
 app.deleteNode = function(link){ // Delete: asks first

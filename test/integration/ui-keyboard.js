@@ -64,7 +64,7 @@ module.exports = {
 		await dialogBox.locator('input').press('Shift+Tab'); focusSeen.push(await dialogFocus(testPage));
 		await dialogBox.locator('.qd-btn').last().press('Tab'); focusSeen.push(await dialogFocus(testPage));
 		testPage.check('in a dialog, Tab and Shift+Tab stay inside it: from the field back to the last button, and on to the field',
-			testPage.same(focusSeen, ['input', englishText('dialogCreate'), 'input']), focusSeen);
+			testPage.same(focusSeen, ['input', englishText('dialogNewFolderCreate'), 'input']), focusSeen);
 		const menuAllowed = await onOverlay(testPage, 'contextmenu');
 		await testPage.inDial(selector => document.querySelector(selector + ' > .qd-dialog').dispatchEvent(new MouseEvent('mousedown', { bubbles: true })), OPEN_OVERLAY);
 		const openAfterClickInside = await overlaysOpen(testPage);
