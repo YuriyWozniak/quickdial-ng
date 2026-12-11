@@ -28,7 +28,7 @@
   },
 
   "menuRefreshItem": {
-    "message": "Neu laden"
+    "message": "Aktualisieren"
   },
 
   "menuCapturePage": {
@@ -957,7 +957,7 @@
   },
 
   "backupStep2": {
-    "message": "Kopieren Sie den Exportcode und fügen Sie ihn im Tab <b>Konsole</b> ein (falls Firefox danach fragt, geben Sie zuerst <code>allow pasting</code> ein). Der Code speichert <code>quickdial-export.json</code> in Ihrem Download-Ordner."
+    "message": "Kopieren Sie den Exportcode und fügen Sie ihn im Tab <b>Konsole</b> ein (falls Firefox danach fragt, geben Sie zuerst <code>Einfügen erlauben</code> ein). Der Code speichert <code>quickdial-export.json</code> in Ihrem Download-Ordner."
   },
 
   "backupStep3": {
@@ -1085,7 +1085,7 @@
   },
 
   "propertiesKeysHint": {
-    "message": "Eingabe speichert, Esc bricht ab"
+    "message": "Eingabetaste speichert, Esc bricht ab"
   },
 
   "propertiesTileTitle": {

@@ -208,7 +208,7 @@
   },
 
   "settingsTitle": {
-    "message": "Configuración"
+    "message": "Ajustes"
   },
 
   "settingsTabPage": {
@@ -621,7 +621,7 @@
   },
 
   "settingsNewTilePicture": {
-    "message": "Las nuevas fichas reciben"
+    "message": "Los mosaicos nuevos reciben"
   },
 
   "settingsNewTilePictureHint": {
@@ -641,27 +641,27 @@
   },
 
   "settingsTilesYouHave": {
-    "message": "Fichas que ya tienes"
+    "message": "Mosaicos que ya tienes"
   },
 
   "settingsApplyTilePicture": {
-    "message": "Aplicar a las fichas…"
+    "message": "Aplicar a los mosaicos…"
   },
 
   "settingsApplyTilePictureHint": {
-    "message": "Dar a las fichas que ya tienes imágenes hechas de la forma elegida arriba"
+    "message": "Dar a los mosaicos que ya tienes imágenes hechas de la forma elegida arriba"
   },
 
   "tilePictureApplyTitle": {
-    "message": "¿Aplicar a tus fichas?"
+    "message": "¿Aplicar a tus mosaicos?"
   },
 
   "tilePictureApplyMessage": {
-    "message": "Tus fichas reciben imágenes nuevas: $1. Las imágenes que elegiste tú y las conservadas se quedan como están. Con muchas fichas tarda un rato."
+    "message": "Tus mosaicos reciben imágenes nuevas: $1. Las imágenes que elegiste tú y las conservadas se quedan como están. Con muchos mosaicos tarda un rato."
   },
 
   "tilePictureApplyButton": {
-    "message": "Aplicar a las fichas"
+    "message": "Aplicar a los mosaicos"
   },
 
   "tilePictureApplying": {
@@ -669,11 +669,11 @@
   },
 
   "tilePictureApplied": {
-    "message": "Fichas con imágenes nuevas: $1."
+    "message": "Mosaicos con imágenes nuevas: $1."
   },
 
   "tilePictureNothing": {
-    "message": "Todas las fichas ya tienen una imagen así."
+    "message": "Todos los mosaicos ya tienen una imagen así."
   },
 
   "tilePictureFailed": {
@@ -761,11 +761,11 @@
   },
 
   "themeUseSiteIcons": {
-    "message": "Usar iconos del sitio para las fichas nuevas"
+    "message": "Usar iconos del sitio para los mosaicos nuevos"
   },
 
   "themeSiteIconsChosen": {
-    "message": "Las fichas nuevas recibirán el icono del sitio al aplicar. Las fichas que ya tienes conservan sus imágenes, salvo que también les apliques los iconos."
+    "message": "Los mosaicos nuevos recibirán el icono del sitio al aplicar. Los mosaicos que ya tienes conservan sus imágenes, salvo que también les apliques los iconos."
   },
 
   "themeDialogMessage": {
@@ -957,7 +957,7 @@
   },
 
   "backupStep2": {
-    "message": "Copia el código de exportación y pégalo en la pestaña <b>Consola</b> (si Firefox lo pide, escribe antes <code>allow pasting</code>). El código guarda <code>quickdial-export.json</code> en Descargas."
+    "message": "Copia el código de exportación y pégalo en la pestaña <b>Consola</b> (si Firefox lo pide, escribe antes <code>permitir pegar</code>). El código guarda <code>quickdial-export.json</code> en Descargas."
   },
 
   "backupStep3": {

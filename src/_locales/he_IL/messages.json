@@ -120,7 +120,7 @@
   },
 
   "statusNotSaved": {
-    "message": "לא ניתן היה לשמור את השינויים. נסו שוב."
+    "message": "לא ניתן היה לשמור את השינויים. נא לנסות שוב."
   },
 
   "statusDiscarded": {
@@ -657,7 +657,7 @@
   },
 
   "tilePictureApplyMessage": {
-    "message": "האריחים שלך יקבלו תמונות חדשות: $1. תמונות שבחרת בעצמך ותמונות שמורות יישארו כמו שהן. עם אריחים רבים זה לוקח זמן."
+    "message": "האריחים שלך יקבלו תמונות חדשות: $1. תמונות שבחרת בעצמך ותמונות נעולות יישארו כמו שהן. עם אריחים רבים זה לוקח זמן."
   },
 
   "tilePictureApplyButton": {
@@ -953,11 +953,11 @@
   },
 
   "backupStep1": {
-    "message": "יש לפתוח את <code>about:debugging#/runtime/this-firefox</code>, למצוא את <b>Quick Dial</b> המקורי וללחוץ על <b>בדיקה</b>."
+    "message": "יש לפתוח את <code>about:debugging#/runtime/this-firefox</code>, למצוא את <b>Quick Dial</b> המקורי וללחוץ על <b>חקירה</b>."
   },
 
   "backupStep2": {
-    "message": "יש להעתיק את קוד הייצוא ולהדביק אותו בלשונית <b>מסוף</b> (אם Firefox מבקש, יש להקליד קודם <code>allow pasting</code>). הקוד שומר את הקובץ <code>quickdial-export.json</code> בתיקיית ההורדות."
+    "message": "יש להעתיק את קוד הייצוא ולהדביק אותו בלשונית <b>מסוף</b> (אם Firefox מבקש, יש להקליד קודם <code>לאפשר הדבקה</code>). הקוד שומר את הקובץ <code>quickdial-export.json</code> בתיקיית ההורדות."
   },
 
   "backupStep3": {
@@ -1171,7 +1171,7 @@
   },
 
   "propertiesSourceIconHint": {
-    "message": "סמל מערכת סמלים שמורידים"
+    "message": "סמל מתוך ערכת סמלים שמורידים"
   },
 
   "propertiesSourceFile": {
@@ -1263,11 +1263,11 @@
   },
 
   "propertiesIconSetMissing": {
-    "message": "הערכה הזאת לא הורדה. „הורדה” מביאה אותה פעם אחת מהמיזם Quick Dial NG ב־GitHub ושומרת אותה בדפדפן הזה, כך שהיא עובדת גם בלי חיבור."
+    "message": "הערכה הזאת לא הורדה. \"הורדה\" מביאה אותה פעם אחת מהמיזם Quick Dial NG ב־GitHub ושומרת אותה בדפדפן הזה, כך שהיא עובדת גם בלי חיבור."
   },
 
   "propertiesIconSetOld": {
-    "message": "יש גרסה חדשה יותר של הערכה הזאת. „עדכון” מוריד אותה; סמלים שכבר נבחרו נשארים כמו שהם."
+    "message": "יש גרסה חדשה יותר של הערכה הזאת. \"עדכון\" מוריד אותה; סמלים שכבר נבחרו נשארים כמו שהם."
   },
 
   "propertiesIconSetFailed": {

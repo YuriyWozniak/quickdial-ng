@@ -58,6 +58,7 @@ How the code of Quick Dial NG is written and named. `npm run check` ([ESLint](es
 - Texts are read with `QDCommon.text`, never `browser.i18n.getMessage`: the user can choose a language other than Firefox's (Settings › Page › Language), and only `QDCommon` knows it. The same goes for the language tag and direction (`QDCommon.language()`, `QDCommon.direction()`).
 - A new language: its folder in `src/_locales` and its own name in `QDCommon.LANGUAGES` (`test/unit/language.test.js` checks that they match).
 - In a message, `<b>`, `<code>` and `<br>` are the only markup (`QDUI.setRichText` builds it as elements); keep the same markup and `$1`..`$9` in every language.
+- What a text quotes from Firefox is written as Firefox shows it in that language: the Inspect button of `about:debugging`, the Console tab, the phrase Firefox asks for before pasting (`allow pasting` in English, `selfxss.okstring` in Firefox's translations) and the Home section of Firefox's settings. One word for one thing within a language: the tile, the picture kept by "Keep this picture", Refresh.
 - Layout works right to left too (Hebrew): use logical CSS properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`), not left and right. ESLint reports left and right in the stylesheets (`css/prefer-logical-properties`); top, bottom, width and height are fine.
 
 ## Comments

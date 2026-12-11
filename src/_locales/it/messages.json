@@ -657,7 +657,7 @@
   },
 
   "tilePictureApplyMessage": {
-    "message": "I tuoi riquadri ricevono nuove immagini: $1. Le immagini scelte da te e quelle conservate restano come sono. Con molti riquadri ci vuole un po’."
+    "message": "I tuoi riquadri ricevono nuove immagini: $1. Le immagini scelte da te e quelle mantenute restano come sono. Con molti riquadri ci vuole un po’."
   },
 
   "tilePictureApplyButton": {
@@ -957,7 +957,7 @@
   },
 
   "backupStep2": {
-    "message": "Copia il codice di esportazione e incollalo nella scheda <b>Console</b> (se Firefox lo chiede, digita prima <code>allow pasting</code>). Il codice salva <code>quickdial-export.json</code> in Download."
+    "message": "Copia il codice di esportazione e incollalo nella scheda <b>Console</b> (se Firefox lo chiede, digita prima <code>consenti incolla</code>). Il codice salva <code>quickdial-export.json</code> in Download."
   },
 
   "backupStep3": {
@@ -1223,7 +1223,7 @@
   },
 
   "propertiesIconsNoMatch": {
-    "message": "Nessuna icona corrisponde a «$1»."
+    "message": "Nessuna icona corrisponde a “$1”."
   },
 
   "propertiesIconColor": {
@@ -1263,11 +1263,11 @@
   },
 
   "propertiesIconSetMissing": {
-    "message": "Questo set non è scaricato. «Scarica» lo prende una volta dal progetto Quick Dial NG su GitHub e lo tiene in questo browser, così funziona anche offline."
+    "message": "Questo set non è scaricato. “Scarica” lo prende una volta dal progetto Quick Dial NG su GitHub e lo tiene in questo browser, così funziona anche offline."
   },
 
   "propertiesIconSetOld": {
-    "message": "È disponibile una versione più recente di questo set. «Aggiorna» la scarica; le icone già scelte restano come sono."
+    "message": "È disponibile una versione più recente di questo set. “Aggiorna” la scarica; le icone già scelte restano come sono."
   },
 
   "propertiesIconSetFailed": {
