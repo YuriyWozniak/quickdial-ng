@@ -379,6 +379,54 @@
     "message": "Margines strony"
   },
 
+  "settingsGridLines": {
+    "message": "Linie siatki"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "Pokazuj linie"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "Między komórkami, także tam, gdzie nie ma kafelka"
+  },
+
+  "gridLinesNever": {
+    "message": "Nigdy"
+  },
+
+  "gridLinesAlways": {
+    "message": "Zawsze"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "Podczas przeciągania kafelka"
+  },
+
+  "settingsLineStyle": {
+    "message": "Styl linii"
+  },
+
+  "lineStyleSolid": {
+    "message": "Ciągła"
+  },
+
+  "lineStyleDashed": {
+    "message": "Przerywana"
+  },
+
+  "lineStyleDotted": {
+    "message": "Kropkowana"
+  },
+
+  "settingsLineWidth": {
+    "message": "Grubość linii"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "Ramka wokół siatki"
+  },
+
   "settingsBookmarksFolder": {
     "message": "Folder zakładek"
   },

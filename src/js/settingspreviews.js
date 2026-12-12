@@ -71,9 +71,51 @@ app.Previews.paintGrid = function(s, ratio, dialBackground){
 	GridPreview.style.backgroundColor = s.backgroundColor;
 	GridPreview.style.backgroundImage = dialBackground;
 	const style = GridPreviewCells.style;
-	style.width = Math.round(columns * cellWidth + (columns - 1) * gap) + 'px';
-	style.height = Math.round(rows * cellHeight + (rows - 1) * gap) + 'px';
+	const width = Math.round(columns * cellWidth + (columns - 1) * gap), height = Math.round(rows * cellHeight + (rows - 1) * gap);
+	style.width = width + 'px';
+	style.height = height + 'px';
 	style.backgroundImage = 'linear-gradient(' + color + ', ' + color + ')';
 	style.backgroundSize = cellWidth + 'px ' + cellHeight + 'px';
+	Previews.paintGridLines(s.grid.lines, { rows, columns, cellWidth, cellHeight, width, height });
 	GridPreviewCaption.textContent = QDCommon.text('settingsTilesOnPage', QDCommon.countText('countTiles', rows * columns));
+};
+
+// Grid: the lines between the cells (grid.lines) over the grid preview, in the middle of the gaps between its cells
+// (the cells are spread over the box by background-repeat: space). The preview is a few times smaller than the dial,
+// so a line is at most as wide as a gap; "While dragging" is drawn like "Always". The lines' settings are dimmed when
+// no lines are shown.
+app.Previews.GRID_LINE_DASHES = { // the SVG stroke-dasharray of each QDThemes.LineStyle, in line widths
+	[QDThemes.LineStyle.dashed]: [3, 2],
+	[QDThemes.LineStyle.dotted]: [0, 2] // with round line ends: dots
+};
+app.Previews.GRID_LINE_FIELDS = ['GridLinesStyle', 'GridLinesColor', 'GridLinesWidth', 'GridLinesOpacity', 'GridLinesFrame'];
+app.Previews.SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+// grid: the preview's rows and columns, the size of a cell, and the size of the cells' box (width, height)
+app.Previews.paintGridLines = function(lines, grid){
+	const Previews = app.Previews, svg = GridPreviewLines, isShown = +lines.show != QDThemes.GridLines.never;
+	for(const id of Previews.GRID_LINE_FIELDS) document.getElementById(id).disabled = !isShown;
+	svg.replaceChildren();
+	if(!isShown) return;
+	const { width, height } = grid;
+	const strokeWidth = Math.min(+lines.width || 1, Previews.GRID_GAP), dashes = Previews.GRID_LINE_DASHES[+lines.style];
+	const edges = (count, cellSize, size) => { // the middle of each gap between `count` cells of cellSize spread over size
+		const step = count > 1 ? (size - cellSize) / (count - 1) : 0;
+		return Array.from({ length: count - 1 }, (unused, i) => i * step + (step + cellSize) / 2);
+	};
+	const path = edges(grid.columns, grid.cellWidth, width).map(x => 'M' + x + ' 0V' + height)
+		.concat(edges(grid.rows, grid.cellHeight, height).map(y => 'M0 ' + y + 'H' + width));
+	if(lines.frame){
+		const inset = strokeWidth / 2;
+		path.push('M' + inset + ' ' + inset + 'H' + (width - inset) + 'V' + (height - inset) + 'H' + inset + 'Z');
+	}
+	const line = document.createElementNS(Previews.SVG_NAMESPACE, 'path');
+	line.setAttribute('d', path.join(''));
+	line.setAttribute('fill', 'none');
+	line.setAttribute('stroke', QDThemes.rgba(lines.color, lines.opacity));
+	line.setAttribute('stroke-width', strokeWidth);
+	if(dashes){
+		line.setAttribute('stroke-dasharray', dashes.map(length => length * strokeWidth).join(' '));
+		line.setAttribute('stroke-linecap', +lines.style == QDThemes.LineStyle.dotted ? 'round' : 'butt');
+	}
+	svg.appendChild(line);
 };

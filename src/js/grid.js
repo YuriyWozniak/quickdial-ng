@@ -36,6 +36,7 @@ dial.initStyles = function(){
 	const add = (selector, declarations = []) => insert(selector + ' { ' + declarations.filter(Boolean).map(declaration => declaration + ';').join(' ') + ' }');
 	dial._addPageRules(add);
 	dial.layoutRules = dial._addTileRules(add, insert);
+	dial._addLineRules(add);
 	dial._addTitleRules(add);
 	dial._addPictureRules(add);
 	QDThemes.clickEffectRules(dial.TILE, c.clickEffect, c.titleColorHover).forEach(insert);
@@ -76,6 +77,32 @@ dial._addTileRules = function(add, insert){
 	const panelHover = add(TILE + ':hover>div:first-child');
 	panelHover.backgroundColor = Themes.rgba(c.backgroundColorHover, c.backgroundOpacityHover);
 	return { cell, cellHover, tile, tileHover, panel, panelHover };
+};
+// The lines between the cells (grid.lines). Each cell draws the lines of its end and bottom edges on a ::before layer,
+// centred on the edge: they take no room, so the cells keep their sizes, and the tiles cover them (the next cell's tile
+// comes later in the page). The layer reaches half a line into the next cells and starts half a line into its own, after
+// the lines of the cells before it, so no two lines overlap (see-through lines would be darker where they cross).
+// With the frame, the outer cells draw it inside their outer edges. With "While dragging" the lines are transparent
+// until a tile is dragged (body.is-dragging, see showDragging).
+dial._addLineRules = function(add){
+	const lines = app.settings.grid.lines, Themes = QDThemes;
+	if(!lines || +lines.show == Themes.GridLines.never) return;
+	const CELL = '.qd-grid td', border = Themes.lineBorder(lines), half = lines.width / 2 + 'px';
+	const frame = side => lines.frame ? 'border-' + side + ': ' + border : '';
+	add(CELL, ['position: relative']);
+	add(CELL + '::before', ['content: ""', 'position: absolute', 'pointer-events: none', 'inset-block: ' + half + ' -' + half, 'inset-inline: ' + half + ' -' + half,
+		'border-inline-end: ' + border, 'border-block-end: ' + border]);
+	add(CELL + ':first-child::before', ['inset-inline-start: 0', frame('inline-start')]);
+	add('.qd-grid tr:first-child td::before', ['inset-block-start: 0', frame('block-start')]);
+	add(CELL + ':last-child::before', ['inset-inline-end: 0', lines.frame ? '' : 'border-inline-end: none']);
+	add('.qd-grid tr:last-child td::before', ['inset-block-end: 0', lines.frame ? '' : 'border-block-end: none']);
+	if(+lines.show == Themes.GridLines.whileDragging){
+		add('body:not(.is-dragging) ' + CELL + '::before', ['border-color: transparent']);
+	}
+};
+// A tile is being dragged on the dial (js/dial.js): grid lines set to show while dragging show
+dial.showDragging = function(isDragging){
+	document.body.classList.toggle('is-dragging', isDragging);
 };
 dial._addTitleRules = function(add){ // The titles, as they are and under the pointer
 	const c = app.settings.grid.cells, Themes = QDThemes, TILE = dial.TILE;

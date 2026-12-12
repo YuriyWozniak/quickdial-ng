@@ -379,6 +379,54 @@
     "message": "Margem da página"
   },
 
+  "settingsGridLines": {
+    "message": "Linhas da grade"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "Mostrar linhas"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "Entre as células, também onde não há bloco"
+  },
+
+  "gridLinesNever": {
+    "message": "Nunca"
+  },
+
+  "gridLinesAlways": {
+    "message": "Sempre"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "Ao arrastar um bloco"
+  },
+
+  "settingsLineStyle": {
+    "message": "Estilo da linha"
+  },
+
+  "lineStyleSolid": {
+    "message": "Contínua"
+  },
+
+  "lineStyleDashed": {
+    "message": "Tracejada"
+  },
+
+  "lineStyleDotted": {
+    "message": "Pontilhada"
+  },
+
+  "settingsLineWidth": {
+    "message": "Espessura da linha"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "Moldura em volta da grade"
+  },
+
   "settingsBookmarksFolder": {
     "message": "Pasta de favoritos"
   },

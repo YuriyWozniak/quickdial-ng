@@ -1,6 +1,6 @@
 // Quick Dial NG — themes: the look of the dial in one object, separate from the layout.
 // A theme holds the background colour (and an optional CSS gradient), the accent colour of the
-// dialogs, the page margin and every tile and title style. It never holds the number of rows and
+// dialogs, the page margin, the lines between the cells and every tile and title style. It never holds the number of rows and
 // columns, the tile shape, the background picture or any behaviour, so applying one keeps the grid.
 // Loaded by the background page (defaults), the Settings page (theme gallery, import/export) and the Properties
 // page (the tile drawn as on the dial). Always loaded after common.js (QDCommon).
@@ -18,6 +18,14 @@ var QDThemes = (function(){
 	const TitlePosition = Object.freeze({ below: 0, over: 1 });
 	// The tile shadow (grid.cells.shadow, shadowHover); see shadow()
 	const Shadow = Object.freeze({ none: 0, soft: 1, strong: 2 });
+	// When the lines between the grid's cells show (grid.lines.show): never, always, or only while a tile is dragged
+	const GridLines = Object.freeze({ never: 0, always: 1, whileDragging: 2 });
+	// How those lines are drawn (grid.lines.style); LINE_STYLES has the CSS border style of each
+	const LineStyle = Object.freeze({ solid: 0, dashed: 1, dotted: 2 });
+	const LINE_STYLES = ['solid', 'dashed', 'dotted'];
+	// px: the widest grid line. Classic's tiles keep 5 px from each cell edge (cells.margin and a 1 px gap), so a line
+	// up to this wide, centred on the edge, stays clear of them.
+	const LINE_MAX_WIDTH = 8;
 	const last = list => Math.max(...Object.values(list)); // the highest value of one of these lists
 
 	// Every style key with its Classic value (the defaults of a new install).
@@ -28,6 +36,15 @@ var QDThemes = (function(){
 		accentColor: null,
 		grid: {
 			margin: 10,
+			// The lines between the cells, drawn under the tiles; frame: around the grid too
+			lines: {
+				show: GridLines.never,
+				style: LineStyle.solid,
+				color: '#ffffff',
+				width: 1,
+				opacity: .3,
+				frame: false
+			},
 			cells: {
 				margin: 4,
 				marginHover: 4,
@@ -75,6 +92,8 @@ var QDThemes = (function(){
 	const RULES = {
 		backgroundColor: 'color', backgroundGradient: 'gradient', accentColor: 'color?',
 		'grid.margin': [0, 200, 1],
+		'lines.show': [0, last(GridLines), 1], 'lines.style': [0, last(LineStyle), 1], 'lines.color': 'color',
+		'lines.width': [1, LINE_MAX_WIDTH, 1], 'lines.opacity': [0, 1, .01], 'lines.frame': 'bool',
 		margin: [0, 100, 1], marginHover: [0, 100, 1],
 		opacity: [0, 1, .01], opacityHover: [0, 1, .01],
 		'cells.backgroundColor': 'color?', 'cells.backgroundColorHover': 'color?',
@@ -347,6 +366,9 @@ var QDThemes = (function(){
 		const layers = [picture, gradient].filter(v => v);
 		return layers.length ? layers.join(', ') : 'none';
 	}
+	function lineBorder(lines){ // grid.lines -> the CSS border of one line: '1px dashed rgba(255, 255, 255, 0.3)'
+		return lines.width + 'px ' + (LINE_STYLES[+lines.style] || LINE_STYLES[LineStyle.solid]) + ' ' + rgba(lines.color, lines.opacity);
+	}
 	function shadow(level){ // level: Shadow; the CSS box-shadow of each, in their order
 		return ['none', '0 2px 8px rgba(0, 0, 0, .28)', '0 10px 28px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .25)'][+level] || 'none';
 	}
@@ -450,10 +472,10 @@ var QDThemes = (function(){
 
 	return {
 		CLASSIC: CLASSIC, BUILTIN: BUILTIN, FONTS: FONTS, HoverEffect: HoverEffect, ClickEffect: ClickEffect, TitlePosition: TitlePosition, Shadow: Shadow,
-		FILE_FORMAT: FILE_FORMAT, NAME_MAX_LENGTH: NAME_MAX_LENGTH,
+		GridLines: GridLines, LineStyle: LineStyle, LINE_MAX_WIDTH: LINE_MAX_WIDTH, FILE_FORMAT: FILE_FORMAT, NAME_MAX_LENGTH: NAME_MAX_LENGTH,
 		normalize: normalize, extract: extract, apply: apply, equal: equal, complete: complete,
 		toFile: toFile, fromFile: fromFile, cleanList: cleanList, isBuiltinName: isBuiltinName, fileName: fileName,
-		rgba: rgba, background: background, shadow: shadow, hoverTransform: hoverTransform,
+		rgba: rgba, background: background, lineBorder: lineBorder, shadow: shadow, hoverTransform: hoverTransform,
 		clickEffectRules: clickEffectRules, playClickEffect: playClickEffect, paintTile: paintTile
 	};
 })();

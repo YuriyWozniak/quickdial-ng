@@ -379,6 +379,54 @@
     "message": "Маргина странице"
   },
 
+  "settingsGridLines": {
+    "message": "Линије мреже"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "Прикажи линије"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "Између ћелија, и где нема плочице"
+  },
+
+  "gridLinesNever": {
+    "message": "Никад"
+  },
+
+  "gridLinesAlways": {
+    "message": "Увек"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "Док превлачите плочицу"
+  },
+
+  "settingsLineStyle": {
+    "message": "Стил линије"
+  },
+
+  "lineStyleSolid": {
+    "message": "Пуна"
+  },
+
+  "lineStyleDashed": {
+    "message": "Испрекидана"
+  },
+
+  "lineStyleDotted": {
+    "message": "Тачкаста"
+  },
+
+  "settingsLineWidth": {
+    "message": "Дебљина линије"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "Оквир око мреже"
+  },
+
   "settingsBookmarksFolder": {
     "message": "Фасцикла обележивача"
   },

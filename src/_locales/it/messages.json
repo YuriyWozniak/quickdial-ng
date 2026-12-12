@@ -379,6 +379,54 @@
     "message": "Margine della pagina"
   },
 
+  "settingsGridLines": {
+    "message": "Linee della griglia"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "Mostra le linee"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "Tra le celle, anche dove non c’è un riquadro"
+  },
+
+  "gridLinesNever": {
+    "message": "Mai"
+  },
+
+  "gridLinesAlways": {
+    "message": "Sempre"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "Mentre si trascina un riquadro"
+  },
+
+  "settingsLineStyle": {
+    "message": "Stile della linea"
+  },
+
+  "lineStyleSolid": {
+    "message": "Continua"
+  },
+
+  "lineStyleDashed": {
+    "message": "Tratteggiata"
+  },
+
+  "lineStyleDotted": {
+    "message": "Punteggiata"
+  },
+
+  "settingsLineWidth": {
+    "message": "Spessore della linea"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "Cornice intorno alla griglia"
+  },
+
   "settingsBookmarksFolder": {
     "message": "Cartella dei segnalibri"
   },

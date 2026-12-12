@@ -379,6 +379,54 @@
     "message": "Поля страницы"
   },
 
+  "settingsGridLines": {
+    "message": "Линии сетки"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "Показывать линии"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "Между ячейками, в том числе там, где нет плитки"
+  },
+
+  "gridLinesNever": {
+    "message": "Никогда"
+  },
+
+  "gridLinesAlways": {
+    "message": "Всегда"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "При перетаскивании плитки"
+  },
+
+  "settingsLineStyle": {
+    "message": "Стиль линии"
+  },
+
+  "lineStyleSolid": {
+    "message": "Сплошная"
+  },
+
+  "lineStyleDashed": {
+    "message": "Пунктирная"
+  },
+
+  "lineStyleDotted": {
+    "message": "Точечная"
+  },
+
+  "settingsLineWidth": {
+    "message": "Толщина линии"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "Рамка вокруг сетки"
+  },
+
   "settingsBookmarksFolder": {
     "message": "Папка закладок"
   },

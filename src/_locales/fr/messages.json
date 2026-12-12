@@ -379,6 +379,54 @@
     "message": "Marge de la page"
   },
 
+  "settingsGridLines": {
+    "message": "Lignes de la grille"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "Afficher les lignes"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "Entre les cases, même là où il n’y a pas de vignette"
+  },
+
+  "gridLinesNever": {
+    "message": "Jamais"
+  },
+
+  "gridLinesAlways": {
+    "message": "Toujours"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "Pendant le déplacement d’une vignette"
+  },
+
+  "settingsLineStyle": {
+    "message": "Style de ligne"
+  },
+
+  "lineStyleSolid": {
+    "message": "Trait plein"
+  },
+
+  "lineStyleDashed": {
+    "message": "Tirets"
+  },
+
+  "lineStyleDotted": {
+    "message": "Points"
+  },
+
+  "settingsLineWidth": {
+    "message": "Épaisseur de ligne"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "Cadre autour de la grille"
+  },
+
   "settingsBookmarksFolder": {
     "message": "Dossier de marque-pages"
   },

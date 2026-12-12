@@ -1,6 +1,6 @@
 // The dial page (dial.html, js/dial.js, js/grid.js, js/dialbg.js): how it draws the tiles and their pictures, the
 // background colour it paints before the background page answers, folders and the Back tile, pages,
-// and drag and drop. Editing from the dial (its context menu) is in dial-edit.js.
+// drag and drop, and the grid lines. Editing from the dial (its context menu) is in dial-edit.js.
 //
 // Starts from: the standard bookmarks (lib/fixtures.js) with every tile holding a picture (makeVersion4),
 // so tiles keep their titles ("Site 1"...) and nothing is downloaded.
@@ -9,6 +9,7 @@
 //   2. the folder "Folder" (f1, holding Site 7) with and without the Back tile
 //   3. pages: the grid set to 1 row of 3 cells (7 tiles: 3 pages at the top, 1 in the folder)
 //   4. drag and drop: the grid set to 2 rows of 4; tiles swapped at the top and in the folder
+//   5. grid lines on that grid: inner lines, the frame, "While dragging", and none again
 // Drags are synthetic drag events: Playwright's mouse drag doesn't reach into the frame.
 'use strict';
 const { freshProfile, makeVersion4, changeSettings } = require('../lib/fixtures');
@@ -35,6 +36,8 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // Values of settings that are a choice from a list (QDThemes.ClickEffect, QDThemes.HoverEffect)
 const ClickEffect = { none: 0, pulseRing: 5 }, HoverEffect = { none: 0, smoothLift: 2 };
+// When grid lines show and how they are drawn (QDThemes.GridLines, QDThemes.LineStyle), and the widest line (QDThemes.LINE_MAX_WIDTH)
+const GridLines = { never: 0, always: 1, whileDragging: 2 }, LineStyle = { dashed: 1 }, LINE_MAX_WIDTH = 8;
 // Mouse buttons (MouseEvent.button)
 const MouseButton = { left: 0, middle: 1, right: 2 };
 // The dial's safety net: it loads again if the background page hasn't answered after 500 ms (js/dial.js)
@@ -43,7 +46,7 @@ const PAST_SAFETY_NET = 700;
 const LARGE_PICTURE = 1000;
 
 module.exports = {
-	title: 'Dial: pictures, early colour, pages, folders and Back, drag and drop',
+	title: 'Dial: pictures, early colour, pages, folders and Back, drag and drop, grid lines',
 	async run(testPage) {
 		await freshProfile(testPage);
 		await makeVersion4(testPage);
@@ -182,5 +185,48 @@ module.exports = {
 		await testPage.waitFor('the move in the folder', () => backgroundPage().app.node.children[6].children[1] && backgroundPage().app.node.children[6].children[1].id === 'b7');
 		const idsInFolder = await folderTileIds();
 		testPage.check('in a folder, cells count after Back', testPage.same(idsInFolder, ['-', 'b7']), [dropEffectInFolder, idsInFolder]);
+
+		// ----- grid lines: drawn under the tiles, taking no room; the frame; shown only while a tile is dragged -----
+		await testPage.loadDial();
+		// The lines each cell draws (its ::before) at the grid's corners, the cells' sizes, and whether the page scrolls
+		const gridLines = () => testPage.inDial(() => {
+			const cells = [...document.querySelectorAll('table.qd-grid td')], lastRow = document.querySelector('table.qd-grid tr:last-child');
+			const edges = cell => {
+				const style = getComputedStyle(cell, '::before');
+				if (style.content === 'none') return null;
+				const side = name => style['border' + name + 'Style'] === 'none' ? 0 : parseFloat(style['border' + name + 'Width']);
+				return { start: side('Left'), end: side('Right'), top: side('Top'), bottom: side('Bottom'), color: style.borderRightColor || style.borderBottomColor, style: style.borderBottomStyle };
+			};
+			const root = document.documentElement;
+			return { first: edges(cells[0]), last: edges(lastRow.lastElementChild), sizes: cells.map(cell => cell.offsetWidth + 'x' + cell.offsetHeight).join(),
+				scrolls: root.scrollWidth > root.clientWidth || root.scrollHeight > root.clientHeight };
+		});
+		const waitForLines = isDrawn => testPage.waitFor('the dial to follow', drawn => {
+			const cell = frameWindow('dial').document.querySelector('table.qd-grid td');
+			return (frameWindow('dial').getComputedStyle(cell, '::before').content !== 'none') === drawn;
+		}, isDrawn);
+		const noLines = await gridLines();
+		testPage.check('no grid lines by default', noLines.first === null && !noLines.scrolls, noLines);
+		await changeSettings(testPage, { grid: { lines: { show: GridLines.always, width: LINE_MAX_WIDTH, style: LineStyle.dashed, color: '#ff0000', opacity: 1 } } });
+		await waitForLines(true);
+		const innerLines = await gridLines();
+		testPage.check('lines between the cells only: none on the outer edges, cells the same size, no scrolling', innerLines.first.end === LINE_MAX_WIDTH
+			&& innerLines.first.bottom === LINE_MAX_WIDTH && innerLines.first.start === 0 && innerLines.first.top === 0 && innerLines.last.end === 0 && innerLines.last.bottom === 0
+			&& innerLines.first.style === 'dashed' && innerLines.first.color === 'rgb(255, 0, 0)' && innerLines.sizes === noLines.sizes && !innerLines.scrolls, innerLines);
+		await changeSettings(testPage, { grid: { lines: { frame: true } } });
+		await testPage.waitFor('the dial to follow', () => frameWindow('dial').getComputedStyle(frameWindow('dial').document.querySelector('table.qd-grid td'), '::before').borderTopStyle !== 'none');
+		const framed = await gridLines();
+		testPage.check('with the frame, the outer edges too, still without scrolling', [framed.first.start, framed.first.top, framed.last.end, framed.last.bottom].every(width => width === LINE_MAX_WIDTH)
+			&& framed.sizes === noLines.sizes && !framed.scrolls, framed);
+		await changeSettings(testPage, { grid: { lines: { show: GridLines.whileDragging } } });
+		await testPage.waitFor('the dial to follow', () => frameWindow('dial').getComputedStyle(frameWindow('dial').document.querySelector('table.qd-grid td'), '::before').borderRightColor === 'rgba(0, 0, 0, 0)');
+		const dragTile = eventType => testPage.inDial(type => document.querySelector('table.qd-grid a.is-bookmark').dispatchEvent(new DragEvent(type, { dataTransfer: new DataTransfer(), bubbles: true, cancelable: true })), eventType);
+		const lineColors = [(await gridLines()).first.color];
+		await dragTile('dragstart'); lineColors.push((await gridLines()).first.color);
+		await dragTile('dragend'); lineColors.push((await gridLines()).first.color);
+		testPage.check('"While dragging": the lines show from the start of a drag to its end', testPage.same(lineColors, ['rgba(0, 0, 0, 0)', 'rgb(255, 0, 0)', 'rgba(0, 0, 0, 0)']), lineColors);
+		await changeSettings(testPage, { grid: { lines: { show: GridLines.never } } });
+		await waitForLines(false);
+		testPage.check('"Never" takes the lines away again', (await gridLines()).first === null);
 	}
 };

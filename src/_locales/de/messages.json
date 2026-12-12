@@ -379,6 +379,54 @@
     "message": "Seitenrand"
   },
 
+  "settingsGridLines": {
+    "message": "Rasterlinien"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "Linien zeigen"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "Zwischen den Zellen, auch wo keine Kachel ist"
+  },
+
+  "gridLinesNever": {
+    "message": "Nie"
+  },
+
+  "gridLinesAlways": {
+    "message": "Immer"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "Beim Ziehen einer Kachel"
+  },
+
+  "settingsLineStyle": {
+    "message": "Linienstil"
+  },
+
+  "lineStyleSolid": {
+    "message": "Durchgehend"
+  },
+
+  "lineStyleDashed": {
+    "message": "Gestrichelt"
+  },
+
+  "lineStyleDotted": {
+    "message": "Gepunktet"
+  },
+
+  "settingsLineWidth": {
+    "message": "Linienbreite"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "Rahmen um das Raster"
+  },
+
   "settingsBookmarksFolder": {
     "message": "Lesezeichenordner"
   },
