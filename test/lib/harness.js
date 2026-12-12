@@ -4,7 +4,8 @@
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SRC = path.join(ROOT, 'src');
+// The extension under test: src/, or another copy of it from QDNG_SRC (the CI tests the package without comments that way)
+const SRC = process.env.QDNG_SRC ? path.resolve(process.env.QDNG_SRC) : path.join(ROOT, 'src');
 const TEST = path.join(ROOT, 'test');
 
 function playwright() {

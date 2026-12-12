@@ -130,7 +130,7 @@ npm run screenshots    # remake screenshots/ from the current code
 
 [test/README.md](test/README.md) explains the tests, [CODE_STYLE.md](CODE_STYLE.md) the formatting and naming, and [CONTRIBUTING.md](CONTRIBUTING.md) how to send a change. `node release/lint.js src --self-hosted` checks the package with `web-ext lint`.
 
-A release is a version bump in `src/manifest.json` plus its notes in [release/amo-listing.md](release/amo-listing.md), sent as a pull request. After the merge, the **Release** workflow tests and builds the package and, once approved, submits it to addons.mozilla.org. When Mozilla approves it, the **Publish** workflow puts the same signed `.xpi` on GitHub Releases. [release/README.md](release/README.md) has the setup and the manual way.
+A release is a version bump in `src/manifest.json` plus its notes in [release/amo-listing.md](release/amo-listing.md), sent as a pull request. After the merge, the **Release** workflow tests and builds the package (`src/` without its comments) and, once approved, submits it to addons.mozilla.org. When Mozilla approves it, the **Publish** workflow puts the same signed `.xpi` on GitHub Releases. [release/README.md](release/README.md) has the setup and the manual way.
 
 ## Feedback
 

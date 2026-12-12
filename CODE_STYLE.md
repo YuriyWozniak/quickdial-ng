@@ -65,3 +65,4 @@ How the code of Quick Dial NG is written and named. `npm run check` ([ESLint](es
 
 - The first lines of each file say what it is and how it fits in.
 - Comments explain why, and what isn't obvious from the names; keep them in sync when the code changes.
+- They cost the users nothing: the packages are built without them ([release/strip.js](release/strip.js), see [release/README.md](release/README.md#comments-in-the-package)). Only an inline `<script>` or `<style>` in a page can't be stripped, one more reason to keep code in `.js` and `.css` files.

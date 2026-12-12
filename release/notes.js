@@ -27,12 +27,12 @@ function notesOf(version) {
 	return m && m[1].trim() ? m[1].trim() + '\n' : null;
 }
 
-// The "Notes to Reviewer" code block in release/README.md
-function reviewerNotes() {
+// The "Notes to Reviewer" code block in release/README.md, with <version> replaced by the version
+function reviewerNotes(version) {
 	const md = fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8').replace(/\r\n/g, '\n');
 	const m = md.match(/^Notes to Reviewer:\s*\n```[^\n]*\n([\s\S]*?)^```/m);
 	if (!m) fail('release/README.md has no "Notes to Reviewer:" code block');
-	return m[1].trim();
+	return m[1].trim().replaceAll('<version>', version);
 }
 
 function tagExists(tag) {
@@ -65,7 +65,7 @@ if (args[0] === '--check') {
 		// For web-ext sign --amo-metadata: the version's fields on addons.mozilla.org
 		const metadata = { version: {
 			release_notes: { 'en-US': notes.trim() },
-			approval_notes: reviewerNotes(),
+			approval_notes: reviewerNotes(args[0]),
 			compatibility: ['firefox'], // desktop only: Android can't replace the new tab page
 		} };
 		fs.writeFileSync(opts['amo-metadata'], JSON.stringify(metadata, null, 2) + '\n');
