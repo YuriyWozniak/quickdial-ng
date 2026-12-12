@@ -12,50 +12,52 @@ Quick Dial NG
 
 ## Summary
 
-At most 250 characters (now 230).
+At most 250 characters (now 211).
 
 ```
-A speed dial for the new tab, made of your own bookmarks, with screenshots, site icons or your own pictures, folders and themes. I built it for myself, to make Quick Dial start faster and look the way I like. Nothing is collected.
+A speed dial for the new tab, built from your own bookmarks. Screenshots, site icons or your own pictures, folders, themes. I made it for myself because I wanted Quick Dial to start faster. Nothing is collected.
 ```
 
 ## Description
 
 ```markdown
-Quick Dial NG is the new tab page I use every day. It's a grid of tiles, and each tile is one of my bookmarks.
+This is the new tab page I use every day. A grid of tiles, nothing more, and every tile is one of my bookmarks.
 
-I used [Quick Dial](https://addons.mozilla.org/firefox/addon/quick-dial/) by MatMoul and liked it. But my dial grew, and Firefox was starting slower because of it. So I forked it and rebuilt how the pictures are stored. On my own profile, 10.5 MB of pictures became about 1.5 MB, and Firefox starts faster. After that I couldn't stop, so now it has themes, site icons and a dial that can look like a computer desktop.
+Before it I used [Quick Dial](https://addons.mozilla.org/firefox/addon/quick-dial/) by MatMoul, and I liked it. Then my dial grew and Firefox began to start slower. That was enough to fork it and redo how the pictures are stored. On my own profile 10.5 MB of pictures went down to about 1.5 MB, and Firefox starts faster. I should have stopped there. I didn't, so now there are themes, site icons and a dial that can pretend to be a computer desktop.
 
 **How it works**
 
-Tiles are the bookmarks of one folder, "Quick Dial". Add a bookmark there and it's on the dial. Make a subfolder and you get a folder tile. Firefox Sync carries the tiles to your other computers (the pictures stay on each one). You can also add, edit, move and delete tiles right on the page.
+There is one bookmarks folder called "Quick Dial". Whatever you put in it shows up as a tile. A subfolder becomes a folder tile. These are ordinary bookmarks, so Firefox Sync takes them to your other computers by itself (only the pictures stay where they were made). And yes, you can add, edit, drag and delete tiles right on the page, no need to open the bookmarks manager.
 
 **Pictures**
 
-A tile can show a screenshot of the site as you see it, signed in. Or the site's own icon, or a letter if it has none. Or an icon from an open icon set, downloaded only if you ask for it. Or any picture you upload, drag in or paste.
+A tile can show a screenshot of the site the way you see it, signed in and all. Don't like screenshots? Use the site's own icon. A site without an icon gets a letter. There are also three open icon sets, downloaded only if you ask. Or just paste, drop or upload any picture you have.
 
 **Looks**
 
-Rows, columns, tile shape, margins, titles and background are all yours to set. If you'd rather not, pick a theme. Classic is the original Quick Dial look, Anori and Dusk have glass tiles, Plum suits a large grid with groups of sites, and Desktop, Retro PC and Retro Mono turn the dial into a computer desktop with icons. Your own themes can be saved and shared as .json files.
+Almost everything can be changed. Rows and columns, tile shape, margins, titles, the background. If that sounds like work, pick a theme and be done. Classic looks like the original Quick Dial. Anori and Dusk have glass tiles. Plum is for a big grid with sites in groups. Desktop, Retro PC and Retro Mono make the dial look like a computer desktop with icons. Made a look you like? Save it as your own theme, or export it to a .json file and give it to somebody.
 
 **What it doesn't do**
 
-No account, no cloud, no ads, no favicon services. Nothing is collected or sent anywhere. Settings and pictures stay in your Firefox profile. "Export backup" saves everything to one file if you want to move it. If you're coming from Quick Dial, "Import from Quick Dial…" in the right-click menu brings your tiles as they are.
+No account. No cloud. No ads, no favicon services. Nothing is collected and nothing is sent anywhere, your settings and pictures stay in your Firefox profile. If you need them on another PC, "Export backup" puts everything in one file. Coming from Quick Dial? Right-click the page, choose "Import from Quick Dial…", and your tiles arrive as they were.
 
-**Good to know**
+**One thing to know**
 
-Quick Dial NG also sets itself as the home page, so the dial opens when Firefox starts. Firefox asks once whether to keep this, and you can change it in Firefox Settings › Home.
+Quick Dial NG also makes itself the home page, so you see the dial when Firefox starts. Firefox will ask you once if that's okay. Changed your mind later? Firefox Settings › Home.
 
 **Permissions**
 
-- Bookmarks: the tiles are bookmarks.
-- Access to all websites: to capture a site's picture, read its title and get its icon. An icon set comes from this project's GitHub releases, only when you download it.
-- Tabs: opens the site in a background tab for a capture, then closes it. It also opens the dial or Settings from the toolbar button.
-- Menus: the right-click menus on the dial and the toolbar button.
-- Storage: settings, themes and pictures.
+It asks for a few, and here is what each one is for.
 
-For Firefox on the desktop, version 140 or later. In 12 languages, including Ukrainian, Croatian, German and Polish. It follows Firefox's language, or the one you choose in Settings.
+- Bookmarks. The tiles are bookmarks.
+- Access to all websites. Needed to take a site's picture, read its title and fetch its icon. Icon sets come from this project's GitHub releases, and only when you download one.
+- Tabs. A capture opens the site in a background tab and closes it afterwards. The toolbar button also opens the dial or Settings.
+- Menus. The right-click menus on the dial and on the toolbar button.
+- Storage. Settings, themes and pictures have to live somewhere.
 
-It's a one-person project, open source under MPL 2.0. If something is broken or missing, tell me on [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). I read everything.
+Works in Firefox 140 or later, on the desktop only. It speaks 12 languages, Ukrainian, Croatian, German and Polish among them, and follows Firefox's language unless you pick another in Settings.
+
+I make this alone. It's open source (MPL 2.0). If something is broken or missing, tell me on [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). I read everything.
 ```
 
 ## Categories and details
