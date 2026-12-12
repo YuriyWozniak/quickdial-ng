@@ -68,6 +68,32 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node run.js
 
+  # The same page suites on the package without comments (release/strip.js), the code the releases ship
+  package-tests:
+    name: integration tests (package)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: test
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            test/package.json
+            release/package.json
+      - run: npm install --no-audit --no-fund
+        working-directory: release
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node ../release/strip.js ../src "$RUNNER_TEMP/package"
+      - run: node run.js
+        env:
+          QDNG_SRC: ${{ runner.temp }}/package
+
   # Which lines of src/js the tests ran (in the log) and the code no test ran (on the run's page). To read, not a
   # check: the tests run slower with coverage, so this job never fails the run (the jobs above are what must pass).
   coverage:
@@ -105,9 +131,13 @@ jobs:
           cache: npm
           cache-dependency-path: release/package.json
       - run: npm install --no-audit --no-fund
-      # The same lint rules as release.js uses for the GitHub builds
-      - run: node lint.js ../src --self-hosted
-      - run: npx web-ext build --source-dir ../src --artifacts-dir ../web-ext-artifacts --overwrite-dest
+      # The tests of strip.js, which need the packages installed here
+      - run: node --test "../test/release/*.test.js"
+      # The package is src/ without comments (strip.js), as release.js builds it, linted with the rules
+      # release.js uses for the GitHub builds
+      - run: node strip.js ../src "$RUNNER_TEMP/package"
+      - run: node lint.js "$RUNNER_TEMP/package" --self-hosted
+      - run: npx web-ext build --source-dir "$RUNNER_TEMP/package" --artifacts-dir ../web-ext-artifacts --overwrite-dest
       # Downloadable from the run's page; load it in Firefox from about:debugging (unsigned)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

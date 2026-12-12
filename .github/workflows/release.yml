@@ -80,7 +80,8 @@ jobs:
           cache-dependency-path: release/package.json
       - run: npm install --no-audit --no-fund
         working-directory: release
-      # The source without update_url, linted with the listed rules, as quickdial-ng-<version>-amo.zip
+      # The source without update_url and without comments (strip.js), linted with the listed rules, as quickdial-ng-<version>-amo.zip,
+      # and the repository at the commit as quickdial-ng-<version>-source.zip, the source code for Mozilla's reviewers
       - run: node release/release.js "$VERSION" --amo --commit "$COMMIT"
         env:
           QDNG_OUT_DIR: ${{ runner.temp }}/amo
@@ -139,7 +140,8 @@ jobs:
           unzip -q "quickdial-ng-$VERSION-amo.zip" -d src
           for try in $(seq "$UPLOAD_TRIES"); do
             "$GITHUB_WORKSPACE/release/node_modules/.bin/web-ext" sign --source-dir src --artifacts-dir out \
-              --channel listed --amo-metadata amo-metadata.json --approval-timeout 0 2>&1 | tee sign.log && exit 0
+              --channel listed --amo-metadata amo-metadata.json --approval-timeout 0 \
+              --upload-source-code "quickdial-ng-$VERSION-source.zip" 2>&1 | tee sign.log && exit 0
             wait_s=$(grep -oP 'available in \K[0-9]+' sign.log | head -n 1)
             if [ -z "$wait_s" ] || [ "$wait_s" -gt "$UPLOAD_MAX_WAIT_S" ] || [ "$try" -eq "$UPLOAD_TRIES" ]; then exit 1; fi
             echo "Throttled by addons.mozilla.org; trying again in $((wait_s + THROTTLE_MARGIN_S)) s"

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds, signs and publishes a Quick Dial NG release. See README.md in this folder.
 // Usage: node release/release.js <version> [--commit <rev>] [--notes <file>] [--xpi <file>]
-//        [--no-updates-json] [--amo] [--dry-run] [--config <file>]
+//        [--no-updates-json] [--amo] [--keep-comments] [--dry-run] [--config <file>]
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -10,6 +10,7 @@ const zlib = require('zlib');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 const { lint: lintSource, webExtBin } = require('./lint.js');
+const { stripSource, summary: stripSummary } = require('./strip.js');
 
 const OWNER = 'YuriyWozniak', REPO = 'quickdial-ng', ADDON_ID = 'quickdial-ng@yuriywozniak';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
@@ -20,7 +21,7 @@ function parseArgs(argv) {
 	const a = { flags: {} };
 	for (let i = 0; i < argv.length; i++) {
 		const v = argv[i];
-		if (v === '--dry-run' || v === '--no-updates-json' || v === '--amo' || v === '-h' || v === '--help') a.flags[v.replace(/^-+/, '')] = true;
+		if (['--dry-run', '--no-updates-json', '--amo', '--keep-comments', '-h', '--help'].includes(v)) a.flags[v.replace(/^-+/, '')] = true;
 		else if (/^--(commit|notes|xpi|config)$/.test(v)) {
 			if (i + 1 >= argv.length) fail(`${v} needs a value`);
 			a.flags[v.slice(2)] = argv[++i];
@@ -116,19 +117,41 @@ function sameContent(name, a, b) {
 	return t(a) === t(b);
 }
 
+// What goes into a package: the source without comments (strip.js), or as it is with --keep-comments
+function packageSource(src, keepComments) {
+	if (keepComments) { log('Comments kept (--keep-comments)'); return src; }
+	let stripped;
+	try { stripped = stripSource(src); } catch (e) { fail(`Removing the comments: ${e.message}`); }
+	log(stripSummary(src, stripped));
+	return stripped;
+}
+
+// How the files of a signed .xpi differ from the expected ones (none: they match)
+function differences(files, expected) {
+	const diffs = [];
+	for (const n of files.keys()) if (!n.startsWith('META-INF/') && !expected.has(n)) diffs.push('only in .xpi: ' + n);
+	for (const n of expected.keys()) {
+		if (!files.has(n)) diffs.push('missing in .xpi: ' + n);
+		else if (!sameContent(n, files.get(n), expected.get(n))) diffs.push('differs: ' + n);
+	}
+	return diffs;
+}
+
+// A signed file matches the source when it holds the source without comments (from the version that started stripping
+// them on) or the source as it is (older versions, and builds made with --keep-comments). Returns which of the two.
 function checkXpi(xpiPath, version, src) {
 	const files = readZip(fs.readFileSync(xpiPath));
 	if (!files.has('META-INF/mozilla.rsa')) fail(`${xpiPath} is not signed by Mozilla`);
 	const v = JSON.parse(files.get('manifest.json')).version;
 	if (v !== version) fail(`${xpiPath} contains version ${v}, not ${version}`);
-	const xpiNames = [...files.keys()].filter(n => !n.startsWith('META-INF/'));
-	const diffs = [];
-	for (const n of xpiNames) if (!src.has(n)) diffs.push('only in .xpi: ' + n);
-	for (const n of src.keys()) {
-		if (!files.has(n)) diffs.push('missing in .xpi: ' + n);
-		else if (!sameContent(n, files.get(n), src.get(n))) diffs.push('differs: ' + n);
-	}
-	if (diffs.length) fail(`${path.basename(xpiPath)} does not match the source:\n  ${diffs.join('\n  ')}`);
+	// An old source strip.js can't handle was never packaged without comments: only the source as it is can match
+	let stripped = null;
+	try { stripped = stripSource(src); } catch (e) { log(`The source can't be stripped (${e.message}); comparing with it as it is`); }
+	const strippedDiffs = stripped ? differences(files, stripped) : null;
+	if (strippedDiffs && !strippedDiffs.length) return 'without comments';
+	const rawDiffs = differences(files, src);
+	if (!rawDiffs.length) return 'with comments';
+	fail(`${path.basename(xpiPath)} matches the source neither without comments nor with them:\n  ${(strippedDiffs || rawDiffs).join('\n  ')}`);
 }
 
 function sha256(file) { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); }
@@ -190,16 +213,26 @@ function buildAmo(src, cfg, zipPath) {
 	}
 }
 
-function sign(src, cfg, xpiPath) {
+// The repository at the commit, for addons.mozilla.org's source code upload. Mozilla's policy asks for the original
+// source of processed code: the package's files are (comments removed by strip.js), so the reviewers get the files
+// they come from, and strip.js with them to compare.
+function sourceArchive(commit, zipPath) {
+	fs.mkdirSync(path.dirname(zipPath), { recursive: true });
+	git(['archive', '--format=zip', '-o', zipPath, commit]);
+}
+
+// sourceCommit: the commit whose source is uploaded along with the package (null when the package is the source as it is)
+function sign(src, cfg, xpiPath, sourceCommit) {
 	const keys = readKeys(cfg.keyFile);
 	const bin = webExtBin(cfg.webExtDir);
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'qdng-sign-'));
 	try {
-		const srcDir = path.join(work, 'src'), artifacts = path.join(work, 'out');
+		const srcDir = path.join(work, 'src'), artifacts = path.join(work, 'out'), sourceZip = path.join(work, 'source.zip');
 		writeSource(src, srcDir);
+		if (sourceCommit) sourceArchive(sourceCommit, sourceZip);
 		log('Signing on addons.mozilla.org (unlisted). Approval usually takes a few minutes...');
 		const r = spawnSync(process.execPath, [bin, 'sign', '--source-dir', srcDir, '--artifacts-dir', artifacts,
-			'--channel', 'unlisted', '--approval-timeout', '900000'], {
+			'--channel', 'unlisted', '--approval-timeout', '900000', ...(sourceCommit ? ['--upload-source-code', sourceZip] : [])], {
 			cwd: work, stdio: 'inherit',
 			env: { ...process.env, WEB_EXT_API_KEY: keys.JWT_ISSUER, WEB_EXT_API_SECRET: keys.JWT_SECRET },
 		});
@@ -268,22 +301,28 @@ async function main() {
 
 	// --amo: only the package for addons.mozilla.org; the release follows once Mozilla has signed it (--xpi)
 	if (flags.amo) {
-		const amo = amoSource(src), zipPath = path.join(cfg.outDir, `quickdial-ng-${version}-amo.zip`);
+		const amo = packageSource(amoSource(src), flags['keep-comments']), zipPath = path.join(cfg.outDir, `quickdial-ng-${version}-amo.zip`);
+		const sourceZipPath = flags['keep-comments'] ? null : path.join(cfg.outDir, `quickdial-ng-${version}-source.zip`);
 		lint(amo, cfg, true);
-		if (dry) log(`Would build ${zipPath}`);
-		else buildAmo(amo, cfg, zipPath);
-		log('Next: https://addons.mozilla.org/developers/addons › Quick Dial NG › Upload New Version › "On this site", and upload it.');
+		if (dry) log(`Would build ${zipPath}${sourceZipPath ? ` and ${sourceZipPath}` : ''}`);
+		else {
+			buildAmo(amo, cfg, zipPath);
+			if (sourceZipPath) { sourceArchive(commit, sourceZipPath); log(`Source code for the reviewers: ${sourceZipPath}`); }
+		}
+		log('Next: https://addons.mozilla.org/developers/addons › Quick Dial NG › Upload New Version › "On this site", and upload it'
+			+ (sourceZipPath ? ', with the source code archive.' : '.'));
 		log(`After approval, download the signed file and run: node release/release.js ${version} --xpi <file> --notes <notes.md>`);
 		return;
 	}
 
 	// 2. Signed file (the source is linted first whenever it is going to be signed, dry runs included)
-	if (!fs.existsSync(xpiPath) && !flags.xpi) lint(src, cfg);
+	const toSign = !fs.existsSync(xpiPath) && !flags.xpi ? packageSource(src, flags['keep-comments']) : null;
+	if (toSign) lint(toSign, cfg);
 	if (fs.existsSync(xpiPath)) log(`Using signed file ${xpiPath}`);
 	else if (flags.xpi) fail(`File not found: ${xpiPath}`);
 	else if (dry) { log(`Would sign the source and save ${xpiPath}`); }
-	else sign(src, cfg, xpiPath);
-	if (fs.existsSync(xpiPath)) { checkXpi(xpiPath, version, src); log(`${xpiName}: signed, version ${version}, matches the source`); }
+	else sign(toSign, cfg, xpiPath, flags['keep-comments'] ? null : commit);
+	if (fs.existsSync(xpiPath)) log(`${xpiName}: signed, version ${version}, matches the source ${checkXpi(xpiPath, version, src)}`);
 
 	// 3. Tag
 	const remoteTag = git(['ls-remote', '--tags', 'origin', `refs/tags/${tag}`]);

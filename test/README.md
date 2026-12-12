@@ -5,6 +5,8 @@ Two kinds of tests, plus performance benchmarks in [`bench/`](bench/README.md) a
 - **Unit tests** (`unit/`) check the logic on its own: theme rules and files, upgrades of stored data, the tile tree and its sync with the bookmarks, backup helpers, pictures. They load the extension's scripts from `src/js` into plain Node (`node:test`, no browser) and run in about a second. They need nothing installed.
 - **Integration tests** (`integration/`) run the extension's real pages in Chromium (through Playwright) against a simulated Firefox WebExtension API, so they run anywhere Node.js runs, without Firefox. Each suite covers one area and starts from a fresh profile, so any of them can run alone.
 
+The tests of the release scripts are in `release/`: `strip.test.js` checks [`release/strip.js`](../release/strip.js), which removes the comments from the package. They need the release folder's packages (`npm install` in `release/`), then `npm run test:release` from the repository root.
+
 ## Running them
 
 The unit tests, from the repository root or this folder:
@@ -37,6 +39,8 @@ Then, in this folder:
 Each suite prints a `PASS`/`FAIL` line per check (a failure also shows what it got). A suite also fails on a script error in its pages (its last check, `no script errors`). `FAIL suite stopped: …` means a step could not go on, usually `timed out waiting for <what>`: the checks after it in that suite didn't run, and the other suites are unaffected. The run ends with `ALL PASS` (exit code 0) or `SOME FAILED` (exit code 1).
 
 The unit tests print Node's test report; `node --test --test-reporter=spec "unit/*.test.js"` lists every test by name.
+
+The suites test `src/` by default. With `QDNG_SRC` set to another copy of it, they test that one: the CI's `package-tests` job runs them all on the package without comments, made by `node ../release/strip.js ../src <empty folder>`.
 
 ## Integration suites
 
@@ -106,6 +110,7 @@ No test reaches the internet: an address other than the test server gets a stub 
 | `mock.js` | The simulated Firefox API (`storage.local`, `bookmarks`, `runtime` messaging, `tabs`, `contextMenus`, …) shared by every frame. State lives in the host page as `mockState`: storage, the bookmark tree, listeners, logs of storage writes and removals, and the menu items. It mirrors Firefox where it matters: e.g. a new folder comes without `children`, and a missing bookmark id rejects. |
 | `index.html` | The host page: loads `mock.js` and provides `loadFrame()` (opens an extension page in a frame; replacing a frame removes its listeners, which simulates a restart), `backgroundPage()`, `frameWindow()`, `dialFolderBookmarks()`, `fireEvent()` and `waitForBackgroundIdle()`. |
 | `unit/*.test.js` | The unit tests; `unit/load.js` loads scripts from `src/js` into a sandbox with a minimal fake of the API. |
+| `release/*.test.js` | The tests of the release scripts (`release/strip.js`); they need `npm install` in `release/`. |
 
 ## Writing tests
 
