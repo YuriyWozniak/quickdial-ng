@@ -95,6 +95,15 @@ The seven main pictures from [`screenshots/`](../screenshots/), in this order (t
 
 The "Release notes" field of each version on AMO; the same text goes to the GitHub release (`--notes`). Newest first.
 
+### 0.10.0
+
+```
+- Grid lines: Settings › Grid › Grid lines draws lines between the cells, also where there is no tile. Show them always, or only while you drag a tile, to see where it can go. Choose solid, dashed or dotted, the colour, width and opacity, and a frame around the grid. The lines take no room, so tiles keep their sizes. They belong to the theme: themes you save or export keep them, and the built-in themes have them off.
+- Croatian: every text is translated, and Hrvatski is in Settings › Page › Language.
+- Translations reviewed in 10 languages: Firefox's own buttons and settings are named as Firefox shows them, and one thing has one word throughout.
+- Smaller package: the files are packed without their comments, about a quarter smaller. Nothing else in the code changes, and each file starts with a line that links to its commented source on GitHub.
+```
+
 ### 0.9.1
 
 ```
