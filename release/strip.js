@@ -147,6 +147,8 @@ function removeComments(text, ranges, asSpace) {
 const scriptTree = text => JSON.stringify(parseScript(text), (key, value) => POSITION_KEYS.has(key) ? undefined : value);
 const styleRules = text => cssTree.generate(cssTree.parse(text));
 const withoutSpaces = text => text.replace(/\s+/g, '');
+// The text with the given [start, end) ranges cut out (ranges in order), nothing else changed
+const withoutRanges = (text, ranges) => ranges.reduceRight((rest, [start, end]) => rest.slice(0, start) + rest.slice(end), text);
 
 const TYPES = {
 	'.js': {
@@ -164,7 +166,8 @@ const TYPES = {
 	},
 	'.html': {
 		comments: pageComments, asSpace: false,
-		same: (original, stripped) => !stripped.includes('<!--') && withoutSpaces(stripped) === withoutSpaces(original.replace(HTML_COMMENT, '')),
+		// The comments cut out of the original, spaces aside, must give the stripped page, and nothing like one may be left
+		same: (original, stripped) => !stripped.includes('<!--') && withoutSpaces(stripped) === withoutSpaces(withoutRanges(original, pageComments(original))),
 		withNotice: (text, line) => {
 			const doctypeLength = (DOCTYPE.exec(text) || [''])[0].length;
 			return text.slice(0, doctypeLength) + `<!-- ${line} -->` + text.slice(doctypeLength);
