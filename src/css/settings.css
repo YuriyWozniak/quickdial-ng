@@ -156,7 +156,9 @@
 	border: 1px solid var(--qd-border-soft);
 	border-radius: var(--qd-radius-sm);
 }
-.qd-grid-preview-cells { background-repeat: space; }
+.qd-grid-preview-cells { position: relative; background-repeat: space; }
+/* the grid lines between the cells (settingspreviews.js draws them) */
+.qd-grid-preview-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .qd-grid-preview figcaption { text-align: center; }
 
 /* ========== tile preview and style table (Tiles) ==========

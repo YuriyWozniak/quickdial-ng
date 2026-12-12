@@ -379,6 +379,54 @@
     "message": "Page margin"
   },
 
+  "settingsGridLines": {
+    "message": "Grid lines"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "Show lines"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "Between the cells, also where there is no tile"
+  },
+
+  "gridLinesNever": {
+    "message": "Never"
+  },
+
+  "gridLinesAlways": {
+    "message": "Always"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "While dragging a tile"
+  },
+
+  "settingsLineStyle": {
+    "message": "Line style"
+  },
+
+  "lineStyleSolid": {
+    "message": "Solid"
+  },
+
+  "lineStyleDashed": {
+    "message": "Dashed"
+  },
+
+  "lineStyleDotted": {
+    "message": "Dotted"
+  },
+
+  "settingsLineWidth": {
+    "message": "Line width"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "Frame around the grid"
+  },
+
   "settingsBookmarksFolder": {
     "message": "Bookmarks folder"
   },

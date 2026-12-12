@@ -379,6 +379,54 @@
     "message": "שולי הדף"
   },
 
+  "settingsGridLines": {
+    "message": "קווי רשת"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "הצגת קווים"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "בין התאים, גם היכן שאין אריח"
+  },
+
+  "gridLinesNever": {
+    "message": "אף פעם"
+  },
+
+  "gridLinesAlways": {
+    "message": "תמיד"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "בזמן גרירת אריח"
+  },
+
+  "settingsLineStyle": {
+    "message": "סגנון קו"
+  },
+
+  "lineStyleSolid": {
+    "message": "רציף"
+  },
+
+  "lineStyleDashed": {
+    "message": "מקווקו"
+  },
+
+  "lineStyleDotted": {
+    "message": "מנוקד"
+  },
+
+  "settingsLineWidth": {
+    "message": "עובי הקו"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "מסגרת סביב הרשת"
+  },
+
   "settingsBookmarksFolder": {
     "message": "תיקיית סימניות"
   },

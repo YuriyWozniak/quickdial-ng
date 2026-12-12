@@ -98,6 +98,33 @@ test('choices from a list (hover effect, click effect, title position, shadow) a
 	}
 });
 
+test('grid lines: off by default, kept in their limits, and filled in for styles and theme files that have none', () => {
+	const GridLines = Themes.GridLines, LineStyle = Themes.LineStyle;
+	const normalizedLines = lines => plain(Themes.normalize({ grid: { lines } })).grid.lines;
+	const CLASSIC_LINES = { show: GridLines.never, style: LineStyle.solid, color: '#ffffff', width: 1, opacity: 0.3, frame: false };
+	assert.deepEqual(normalizedLines(undefined), CLASSIC_LINES, 'a style without lines: Classic\'s, which show none');
+	for (const theme of Themes.BUILTIN) assert.equal(theme.style.grid.lines.show, GridLines.never, theme.name + ' shows no lines');
+	const kept = { show: GridLines.whileDragging, style: LineStyle.dotted, color: '#AA0000', width: 3, opacity: 0.55, frame: true };
+	assert.deepEqual(normalizedLines(kept), Object.assign({}, kept, { color: '#aa0000' }));
+	const limited = normalizedLines({ show: 7, style: -1, color: 'red; x', width: 99, opacity: 2, frame: 'yes' });
+	assert.deepEqual(limited, { show: GridLines.whileDragging, style: LineStyle.solid, color: CLASSIC_LINES.color, width: Themes.LINE_MAX_WIDTH, opacity: 1, frame: false });
+	assert.equal(normalizedLines({ width: 0 }).width, 1, 'a line is at least 1 px wide');
+	const oldFile = Themes.fromFile({ format: 'quickdial-ng-theme', version: 1, name: 'Before grid lines', style: { grid: { cells: { margin: 6 } } } });
+	assert.deepEqual(plain(oldFile.style.grid.lines), CLASSIC_LINES, 'a theme file from before grid lines');
+	const settings = { grid: { cells: {} } };
+	assert.equal(Themes.complete(settings), true);
+	assert.deepEqual(plain(settings.grid.lines), CLASSIC_LINES, 'stored settings from before grid lines');
+	assert.ok(!Themes.equal({ grid: { lines: { show: GridLines.always } } }, {}), 'lines that show make the style differ from Classic');
+});
+
+test('lineBorder: the CSS border of a grid line', () => {
+	const LineStyle = Themes.LineStyle, line = { width: 2, color: '#ff8000', opacity: 0.5 };
+	assert.equal(Themes.lineBorder(Object.assign({ style: LineStyle.solid }, line)), '2px solid rgba(255, 128, 0, 0.5)');
+	assert.equal(Themes.lineBorder(Object.assign({ style: LineStyle.dashed }, line)), '2px dashed rgba(255, 128, 0, 0.5)');
+	assert.equal(Themes.lineBorder(Object.assign({ style: String(LineStyle.dotted) }, line, { opacity: 1 })), '2px dotted #ff8000', 'a form value works too');
+	assert.equal(Themes.lineBorder(Object.assign({ style: 9 }, line)), '2px solid rgba(255, 128, 0, 0.5)', 'an unknown style: solid');
+});
+
 test('the hover transform: lift and grow move the tile, the others don\'t', () => {
 	const HoverEffect = Themes.HoverEffect;
 	assert.match(Themes.hoverTransform(HoverEffect.lift), /translateY\(-\d+px\)/);

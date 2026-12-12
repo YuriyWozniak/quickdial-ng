@@ -44,6 +44,7 @@ document.addEventListener('mousedown', e => { app._onMouseDown(e); });
 document.addEventListener('dragstart', e => { app._onDragStart(e); });
 document.addEventListener('dragover', e => { app._onDragOver(e); });
 document.addEventListener('drop', e => { app._onDrop(e); });
+document.addEventListener('dragend', () => { app._onDragEnd(); });
 
 app.init = function(){
 	app._waitingForBackground = true;
@@ -134,7 +135,8 @@ app.turnPage = function(step){ // Mouse wheel, PageDown / PageUp
 	app.draw();
 };
 
-// ----- Mouse: the tile menu, and drag and drop (a tile dropped on another cell of the same folder swaps places with it) -----
+// ----- Mouse: the tile menu, and drag and drop (a tile dropped on another cell of the same folder swaps places with it;
+// while a tile is dragged, grid lines set to show then show) -----
 app._onMouseDown = function(e){ // the tile the tile menu acts on; the click effect on a left or middle click
 	const link = e.target.closest ? e.target.closest('a') : null;
 	if(!link || dial.cellIndex(link) < 0) return;
@@ -157,6 +159,10 @@ app._onDragStart = function(e){
 		return;
 	}
 	e.dataTransfer.setData('text/plain', JSON.stringify({ parentId: app.node.id, index: dial.nodeIndex(cellIndex) }));
+	dial.showDragging(true);
+};
+app._onDragEnd = function(){ // dropped, or the drag cancelled (Escape, released outside the page)
+	dial.showDragging(false);
 };
 app._onDragOver = function(e){
 	const cellIndex = dial.cellIndex(e.target);

@@ -140,7 +140,7 @@
 				<div class="qd-aside">
 					<section class="qd-card is-lead">
 						<figure class="qd-grid-preview">
-							<div class="qd-grid-preview-stage" id="GridPreview"><div class="qd-grid-preview-cells" id="GridPreviewCells"></div></div>
+							<div class="qd-grid-preview-stage" id="GridPreview"><div class="qd-grid-preview-cells" id="GridPreviewCells"><svg class="qd-grid-preview-lines" id="GridPreviewLines" aria-hidden="true"></svg></div></div>
 							<figcaption class="qd-hint" id="GridPreviewCaption"></figcaption>
 						</figure>
 					</section>
@@ -172,6 +172,42 @@
 						<div class="qd-setting">
 							<label class="qd-setting-text" for="GridRoot"><span data-i18n="settingsBookmarksFolder"></span><small data-i18n="settingsBookmarksFolderHint"></small></label>
 							<input id="GridRoot" type="text" spellcheck="false">
+						</div>
+					</section>
+
+					<section class="qd-card">
+						<h2 data-i18n="settingsGridLines"></h2>
+						<div class="qd-setting">
+							<label class="qd-setting-text" for="GridLinesShow"><span data-i18n="settingsGridLinesShow"></span><small data-i18n="settingsGridLinesShowHint"></small></label>
+							<select id="GridLinesShow">
+								<option value="0" data-i18n="gridLinesNever"></option>
+								<option value="1" data-i18n="gridLinesAlways"></option>
+								<option value="2" data-i18n="gridLinesWhileDragging"></option>
+							</select>
+						</div>
+						<div class="qd-setting">
+							<label class="qd-setting-text" for="GridLinesStyle" data-i18n="settingsLineStyle"></label>
+							<select id="GridLinesStyle">
+								<option value="0" data-i18n="lineStyleSolid"></option>
+								<option value="1" data-i18n="lineStyleDashed"></option>
+								<option value="2" data-i18n="lineStyleDotted"></option>
+							</select>
+						</div>
+						<div class="qd-setting">
+							<label class="qd-setting-text" for="GridLinesColor" data-i18n="settingsColor"></label>
+							<input id="GridLinesColor" type="color">
+						</div>
+						<div class="qd-setting">
+							<label class="qd-setting-text" for="GridLinesWidth" data-i18n="settingsLineWidth"></label>
+							<span class="qd-number"><input id="GridLinesWidth" type="number" min="1" max="8">px</span>
+						</div>
+						<div class="qd-setting">
+							<label class="qd-setting-text" for="GridLinesOpacity" data-i18n="settingsOpacity"></label>
+							<span class="qd-number"><input id="GridLinesOpacity" type="number" min="0" max="100" step="5">%</span>
+						</div>
+						<div class="qd-setting">
+							<label class="qd-setting-text" for="GridLinesFrame" data-i18n="settingsGridLinesFrame"></label>
+							<input id="GridLinesFrame" type="checkbox" class="qd-switch">
 						</div>
 					</section>
 

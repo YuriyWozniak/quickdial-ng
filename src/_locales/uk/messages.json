@@ -379,6 +379,54 @@
     "message": "Поля сторінки"
   },
 
+  "settingsGridLines": {
+    "message": "Лінії сітки"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "Показувати лінії"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "Між клітинками, також там, де немає плитки"
+  },
+
+  "gridLinesNever": {
+    "message": "Ніколи"
+  },
+
+  "gridLinesAlways": {
+    "message": "Завжди"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "Під час перетягування плитки"
+  },
+
+  "settingsLineStyle": {
+    "message": "Стиль лінії"
+  },
+
+  "lineStyleSolid": {
+    "message": "Суцільна"
+  },
+
+  "lineStyleDashed": {
+    "message": "Пунктирна"
+  },
+
+  "lineStyleDotted": {
+    "message": "Точкова"
+  },
+
+  "settingsLineWidth": {
+    "message": "Товщина лінії"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "Рамка навколо сітки"
+  },
+
   "settingsBookmarksFolder": {
     "message": "Тека закладок"
   },

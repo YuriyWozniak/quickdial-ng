@@ -379,6 +379,54 @@
     "message": "Margen de la página"
   },
 
+  "settingsGridLines": {
+    "message": "Líneas de la cuadrícula"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "Mostrar líneas"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "Entre las celdas, también donde no hay mosaico"
+  },
+
+  "gridLinesNever": {
+    "message": "Nunca"
+  },
+
+  "gridLinesAlways": {
+    "message": "Siempre"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "Al arrastrar un mosaico"
+  },
+
+  "settingsLineStyle": {
+    "message": "Estilo de línea"
+  },
+
+  "lineStyleSolid": {
+    "message": "Continua"
+  },
+
+  "lineStyleDashed": {
+    "message": "Discontinua"
+  },
+
+  "lineStyleDotted": {
+    "message": "Punteada"
+  },
+
+  "settingsLineWidth": {
+    "message": "Grosor de línea"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "Marco alrededor de la cuadrícula"
+  },
+
   "settingsBookmarksFolder": {
     "message": "Carpeta de marcadores"
   },

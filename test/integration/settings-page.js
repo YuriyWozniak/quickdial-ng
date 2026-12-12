@@ -14,7 +14,8 @@
 //   3. Backup: export; wrong files refused; the export imported (with rows changed to 2), first
 //      cancelled, then done; the export snippet copied
 //   4. Themes: "Saved one" saved (and replaced), exports, "Classic (imported)" imported then deleted
-//   5. Grid: New tiles get starts at a screenshot; Apply to tiles asks first, and Cancel changes nothing
+//   5. Grid: New tiles get starts at a screenshot; Apply to tiles asks first, and Cancel changes nothing; grid lines
+//      turned on (dashed, half opacity, with the frame), drawn in the preview, applied, then set back to none
 // Related: what the import itself does is in backup.js; Use / Apply of a theme is in themes.js.
 'use strict';
 const { BUILTIN_THEMES, freshProfile, changeSettings, pictures } = require('../lib/fixtures');
@@ -41,6 +42,9 @@ const pictureSize = (testPage, cssValue) => testPage.inHost(value => new Promise
 const RIPPLE = '3';
 // What new tiles get (QDCommon.TilePicture), as the list's values, and how many choices the list has
 const TILE_PICTURE = { page: '0', siteIconOrPage: '2' }, TILE_PICTURE_CHOICES = 3;
+// When grid lines show (QDThemes.GridLines) and the dashed style (QDThemes.LineStyle), as the lists' values; the line
+// settings turned off while no lines show (style, colour, width, opacity, frame)
+const GRID_LINES = { never: '0', always: '1' }, LINE_STYLE_DASHED = '1', GRID_LINE_FIELDS = 5;
 // The most rows or columns the grid can have (QDCommon.NUMBER_LIMITS)
 const GRID_SIDE_MAX = 50;
 // Rows stored beyond that, as an earlier version could (no limit before 0.9.1)
@@ -341,5 +345,31 @@ module.exports = {
 		testPage.check('Apply to tiles asks first; Cancel changes no tile; the choice waits for Apply', /Apply to your tiles/.test(applyDialog.title) && afterCancel.status === ''
 			&& afterCancel.sources === sourcesBefore && afterCancel.dirty, [applyDialog.title, afterCancel]);
 		await testPage.dial().locator('#BtnDiscard').click();
+
+		// ----- Grid › Grid lines: off at first, with their settings turned off; drawn in the preview; applied as part of the look -----
+		// The line fields that are turned off, and the lines drawn in the grid preview (its path, or null)
+		const lineForm = () => testPage.inDial(() => {
+			const drawn = GridPreviewLines.querySelector('path');
+			return { show: GridLinesShow.value, off: [GridLinesStyle, GridLinesColor, GridLinesWidth, GridLinesOpacity, GridLinesFrame].filter(field => field.disabled).length,
+				preview: drawn && { lines: (drawn.getAttribute('d').match(/M/g) || []).length, stroke: drawn.getAttribute('stroke'), dashes: drawn.getAttribute('stroke-dasharray') } };
+		});
+		const linesOff = await lineForm();
+		testPage.check('grid lines start at Never, their settings turned off and none in the preview', linesOff.show === GRID_LINES.never && linesOff.off === GRID_LINE_FIELDS
+			&& linesOff.preview === null, linesOff);
+		await testPage.dial().locator('#GridLinesShow').selectOption(GRID_LINES.always);
+		await testPage.dial().locator('#GridLinesStyle').selectOption(LINE_STYLE_DASHED);
+		await testPage.dial().locator('#GridLinesOpacity').fill('50');
+		await testPage.dial().locator('#GridLinesFrame').check();
+		const linesOn = { form: await lineForm(), grid: await testPage.inDial(() => [+GridRows.value, +GridColumns.value]), status: await testPage.inDial(() => Status.textContent) };
+		const [previewRows, previewColumns] = linesOn.grid;
+		testPage.check('Always: the settings turned on, the lines drawn in the preview between its cells and around them', linesOn.form.off === 0
+			&& linesOn.form.preview.lines === previewRows - 1 + previewColumns - 1 + 1 && linesOn.form.preview.stroke === 'rgba(255, 255, 255, 0.5)' && linesOn.form.preview.dashes
+			&& linesOn.status.startsWith('Not applied yet: 4 changes'), linesOn);
+		await testPage.dial().locator('#BtnApply').click();
+		await testPage.waitFor('the lines to be applied', () => backgroundPage().app.settings.grid.lines.show === 1);
+		await applyFinished(testPage);
+		const appliedLines = await testPage.inHost(() => mockState.storage.settings.grid.lines);
+		testPage.check('Apply stores the grid lines', testPage.same(appliedLines, { show: 1, style: 1, color: '#ffffff', width: 1, opacity: 0.5, frame: true }), appliedLines);
+		await changeSettings(testPage, { grid: { lines: { show: 0, style: 0, opacity: 0.3, frame: false } } });
 	}
 };
