@@ -35,7 +35,7 @@ A tile can show a screenshot of the site the way you see it, signed in and all. 
 
 **Looks**
 
-Almost everything can be changed. Rows and columns, tile shape, margins, titles, the background. If that sounds like work, pick a theme and be done. Classic looks like the original Quick Dial. Anori and Dusk have glass tiles. Plum is for a big grid with sites in groups. Desktop, Retro PC and Retro Mono make the dial look like a computer desktop with icons. Made a look you like? Save it as your own theme, or export it to a .json file and give it to somebody.
+Almost everything can be changed. Rows and columns, tile shape, margins, titles, the background. Grid lines too, if you want to see the cells, all the time or just while you drag a tile. If that sounds like work, pick a theme and be done. Classic looks like the original Quick Dial. Anori and Dusk have glass tiles. Plum is for a big grid with sites in groups. Desktop, Retro PC and Retro Mono make the dial look like a computer desktop with icons. Made a look you like? Save it as your own theme, or export it to a .json file and give it to somebody.
 
 **What it doesn't do**
 
