@@ -75,6 +75,11 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: release/package.json
+      # release.js compares the signed file with the source without comments (strip.js needs espree and css-tree)
+      - run: npm install --no-audit --no-fund
+        working-directory: release
       - name: Download the signed file from AMO
         run: |
           xpi="$RUNNER_TEMP/quickdial-ng-$VERSION.xpi"
