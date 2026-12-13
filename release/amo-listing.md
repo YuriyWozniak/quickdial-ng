@@ -114,6 +114,9 @@ Notes gathered for the next version; this heading becomes its number with the ve
 - An imported backup can't make the dial load a background or folder picture from another server, nor leave the dial blank with a picture value that isn't one: such a value gets the default.
 - Imported settings with numbers written as text (rows, columns) are kept within their limits too.
 - Import converts the pictures of a backup a few at a time, so a large backup no longer takes all of them into memory at once.
+- A theme saved, imported or deleted when Firefox's storage refuses it (storage full, for one) is said to be not saved, and the list stays as it was. Before, the change showed as done and was gone after a restart.
+- When Firefox's storage refuses a new tile picture, the tile keeps the picture it had. Before, it showed the new one until Firefox was restarted, then the old one, or none.
+- Apply to tiles no longer has the dial read its bookmarks folder again for the bookmark changes it makes itself.
 ```
 
 ### 0.10.0

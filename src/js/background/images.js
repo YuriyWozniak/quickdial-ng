@@ -50,18 +50,40 @@ app.Images.idsInTree = function(gridNode){ // Ids of a node and its descendants 
 app.Images.removeTree = function(gridNode){ // Remove stored images of a node and all its descendants
 	return app.Images.remove(app.Images.idsInTree(gridNode));
 };
-app.Images.setNodeImage = function(gridNode, image){ // Set (or clear) the image of a node. image: data URL, url(...), '0' (failed) or falsy (none)
+/** Sets (or clears) the picture of a node: image is a data URL or url(...), '0' (none could be made) or nothing (none).
+ * A picture storage refuses is not the node's: it keeps the one it had, or gets '0' when it had none (no picture
+ * would have the dial ask for one again and again). Rejects with storage's error then; the import needs to know.
+ * A picture storage doesn't remove is only logged: the node has none all the same.
+ * @param {GridNode} gridNode @param {string|null} image @returns {Promise<void>} */
+app.Images.storeNodeImage = function(gridNode, image){
 	image = app.Images.unwrap(image);
+	const hadImage = gridNode.image == '1';
 	if(!image || image == '0' || image == '1'){
 		if(image == '1') return Promise.resolve(); // Unchanged, already stored
-		const hadImage = (gridNode.image == '1');
 		if(image == '0') gridNode.image = '0';
 		else delete gridNode.image;
-		return hadImage ? app.Images.remove([gridNode.id]) : Promise.resolve();
+		if(!hadImage) return Promise.resolve();
+		return app.Images.remove([gridNode.id]).catch(e => { console.error('Quick Dial NG: a tile picture was left in storage', e); });
 	}
 	gridNode.image = '1';
 	if(app.Images._cache.get(gridNode.id) == image) return Promise.resolve();
-	return app.Images.set(gridNode.id, image);
+	return app.Images.set(gridNode.id, image).catch(e => {
+		if(app.Images._cache.get(gridNode.id) === image){ // Not replaced by a newer picture meanwhile
+			app.Images._cache.delete(gridNode.id); // What storage still holds (the old picture) is read again
+			gridNode.image = hadImage ? '1' : '0';
+		}
+		throw e;
+	});
+};
+/** The same for whoever goes on, stored or not (the tile shows what is stored, and the failure is logged): resolves with
+ * false when storage refused the picture, so the node is as it was (or '0'); never rejects. Wait for it before the tree
+ * is saved, so it is saved as it ends.
+ * @param {GridNode} gridNode @param {string|null} image @returns {Promise<boolean>} */
+app.Images.setNodeImage = function(gridNode, image){
+	return app.Images.storeNodeImage(gridNode, image).then(() => true, e => {
+		console.error('Quick Dial NG: storage refused a tile picture', e);
+		return false;
+	});
 };
 app.Images.toWebp = QDCommon.toWebp; // (dataUrl, maxSize): see js/common.js
 app.Images.CONVERT_AT_ONCE = 4; // extractFromTree: this many pictures are decoded and encoded again at the same time
@@ -81,5 +103,5 @@ app.Images.extractFromTree = function(gridNode, images){
 		}
 		if(node.children) for(const child of node.children) walk(child);
 	})(gridNode);
-	return QDCommon.forEachAtOnce(jobs, app.Images.CONVERT_AT_ONCE, job => app.Images.toWebp(job.image, app.Images.maxSize).then(webp => app.Images.setNodeImage(job.node, webp)));
+	return QDCommon.forEachAtOnce(jobs, app.Images.CONVERT_AT_ONCE, job => app.Images.toWebp(job.image, app.Images.maxSize).then(webp => app.Images.storeNodeImage(job.node, webp)));
 };

@@ -14,7 +14,8 @@
 //      pictures sent as kept), then the folder picture reset (sent as it is); rows end at 3 again
 //   3. Backup: export; wrong files refused; the export imported (with rows changed to 2), first
 //      cancelled, then done; the export snippet copied
-//   4. Themes: "Saved one" saved (and replaced), exports, "Classic (imported)" imported then deleted
+//   4. Themes: "Saved one" saved (and replaced), exports, "Classic (imported)" imported then deleted; "Saved one" deleted
+//      while storage refuses it, which is said, and it stays
 //   5. Grid: New tiles get starts at a screenshot; Apply to tiles asks first, and Cancel changes nothing; grid lines
 //      turned on (dashed, half opacity, with the frame), drawn in the preview, applied, then set back to none
 // Related: what the import itself does is in backup.js; Use / Apply of a theme is in themes.js.
@@ -361,6 +362,23 @@ module.exports = {
 		await testPage.waitFor('the theme to be deleted', () => !backgroundPage().app.Themes.list.some(theme => theme.name === 'Classic (imported)'));
 		const namesAfterDelete = await themeNames(testPage);
 		testPage.check('Delete removes the theme after asking', testPage.same(namesAfterDelete, [...BUILTIN_THEMES, 'Saved one']), namesAfterDelete);
+		await testPage.inHost(() => {
+			const page = backgroundPage(), local = page.browser.storage.local;
+			page.qdWorking = { set: local.set, remove: local.remove, error: page.console.error };
+			local.set = local.remove = () => Promise.reject(new Error('disk full'));
+			page.console.error = () => {}; // the failure is logged there
+		});
+		await themeCard(testPage, 'Saved one').locator('button[aria-label="Delete"]').click();
+		await testPage.answer();
+		await testPage.waitFor('the failed save to be said', () => /could not be saved/.test(frameWindow('dial').ThemeStatus.textContent));
+		const notDeleted = { shown: await themeNames(testPage), stored: await testPage.inHost(() => backgroundPage().app.Themes.list.map(theme => theme.name)) };
+		testPage.check('a theme change that can\'t be saved is said, and the theme stays', testPage.same(notDeleted.shown, [...BUILTIN_THEMES, 'Saved one'])
+			&& testPage.same(notDeleted.stored, ['Saved one']), notDeleted);
+		await testPage.inHost(() => {
+			const page = backgroundPage();
+			Object.assign(page.browser.storage.local, { set: page.qdWorking.set, remove: page.qdWorking.remove });
+			page.console.error = page.qdWorking.error;
+		});
 
 		// ----- Grid › Thumbnails: New tiles get; Apply to tiles asks first -----
 		await testPage.loadSettings('grid');

@@ -26,12 +26,13 @@ app.Themes.find = function(name){
 	name = String(name).trim().toLowerCase();
 	return app.Themes.list.find(t => t.name.toLowerCase() == name) || null;
 };
+// Saves the list in the background page and draws it; callback() once saved. Not saved: the cards stay, and the status says so.
 app.Themes.store = function(list, callback){
 	QDClient.setThemes(list).then(saved => {
 		app.Themes.list = saved || [];
 		app.Themes.render();
 		if(callback) callback();
-	});
+	}, () => { app.showStatus(ThemeStatus, QDCommon.text('statusNotSaved'), true); });
 };
 app.Themes.render = function(){
 	ThemeList.replaceChildren();

@@ -440,3 +440,24 @@ test('Apply to tiles makes the pictures of a few tiles at a time, and of every t
 	assert.equal(await applied, TILE_COUNT);
 	assert.deepEqual([mostAtOnce, shown, made.length], [TilePictures.APPLY_AT_ONCE, TILE_COUNT, TILE_COUNT], 'never more at once; the pages told after each');
 });
+
+// ----- a picture storage refuses (the profile's storage is full) -----
+test('a picture storage refuses is not the tile\'s: the tile keeps the one it had, or gets none, and the tree is saved that way', async () => {
+	const sandbox = await setup([bookmark('a'), bookmark('b'), bookmark('c')]);
+	await sync(sandbox);
+	const { GridNodes, TilePictures } = sandbox.app, [shotTile, newTile, fileTile] = sandbox.app.node.children, local = sandbox.browser.storage.local;
+	sandbox.console = { ...console, error: () => {} }; // each failure is logged
+	instantDownload(sandbox);
+	await TilePictures.refresh(shotTile);
+	await GridNodes.updateNode(fileTile, { image: KEPT_PICTURE, imageSource: ImageSource.file });
+	const savedPictures = [], workingSave = GridNodes.save, workingSet = local.set;
+	GridNodes.save = () => { savedPictures.push(newTile.image); return workingSave(); };
+	local.set = items => Object.keys(items).some(key => key.startsWith('img_')) ? Promise.reject(new Error('quota')) : workingSet(items);
+	sandbox.app.SiteInfos.fromFrame = url => Promise.resolve({ url, title: 'Again', screenshot: 'data:image/webp;base64,QUdBSU4=' });
+	await TilePictures.refresh(shotTile);
+	await TilePictures.refresh(newTile);
+	await GridNodes.updateNode(fileTile, { image: 'data:image/webp;base64,TkVX', imageSource: ImageSource.file });
+	assert.deepEqual([shotTile.image, newTile.image, fileTile.image], ['1', '0', '1'], 'Refresh, Refresh of a tile without a picture, a picture from a file');
+	assert.deepEqual(plain(await sandbox.app.Images.get(['a', 'c'])), { a: WEBP_PICTURE, c: KEPT_PICTURE }, 'the pictures they had');
+	assert.ok(savedPictures.length && !savedPictures.includes('1'), 'the tile without a picture is never saved as having one');
+});

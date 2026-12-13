@@ -364,8 +364,14 @@ app.Settings._write = function(){ // The batched save: writes what changed since
 };
 
 app.Themes = { list: [] }; // The user's own themes ({ name, description, style }); built-in ones live in themes.js
-app.Themes.save = function(list){ // Promise<saved list>
-	app.Themes.list = QDThemes.cleanList(list);
-	const done = () => app.Themes.list;
-	return (app.Themes.list.length ? browser.storage.local.set({ themes: app.Themes.list }) : browser.storage.local.remove('themes')).then(done, done);
+/** Stores the user's own themes (cleaned) and uses them. Rejects when storage refuses them: the list in use stays the
+ * one stored, and the Settings page says the change was not saved. @param {object[]} list @returns {Promise<object[]>} */
+app.Themes.save = function(list){
+	const before = app.Themes.list, saved = QDThemes.cleanList(list);
+	app.Themes.list = saved;
+	return (saved.length ? browser.storage.local.set({ themes: saved }) : browser.storage.local.remove('themes')).then(() => saved, e => {
+		console.error('Quick Dial NG: saving the themes failed', e);
+		if(app.Themes.list === saved) app.Themes.list = before; // Not saved again meanwhile
+		throw e;
+	});
 };

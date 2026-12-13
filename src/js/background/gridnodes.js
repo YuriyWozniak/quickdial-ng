@@ -169,18 +169,18 @@ app.GridNodes.getNodeWithParents = function(id){
 app.GridNodes.updateNode = async function(gridNode, value, onAddressTaken){
 	const NodeType = QDCommon.NodeType;
 	if(!value) return;
-	const setPicture = () => {
+	const setPicture = async () => {
 		if(value.image === undefined) return; // Left out: the picture (and where it comes from) stays as it is
-		app.Images.setNodeImage(gridNode, value.image);
-		if(value.imageSource != null) app.GridNodes._setImageSource(gridNode, value.imageSource);
+		const stored = await app.Images.setNodeImage(gridNode, value.image); // Refused by storage: as it was
+		if(stored && value.imageSource != null) app.GridNodes._setImageSource(gridNode, value.imageSource);
 	};
 	if(value.title) gridNode.title = value.title;
 	if(value.titleLocked != null) gridNode.titleLocked = value.titleLocked;
 	if(value.imageLocked != null){
 		gridNode.imageLocked = value.imageLocked;
-		setPicture();
+		await setPicture();
 	} else if(gridNode.imageLocked != true){
-		setPicture();
+		await setPicture();
 	}
 	if(value.imageMode || value.imageMode == 0){
 		if(value.imageMode == QDCommon.ImageMode.inherit) delete gridNode.imageMode;

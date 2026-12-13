@@ -15,10 +15,18 @@ app.Bookmarks._resync = function(){
 		if(asked == app.Bookmarks._resyncsAsked) app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded);
 	});
 };
-app.Bookmarks._onCreated = function(id, bookmark){ if(app.Bookmarks._isTracked(bookmark && bookmark.parentId)) app.Bookmarks._resync(); };
-app.Bookmarks._onChanged = function(id){ if(app.Bookmarks._isTracked(id)) app.Bookmarks._resync(); };
-app.Bookmarks._onMoved = function(id, moveInfo){ if(app.Bookmarks._isTracked(id, moveInfo && moveInfo.parentId, moveInfo && moveInfo.oldParentId)) app.Bookmarks._resync(); };
-app.Bookmarks._onRemoved = function(id, removeInfo){ if(app.Bookmarks._isTracked(id, removeInfo && removeInfo.parentId)) app.Bookmarks._resync(); };
+// Changes of our own under way (quietly), by event: while one is, events of that kind are not ours to react to
+app.Bookmarks._quiet = { onCreated: 0, onChanged: 0, onMoved: 0, onRemoved: 0 };
+app.Bookmarks._onCreated = function(id, bookmark){
+	if(!app.Bookmarks._quiet.onCreated && app.Bookmarks._isTracked(bookmark && bookmark.parentId)) app.Bookmarks._resync();
+};
+app.Bookmarks._onChanged = function(id){ if(!app.Bookmarks._quiet.onChanged && app.Bookmarks._isTracked(id)) app.Bookmarks._resync(); };
+app.Bookmarks._onMoved = function(id, moveInfo){
+	if(!app.Bookmarks._quiet.onMoved && app.Bookmarks._isTracked(id, moveInfo && moveInfo.parentId, moveInfo && moveInfo.oldParentId)) app.Bookmarks._resync();
+};
+app.Bookmarks._onRemoved = function(id, removeInfo){
+	if(!app.Bookmarks._quiet.onRemoved && app.Bookmarks._isTracked(id, removeInfo && removeInfo.parentId)) app.Bookmarks._resync();
+};
 app.Bookmarks._listeners = { // browser.bookmarks event -> listener
 	onCreated: app.Bookmarks._onCreated,
 	onChanged: app.Bookmarks._onChanged,
@@ -33,14 +41,17 @@ app.Bookmarks.removeListener = function(){ // Stop listening, e.g. while an impo
 	for(const [event, listener] of Object.entries(app.Bookmarks._listeners)) browser.bookmarks[event].removeListener(listener);
 };
 // Runs a bookmark change of our own without reacting to its event, e.g. quietly('onChanged', () => browser.bookmarks.update(...)).
-// The listener comes back once the change is done, or has failed. Returns the change's promise.
+// Events of that kind are heard again once the change is done, or has failed, and so is every change of our own that
+// overlaps it (Apply to tiles updates a few bookmarks at a time): a count, not the listener taken away, which the first
+// change to end would put back while the others still run (and during an import, which stops listening). Returns the
+// change's promise.
 app.Bookmarks.quietly = function(event, change){
-	const listener = app.Bookmarks._listeners[event];
-	browser.bookmarks[event].removeListener(listener);
-	const restore = () => browser.bookmarks[event].addListener(listener);
+	const quiet = app.Bookmarks._quiet;
+	quiet[event]++;
+	const done = () => { quiet[event]--; };
 	let result;
-	try { result = change(); } catch(e){ restore(); throw e; }
-	return result.then(value => { restore(); return value; }, e => { restore(); throw e; });
+	try { result = change(); } catch(e){ done(); throw e; }
+	return result.then(value => { done(); return value; }, e => { done(); throw e; });
 };
 // Rename or re-address a bookmark. Resolves with whether Firefox took the change (it refuses an address it can't
 // keep, or a bookmark gone meanwhile); never rejects.

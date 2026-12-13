@@ -135,7 +135,8 @@ app.Backup.import = async function(data){ // Accepts a quickdial-ng backup or an
 		stats.images = app.Images.idsInTree(app.node).length;
 		if(Array.isArray(data.themes) && data.themes.length){ // Themes from the backup are added; a theme with the same name is replaced
 			const names = data.themes.map(t => String(t && t.name).trim().toLowerCase());
-			await app.Themes.save(data.themes.concat(app.Themes.list.filter(t => !names.includes(t.name.toLowerCase()))));
+			// The settings and tiles are in use already: if storage refuses the themes (logged), the user's stay as they were
+			await app.Themes.save(data.themes.concat(app.Themes.list.filter(t => !names.includes(t.name.toLowerCase())))).catch(() => {});
 		}
 	} finally {
 		app.Bookmarks.initListener();

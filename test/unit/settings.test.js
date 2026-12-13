@@ -433,6 +433,20 @@ test('Themes.save keeps a clean list; an empty list removes the key', async () =
 	assert.ok(!('themes' in sandbox.browser.store));
 });
 
+test('Themes.save rejects when storage refuses the list, and the list in use stays the one stored', async () => {
+	const sandbox = loadBackground(), local = sandbox.browser.storage.local, Themes = sandbox.app.Themes;
+	sandbox.console = { ...console, error: () => {} }; // the failure is logged
+	await Themes.save([{ name: 'Kept', style: {} }]);
+	const workingSet = local.set, workingRemove = local.remove;
+	local.set = local.remove = () => Promise.reject(new Error('disk full'));
+	await assert.rejects(Themes.save([{ name: 'Kept', style: {} }, { name: 'New', style: {} }]), /disk full/);
+	assert.deepEqual(plain(Themes.list.map(theme => theme.name)), ['Kept'], 'a theme added');
+	await assert.rejects(Themes.save([]), /disk full/);
+	assert.deepEqual(plain(Themes.list.map(theme => theme.name)), ['Kept'], 'the last theme deleted');
+	Object.assign(local, { set: workingSet, remove: workingRemove });
+	assert.deepEqual(plain((await Themes.save([])).map(theme => theme.name)), []);
+});
+
 test('init: settings stored by an older version are brought up to date, stored once, and left alone from then on', async () => {
 	const sandbox = loadBackground();
 	await init(sandbox);
