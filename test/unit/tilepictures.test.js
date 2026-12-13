@@ -80,6 +80,8 @@ test('updateNode: a new address is refreshed first, then the bookmark gets its n
 const ImageSource = { page: 0, siteIcon: 1, letter: 2, file: 3, icon: 4 };
 // Pictures that stand for a site's icon and a letter tile
 const ICON_PICTURE = 'data:image/webp;base64,SUNPTg==', LETTER_PICTURE = 'data:image/webp;base64,TEVUVA==';
+// A picture the user keeps ("Keep this picture"), told apart from every picture the stand-ins make
+const KEPT_PICTURE = 'data:image/webp;base64,S0VQVA==';
 const SITE_ICONS = { title: 'Site A', icons: [{ picture: ICON_PICTURE, width: 180, height: 180, isVector: false }] };
 const NO_ICONS = { title: null, icons: [] };
 // Stand-ins for SiteIcons: find() answers with `found`, letter() with LETTER_PICTURE; the calls are counted
@@ -145,9 +147,10 @@ test('Refresh draws a letter tile again and keeps the user\'s own picture; a kep
 	assert.equal(storedPicture(sandbox, fileTile), WEBP_PICTURE, 'the user\'s picture is kept');
 	assert.equal(fileTile.title, 'Site A', 'the title still comes from the page');
 	assert.equal(download.calls, 0, 'no screenshot for either');
-	keptTile.imageLocked = true;
-	assert.equal(await TilePictures.useSiteIcon(keptTile), null);
-	assert.equal(keptTile.imageSource, undefined);
+	await GridNodes.updateNode(keptTile, { image: KEPT_PICTURE, imageLocked: true });
+	await TilePictures.useSiteIcon(keptTile);
+	assert.equal(keptTile.imageSource, undefined, 'Use site icon leaves a kept picture alone');
+	assert.equal(storedPicture(sandbox, keptTile), KEPT_PICTURE);
 });
 
 test('a tile whose own picture went with its old address gets a screenshot again', async () => {
@@ -253,9 +256,89 @@ test('new tiles: the site\'s icon or a letter tile; the icon or a screenshot; a 
 	fakeSiteIcons(sandbox, SITE_ICONS);
 	await TilePictures.refresh(iconTile);
 	assert.equal(storedPicture(sandbox, iconTile), ICON_PICTURE);
-	keptTile.imageLocked = true;
+	await sandbox.app.GridNodes.updateNode(keptTile, { image: KEPT_PICTURE, imageLocked: true });
 	await TilePictures.refresh(keptTile);
 	assert.equal(keptTile.imageSource, undefined, 'a kept picture is not made into an icon');
+	assert.equal(storedPicture(sandbox, keptTile), KEPT_PICTURE);
+});
+
+// ----- "Keep this picture" (imageLocked) and "Keep this title" (titleLocked) work apart -----
+test('a lock with no picture to keep is no lock: the tile gets a picture once, keeps it from then on, or ends with none', async () => {
+	const sandbox = await setup([bookmark('a'), bookmark('b')]);
+	await sync(sandbox);
+	const { TilePictures } = sandbox.app, [tile, failingTile] = sandbox.app.node.children;
+	tile.imageLocked = true;
+	const download = pendingDownload(sandbox);
+	const refreshed = TilePictures.refresh(tile);
+	await settle();
+	download.finish({ url: tile.url, title: 'Site A', screenshot: KEPT_PICTURE });
+	await refreshed;
+	assert.deepEqual([tile.image, tile.imageLocked, storedPicture(sandbox, tile)], ['1', true, KEPT_PICTURE], 'a picture, and the lock keeps it');
+	const refreshedAgain = TilePictures.refresh(tile);
+	await settle();
+	download.finish({ url: tile.url, title: 'Site A', screenshot: WEBP_PICTURE });
+	await refreshedAgain;
+	assert.equal(storedPicture(sandbox, tile), KEPT_PICTURE, 'kept from then on');
+	failingTile.imageLocked = true;
+	const failed = TilePictures.refresh(failingTile);
+	await settle();
+	download.finish(null);
+	await failed;
+	assert.equal(failingTile.image, '0', 'a picture that can\'t be made: none, so the dial doesn\'t ask again');
+});
+
+test('a kept picture still gets the title from the site (Refresh, Capture page, Use site icon), unless the title is locked too', async () => {
+	const sandbox = await setup([bookmark('a'), bookmark('b')]);
+	await sync(sandbox);
+	const { GridNodes, TilePictures } = sandbox.app, [keptTile, bothLockedTile] = sandbox.app.node.children;
+	await GridNodes.updateNode(keptTile, { image: KEPT_PICTURE, imageLocked: true });
+	await GridNodes.updateNode(bothLockedTile, { title: 'Mine', image: KEPT_PICTURE, imageLocked: true, titleLocked: true });
+	// Each way to the site gives the tile this title (and a picture that must not be taken)
+	const titles = { refresh: 'From Refresh', capture: 'From Capture', siteIcon: 'From the icons' };
+	const fromSite = async (title, action) => {
+		sandbox.app.SiteInfos.fromFrame = url => Promise.resolve({ url, title, screenshot: WEBP_PICTURE });
+		fakeCapture(sandbox, { url: keptTile.url, title, screenshot: WEBP_PICTURE });
+		fakeSiteIcons(sandbox, { ...SITE_ICONS, title });
+		const results = [];
+		for (const tile of [keptTile, bothLockedTile]) {
+			await action(tile);
+			results.push([tile.title, storedPicture(sandbox, tile), tile.imageSource]);
+		}
+		return results;
+	};
+	assert.deepEqual(await fromSite(titles.refresh, TilePictures.refresh), [[titles.refresh, KEPT_PICTURE, undefined], ['Mine', KEPT_PICTURE, undefined]], 'Refresh');
+	assert.deepEqual(await fromSite(titles.capture, TilePictures.capturePage), [[titles.capture, KEPT_PICTURE, undefined], ['Mine', KEPT_PICTURE, undefined]], 'Capture page');
+	assert.deepEqual(await fromSite(titles.siteIcon, TilePictures.useSiteIcon), [[titles.siteIcon, KEPT_PICTURE, undefined], ['Mine', KEPT_PICTURE, undefined]], 'Use site icon');
+	const bookmarkUpdate = plain(sandbox.browser.calls.filter(call => call[0] === 'update' && call[1] === 'a').pop());
+	assert.equal(bookmarkUpdate[2].title, titles.siteIcon, 'the bookmark gets the new title too');
+});
+
+// ----- a picture marked as stored that storage doesn't have (TilePictures.remakeLost) -----
+// Takes a tile's picture out of storage and memory, leaving its mark (image: '1')
+const losePicture = (sandbox, tile) => {
+	sandbox.app.Images._cache.delete(tile.id);
+	delete sandbox.browser.store['img_' + tile.id];
+};
+
+test('a picture lost from storage is made again: a screenshot, the site icon again, the picture new tiles get for a user\'s own', async () => {
+	const sandbox = await setup([bookmark('a'), bookmark('b'), bookmark('c'), bookmark('d')]);
+	await sync(sandbox);
+	const { GridNodes, TilePictures } = sandbox.app, [shotTile, iconTile, fileTile, keptTile] = sandbox.app.node.children;
+	const download = instantDownload(sandbox);
+	fakeSiteIcons(sandbox, SITE_ICONS);
+	await TilePictures.refresh(shotTile);
+	await TilePictures.useSiteIcon(iconTile);
+	await GridNodes.updateNode(fileTile, { image: KEPT_PICTURE, imageSource: ImageSource.file });
+	await GridNodes.updateNode(keptTile, { image: KEPT_PICTURE, imageLocked: true });
+	assert.equal(await TilePictures.remakeLost(shotTile), null, 'still in storage: nothing to do');
+	const shotsBefore = download.calls;
+	for (const tile of [shotTile, iconTile, fileTile, keptTile]) losePicture(sandbox, tile);
+	for (const tile of [shotTile, iconTile, fileTile, keptTile]) await TilePictures.remakeLost(tile);
+	assert.deepEqual([shotTile, iconTile, fileTile, keptTile].map(tile => [tile.image, storedPicture(sandbox, tile), tile.imageSource]), [
+		['1', WEBP_PICTURE, undefined], ['1', ICON_PICTURE, ImageSource.siteIcon], ['1', WEBP_PICTURE, undefined], ['1', WEBP_PICTURE, undefined]]);
+	assert.equal(download.calls, shotsBefore + 3, 'screenshots for all but the icon');
+	assert.equal(keptTile.imageLocked, true, 'the lock stays, and keeps the new picture');
+	assert.equal(await TilePictures.remakeLost(sandbox.app.node), null, 'a folder: nothing to do');
 });
 
 test('Apply to tiles: icons for every tile in every folder but the user\'s own and kept pictures; screenshots back again', async () => {

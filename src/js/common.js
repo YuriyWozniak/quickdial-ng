@@ -33,6 +33,7 @@ var QDCommon = Object.freeze({
 		downloadIconSet: 23,
 		removeIconSet: 24,
 		getNodeFolders: 25,
+		remakeLostPicture: 26,
 		settingsChanged: 100,
 		gridNodesLoaded: 101,
 		menuCreateBookmark: 200,
@@ -342,6 +343,8 @@ var QDClient = (function(){
 		createFolder: (path, name) => send(Commands.createFolder, { path, name }),
 		deleteNode: (path, id) => send(Commands.deleteNode, { path, id }),
 		refreshNode: (path, id) => send(Commands.refreshNode, { path, id }),
+		// A tile marked as having a stored picture that storage doesn't have: the background page makes it again
+		remakeLostPicture: (path, id) => send(Commands.remakeLostPicture, { path, id }),
 		capturePage: (path, id) => send(Commands.capturePage, { path, id }),
 		useSiteIcon: (path, id) => send(Commands.useSiteIcon, { path, id }),
 		// Every tile whose picture isn't kept or the user's own gets one of this kind (QDCommon.TilePicture); answers the number of tiles

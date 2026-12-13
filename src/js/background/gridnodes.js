@@ -63,6 +63,7 @@ app.GridNodes._syncNode = function(gridNode, bookmarkItem){ // Copies a bookmark
 			if(gridNode.url != bookmarkItem.url){
 				gridNode.url = bookmarkItem.url;
 				app.Images.setNodeImage(gridNode, null); // An icon or a letter tile is made again for the new address; a screenshot replaces the user's picture
+				delete gridNode.imageLocked; // Nothing is left to keep
 			}
 			break;
 		case 'folder':

@@ -97,6 +97,7 @@ app.Messages.handlers = (function(){
 		}),
 		// Tile pictures
 		[Commands.refreshNode]: onTile(tile => thenTilesChanged(app.TilePictures.refresh(tile))),
+		[Commands.remakeLostPicture]: onTile(tile => thenTilesChanged(app.TilePictures.remakeLost(tile))),
 		[Commands.capturePage]: onTile(tile => thenTilesChanged(app.TilePictures.capturePage(tile))),
 		[Commands.useSiteIcon]: onTile(tile => thenTilesChanged(app.TilePictures.useSiteIcon(tile))),
 		// Settings: the dial pages show each tile's new picture as soon as it is made. Answers the number of tiles.
