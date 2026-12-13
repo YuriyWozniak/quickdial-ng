@@ -109,6 +109,11 @@ Notes gathered for the next version; this heading becomes its number with the ve
 - The Back tile opens the folder above also in a folder opened in a new tab, and a middle click on it opens that folder in a new tab. Before, it did nothing there.
 - An open folder follows a new background colour right away. Before, it kept the old one until reloaded.
 - With a grid of one cell, a folder shows its tiles (without the Back tile). Before, it showed only Back.
+- A bookmarks folder that starts with "/" names Firefox's top folders as /menu, /toolbar, /other or /mobile, in every language of Firefox (their titles as Firefox shows them still work). Export writes them so, and the backup imports in a Firefox of another language. Before, "/toolbar/…" was never found.
+- An import that can't be stored (Firefox's storage full, for one) leaves the settings, tiles and pictures as they were. Before, the tiles could be left without their pictures.
+- An imported backup can't make the dial load a background or folder picture from another server, nor leave the dial blank with a picture value that isn't one: such a value gets the default.
+- Imported settings with numbers written as text (rows, columns) are kept within their limits too.
+- Import converts the pictures of a backup a few at a time, so a large backup no longer takes all of them into memory at once.
 ```
 
 ### 0.10.0

@@ -251,6 +251,26 @@ var QDCommon = Object.freeze({
 		const limited = Math.min(limits.max ?? Infinity, Math.max(limits.min ?? -Infinity, value));
 		return limits.step ? limited : Math.round(limited);
 	},
+	/**
+	 * Runs task(item) for every item, at most `count` at a time. Resolves once every task has ended; when one fails,
+	 * no new one starts, the running ones end, and the promise rejects with the first failure.
+	 * @template T
+	 * @param {T[]} items
+	 * @param {number} count
+	 * @param {(item: T) => Promise<unknown>} task
+	 * @returns {Promise<void>}
+	 */
+	async forEachAtOnce(items, count, task){
+		let next = 0, failure = null;
+		const worker = async () => { // Takes the next item until none is left or one has failed
+			while(!failure && next < items.length){
+				const item = items[next++];
+				try { await task(item); } catch(e){ if(!failure) failure = { error: e }; }
+			}
+		};
+		await Promise.all(Array.from({ length: Math.min(count, items.length) }, worker));
+		if(failure) throw failure.error;
+	},
 
 	/**
 	 * A picture as a CSS background-image value: a data URL or an address becomes url("..."), a url(...) value

@@ -64,21 +64,22 @@ app.Images.setNodeImage = function(gridNode, image){ // Set (or clear) the image
 	return app.Images.set(gridNode.id, image);
 };
 app.Images.toWebp = QDCommon.toWebp; // (dataUrl, maxSize): see js/common.js
-app.Images.extractFromTree = function(gridNode, images){ // Move inline images (old format) or images from a backup into the store
+app.Images.CONVERT_AT_ONCE = 4; // extractFromTree: this many pictures are decoded and encoded again at the same time
+/** Moves inline pictures (the original Quick Dial's data) or the pictures of a backup ({ bookmark id: data URL }) into
+ * the store, CONVERT_AT_ONCE at a time. A tile marked as having a picture that isn't there gets none (it is made again).
+ * Rejects when one can't be stored: the pictures stored before stay.
+ * @param {GridNode} gridNode @param {Object<string, string>} [images] @returns {Promise<void>} */
+app.Images.extractFromTree = function(gridNode, images){
 	const jobs = [];
 	(function walk(node){
 		if(!node) return;
 		if(node.id){
 			let image = images ? images[node.id] : null;
 			if(!image && node.image && node.image != '0' && node.image != '1') image = node.image;
-			if(image){
-				image = app.Images.unwrap(image);
-				jobs.push(app.Images.toWebp(image, app.Images.maxSize).then(webp => app.Images.setNodeImage(node, webp)));
-			} else if(node.image == '1'){
-				delete node.image; // Image missing from the backup: will be refreshed
-			}
+			if(image) jobs.push({ node, image: app.Images.unwrap(image) });
+			else if(node.image == '1') delete node.image;
 		}
 		if(node.children) for(const child of node.children) walk(child);
 	})(gridNode);
-	return Promise.all(jobs);
+	return QDCommon.forEachAtOnce(jobs, app.Images.CONVERT_AT_ONCE, job => app.Images.toWebp(job.image, app.Images.maxSize).then(webp => app.Images.setNodeImage(job.node, webp)));
 };

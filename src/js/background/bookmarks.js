@@ -48,15 +48,48 @@ app.Bookmarks.update = function(id, changes){
 	return app.Bookmarks.quietly('onChanged', () => browser.bookmarks.update(id, changes)).then(() => true, () => false);
 };
 
-/** The root folder of the dial (a path like "Quick Dial" or "/toolbar/Dial"), with the folders missing on the way created.
- * Resolves with its bookmark item (with its children, unless just created), or with null when the bookmarks can't be read or written; never rejects.
+// Firefox gives its top folders titles in its own language ("Bookmarks Toolbar", "Lesezeichen-Symbolleiste"). A path that
+// starts with "/" names them by these fixed names, so it holds in every language (a backup too); the title Firefox
+// shows works as well. { name: bookmark id }
+app.Bookmarks.TOP_FOLDERS = { menu: 'menu________', toolbar: 'toolbar_____', other: 'unfiled_____', mobile: 'mobile______' };
+app.Bookmarks.ROOT_ID = 'root________';
+app.Bookmarks._topFolderId = async function(name){ // The id of the top folder a path names, or null
+	const fixed = name.toLowerCase();
+	if(Object.hasOwn(app.Bookmarks.TOP_FOLDERS, fixed)) return app.Bookmarks.TOP_FOLDERS[fixed];
+	const top = (await browser.bookmarks.getChildren(app.Bookmarks.ROOT_ID)).find(folder => folder.title == name);
+	return top ? top.id : null;
+};
+/** The same path with its top folder under its fixed name ("/Bookmarks Toolbar/Dial" gives "/toolbar/Dial"), as a backup
+ * keeps it; any other path as it is. Never rejects.
+ * @param {string} rootPath @returns {Promise<string>} */
+app.Bookmarks.portablePath = async function(rootPath){
+	if(typeof rootPath != 'string' || !rootPath.startsWith('/')) return rootPath;
+	const name = rootPath.slice(1).split('/')[0];
+	try {
+		const id = await app.Bookmarks._topFolderId(name);
+		const fixed = Object.keys(app.Bookmarks.TOP_FOLDERS).find(key => app.Bookmarks.TOP_FOLDERS[key] == id);
+		return fixed ? '/' + fixed + rootPath.slice(name.length + 1) : rootPath;
+	} catch(e){
+		return rootPath;
+	}
+};
+/** The root folder of the dial (a path like "Quick Dial", in the Bookmarks Menu, or "/toolbar/Dial"), with the folders
+ * missing on the way created. Resolves with its bookmark item (with its children, unless just created), or with null
+ * when the bookmarks can't be read or written, or the path names no top folder; never rejects.
  * @param {string} rootPath @returns {Promise<browser.bookmarks.BookmarkTreeNode|null>} */
 app.Bookmarks.load = async function(rootPath){
 	if(typeof rootPath != 'string') return null; // From a stored setting or a backup: not a path at all
 	const absolute = rootPath.startsWith('/');
 	let path = absolute ? rootPath.slice(1) : rootPath;
 	try {
-		let item = (await browser.bookmarks.getSubTree(absolute ? 'root________' : 'menu________'))[0];
+		let start = absolute ? app.Bookmarks.ROOT_ID : app.Bookmarks.TOP_FOLDERS.menu;
+		if(absolute && path.length){ // Nothing can be made beside the top folders: the first name must be one of them
+			const name = path.split('/')[0];
+			start = await app.Bookmarks._topFolderId(name);
+			if(!start) return null;
+			path = path.slice(name.length + 1);
+		}
+		let item = (await browser.bookmarks.getSubTree(start))[0];
 		while(path.length){
 			// A folder just created has no children list; a bookmark of the same name is not the folder
 			const child = (item.children || []).find(child => child.type == 'folder' && (path + '/').startsWith(child.title + '/'));

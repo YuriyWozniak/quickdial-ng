@@ -198,18 +198,44 @@ app.Settings.limitValues = function(settings){
 	if(!settings || !settings.grid) return false;
 	const withoutPictures = () => JSON.stringify(settings, (key, value) => app.Settings.PICTURE_KEYS.has(key) ? undefined : value); // they can be megabytes
 	const before = withoutPictures();
+	let defaults = null;
 	for(const path in QDCommon.NUMBER_LIMITS){
 		const value = QDCommon.getPath(settings, path);
-		if(typeof value == 'number' && isFinite(value)) QDCommon.setPath(settings, path, QDCommon.withinLimits(value, QDCommon.NUMBER_LIMITS[path]));
+		if(value === undefined) continue; // Missing: a backup's settings get the default after this (Backup.import)
+		const number = typeof value == 'string' && value.trim() !== '' ? +value : value; // Text that is a number counts, as in a theme
+		if(typeof number == 'number' && isFinite(number)) QDCommon.setPath(settings, path, QDCommon.withinLimits(number, QDCommon.NUMBER_LIMITS[path]));
+		else QDCommon.setPath(settings, path, QDCommon.getPath(defaults || (defaults = app.Settings.defaults()), path));
 	}
 	QDThemes.apply(settings, QDThemes.extract(settings));
 	return withoutPictures() != before;
 };
 
+// The pictures picked in Settings end up in CSS text (js/grid.js). A value from a backup or from storage is kept when it
+// is no picture (null), a built-in one (url(/img/...)), or a data URL of a picture with nothing in it that could end the
+// CSS value; anything else, such as the address of a picture on another server, falls back to the default.
+// Returns true when `settings` changed.
+app.Settings.PICTURE_VALUE = /^url\((["']?)(?:data:image\/[\w.+-]+[;,][\w+/=;:,.%-]*|\/img\/[\w-]+\.(?:svg|png))\1\)$/;
+app.Settings.cleanPicture = function(value, fallback){
+	return value === null || (typeof value == 'string' && app.Settings.PICTURE_VALUE.test(value)) ? value : fallback;
+};
+app.Settings.cleanPictures = function(settings){
+	if(!settings || !settings.grid) return false;
+	let changed = false, defaults = null;
+	for(const path of Object.values(app.Settings.PICTURES)){
+		const value = QDCommon.getPath(settings, path);
+		if(value === undefined) continue; // Missing: as in limitValues
+		const fallback = QDCommon.getPath(defaults || (defaults = app.Settings.defaults()), path);
+		const clean = app.Settings.cleanPicture(value, fallback);
+		if(clean !== value){ QDCommon.setPath(settings, path, clean); changed = true; }
+	}
+	return changed;
+};
+
 // Brings settings written by an earlier Quick Dial NG, or by the original Quick Dial, up to date, in place: the stored
 // settings at every start (Settings._read) and the settings of a backup being imported (Backup.import), so both
 // always get the same steps. Each step returns true when it changed something; so does migrate.
-app.Settings.MIGRATIONS = [app.Settings.dropObsolete, app.Settings.migrateToolbar, app.Settings.migrateIcons, app.Settings.addMissing, app.Settings.limitValues];
+app.Settings.MIGRATIONS = [app.Settings.dropObsolete, app.Settings.migrateToolbar, app.Settings.migrateIcons, app.Settings.cleanPictures, app.Settings.addMissing,
+	app.Settings.limitValues];
 app.Settings.migrate = function(settings){
 	return app.Settings.MIGRATIONS.map(step => step(settings)).includes(true);
 };
@@ -219,6 +245,8 @@ app.Settings.migrate = function(settings){
 app.Settings.holdsUserData = () => !app.Settings._loadFailed;
 // app.settings and app.node are the user's now (new settings, an imported backup): saved even after a failed load
 app.Settings.useUserData = function(){ delete app.Settings._loadFailed; };
+// The other way, when the data that was to replace the defaults could not be stored (a failed import): what is stored stays
+app.Settings.keepStoredData = function(){ app.Settings._loadFailed = true; };
 app.Settings.update = function(settings){ // Save new settings: the user's own. Promise: see save
 	app.settings = settings;
 	app.Settings.addMissing(settings);
