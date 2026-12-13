@@ -1,8 +1,8 @@
 // app.TilePictures (js/background/tilepictures.js): how a tile gets its title and picture from its site. Refresh and
 // Capture page one at a time per tile; where a tile's picture comes from (a screenshot, the site's icon, a letter tile
 // or the user's own picture) and what Refresh, Capture page and Use site icon do with each; Properties' changes of the
-// picture (app.GridNodes.updateNode); the picture new tiles get, and Apply to tiles. SiteIcons and the screenshots are
-// stood in for.
+// address and the picture (app.GridNodes.updateNode); the picture new tiles get, and Apply to tiles. SiteIcons and the
+// screenshots are stood in for.
 // Related: the tree these tiles are in is gridnodes.test.js; the same through the pages, integration/siteinfos.js and siteicons.js.
 'use strict';
 const test = require('node:test');
@@ -55,16 +55,18 @@ test('a tile deleted while its picture is made leaves no picture behind in stora
 	assert.ok(!('img_a' in sandbox.browser.store), 'nothing stored for the deleted tile');
 });
 
-test('updateNode: a new address is refreshed first, then the bookmark gets its new title and address', async () => {
+test('updateNode: a new address goes to the bookmark first; the tile takes it once Firefox has, then gets the site\'s title', async () => {
 	const sandbox = await setup([bookmark('a')]);
 	await sync(sandbox);
 	const tile = sandbox.app.node.children[0], download = pendingDownload(sandbox);
 	const bookmarkUpdates = () => plain(sandbox.browser.calls.filter(call => call[0] === 'update'));
-	let done = false;
-	const updated = sandbox.app.GridNodes.updateNode(tile, { url: 'https://moved.example/' }).then(() => { done = true; });
-	assert.equal(tile.url, 'https://moved.example/');
-	assert.equal(tile.__isLoading, true);
+	let done = false, loadingWhenTaken = null;
+	const updated = sandbox.app.GridNodes.updateNode(tile, { url: 'https://moved.example/' }, () => { loadingWhenTaken = tile.__isLoading; }).then(() => { done = true; });
+	assert.equal(tile.url, 'https://a.example/', 'not before the bookmark has it');
 	await settle();
+	assert.deepEqual(bookmarkUpdates()[0], ['update', 'a', { title: 'A', url: 'https://moved.example/' }]);
+	assert.equal(tile.url, 'https://moved.example/');
+	assert.equal(loadingWhenTaken, true, 'the pages are told once the tile is loading');
 	assert.equal(done, false, 'waits for the refresh');
 	download.finish({ url: tile.url, title: 'Moved', screenshot: WEBP_PICTURE });
 	await updated;
@@ -73,6 +75,29 @@ test('updateNode: a new address is refreshed first, then the bookmark gets its n
 	await sandbox.app.GridNodes.updateNode(tile, { title: 'Renamed' });
 	assert.equal(download.calls, 1, 'the same address: no refresh');
 	assert.deepEqual(bookmarkUpdates(), [['update', 'a', { title: 'Renamed' }]]);
+});
+
+test('updateNode: an address without a scheme gets https://; one Firefox refuses, or one a tile can\'t have, leaves the tile and its picture as they were', async () => {
+	const sandbox = await setup([bookmark('a')]);
+	await sync(sandbox);
+	const { GridNodes, Images } = sandbox.app, tile = sandbox.app.node.children[0], download = pendingDownload(sandbox);
+	await Images.setNodeImage(tile, WEBP_PICTURE);
+	const bookmarkUpdates = () => plain(sandbox.browser.calls.filter(call => call[0] === 'update'));
+	const acceptingUpdate = sandbox.browser.bookmarks.update; // Firefox refuses an address it can't keep
+	sandbox.browser.bookmarks.update = (id, changes) => changes.url && changes.url.includes('refused') ? Promise.reject(new Error('Invalid URL')) : acceptingUpdate(id, changes);
+	const unchanged = () => [tile.url, tile.image, download.calls];
+	await GridNodes.updateNode(tile, { title: 'Mine', url: 'javascript:alert(1)' });
+	assert.deepEqual(unchanged(), ['https://a.example/', '1', 0], 'a script address is left out');
+	assert.deepEqual(bookmarkUpdates(), [['update', 'a', { title: 'Mine' }]], 'the rest is saved');
+	await GridNodes.updateNode(tile, { url: 'https://refused.example/' });
+	assert.deepEqual(unchanged(), ['https://a.example/', '1', 0], 'refused by Firefox: the old address and picture stay');
+	const moved = GridNodes.updateNode(tile, { url: 'example.com' });
+	await settle();
+	assert.equal(tile.url, 'https://example.com');
+	download.finish({ url: tile.url, title: 'Example', screenshot: WEBP_PICTURE });
+	await moved;
+	assert.equal(tile.image, '1');
+	assert.deepEqual(bookmarkUpdates().pop(), ['update', 'a', { title: 'Example', url: 'https://example.com' }]);
 });
 
 // ----- where a tile's picture comes from (node.imageSource): Refresh makes the same kind again -----

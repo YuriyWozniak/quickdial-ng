@@ -120,15 +120,17 @@ app.initNode = function(node, folders){
 app.save = function(onSaved){ // Apply and OK; onSaved() runs once the tile has the change
 	if(!app.node || app.deleted) return;
 	const isFolder = app.node.type == QDCommon.NodeType.folder;
-	if(!isFolder && !Url.value.trim()){
+	const url = isFolder ? null : QDCommon.toAddress(Url.value); // As New bookmark takes it: "example.com" gets https://
+	if(!isFolder && !url){ // Empty, or not an address a tile can have: nothing is saved
 		Url.classList.add('is-invalid');
 		Url.focus();
 		return;
 	}
+	if(!isFolder) Url.value = url; // The address as it is saved
 	const image = QDCommon.fromCssUrl(picture); // Stored as a plain data URL: the dial adds url("...") itself
 	const value = isFolder
 		? { title: Title.value, image: image, imageMode: +(ImageMode.value), imageSource: picture ? source : QDCommon.ImageSource.page }
-		: { title: Title.value, titleLocked: TitleLocked.checked, imageLocked: ImageLocked.checked, url: Url.value.trim(), image: image, imageMode: +(ImageMode.value),
+		: { title: Title.value, titleLocked: TitleLocked.checked, imageLocked: ImageLocked.checked, url: url, image: image, imageMode: +(ImageMode.value),
 			imageSource: source, capturePage: capturesPage };
 	QDClient.updateNode(app.node.id, value).then(found => {
 		if(found === false){ app.showDeleted(); return; }
@@ -205,7 +207,7 @@ app.usePictureAlone = function(newPicture, newSource, capture = false){
 // chosen at once; a tile that has an icon already keeps it until another is chosen.
 app.showSiteIcons = function(){
 	const ImageSource = QDCommon.ImageSource;
-	const url = Url.value.trim();
+	const url = QDCommon.toAddress(Url.value) || Url.value.trim(); // "example.com" is searched as a web address
 	if(!iconSearch || iconSearch.url != url) iconSearch = { url, found: QDClient.findSiteIcons(url, Title.value) };
 	const search = iconSearch;
 	IconList.replaceChildren();

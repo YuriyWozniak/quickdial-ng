@@ -100,6 +100,8 @@ Notes gathered for the next version; this heading becomes its number with the ve
 - Keep this picture and Keep this title now work apart: Refresh, Capture page and Use site icon give a tile with a kept picture the site's new title, unless its title is kept too.
 - A tile set to keep its picture but left without one (its address changed in the Library, or a backup without its picture) gets a picture once. Before, an open new tab downloaded its page again and again.
 - A tile picture that went missing from Firefox's storage is made again, instead of leaving an empty tile.
+- Properties: an address typed without https:// (example.com) gets it, as in New bookmark, and one that isn't an address is refused. Before, the tile lost its picture and the old address came back.
+- An address with a port, such as localhost:8080, gets https:// too, in New bookmark and Properties. Before, it was saved as typed, as if "localhost" were its scheme.
 ```
 
 ### 0.10.0

@@ -54,7 +54,7 @@ function getMessage(key, substitutions) {
 function load(...files) {
 	const browser = fakeBrowser();
 	const localItems = {};
-	const sandbox = { console, setTimeout, clearTimeout, browser,
+	const sandbox = { console, setTimeout, clearTimeout, URL, browser,
 		localStorage: { getItem: key => (key in localItems ? localItems[key] : null), setItem: (key, value) => { localItems[key] = String(value); }, removeItem: key => { delete localItems[key]; } } };
 	sandbox.window = sandbox;
 	vm.createContext(sandbox);

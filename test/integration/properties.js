@@ -126,19 +126,24 @@ module.exports = {
 		const savedPicture = { node: await nodeById(testPage, 'b1'), stored: await testPage.inHost(() => mockState.storage.img_b1.slice(0, 15)) };
 		testPage.check('OK saves the new picture (WebP), keeps it locked, and closes', savedPicture.node.imageLocked && savedPicture.node.image === '1' && savedPicture.stored === 'data:image/webp', savedPicture);
 
-		// ----- the address: required; a new one is fetched (the locked title and picture stay) -----
+		// ----- the address: required, and one a tile can have; without a scheme it gets https:// (as in New bookmark);
+		// a new one is fetched (the locked title and picture stay) -----
 		popup = await openProperties(testPage, 'b1');
-		await popup.locator('#Url').fill('  ');
-		await popup.locator('#BtnOk').click();
-		const emptyAddress = await inPopup(testPage, () => ({ invalid: Url.classList.contains('is-invalid'), focused: document.activeElement.id }));
-		testPage.check('an empty address is refused and the popup stays open', emptyAddress.invalid && emptyAddress.focused === 'Url' && (await popupOpen(testPage)), emptyAddress);
-		await popup.locator('#Url').fill('https://elsewhere.example/');
+		const addressRefused = async () => ({ ...(await inPopup(testPage, () => ({ invalid: Url.classList.contains('is-invalid'), focused: document.activeElement.id }))),
+			open: await popupOpen(testPage), saved: (await nodeById(testPage, 'b1')).url });
+		for (const [typed, what] of [['  ', 'an empty address'], ['not an address', 'text that is not an address'], ['javascript:alert(1)', 'a script']]) {
+			await popup.locator('#Url').fill(typed);
+			await popup.locator('#BtnOk').click();
+			const refused = await addressRefused();
+			testPage.check(`${what} is refused, nothing is saved, and the popup stays open`, refused.invalid && refused.focused === 'Url' && refused.open && refused.saved === 'https://site1.example/', refused);
+		}
+		await popup.locator('#Url').fill('elsewhere.example/');
 		await popup.locator('#Url').press('Enter');
 		await popupClosed(testPage);
 		await testPage.waitFor('the new address', () => dialFolderBookmarks()[0].url === 'https://elsewhere.example/');
 		await testPage.idle();
 		const newAddress = await nodeById(testPage, 'b1');
-		testPage.check('Enter saves the new address; the locked title and picture stay', newAddress.url === 'https://elsewhere.example/' && newAddress.title === 'My site' && newAddress.image === '1', newAddress);
+		testPage.check('Enter saves the new address, with https:// added; the locked title and picture stay', newAddress.url === 'https://elsewhere.example/' && newAddress.title === 'My site' && newAddress.image === '1', newAddress);
 
 		// ----- a picture dropped on the preview, or pasted; then Cancel and Escape change nothing -----
 		popup = await openProperties(testPage, 'b2');

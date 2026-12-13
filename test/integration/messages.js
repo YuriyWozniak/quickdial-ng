@@ -79,7 +79,7 @@ module.exports = {
 		await testPage.idle();
 		const created = await testPage.inHost(() => ({ folder: backgroundPage().app.node.children[6].children.map(tile => tile.url), root: backgroundPage().app.node.children.map(tile => tile.title).slice(-1),
 			bookmarks: dialFolderBookmarks().map(bookmark => bookmark.title).slice(-1) }));
-		testPage.check('createBookmark (in a folder, http:// added) and createFolder', testPage.same(created.folder, ['https://site7.example/', 'http://folder-site.example'])
+		testPage.check('createBookmark (in a folder, https:// added) and createFolder', testPage.same(created.folder, ['https://site7.example/', 'https://folder-site.example'])
 			&& testPage.same(created.root, ['Sub']) && testPage.same(created.bookmarks, ['Sub']), created);
 		const subfolderId = await testPage.inHost(() => backgroundPage().app.node.children[7].id);
 		await ask(testPage, { cmd: Commands.deleteNode, path: '/', id: subfolderId });

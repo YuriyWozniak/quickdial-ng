@@ -1,5 +1,6 @@
 // Smaller parts of the background page and what all pages share:
-//   QDCommon (js/common.js)                       message command numbers, node types, picture modes and CSS values
+//   QDCommon (js/common.js)                       message command numbers, node types, picture modes and CSS values,
+//                                                 the addresses a tile can have
 //   QDClient (js/common.js)                       the pages' messages: what each command sends, failures, listening
 //   app.Backup (js/background/backup.js)          copying without transient fields, merging defaults,
 //                                                 linking imported tiles to bookmarks
@@ -58,6 +59,18 @@ test('QDCommon: the tile shape, with the default shape where a value is missing'
 	assert.equal(QDCommon.tileRatio({ ratioX: '1', ratioY: '1' }), 1, 'form values work too');
 	assert.equal(QDCommon.tileRatio({}), DEFAULT_RATIO);
 	assert.equal(QDCommon.tileRatio({ ratioX: 0, ratioY: '' }), DEFAULT_RATIO, 'empty or zero: the default');
+});
+
+test('QDCommon.toAddress: the address a tile can have, from what was typed, or null', () => {
+	const { QDCommon } = load('js/common.js');
+	const KEPT = ['https://a.example/x?y#z', 'http://a.example', 'about:config', 'file:///C:/notes.txt', 'ftp://files.example/', 'moz-extension://abc/page.html', 'tel:5551234'];
+	for (const address of KEPT) assert.equal(QDCommon.toAddress(address), address, address + ' is kept');
+	assert.equal(QDCommon.toAddress('  example.com  '), 'https://example.com', 'no scheme: https://, spaces trimmed');
+	assert.equal(QDCommon.toAddress('example.com/path'), 'https://example.com/path');
+	assert.equal(QDCommon.toAddress('localhost:8080'), 'https://localhost:8080', 'a port is not a scheme');
+	assert.equal(QDCommon.toAddress('intranet.example:8443/app'), 'https://intranet.example:8443/app');
+	const REFUSED = ['', '   ', 'https://', 'http://', 'a b', 'javascript:alert(1)', 'JavaScript:alert(1)', 'vbscript:msgbox(1)', 'data:text/html,<p>', null, undefined, 5];
+	for (const text of REFUSED) assert.equal(QDCommon.toAddress(text), null, String(text) + ' is refused');
 });
 
 test('QDClient sends each command with its fields, answers failures with empty values, and listens', async () => {
@@ -180,9 +193,11 @@ test('Bookmarks: events outside the tree are ignored; quietly() always listens a
 	assert.ok(changedListeners.has(Bookmarks._onChanged), 'after a change that threw');
 	Bookmarks.removeListener();
 	assert.equal(changedListeners.size, 0);
-	await Bookmarks.update('a', { title: 'T' });
+	assert.equal(await Bookmarks.update('a', { title: 'T' }), true);
 	await settle(0);
 	assert.deepEqual(plain(sandbox.browser.calls.at(-1)), ['update', 'a', { title: 'T' }]);
+	sandbox.browser.bookmarks.update = () => Promise.reject(new Error('refused'));
+	assert.equal(await Bookmarks.update('a', { url: 'https://b.example/' }), false, 'a refused change answers false, never rejects');
 });
 
 test('Download.decodePage reads a page in the encoding of its byte order mark, its header or its <meta> tag, else as UTF-8', () => {

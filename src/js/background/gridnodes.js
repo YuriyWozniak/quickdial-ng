@@ -157,9 +157,12 @@ app.GridNodes.getNodeWithParents = function(id){
  * @property {boolean} [titleLocked]
  * @property {boolean} [imageLocked]
  */
-/** Changes from the Properties page. A new address gets its title and picture first (see TilePictures.refresh).
- * Resolves once the bookmark is updated too, and the page captured when asked. @param {GridNode} gridNode @param {NodeChanges} value @returns {Promise<void>} */
-app.GridNodes.updateNode = async function(gridNode, value){
+/** Changes from the Properties page. A new address goes to the bookmark first: the tile takes it only once Firefox has
+ * (else the next sync would bring the old one back, and the picture would be gone), then gets its title and picture
+ * (see TilePictures.refresh); `onAddressTaken` runs then, so the pages can show the tile loading. An address that is not
+ * one a tile can have (QDCommon.toAddress) is left out. Resolves once the bookmark is updated too, and the page captured
+ * when asked. @param {GridNode} gridNode @param {NodeChanges} value @param {function} [onAddressTaken] @returns {Promise<void>} */
+app.GridNodes.updateNode = async function(gridNode, value, onAddressTaken){
 	const NodeType = QDCommon.NodeType;
 	if(!value) return;
 	const setPicture = () => {
@@ -179,12 +182,21 @@ app.GridNodes.updateNode = async function(gridNode, value){
 		if(value.imageMode == QDCommon.ImageMode.inherit) delete gridNode.imageMode;
 		else gridNode.imageMode = value.imageMode;
 	}
-	const urlChanged = gridNode.type == NodeType.bookmark && value.url && gridNode.url != value.url;
-	if(urlChanged) gridNode.url = value.url;
 	app.GridNodes.save();
-	if(urlChanged) await app.TilePictures.refresh(gridNode);
-	await app.Bookmarks.update(gridNode.id, urlChanged ? { title: gridNode.title, url: gridNode.url } : { title: gridNode.title });
+	const url = gridNode.type == NodeType.bookmark && value.url ? QDCommon.toAddress(value.url) : null;
+	if(!url || url == gridNode.url || !await app.GridNodes._moveTo(gridNode, url, onAddressTaken)) await app.Bookmarks.update(gridNode.id, { title: gridNode.title });
 	if(value.capturePage && gridNode.type == NodeType.bookmark) await app.TilePictures.capturePage(gridNode);
+};
+// A tile's new address (updateNode): resolves with false when Firefox refused it, else once the tile has its title and
+// picture from there.
+app.GridNodes._moveTo = async function(gridNode, url, onAddressTaken){
+	if(!await app.Bookmarks.update(gridNode.id, { title: gridNode.title, url })) return false;
+	gridNode.url = url;
+	app.GridNodes.save();
+	const refreshed = app.TilePictures.refresh(gridNode); // The bookmark then gets the site's title (TilePictures._saved)
+	if(onAddressTaken) onAddressTaken();
+	await refreshed;
+	return true;
 };
 app.GridNodes._setImageSource = function(gridNode, source){ // A screenshot of the page is the default: not stored
 	if(source == QDCommon.ImageSource.page) delete gridNode.imageSource;
@@ -210,11 +222,12 @@ app.GridNodes._place = function(gridNode, newGridNode){ // Into the first gap, o
 	else gridNode.children.push(newGridNode);
 	app.GridNodes.save();
 };
-/** New bookmark in a folder. Resolves with its node, or null when the bookmark could not be created.
- * @param {GridNode} gridNode @param {string} url @param {string} title @returns {Promise<GridNode|null>} */
+/** New bookmark in a folder. Resolves with its node, or null when the bookmark could not be created (an address a tile
+ * can't have, see QDCommon.toAddress, or one Firefox refused). @param {GridNode} gridNode @param {string} url @param {string} title @returns {Promise<GridNode|null>} */
 app.GridNodes.createBookmark = function(gridNode, url, title){
-	const fullUrl = QDCommon.hasScheme(url) ? url : 'http://' + url; // "example.com" gets a scheme; "about:config" keeps its own
-	return app.Bookmarks.quietly('onCreated', () => browser.bookmarks.create({ parentId: gridNode.id, title: title || url, url: fullUrl })).then(bookmarkItem => {
+	const fullUrl = QDCommon.toAddress(url); // "example.com" gets https://; "about:config" keeps its own scheme
+	if(!fullUrl) return Promise.resolve(null);
+	return app.Bookmarks.quietly('onCreated', () => browser.bookmarks.create({ parentId: gridNode.id, title: title || fullUrl, url: fullUrl })).then(bookmarkItem => {
 		const newGridNode = { id: bookmarkItem.id, type: QDCommon.NodeType.bookmark, url: fullUrl, title };
 		app.GridNodes._place(gridNode, newGridNode);
 		return newGridNode;
