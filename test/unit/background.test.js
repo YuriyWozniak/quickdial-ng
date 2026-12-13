@@ -1,16 +1,18 @@
 // Smaller parts of the background page and what all pages share:
 //   QDCommon (js/common.js)                       message command numbers, node types, picture modes and CSS values,
-//                                                 the addresses a tile can have
+//                                                 the addresses a tile can have, work done a few at a time
 //   QDClient (js/common.js)                       the pages' messages: what each command sends, failures, listening
 //   app.Backup (js/background/backup.js)          copying without transient fields, merging defaults,
-//                                                 linking imported tiles to bookmarks
-//   app.Images (js/background/images.js)          picture values, storage and cache
-//   app.Bookmarks (js/background/bookmarks.js)    which events count, listening around our own changes
+//                                                 linking imported tiles to bookmarks, an import whose save fails
+//   app.Images (js/background/images.js)          picture values, storage and cache, a backup's pictures stored
+//   app.Bookmarks (js/background/bookmarks.js)    which events count, listening around our own changes, the
+//                                                 dial's folder from a path (top folders in any language)
 //   app.Messages (js/background/messages.js)      a handler per command; a folder or tile gone meanwhile
 //   app.Download (js/background/download.js)      a downloaded page read in the encoding it names
 //
 // Loaded into a sandbox with a fake browser API (./load.js). Picture re-encoding (canvas) needs a
-// browser: integration/startup.js and backup.js cover it. A whole import is integration/backup.js.
+// browser: here it is stubbed, integration/startup.js and backup.js cover it. Imports with real
+// pictures and original Quick Dial exports are integration/backup.js.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -144,6 +146,110 @@ test('Backup._attachBookmarks links tiles by id, then address or folder name, an
 	assert.equal(idMap.old9, cellIds[6]);
 	assert.equal(sandbox.browser.bookmarks.find(cellIds[6]).title, 'Nine');
 	assert.equal(sandbox.browser.bookmarks.find(idMap.x).parentId, 'kf', 'inner bookmarks are created in the matched folder');
+});
+
+test('Backup.import: nothing in use is removed until the new data is stored; a write that fails leaves it all as it was', async () => {
+	const sandbox = loadBackground(), { app } = sandbox, store = sandbox.browser.store, local = sandbox.browser.storage.local;
+	sandbox.console = { ...console, error: () => {} }; // the failed save is logged
+	Object.assign(app.Images, { toWebp: dataUrl => Promise.resolve(dataUrl) }); // canvas needs a browser
+	Object.assign(app.Language, { apply: () => Promise.resolve() });
+	Object.assign(app.ContextMenus, { updateMenu: () => {} });
+	Object.assign(app.Messages, { broadcast: () => {} });
+	await app.Settings.init();
+	sandbox.browser.bookmarks.find('menu________').children.push({ id: 'qd', type: 'folder', title: 'Quick Dial', children: [
+		{ id: 'a', type: 'bookmark', title: 'A', url: 'https://a.example/' },
+		{ id: 'b', type: 'bookmark', title: 'B', url: 'https://b.example/' }] });
+	await app.GridNodes.sync(app.node, app.settings.grid.root);
+	await app.Images.setNodeImage(app.node.children[0], 'data:image/webp;base64,T0xEQQ==');
+	await app.Images.setNodeImage(app.node.children[1], 'data:image/webp;base64,T0xEQg==');
+	await app.Settings.save();
+	const storedPictures = () => Object.keys(store).filter(key => key.startsWith('img_')).sort();
+	// A backup with tile a (its bookmark is here) and tile c (a bookmark made for it), a picture from another server, rows as text
+	const backup = { format: 'quickdial-ng', version: 5, settings: Object.assign(plain(app.settings), { backgroundColor: '#123456', backgroundImage: 'url(https://tracker.example/p.png)' }),
+		node: { children: [
+			{ id: 'a', type: NodeType.bookmark, title: 'A', url: 'https://a.example/', image: '1' },
+			{ id: 'old-c', type: NodeType.bookmark, title: 'C', url: 'https://c.example/', image: '1' }] },
+		images: { a: 'data:image/webp;base64,TkVXQQ==', 'old-c': 'data:image/webp;base64,TkVXQw==' } };
+	backup.settings.grid.rows = '7';
+
+	const set = local.set, inUse = { settings: app.settings, node: app.node, stored: plain(store.settings) };
+	local.set = items => 'settings' in items ? Promise.reject(new Error('quota')) : set(items); // the pictures fit, the settings don't
+	await assert.rejects(app.Backup.import(backup), /quota/);
+	assert.ok(app.settings === inUse.settings && app.node === inUse.node, 'the settings and tiles in use stay');
+	assert.deepEqual(plain(store.settings), inUse.stored, 'and so do the stored ones');
+	assert.deepEqual(storedPictures(), ['img_a', 'img_b'], 'the pictures of the tiles in use stay; the new tile\'s is removed again');
+
+	local.set = set;
+	const report = await app.Backup.import(backup);
+	const tileC = app.node.children.find(tile => tile.url == 'https://c.example/');
+	assert.equal(report.images, 2);
+	assert.deepEqual(storedPictures(), ['img_a', 'img_' + tileC.id], 'the picture no new tile has is removed');
+	assert.deepEqual([store.img_a, store['img_' + tileC.id]], ['data:image/webp;base64,TkVXQQ==', 'data:image/webp;base64,TkVXQw==']);
+	assert.deepEqual([app.settings.backgroundColor, app.settings.backgroundImage, app.settings.grid.rows], ['#123456', null, 7],
+		'a picture from another server is no picture; rows written as text count');
+});
+
+test('Bookmarks.load: after "/", a top folder by its fixed name or by the title Firefox gives it in its language; a backup keeps the fixed name', async () => {
+	const sandbox = loadBackground(), { app } = sandbox, { load, portablePath } = app.Bookmarks, top = sandbox.browser.bookmarks.tree.children;
+	top[0].title = 'Lesezeichen-Menü'; // Firefox in German
+	top.push({ id: 'toolbar_____', type: 'folder', title: 'Lesezeichen-Symbolleiste', children: [{ id: 'd', type: 'folder', title: 'Dial', children: [] }] });
+	assert.equal((await load('/toolbar/Dial')).id, 'd');
+	assert.equal((await load('/Toolbar/Dial')).id, 'd', 'in any case');
+	assert.equal((await load('/Lesezeichen-Symbolleiste/Dial')).id, 'd', 'the title Firefox shows');
+	assert.equal((await load('/toolbar')).id, 'toolbar_____');
+	assert.equal((await load('/menu/New')).parentId, 'menu________', 'a folder missing on the way is made');
+	assert.equal(await load('/Bookmarks Toolbar/Dial'), null, 'no such top folder: nothing can be made beside them');
+	assert.equal((await load('/')).id, 'root________');
+	assert.equal((await load('Quick Dial')).parentId, 'menu________', 'a path without "/" is in the Bookmarks Menu');
+	assert.deepEqual([await portablePath('/Lesezeichen-Symbolleiste/Dial'), await portablePath('/toolbar/Dial'), await portablePath('/Elsewhere/Dial'), await portablePath('Quick Dial')],
+		['/toolbar/Dial', '/toolbar/Dial', '/Elsewhere/Dial', 'Quick Dial']);
+	await app.Settings.init();
+	app.settings.grid.root = '/Lesezeichen-Symbolleiste/Dial';
+	assert.equal((await app.Backup.export()).settings.grid.root, '/toolbar/Dial');
+	assert.equal(app.settings.grid.root, '/Lesezeichen-Symbolleiste/Dial', 'the setting in use stays as written');
+});
+
+test('QDCommon.forEachAtOnce: at most so many at a time; after a failure no new one starts, and it rejects once the running ones end', async () => {
+	const { QDCommon } = load('js/common.js');
+	let running = 0, most = 0;
+	const ended = [];
+	await QDCommon.forEachAtOnce([1, 2, 3, 4, 5, 6, 7], 3, async item => {
+		most = Math.max(most, ++running);
+		await settle(item % 3);
+		running--;
+		ended.push(item);
+	});
+	assert.deepEqual([most, ended.length], [3, 7]);
+	const started = [];
+	ended.length = 0;
+	await assert.rejects(QDCommon.forEachAtOnce([1, 2, 3, 4, 5], 2, async item => {
+		started.push(item);
+		await settle(1);
+		ended.push(item);
+		if (item == 2) throw new Error('full');
+	}), /full/);
+	assert.deepEqual([started, ended], [[1, 2, 3], [1, 2, 3]]);
+	await QDCommon.forEachAtOnce([], 4, () => assert.fail('no items, no task'));
+});
+
+test('Images.extractFromTree stores the pictures of a backup a few at a time; a marked tile without one gets none; a refused write rejects', async () => {
+	const sandbox = loadBackground(), Images = sandbox.app.Images, TILES = 10;
+	let running = 0, most = 0;
+	Images.toWebp = async dataUrl => {
+		most = Math.max(most, ++running);
+		await settle(1);
+		running--;
+		return dataUrl.replace('image/png', 'image/webp');
+	};
+	const tree = { id: 'r', children: Array.from({ length: TILES }, (_, i) => ({ id: 't' + i, type: NodeType.bookmark, image: '1' })) };
+	tree.children.push({ id: 'none', type: NodeType.bookmark, image: '1' });
+	const images = Object.fromEntries(Array.from({ length: TILES }, (_, i) => ['t' + i, 'url(data:image/png;base64,' + i + ')']));
+	await Images.extractFromTree(tree, images);
+	assert.equal(most, Images.CONVERT_AT_ONCE);
+	assert.deepEqual([sandbox.browser.store.img_t9, tree.children[9].image], ['data:image/webp;base64,9', '1']);
+	assert.ok(!('image' in tree.children[TILES]), 'marked, but not in the backup: made again');
+	sandbox.browser.storage.local.set = () => Promise.reject(new Error('quota'));
+	await assert.rejects(Images.extractFromTree({ id: 'r', children: [{ id: 'n', image: '1' }] }, { n: 'data:image/png;base64,AA' }), /quota/);
 });
 
 test('Images: unwrap, ids in a tree', () => {

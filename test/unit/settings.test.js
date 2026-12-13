@@ -150,6 +150,37 @@ test('limitValues: values beyond their limits are brought within them, a style v
 	assert.equal(Settings.limitValues(null), false);
 });
 
+test('limitValues: a number stored as text counts; anything else that is no number takes the default', () => {
+	const { Settings } = loadBackground().app;
+	const settings = Settings.defaults();
+	Object.assign(settings.grid, { rows: '100000', columns: ' 6 ', ratioX: 'wide', ratioY: true });
+	settings.grid.cells.snapshotDelay = null;
+	assert.equal(Settings.limitValues(settings), true);
+	assert.deepEqual([settings.grid.rows, settings.grid.columns, settings.grid.ratioX, settings.grid.ratioY, settings.grid.cells.snapshotDelay], [50, 6, 4, 3, 2000]);
+	delete settings.grid.rows;
+	assert.equal(Settings.limitValues(settings), false, 'a missing one is left to the defaults that fill in later (Backup.import)');
+});
+
+test('cleanPictures: a picture setting is no picture, a built-in one or a picture\'s data URL; anything else gets the default', () => {
+	const { Settings } = loadBackground().app;
+	const settings = Settings.defaults(), grid = settings.grid;
+	settings.backgroundImage = 'url(https://tracker.example/pixel.png)';
+	grid.backIcon = 'url("data:image/png;base64,AA==") } body { display: none';
+	grid.folderIcon = 42;
+	assert.equal(Settings.cleanPictures(settings), true);
+	assert.deepEqual([settings.backgroundImage, grid.backIcon, grid.folderIcon], [null, 'url(/img/back.svg)', 'url(/img/folder.svg)']);
+	for (const kept of ['url(data:image/png;base64,QkFDSw==)', 'url("data:image/webp;base64,AA==")', 'url(\'data:image/svg+xml;base64,PHN2Zz4=\')', 'url(/img/back.png)']) {
+		grid.backIcon = kept;
+		assert.equal(Settings.cleanPictures(settings), false, kept);
+	}
+	for (const refused of ['url("data:text/html;base64,AA==")', 'url("data:image/png;base64,AA==)', 'url("data:image/png,a)b")', 'url(/img/../x.png)', 'url(javascript:x)', '1']) {
+		grid.backIcon = refused;
+		assert.equal(Settings.cleanPictures(settings), true, refused);
+		assert.equal(grid.backIcon, 'url(/img/back.svg)');
+	}
+	assert.ok(Settings.MIGRATIONS.includes(Settings.cleanPictures), 'a step of every start and import');
+});
+
 test('init: values beyond their limits are stored within them once', async () => {
 	const sandbox = loadBackground(), { setPath } = sandbox.QDCommon;
 	await init(sandbox);

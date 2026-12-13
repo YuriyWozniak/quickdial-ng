@@ -131,15 +131,10 @@ app.TilePictures.applyToTiles = async function(kind, onTile){
 		}
 	};
 	collect(app.node);
-	let started = 0;
-	const worker = async () => { // Takes the next tile until none is left
-		while(started < tiles.length){
-			const gridNode = tiles[started++];
-			await TilePictures._loadOnce(gridNode, () => TilePictures._takes(gridNode, kind) ? TilePictures._make(gridNode, kind) : null); // It may have changed meanwhile
-			if(onTile) onTile();
-		}
-	};
-	await Promise.all(Array.from({ length: TilePictures.APPLY_AT_ONCE }, worker));
+	await QDCommon.forEachAtOnce(tiles, TilePictures.APPLY_AT_ONCE, async gridNode => {
+		await TilePictures._loadOnce(gridNode, () => TilePictures._takes(gridNode, kind) ? TilePictures._make(gridNode, kind) : null); // It may have changed meanwhile
+		if(onTile) onTile();
+	});
 	return tiles.length;
 };
 /** "Use site icon": the tile's picture becomes the site's icon (a letter tile when the site has none), and Refresh

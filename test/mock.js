@@ -8,9 +8,9 @@
 //   messagesOnly  set to true: pages can't reach the background page's window (getBackgroundPage gives none),
 //                 as in a private window; they still exchange messages with it
 window.mockState = { storage: {}, writes: [], removes: [], frames: [], nextBookmarkId: 100, listeners: {} };
-mockState.bookmarkTree = { id: 'root________', title: '', children: [
-	{ id: 'menu________', title: 'menu', children: [] },
-	{ id: 'toolbar_____', title: 'toolbar', children: [] } ] };
+mockState.bookmarkTree = { id: 'root________', title: '', type: 'folder', children: [ // the top folders with the titles Firefox gives them (in English)
+	{ id: 'menu________', title: 'Bookmarks Menu', type: 'folder', children: [] },
+	{ id: 'toolbar_____', title: 'Bookmarks Toolbar', type: 'folder', children: [] } ] };
 // A deep copy, as the real API gives (nothing shared between the caller and the stored data)
 const copyOf = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 // The bookmark with that id and its parent folder ({ node, parent }), or null
@@ -76,7 +76,9 @@ window.makeBrowser = function (frameWindow, role) {
 	const missing = id => Promise.reject(new Error('no bookmark ' + id));
 	const bookmarks = {
 		getSubTree: id => findBookmark(id) ? Promise.resolve([copyOf(findBookmark(id).node)]) : missing(id),
+		getChildren: id => findBookmark(id) ? Promise.resolve((findBookmark(id).node.children || []).map(({ children, ...item }) => copyOf(item))) : missing(id),
 		create: ({ parentId, title, url }) => {
+			if (parentId === mockState.bookmarkTree.id) return Promise.reject(new Error('The bookmark root cannot be modified'));
 			const parentFolder = findBookmark(parentId).node;
 			const created = { id: 'n' + (mockState.nextBookmarkId++), title, parentId, type: url ? 'bookmark' : 'folder' };
 			if (url) created.url = url; else created.children = [];

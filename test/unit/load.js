@@ -8,9 +8,9 @@ const SRC = path.resolve(__dirname, '..', '..', 'src');
 // A deep copy, as the real API gives (nothing shared between the caller and the stored data)
 const copyOf = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 
-// A minimal stand-in for the WebExtension API: storage in memory, a bookmarks tree (browser.bookmarks.tree,
-// a "menu________" folder to start with) whose events only count their listeners, and nothing else.
-// Calls that change something are logged in browser.calls.
+// A minimal stand-in for the WebExtension API: storage in memory, a bookmarks tree (browser.bookmarks.tree, the
+// "menu________" folder with the English title Firefox gives it, to start with) whose events only count their
+// listeners, and nothing else. Calls that change something are logged in browser.calls.
 function fakeBrowser() {
 	const store = {}, calls = [];
 	let nextBookmarkId = 1;
@@ -19,10 +19,12 @@ function fakeBrowser() {
 		return { addListener: listener => listeners.add(listener), removeListener: listener => listeners.delete(listener), hasListener: listener => listeners.has(listener), listeners };
 	};
 	const bookmarks = { onCreated: fakeEvent(), onChanged: fakeEvent(), onMoved: fakeEvent(), onRemoved: fakeEvent(),
-		tree: { id: 'root________', type: 'folder', children: [{ id: 'menu________', type: 'folder', title: 'menu', children: [] }] },
+		tree: { id: 'root________', type: 'folder', children: [{ id: 'menu________', type: 'folder', title: 'Bookmarks Menu', children: [] }] },
 		find: (id, node = bookmarks.tree) => node.id === id ? node : (node.children || []).map(child => bookmarks.find(id, child)).find(Boolean),
 		getSubTree: id => bookmarks.find(id) ? Promise.resolve([copyOf(bookmarks.find(id))]) : Promise.reject(new Error('no bookmark ' + id)),
+		getChildren: id => bookmarks.find(id) ? Promise.resolve((bookmarks.find(id).children || []).map(({ children, ...item }) => copyOf(item))) : Promise.reject(new Error('no bookmark ' + id)),
 		create: ({ parentId, title, url }) => {
+			if (parentId === bookmarks.tree.id) return Promise.reject(new Error('The bookmark root cannot be modified')); // as Firefox
 			calls.push(['create', title]);
 			const created = { id: 'n' + nextBookmarkId++, parentId, title, type: url ? 'bookmark' : 'folder' };
 			if (url) created.url = url;

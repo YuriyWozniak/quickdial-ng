@@ -1,12 +1,14 @@
 // Quick Dial NG — background page: export and import of settings, tiles, pictures and themes
 app.Backup = {};
 
-app.Backup.export = function(){
-	return app.Images.get(app.Images.idsInTree(app.node)).then(images => {
-		const data = { format: QDCommon.BACKUP_FORMAT, version: app.Settings.DATA_VERSION, settings: app.settings, node: app.Backup._clean(app.node), images };
-		if(app.Themes.list.length) data.themes = app.Themes.list;
-		return data;
-	});
+app.Backup.export = async function(){
+	const images = await app.Images.get(app.Images.idsInTree(app.node));
+	let settings = app.settings;
+	const root = await app.Bookmarks.portablePath(settings.grid.root); // A top folder by its fixed name: the backup imports in any language
+	if(root != settings.grid.root) settings = Object.assign({}, settings, { grid: Object.assign({}, settings.grid, { root }) });
+	const data = { format: QDCommon.BACKUP_FORMAT, version: app.Settings.DATA_VERSION, settings, node: app.Backup._clean(app.node), images };
+	if(app.Themes.list.length) data.themes = app.Themes.list;
+	return data;
 };
 app.Backup._clean = function(value){ // Deep copy without transient "__" fields
 	return JSON.parse(JSON.stringify(value), (key, v) => key.startsWith('__') ? undefined : v);
@@ -84,6 +86,31 @@ app.Backup._attachBookmarks = async function(gridNode, folder, idMap, stats){
 	gridNode.children = children;
 	app.GridNodes._trimEmpty(gridNode);
 };
+// The imported settings and tiles replace the ones in use, with their pictures ({ bookmark id: data URL }). Nothing in
+// use is removed until the new data is stored: first the new pictures (a tile that keeps its bookmark gets its picture
+// replaced), then the settings and tiles, and only then the pictures no new tile has. When a write fails, the data in
+// use stays as it was, the new pictures stored so far are removed, and the promise rejects.
+app.Backup._replaceData = async function(settings, node, images){
+	const before = { settings: app.settings, node: app.node, userData: app.Settings.holdsUserData() };
+	const oldIds = app.Images.idsInTree(app.node);
+	try {
+		await app.Images.extractFromTree(node, images);
+		app.settings = settings;
+		app.node = node;
+		app.Settings.useUserData(); // The user replaces the data: saved even after a failed load (see Settings.init)
+		await app.Settings.save();
+	} catch(e){
+		app.settings = before.settings;
+		app.node = before.node;
+		if(!before.userData) app.Settings.keepStoredData();
+		app.Images.clearCache(); // It may hold new pictures under ids the tiles in use have
+		await app.Images.remove(app.Images.idsInTree(node).filter(id => !oldIds.includes(id))).catch(() => {});
+		throw e;
+	}
+	const newIds = app.Images.idsInTree(node);
+	await app.Images.remove(oldIds.filter(id => !newIds.includes(id))) // The import is done: a picture left behind only takes room
+		.catch(e => console.error('Quick Dial NG: removing the pictures of the tiles replaced by the import failed', e));
+};
 app.Backup.import = async function(data){ // Accepts a quickdial-ng backup or an original Quick Dial data dump ({ version: 4, settings, node })
 	if(!data || !data.settings || !data.node || !data.settings.grid) throw new Error(QDCommon.text('backupNotABackup'));
 	const imported = app.Backup._clean(data.settings);
@@ -104,14 +131,8 @@ app.Backup.import = async function(data){ // Accepts a quickdial-ng backup or an
 			images = {};
 			for(const oldId in data.images) if(idMap[oldId]) images[idMap[oldId]] = data.images[oldId];
 		}
-		await app.Images.removeTree(app.node);
-		app.Images.clearCache();
-		app.settings = settings;
-		app.node = node;
-		await app.Images.extractFromTree(app.node, images);
+		await app.Backup._replaceData(settings, node, images);
 		stats.images = app.Images.idsInTree(app.node).length;
-		app.Settings.useUserData(); // The user replaces the data: saved even after a failed load (see Settings.init)
-		await app.Settings.save();
 		if(Array.isArray(data.themes) && data.themes.length){ // Themes from the backup are added; a theme with the same name is replaced
 			const names = data.themes.map(t => String(t && t.name).trim().toLowerCase());
 			await app.Themes.save(data.themes.concat(app.Themes.list.filter(t => !names.includes(t.name.toLowerCase()))));
