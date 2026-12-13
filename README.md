@@ -110,6 +110,7 @@ The extension is `src/`: a Manifest V2 WebExtension in plain scripts, with no bu
 | `src/html/settings.html`, `src/js/settings*.js` | Settings; the Themes and Backup sections have their own files |
 | `src/html/properties.html`, `src/js/properties.js`, `src/js/iconpicker.js` | A tile's Properties and its icon picker |
 | `src/js/common.js`, `src/js/ui.js` | Shared by the pages: message commands and the message client (`QDClient`), picture helpers, form and dialog helpers |
+| `src/js/themes.js`, `src/js/tilelook.js`, `src/js/themelist.js` | The look of the dial: the style, its checks and theme files (every page, the background page too); a tile drawn and its click effect (the dial, Settings, Properties); the built-in themes and title fonts (Settings) |
 | `src/css/` | `ui.css` (tokens, controls and dialogs, on every page), `page.css` (Settings and Properties), `settings.css` |
 | `src/_locales/<language>/messages.json` | The texts. [CODE_STYLE.md](CODE_STYLE.md) says how to add a language |
 

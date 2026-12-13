@@ -34,9 +34,8 @@ app.init = function(){
 	app.setupTiles();
 	app.Themes.setup();
 	app.Backup.setup();
-	// Live previews follow every edit
+	// Live previews follow every edit: its input event (a change event comes after it, with nothing new)
 	document.addEventListener('input', app.Previews.update);
-	document.addEventListener('change', app.Previews.update);
 
 	app.load();
 	app.listen();
@@ -110,7 +109,7 @@ app.setupActions = function(){
 };
 // A picture picked, dropped or cleared: fn(value) stores it, then the previews and the Apply button follow.
 // The settings hold pictures as url("...") values.
-app.pictureEdit = fn => value => { fn(value); app.Previews.update(); app.changes.mark(); };
+app.pictureEdit = fn => value => { fn(value); app.Form.forget(); app.Previews.update(); app.changes.mark(); };
 // A picture chosen or dropped: re-encoded as compact WebP of at most maxSize pixels (as in Properties, see
 // QDCommon.toWebp), then stored by store(url("...")). When a second picture is chosen before the first one is
 // ready, only the second is kept.
@@ -173,19 +172,17 @@ app.setupTiles = function(){
 			QDUI.setRichText(TilesPartHint, QDCommon.text(part.dataset.i18nHint));
 		};
 	});
-	QDThemes.FONTS.forEach(font => { GridCellsTitleFont.add(new Option(font.label, font.value)); });
+	QDThemeList.FONTS.forEach(font => { GridCellsTitleFont.add(new Option(font.label, font.value)); });
 	app.Previews.clickEffectStyle = document.head.appendChild(document.createElement('style')); // filled by app.Previews.update
-	GridCellsClickEffect.addEventListener('change', () => {
-		app.Previews.update(); // before the page's own change listener: the new effect's rules must be in place
-		QDThemes.playClickEffect(TileHover);
-	});
+	// The new effect's rules are in place by then: the previews were drawn on the list's input event, which comes first
+	GridCellsClickEffect.addEventListener('change', () => { QDTileLook.playClickEffect(TileHover); });
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)'); // e.g. Windows' "Show animations" off
 	const showMotionHint = () => { ReducedMotionHint.hidden = !reducedMotion.matches; };
 	showMotionHint();
 	reducedMotion.addEventListener('change', showMotionHint);
 	[TileNormal, TileHover].forEach(tile => {
 		tile.title = QDCommon.text('settingsClickToPreview');
-		tile.addEventListener('mousedown', e => { if(e.button == 0) QDThemes.playClickEffect(tile, e.clientX, e.clientY); });
+		tile.addEventListener('mousedown', e => { if(e.button == 0) QDTileLook.playClickEffect(tile, e.clientX, e.clientY); });
 	});
 	BtnApplyTilePicture.onclick = () => app.applyTilePicture(text => { TilePictureStatus.textContent = text; });
 };

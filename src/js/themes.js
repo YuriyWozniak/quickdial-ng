@@ -2,8 +2,11 @@
 // A theme holds the background colour (and an optional CSS gradient), the accent colour of the
 // dialogs, the page margin, the lines between the cells and every tile and title style. It never holds the number of rows and
 // columns, the tile shape, the background picture or any behaviour, so applying one keeps the grid.
-// Loaded by the background page (defaults), the Settings page (theme gallery, import/export) and the Properties
-// page (the tile drawn as on the dial). Always loaded after common.js (QDCommon).
+// This file holds what every page needs: the style's keys and checks, theme files, the names of the built-in themes and
+// the CSS values of a style. Loaded by the background page (defaults, stored themes), the dial, the Settings page and the
+// Properties page, always after common.js (QDCommon). What only some pages need has its own file:
+//   js/tilelook.js    a tile drawn and its click effect on a page (QDTileLook): the dial, Settings and Properties
+//   js/themelist.js   the built-in themes and the title fonts (QDThemeList): Settings only
 /* exported QDThemes */
 // eslint-disable-next-line no-var -- a window property: the background page, Settings and the tests use it
 var QDThemes = (function(){
@@ -146,7 +149,8 @@ var QDThemes = (function(){
 		return Object.hasOwn(CLEANERS, valueRule) ? CLEANERS[valueRule](value, fallback) : fallback;
 	}
 
-	// Calls visit(path, classicValue) for every style key ("grid.cells.margin", 4)
+	// Calls visit(path, classicValue) for every style key ("grid.cells.margin", 4). The paths are CLASSIC's, never a
+	// file's: a style's own keys are read only by these paths (QDCommon.getPath, setPath)
 	function walk(shape, prefix, visit){
 		for(const key in shape){
 			const path = prefix ? prefix + '.' + key : key;
@@ -154,31 +158,12 @@ var QDThemes = (function(){
 			else visit(path, shape[key]);
 		}
 	}
-	function get(obj, path){
-		const parts = path.split('.');
-		for(let i = 0; i < parts.length; i++){
-			if(!obj || typeof obj != 'object') return undefined;
-			obj = obj[parts[i]];
-		}
-		return obj;
-	}
-	// Keys that would reach Object.prototype instead of a style value; set() and derive() skip them
-	function isStyleKey(key){ return key !== '__proto__' && key !== 'constructor' && key !== 'prototype'; }
-	function set(obj, path, value){
-		const parts = path.split('.');
-		for(let i = 0; i < parts.length - 1; i++){
-			if(!isStyleKey(parts[i])) return;
-			if(!obj[parts[i]] || typeof obj[parts[i]] != 'object') obj[parts[i]] = {};
-			obj = obj[parts[i]];
-		}
-		const key = parts[parts.length - 1];
-		if(isStyleKey(key)) obj[key] = value;
-	}
+	const { getPath, setPath } = QDCommon;
 
 	// A complete, valid style: values from `style` where they pass the checks, Classic values elsewhere
 	function normalize(style){
 		const out = {};
-		walk(CLASSIC, '', (path, def) => { set(out, path, clean(rule(path), get(style, path), def)); });
+		walk(CLASSIC, '', (path, def) => { setPath(out, path, clean(rule(path), getPath(style, path), def)); });
 		return out;
 	}
 	// The style part of a settings object
@@ -186,135 +171,25 @@ var QDThemes = (function(){
 	// Writes a style into a settings object (layout and behaviour stay as they are)
 	function apply(settings, style){
 		style = normalize(style);
-		walk(CLASSIC, '', path => { set(settings, path, get(style, path)); });
+		walk(CLASSIC, '', path => { setPath(settings, path, getPath(style, path)); });
 		return settings;
 	}
-	function equal(first, second){ return JSON.stringify(normalize(first)) === JSON.stringify(normalize(second)); }
+	// A style as text, the same for styles that look the same: compare these to compare styles (Settings keeps
+	// each theme card's text, so the form is compared with every card without normalizing every theme again)
+	function serialize(style){ return JSON.stringify(normalize(style)); }
+	function equal(first, second){ return serialize(first) === serialize(second); }
 	// Fills in style keys a settings object doesn't have yet (settings from older versions); returns true if any was added
 	function complete(settings){
 		let added = false;
-		walk(CLASSIC, '', (path, def) => { if(get(settings, path) === undefined){ set(settings, path, def); added = true; } });
+		walk(CLASSIC, '', (path, def) => { if(getPath(settings, path) === undefined){ setPath(settings, path, def); added = true; } });
 		return added;
 	}
 
 	// ---------- built-in themes ----------
-	// `name` is the theme's identity (saved themes can't take it, theme files carry it); what the user sees are the
-	// texts under nameKey and descriptionKey in the language files. suggestsIcons: the theme is drawn for icon pictures,
-	// so Settings offers site icons for new tiles when it is used (the tiles' pictures stay as they are).
-	const BUILTIN = [
-		{ id: 'classic', builtin: true, name: 'Classic', nameKey: 'themeClassicName',
-			descriptionKey: 'themeClassicDescription',
-			style: normalize(CLASSIC) },
-		{ id: 'anori', builtin: true, name: 'Anori', nameKey: 'themeAnoriName',
-			descriptionKey: 'themeAnoriDescription',
-			style: normalize({
-				backgroundColor: '#06140d',
-				backgroundGradient: 'radial-gradient(ellipse at 18% 12%, rgba(22, 151, 101, .38), transparent 55%), radial-gradient(ellipse at 85% 95%, rgba(0, 121, 73, .30), transparent 55%), linear-gradient(160deg, #0b2a1c 0%, #04110b 100%)',
-				accentColor: '#00794a',
-				grid: {
-					margin: 24,
-					cells: {
-						margin: 8, marginHover: 8,
-						opacity: 1, opacityHover: 1,
-						backgroundColor: '#ffffff', backgroundColorHover: '#ffffff',
-						backgroundOpacity: .06, backgroundOpacityHover: .12,
-						blur: 14, blurHover: 18,
-						shadow: Shadow.soft, shadowHover: Shadow.strong, hoverEffect: HoverEffect.lift,
-						borderColor: '#2c5a45', borderColorHover: '#56c792',
-						borderRadius: 14, borderRadiusHover: 14,
-						borderSize: 1, borderSizeHover: 1,
-						title: true, titleHover: true,
-						titleHeight: 26, titleHeightHover: 26,
-						titleFontSize: 9.5, titleFontSizeHover: 9.5,
-						titleFont: 'system-ui, "Segoe UI", sans-serif', titleBold: false, titlePosition: TitlePosition.over,
-						titleColor: '#e3f1ea', titleColorHover: '#ffffff',
-						titleBackgroundColor: '#04110b', titleBackgroundColorHover: '#00794a',
-						titleBackgroundOpacity: .78, titleBackgroundOpacityHover: .9,
-						titleBorderSize: 0, titleBorderSizeHover: 0
-					}
-				}
-			}) }
-	];
-	// A style that changes some values of another one (deep, without touching it)
-	function derive(base, changes){
-		const out = JSON.parse(JSON.stringify(base));
-		(function merge(target, values){
-			for(const key in values){
-				if(!isStyleKey(key)) continue;
-				if(values[key] && typeof values[key] == 'object') merge(target[key] || (target[key] = {}), values[key]);
-				else target[key] = values[key];
-			}
-		})(out, changes);
-		return normalize(out);
-	}
-	// Icon looks: no tile background or border, the name under the picture. They suit square tiles
-	// (Settings › Grid › Tile shape 1 : 1) and icon pictures shown with the "Contain" picture mode (Properties › Fit).
-	const ICON_CELLS = {
-		margin: 4, marginHover: 4, backgroundColor: null, backgroundColorHover: null, backgroundOpacity: 0, backgroundOpacityHover: 0,
-		borderSize: 0, borderSizeHover: 0, borderRadius: 0, borderRadiusHover: 0, titlePosition: TitlePosition.below, titleBorderSize: 0, titleBorderSizeHover: 0
-	};
-	BUILTIN.push(
-		{ id: 'plum', builtin: true, name: 'Plum', nameKey: 'themePlumName',
-			descriptionKey: 'themePlumDescription',
-			style: derive(CLASSIC, {
-				backgroundColor: '#251721',
-				grid: { margin: 10, cells: {
-					margin: 8, marginHover: 8, borderColor: '#a9a9a9', borderColorHover: '#ffffff', borderSize: 2, borderSizeHover: 2,
-					borderRadius: 6, borderRadiusHover: 6, titleHeight: 18, titleHeightHover: 18, titleColor: '#ffffff', titleColorHover: '#33ccff',
-					titleBackgroundColor: null, titleBackgroundColorHover: null, titleBorderSize: 2, titleBorderSizeHover: 2 } }
-			}) },
-		{ id: 'desktop', builtin: true, suggestsIcons: true, name: 'Desktop', nameKey: 'themeDesktopName',
-			descriptionKey: 'themeDesktopDescription',
-			style: derive(CLASSIC, {
-				backgroundColor: '#0f1b30',
-				backgroundGradient: 'radial-gradient(ellipse at 55% 45%, #2c4f7a 0%, #172a4a 55%, #0b1426 100%)',
-				accentColor: '#3a72c8',
-				grid: { margin: 12, cells: Object.assign({}, ICON_CELLS, {
-					backgroundColor: '#ffffff', backgroundColorHover: '#ffffff', backgroundOpacityHover: .16, borderRadius: 8, borderRadiusHover: 8, hoverEffect: HoverEffect.smooth,
-					titleHeight: 30, titleHeightHover: 30, titleFontSize: 9.5, titleFontSizeHover: 9.5, titleFont: 'system-ui, "Segoe UI", sans-serif',
-					titleColor: '#ffffff', titleColorHover: '#ffffff', titleBackgroundColor: null, titleBackgroundColorHover: '#ffffff', titleBackgroundOpacityHover: .16 }) }
-			}) },
-		{ id: 'dusk', builtin: true, name: 'Dusk', nameKey: 'themeDuskName',
-			descriptionKey: 'themeDuskDescription',
-			style: derive(BUILTIN[1].style, {
-				backgroundColor: '#2a2350',
-				backgroundGradient: 'linear-gradient(180deg, #1a2a6c 0%, #6d4a7a 40%, #b46a8f 62%, #fdbb6d 85%, #fdd9a0 100%)',
-				accentColor: '#7e57c2',
-				grid: { cells: { borderColor: '#ffffff', borderColorHover: '#ffffff', backgroundOpacity: .12, hoverEffect: HoverEffect.grow,
-					titleBackgroundColor: '#1b1638', titleBackgroundColorHover: '#7e57c2', titleBackgroundOpacity: .55 } }
-			}) },
-		{ id: 'retro-pc', builtin: true, suggestsIcons: true, name: 'Retro PC', nameKey: 'themeRetroPcName',
-			descriptionKey: 'themeRetroPcDescription',
-			style: derive(CLASSIC, {
-				backgroundColor: '#008080',
-				accentColor: '#000080',
-				grid: { margin: 12, cells: Object.assign({}, ICON_CELLS, {
-					titleHeight: 20, titleHeightHover: 20, titleFontSize: 8, titleFontSizeHover: 8, titleFont: 'Tahoma, Verdana, sans-serif',
-					titleColor: '#ffffff', titleColorHover: '#ffffff', titleBackgroundColor: null, titleBackgroundColorHover: '#000080', titleBackgroundOpacityHover: 1 }) }
-			}) },
-		{ id: 'retro-mono', builtin: true, suggestsIcons: true, name: 'Retro Mono', nameKey: 'themeRetroMonoName',
-			descriptionKey: 'themeRetroMonoDescription',
-			style: derive(CLASSIC, {
-				backgroundColor: '#ffffff',
-				backgroundGradient: 'repeating-linear-gradient(45deg, rgba(0, 0, 0, .3) 0px, rgba(0, 0, 0, .3) 1px, transparent 1px, transparent 4px), repeating-linear-gradient(-45deg, rgba(0, 0, 0, .3) 0px, rgba(0, 0, 0, .3) 1px, transparent 1px, transparent 4px)',
-				accentColor: '#000000',
-				grid: { margin: 12, cells: Object.assign({}, ICON_CELLS, {
-					titleHeight: 20, titleHeightHover: 20, titleFontSize: 8, titleFontSizeHover: 8, titleFont: 'Verdana, Geneva, sans-serif',
-					titleColor: '#000000', titleColorHover: '#ffffff', titleBackgroundColor: '#ffffff', titleBackgroundColorHover: '#000000',
-					titleBackgroundOpacity: 1, titleBackgroundOpacityHover: 1 }) }
-			}) }
-	);
-
-	// Fonts offered for tile titles (any other font stack from an imported theme is kept as "Custom")
-	const FONTS = [
-		{ label: 'Classic (Arial)', value: 'Arial, Verdana, Sans-serif' },
-		{ label: 'System', value: 'system-ui, "Segoe UI", sans-serif' },
-		{ label: 'Rounded', value: '"Arial Rounded MT Bold", "Varela Round", Nunito, system-ui, sans-serif' },
-		{ label: 'Serif', value: 'Georgia, Cambria, "Times New Roman", serif' },
-		{ label: 'Tahoma', value: 'Tahoma, Verdana, sans-serif' },
-		{ label: 'Verdana', value: 'Verdana, Geneva, sans-serif' },
-		{ label: 'Monospace', value: 'ui-monospace, Consolas, "Cascadia Mono", monospace' }
-	];
+	// The names of the built-in themes, by id, in the order Settings lists them. A name is the theme's identity: the
+	// user's own themes can't take it (cleanList). The themes themselves are js/themelist.js (Settings only).
+	const BUILTIN_NAMES = Object.freeze({ classic: 'Classic', anori: 'Anori', plum: 'Plum', desktop: 'Desktop', dusk: 'Dusk', 'retro-pc': 'Retro PC',
+		'retro-mono': 'Retro Mono' });
 
 	// ---------- theme files ----------
 	const FILE_FORMAT = 'quickdial-ng-theme';
@@ -352,7 +227,7 @@ var QDThemes = (function(){
 		});
 		return out;
 	}
-	function isBuiltinName(name){ return BUILTIN.some(t => t.name.toLowerCase() == String(name).trim().toLowerCase()); }
+	function isBuiltinName(name){ return Object.values(BUILTIN_NAMES).some(builtin => builtin.toLowerCase() == String(name).trim().toLowerCase()); }
 	function fileName(name){ return FILE_FORMAT + '-' + (String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'custom') + '.json'; }
 
 	// ---------- CSS values ----------
@@ -379,103 +254,11 @@ var QDThemes = (function(){
 		return { [HoverEffect.lift]: 'translateY(-4px)', [HoverEffect.grow]: 'scale(1.04)' }[+effect] || '';
 	}
 
-	// ---------- click effects ----------
-	// What a tile does when it is clicked (grid.cells.clickEffect). The dial and the Settings preview use the same
-	// rules: clickEffectRules gives the CSS for a tile selector, playClickEffect starts it on one tile. The effect
-	// starts on mouse down, so it shows even when the click opens the site in the same tab right away. Unlike the hover
-	// effect it is not switched off with reduced motion: it was asked for, and is then shown without movement.
-	const CLICK_EFFECT_DURATION = 600; // ms; the longest animation below, plus a little
-	// CSS rules (text) for `selector` (the tile: positioned, overflow hidden). color: the effect's colour (#rrggbb).
-	function clickEffectRules(selector, effect, color){
-		const clicked = selector + '.is-clicked';
-		const overlay = clicked + '::after { content: ""; position: absolute; z-index: 2; pointer-events: none; background-color: ' + color + ';';
-		const FLASH_KEYFRAMES = '@keyframes qd-click-flash { from { opacity: .5; } to { opacity: 0; } }';
-		// With reduced motion (asked for by the system: on Windows, "Show animations" turned off) nothing moves or
-		// grows: the ring fades where it is, and the effects that move flash the whole tile instead
-		const reducedMotion = +effect == ClickEffect.flash ? [] : +effect == ClickEffect.ring ? [ // one rule per entry (insertRule takes one)
-			'@keyframes qd-click-ring-fade { from { outline-color: ' + color + '; } to { outline-color: transparent; } }',
-			'@media (prefers-reduced-motion: reduce) { ' + clicked + ' { outline-offset: 2px; animation: qd-click-ring-fade .45s ease-out !important; } }'
-		] : [
-			'@media (prefers-reduced-motion: reduce) { ' + clicked + ' { animation: none !important; } ' + overlay
-				+ ' left: 0; top: 0; width: 100%; height: 100%; margin: 0; border-radius: 0; transform: none; opacity: 0; animation: qd-click-flash .35s ease-out !important; } }'
-		];
-		const rules = {
-			[ClickEffect.press]: [
-				'@keyframes qd-click-press { 0% { scale: 1; } 35% { scale: .93; } 100% { scale: 1; } }',
-				clicked + ' { animation: qd-click-press .25s ease-out; }'],
-			[ClickEffect.bounce]: [
-				'@keyframes qd-click-bounce { 0% { scale: 1; } 30% { scale: .9; } 65% { scale: 1.05; } 100% { scale: 1; } }',
-				clicked + ' { animation: qd-click-bounce .4s ease-out; }'],
-			[ClickEffect.ripple]: [ // a circle from the pointer; JS sets where (--qd-click-x/y) and how big (--qd-click-size)
-				'@keyframes qd-click-ripple { from { transform: scale(0); opacity: .45; } to { transform: scale(1); opacity: 0; } }',
-				overlay + ' left: var(--qd-click-x, 50%); top: var(--qd-click-y, 50%); width: var(--qd-click-size, 200%); height: var(--qd-click-size, 200%);'
-					+ ' margin: calc(var(--qd-click-size, 200%) / -2) 0 0 calc(var(--qd-click-size, 200%) / -2); border-radius: 50%; opacity: 0;'
-					+ ' animation: qd-click-ripple .5s ease-out; }'],
-			[ClickEffect.flash]: [
-				overlay + ' inset: 0; opacity: 0; animation: qd-click-flash .35s ease-out; }'],
-			[ClickEffect.ring]: [ // outside the tile: an outline is not clipped by the tile's overflow
-				'@keyframes qd-click-ring { from { outline-offset: 0; outline-color: ' + color + '; } to { outline-offset: 10px; outline-color: transparent; } }',
-				clicked + ' { outline: 3px solid transparent; animation: qd-click-ring .45s ease-out; }']
-		}[+effect];
-		if(!rules) return [];
-		return [FLASH_KEYFRAMES].concat(rules, reducedMotion);
-	}
-	// Starts the effect on a tile, again from the start if it is still playing. pointerX, pointerY: the pointer in the viewport
-	// (the ripple starts there); left out, the middle of the tile.
-	function playClickEffect(tile, pointerX, pointerY){
-		const box = tile.getBoundingClientRect();
-		const left = pointerX === undefined ? box.width / 2 : pointerX - box.left, top = pointerY === undefined ? box.height / 2 : pointerY - box.top;
-		const reach = Math.hypot(Math.max(left, box.width - left), Math.max(top, box.height - top)); // to the farthest corner
-		tile.style.setProperty('--qd-click-x', left + 'px');
-		tile.style.setProperty('--qd-click-y', top + 'px');
-		tile.style.setProperty('--qd-click-size', 2 * reach + 'px');
-		tile.classList.remove('is-clicked');
-		void tile.offsetWidth; // a new style pass, so the animation starts over
-		tile.classList.add('is-clicked');
-		clearTimeout(tile._clickEffectTimer);
-		tile._clickEffectTimer = setTimeout(() => { tile.classList.remove('is-clicked'); }, CLICK_EFFECT_DURATION);
-	}
-
-	// Draws a sample tile the way the dial would: Settings (the Tiles preview, the theme cards) and the tile in Properties.
-	// The tile is a .qd-tile in a .qd-tile-slot (css/page.css) whose last child is its title; the slot is `width` px wide,
-	// and gets the height of the tile in the shape `ratio` (height / width), at most `maxHeight` (taller shapes are cut off).
-	function paintTile(tile, cells, hover, ratio, width, maxHeight){
-		const suffix = hover ? 'Hover' : '';
-		const num = function(name){ return Math.max(0, +cells[name + suffix] || 0); };
-		const margin = num('margin'), border = num('borderSize'), showTitle = !!cells['title' + suffix], titleHeight = num('titleHeight');
-		const titleOverlay = cells.titlePosition == TitlePosition.over;
-		const height = Math.round((width - 2 * margin - 2 * border) * ratio) + 2 * border + (showTitle && !titleOverlay ? titleHeight : 0);
-		tile.parentNode.style.width = width + 'px';
-		tile.parentNode.style.height = (Math.min(height, maxHeight) + 2 * margin) + 'px';
-		tile.classList.toggle('is-overlay', titleOverlay);
-		const style = tile.style;
-		style.margin = margin + 'px';
-		style.opacity = Math.min(1, num('opacity'));
-		style.border = border + 'px solid ' + cells['borderColor' + suffix];
-		style.borderRadius = num('borderRadius') + 'px';
-		style.backgroundColor = rgba(cells['backgroundColor' + suffix], num('backgroundOpacity'));
-		style.boxShadow = shadow(cells['shadow' + suffix]);
-		style.backdropFilter = num('blur') ? 'blur(' + num('blur') + 'px)' : 'none';
-		const moves = hover && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; // as on the dial: no lift or zoom then
-		style.transform = (moves && hoverTransform(cells.hoverEffect)) || 'none';
-		const title = tile.lastElementChild.style;
-		title.display = showTitle ? '' : 'none';
-		title.height = titleHeight + 'px';
-		title.lineHeight = titleHeight + 'px';
-		title.fontSize = num('titleFontSize') + 'pt';
-		title.fontFamily = cells.titleFont;
-		title.fontWeight = cells.titleBold ? '600' : 'normal';
-		title.color = cells['titleColor' + suffix];
-		title.backgroundColor = rgba(cells['titleBackgroundColor' + suffix], num('titleBackgroundOpacity'));
-		title.borderTop = num('titleBorderSize') + 'px solid ' + cells['borderColor' + suffix];
-	}
-
 	return {
-		CLASSIC: CLASSIC, BUILTIN: BUILTIN, FONTS: FONTS, HoverEffect: HoverEffect, ClickEffect: ClickEffect, TitlePosition: TitlePosition, Shadow: Shadow,
+		CLASSIC: CLASSIC, BUILTIN_NAMES: BUILTIN_NAMES, HoverEffect: HoverEffect, ClickEffect: ClickEffect, TitlePosition: TitlePosition, Shadow: Shadow,
 		GridLines: GridLines, LineStyle: LineStyle, LINE_MAX_WIDTH: LINE_MAX_WIDTH, FILE_FORMAT: FILE_FORMAT, NAME_MAX_LENGTH: NAME_MAX_LENGTH,
-		normalize: normalize, extract: extract, apply: apply, equal: equal, complete: complete,
+		normalize: normalize, extract: extract, apply: apply, serialize: serialize, equal: equal, complete: complete,
 		toFile: toFile, fromFile: fromFile, cleanList: cleanList, isBuiltinName: isBuiltinName, fileName: fileName,
-		rgba: rgba, background: background, lineBorder: lineBorder, shadow: shadow, hoverTransform: hoverTransform,
-		clickEffectRules: clickEffectRules, playClickEffect: playClickEffect, paintTile: paintTile
+		rgba: rgba, background: background, lineBorder: lineBorder, shadow: shadow, hoverTransform: hoverTransform
 	};
 })();

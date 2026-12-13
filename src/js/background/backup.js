@@ -114,10 +114,11 @@ app.Backup._replaceData = async function(settings, node, images){
 app.Backup.import = async function(data){ // Accepts a quickdial-ng backup or an original Quick Dial data dump ({ version: 4, settings, node })
 	if(!data || !data.settings || !data.node || !data.settings.grid) throw new Error(QDCommon.text('backupNotABackup'));
 	const imported = app.Backup._clean(data.settings);
-	app.Settings.migrate(imported); // Older backups and the original Quick Dial's exports: before the defaults fill in, so the old toolbar switch still counts
+	// Older backups and the original Quick Dial's exports: before the defaults fill in, so the old toolbar switch still counts.
+	// This also checks the style (Settings.limitValues): its values end up in CSS text. The defaults added after it are valid.
+	app.Settings.migrate(imported);
 	const settings = app.Backup._mergeDefaults(app.Settings.defaults(), imported);
 	app.Settings.resolvePictures(settings, null); // Backups carry the pictures inline; a stored-picture mark without one becomes the default
-	QDThemes.apply(settings, QDThemes.extract(settings)); // Style values end up in CSS text: keep only valid ones
 	const node = app.Backup._clean(data.node);
 	const stats = { tiles: 0, folders: 0, matched: 0, created: 0, images: 0 };
 	const idMap = {};

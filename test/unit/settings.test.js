@@ -66,11 +66,12 @@ test('migrateIcons: the old PNG folder and Back defaults become the SVG ones, ow
 	assert.equal(sandbox.app.Settings.migrateIcons({}), false);
 });
 
-test('dropObsolete: the start page timer and the fixed picture size go; nothing else', () => {
+test('dropObsolete: the start page timer, the fixed picture size and the Quick Dial 1.x title go; nothing else', () => {
 	const sandbox = loadBackground();
-	const settings = { startpageTimeout: 500, toolbarAction: 'newtab', grid: { rows: 2, cells: { previewWidth: 1200, previewHeight: 710, snapshotDelay: 500 } } };
+	const settings = { startpageTimeout: 500, toolbarAction: 'newtab', grid: { rows: 2, title: true, titleHeight: 20,
+		cells: { previewWidth: 1200, previewHeight: 710, snapshotDelay: 500, title: true, titleHeight: 16 } } };
 	assert.equal(sandbox.app.Settings.dropObsolete(settings), true);
-	assert.deepEqual(plain(settings), { toolbarAction: 'newtab', grid: { rows: 2, cells: { snapshotDelay: 500 } } });
+	assert.deepEqual(plain(settings), { toolbarAction: 'newtab', grid: { rows: 2, cells: { snapshotDelay: 500, title: true, titleHeight: 16 } } }, 'the tile titles stay');
 	assert.equal(sandbox.app.Settings.dropObsolete(settings), false, 'nothing left to drop');
 	assert.equal(sandbox.app.Settings.dropObsolete({ grid: {} }), false);
 	assert.equal(sandbox.app.Settings.dropObsolete(null), false);
@@ -462,4 +463,20 @@ test('init: settings stored by an older version are brought up to date, stored o
 	assert.equal(restarted.browser.calls.filter(([call, keys]) => call === 'set' && keys.includes('settings')).length, 1, 'stored once');
 	const restartedAgain = await restartedFrom(restarted);
 	assert.deepEqual(restartedAgain.browser.calls, [], 'nothing left to bring up to date');
+});
+
+test('init: style settings added after the stored ones were written start at their Classic values (Settings.migrate fills them in), stored once', async () => {
+	const sandbox = loadBackground();
+	await init(sandbox);
+	await settle();
+	const stored = sandbox.browser.store.settings, cells = stored.grid.cells;
+	delete stored.grid.lines; // added in 0.10.0
+	for (const key of ['clickEffect', 'hoverEffect', 'titleFont', 'shadow', 'shadowHover']) delete cells[key]; // added in 0.4.0 to 0.8.0
+	delete stored.accentColor;
+	const restarted = await restartedFrom(sandbox), { QDThemes } = restarted;
+	assert.ok(QDThemes.equal(QDThemes.extract(restarted.app.settings), QDThemes.CLASSIC), 'in use: Classic\'s');
+	assert.deepEqual(plain([restarted.app.settings.grid.lines, restarted.app.settings.grid.cells.clickEffect, restarted.app.settings.accentColor]),
+		plain([QDThemes.CLASSIC.grid.lines, QDThemes.ClickEffect.none, null]), 'every key there');
+	assert.deepEqual(plain(restarted.browser.store.settings.grid.lines), plain(QDThemes.CLASSIC.grid.lines), 'stored');
+	assert.equal(restarted.browser.calls.filter(([call, keys]) => call === 'set' && keys.includes('settings')).length, 1, 'stored once');
 });

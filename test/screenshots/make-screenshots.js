@@ -17,6 +17,7 @@ const { DARK_SITES } = require('./dark-sites.js');
 const { ICONS, DESKTOP_WALLPAPER, DAY_WALLPAPER } = require('./icons.js');
 const { RETRO_ICONS, MONO_ICONS, RETRO_TITLES, RETRO_FOLDER, MONO_FOLDER, MONO_PATTERN } = require('./retro-icons.js');
 const { FRAME_HEIGHT, frameHtml } = require('./browser-frame.js');
+const { load, plain: copyOf } = require('../unit/load');
 
 const args = process.argv.slice(2);
 const OUT = path.resolve(args.includes('--out') ? args[args.indexOf('--out') + 1] : path.join(ROOT, 'screenshots'));
@@ -66,8 +67,10 @@ const extensionCopy = prepare({ prefix: 'qdng-shots-', pageScript: `
 let server;
 
 // ---------- themes ----------
-// The looks come from the built-in themes (src/js/themes.js), by id. One more is the user's own theme in the
-// pictures: a built-in one with some values changed, saved in Settings › Themes.
+// The looks come from the built-in themes (src/js/themelist.js), by id: their styles are read here, as the Settings
+// page builds them (the background page has no theme list). One more is the user's own theme in the pictures: a
+// built-in one with some values changed, saved in Settings › Themes.
+const BUILTIN_STYLES = Object.fromEntries(load('js/common.js', 'js/themes.js', 'js/themelist.js').QDThemeList.BUILTIN.map(theme => [theme.id, copyOf(theme.style)]));
 const OWN_THEMES = {
 	desktopDay: { name: 'Desktop (day)', description: 'Desktop with dark names, for a light wallpaper.', base: 'desktop', changes: {
 		backgroundColor: '#dbe7f2', backgroundGradient: null,
@@ -240,12 +243,12 @@ async function openDial(browser, port, scheme, layout, look, pictures, errors) {
 					for (const key in changes) base[key] = changes[key] && typeof changes[key] == 'object' ? merge(base[key] || {}, changes[key]) : changes[key];
 					return base;
 				};
-				const style = JSON.parse(JSON.stringify(Themes.BUILTIN.find(builtIn => builtIn.id === wanted.base).style));
+				const style = wanted.base; // a copy already: it came from Node
 				Themes.apply(settings, wanted.changes ? merge(style, wanted.changes) : style);
 				settings.backgroundImage = wanted.wallpaper;
 				if (wanted.wallpaper) settings.backgroundMode = wanted.cover;
 				if (wanted.folder) settings.grid.folderIcon = wanted.folder;
-			}, { base: own ? own.base : theme, changes: own ? own.changes : null, wallpaper: wallpaper ? pictures[wallpaper] : null, folder: folder ? pictures[folder] : null, cover: BACKGROUND_COVER });
+			}, { base: BUILTIN_STYLES[own ? own.base : theme], changes: own ? own.changes : null, wallpaper: wallpaper ? pictures[wallpaper] : null, folder: folder ? pictures[folder] : null, cover: BACKGROUND_COVER });
 		},
 		/** Saves the user's own themes (OWN_THEMES keys) as they look when applied. */
 		saveThemes: async keys => {

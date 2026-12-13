@@ -1,28 +1,7 @@
 // Quick Dial NG — background page: title and picture of a site, for its tile.
 // Both functions resolve with { url, title, icon, screenshot }, or with null when it failed; they never reject.
+// The size and canvas of a tile picture: app.Images.pictureSize and app.Images.canvas.
 app.SiteInfos = {};
-
-app.SiteInfos.PREVIEW_WIDTH = 1200; // Width a page is drawn at for its picture; the height follows the tile proportions
-app.SiteInfos.pictureSize = function(){ // Size of a tile picture, in the tiles' proportions (SiteIcons draws its pictures at it too)
-	const grid = app.settings.grid;
-	const width = app.SiteInfos.PREVIEW_WIDTH;
-	let height = width / grid.ratioX * grid.ratioY;
-	if(grid.title == true) height -= grid.titleHeight; // grid.title / grid.titleHeight: settings of the original Quick Dial 1.x
-	return { width, height };
-};
-app.SiteInfos.CANVAS_SCALE = 0.5; // Pictures are stored at this scale of the size pages are drawn at
-app.SiteInfos._canvas = function(size){ // A canvas at CANVAS_SCALE of the preview size, scaled so drawing uses preview coordinates
-	const canvas = document.createElement('canvas');
-	canvas.style.width = size.width + 'px';
-	canvas.style.height = size.height + 'px';
-	canvas.width = size.width * app.SiteInfos.CANVAS_SCALE;
-	canvas.height = size.height * app.SiteInfos.CANVAS_SCALE;
-	const ctx = canvas.getContext('2d');
-	ctx.clearRect(0, 0, size.width, size.height);
-	ctx.save();
-	ctx.scale(app.SiteInfos.CANVAS_SCALE, app.SiteInfos.CANVAS_SCALE);
-	return { canvas, ctx };
-};
 
 app.SiteInfos.LOAD_POLL = 300; // How often Capture page checks whether its tab has finished loading (ms)
 app.SiteInfos.LOAD_TIMEOUT = 30000; // A page still loading after this long is captured as it is (endless loaders)
@@ -70,8 +49,8 @@ app.SiteInfos._fromScreenshot = async function(tab, image){
 	img.src = image;
 	await img.decode(); // Drawn only once it is decoded: drawing it earlier gives a blank picture
 	const width = img.naturalWidth, height = img.naturalHeight;
-	const size = app.SiteInfos.pictureSize();
-	const { canvas, ctx } = app.SiteInfos._canvas(size);
+	const size = app.Images.pictureSize();
+	const { canvas, ctx } = app.Images.canvas(size);
 	if(height * size.width / size.height >= width){ // Cut the bottom of the page
 		ctx.drawImage(img, 0, 0, width, width / size.width * size.height, 0, 0, size.width, size.height);
 	} else { // Wider than the tile: stretched
@@ -91,12 +70,12 @@ app.SiteInfos.fromFrame = async function(url){
 };
 // Draws a downloaded page (html, from url) in a hidden frame: done(infos), or done(null) when it can't be drawn
 app.SiteInfos._drawPage = function(url, html, done){
-	const size = app.SiteInfos.pictureSize();
+	const size = app.Images.pictureSize();
 	let iframe = document.createElement('iframe');
 	const pageLoaded = () => { // onload, or a timeout for pages that never finish: whichever comes first
 		if(!iframe) return;
 		const title = iframe.contentWindow.document.title || url;
-		const { canvas, ctx } = app.SiteInfos._canvas(size);
+		const { canvas, ctx } = app.Images.canvas(size);
 		let screenshot = null;
 		try {
 			ctx.drawWindow(iframe.contentWindow, 0, 0, size.width, size.height, 'rgb(255, 255, 255)');

@@ -7,6 +7,7 @@
 // Starts from: a fresh profile with the standard bookmarks (lib/fixtures.js), Classic look, no themes; rows stored
 // beyond their limit, then a restart. The steps build on each other:
 //   1. the form: rows brought within their limit at the start; rows end up at 3 and the toolbar button back at "settings"; the footer counts what isn't applied;
+//      an edit reads the form and draws the previews once;
 //      numbers beyond their limits, a save that fails, Ctrl+S while a save is under way (rows and columns end as they were);
 //      another bookmarks folder asked about (Cancel, then "Other" applied, then the first folder again);
 //      Tiles shows its tile or title rows and marks the Hover values that are the Normal ones
@@ -73,6 +74,27 @@ const stopRecordingPictures = testPage => testPage.inHost(() => {
 	mockState.listeners['rt.onMessage.bg'] = mockState.listeners['rt.onMessage.bg'].filter(listener => listener !== window.qdPictureRecorder);
 });
 const lastSentPictures = testPage => testPage.inHost(() => window.qdSentPictures[window.qdSentPictures.length - 1] || null);
+// What one edit costs the page: [times the form is read (app.Form.read), times the previews are drawn (each drawing marks
+// the theme cards: app.Themes.markCurrent), whole styles gone through (QDThemes.extract, equal, serialize: each normalizes one)]
+const countFormWork = async (testPage, edit) => {
+	await testPage.inDial(() => {
+		const counts = window.qdFormWork = [0, 0, 0], originals = window.qdFormWorkOriginals = [];
+		const spy = (owner, name, slot) => {
+			const original = owner[name];
+			if (!original) return; // QDThemes.serialize: not in older versions
+			originals.push([owner, name, original]);
+			owner[name] = function (...args) { counts[slot]++; return original.apply(this, args); };
+		};
+		spy(app.Form, 'read', 0);
+		spy(app.Themes, 'markCurrent', 1);
+		for (const name of ['extract', 'equal', 'serialize']) spy(window.QDThemes, name, 2);
+	});
+	await edit();
+	return testPage.inDial(() => {
+		for (const [owner, name, original] of window.qdFormWorkOriginals) owner[name] = original;
+		return window.qdFormWork;
+	});
+};
 // Waits until the page has its answer to the last Apply (the answer comes once the settings are stored, after the dial
 // already uses them). An Apply clicked before then waits for it, so steps that check what each Apply sent wait first.
 const applyFinished = testPage => testPage.waitFor('the page\'s Apply to finish', () => !frameWindow('dial').app.applying);
@@ -119,6 +141,14 @@ module.exports = {
 		const discarded = await form();
 		testPage.check('Discard brings back what the dial uses', discarded.rows === rowsInUse && discarded.apply && discarded.discard
 			&& String(await testPage.inHost(() => backgroundPage().app.settings.grid.rows)) === rowsInUse, discarded);
+		const typedWork = await countFormWork(testPage, () => testPage.dial().locator('#GridRows').fill('8'));
+		const pickedWork = await countFormWork(testPage, () => testPage.dial().locator('#GridLinesShow').selectOption(GRID_LINES.always));
+		const afterEdits = await form();
+		const followed = afterEdits.status === 'Not applied yet: 2 changes · Ctrl+S applies' && afterEdits.preview === (8 * afterEdits.columns) + ' tiles on a page';
+		testPage.check('an edit reads the form once and draws the previews once, a pick from a list too (input, then change); the theme cards are'
+			+ ' compared with the form\'s style alone, not every theme\'s again; the footer and the preview still follow',
+			testPage.same(typedWork, [1, 1, 1]) && testPage.same(pickedWork, [1, 1, 1]) && followed, { typedWork, pickedWork, afterEdits });
+		await testPage.dial().locator('#BtnDiscard').click();
 		await testPage.dial().locator('#GridRows').fill('6');
 		await testPage.dial().locator('#GridRows').press('Control+s');
 		await testPage.waitFor('Ctrl+S to apply', () => backgroundPage().app.settings.grid.rows === 6 && frameWindow('dial').BtnApply.disabled);
