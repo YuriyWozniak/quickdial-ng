@@ -84,17 +84,17 @@ app.Messages.handlers = (function(){
 		},
 		[Commands.getImages]: request => app.Images.get(request.ids),
 		[Commands.updateNode]: request => Messages._updateNode(request),
-		[Commands.setNodeIndex]: inFolder((folder, request) => {
-			app.GridNodes.setNodeIndex(folder, request.index, request.newIndex);
-			Messages.tilesChanged();
-			return true;
+		[Commands.setNodeIndex]: inFolder((folder, request) => { // Answers false when the tile or the cell is not there
+			const moved = app.GridNodes.setNodeIndex(folder, request.id, request.newIndex);
+			if(moved) Messages.tilesChanged();
+			return moved;
 		}),
 		[Commands.createBookmark]: inFolder((folder, request) => thenTilesChanged(app.GridNodes.createBookmark(folder, request.url, request.title))),
 		[Commands.createFolder]: inFolder((folder, request) => thenTilesChanged(app.GridNodes.createFolder(folder, request.name))),
-		[Commands.deleteNode]: inFolder((folder, request) => {
-			app.GridNodes.deleteNode(folder, request.id);
-			Messages.tilesChanged();
-			return true;
+		[Commands.deleteNode]: inFolder((folder, request) => { // Answers false when the tile is not in the folder
+			const deleted = app.GridNodes.deleteNode(folder, request.id);
+			if(deleted) Messages.tilesChanged();
+			return deleted;
 		}),
 		// Tile pictures
 		[Commands.refreshNode]: onTile(tile => thenTilesChanged(app.TilePictures.refresh(tile))),

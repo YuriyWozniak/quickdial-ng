@@ -175,7 +175,7 @@ app._onDragStart = function(e){
 		e.preventDefault();
 		return;
 	}
-	e.dataTransfer.setData('text/plain', JSON.stringify({ parentId: app.node.id, index: dial.nodeIndex(cellIndex) }));
+	e.dataTransfer.setData('text/plain', JSON.stringify({ parentId: app.node.id, id: e.target.gridNode.id, index: dial.nodeIndex(cellIndex) }));
 	dial.showDragging(true);
 };
 app._onDragEnd = function(){ // dropped, or the drag cancelled (Escape, released outside the page)
@@ -195,7 +195,7 @@ app._onDrop = function(e){
 	const data = app._dragData(e);
 	if(!data || dial.isBackCell(cellIndex)) return;
 	const newIndex = dial.nodeIndex(cellIndex);
-	if(data.index != newIndex) QDClient.setNodeIndex(app.path, data.index, newIndex);
+	if(data.index != newIndex) QDClient.setNodeIndex(app.path, data.id, newIndex); // By id: the folder may have changed since the drag began
 };
 
 // ----- Commands (the tile menu and the dial's menu) -----

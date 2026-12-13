@@ -102,6 +102,8 @@ Notes gathered for the next version; this heading becomes its number with the ve
 - A tile picture that went missing from Firefox's storage is made again, instead of leaving an empty tile.
 - Properties: an address typed without https:// (example.com) gets it, as in New bookmark, and one that isn't an address is refused. Before, the tile lost its picture and the old address came back.
 - An address with a port, such as localhost:8080, gets https:// too, in New bookmark and Properties. Before, it was saved as typed, as if "localhost" were its scheme.
+- A new bookmark next to a separator in the dial's bookmarks folder gets its tile. Before, the separator could keep it off the dial for good.
+- When the tiles fail to follow a bookmark change (a bookmarks folder setting that isn't a path, for one), later changes still reach them. Before, the tiles stopped following the bookmarks until Firefox was restarted.
 ```
 
 ### 0.10.0

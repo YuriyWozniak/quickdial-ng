@@ -32,16 +32,14 @@ app.GridNodes.sync = function(gridNode, rootPath){
 		app.GridNodes._runSync(gridNode, rootPath, [resolve]);
 	});
 };
+// A sync that fails still ends: the next one (and every caller waiting) must not wait for it forever.
 app.GridNodes._runSync = function(gridNode, rootPath, waiting){ // waiting: the resolve functions of the callers so far
 	app.GridNodes._syncing = true;
-	app.Bookmarks.load(rootPath).then(bookmarkItem => {
-		if(bookmarkItem){
-			try {
-				app.GridNodes._syncNode(gridNode, bookmarkItem);
-			} catch(e) {
-				console.error('Quick Dial NG: bookmark sync failed', e);
-			}
-		}
+	let loaded = false;
+	Promise.resolve().then(() => app.Bookmarks.load(rootPath)).then(bookmarkItem => {
+		loaded = !!bookmarkItem;
+		if(loaded) app.GridNodes._syncNode(gridNode, bookmarkItem);
+	}).catch(e => console.error('Quick Dial NG: bookmark sync failed', e)).then(() => {
 		const next = app.GridNodes._queued;
 		if(next){ // Asked for meanwhile: that one saves, and answers everyone
 			delete app.GridNodes._queued;
@@ -49,11 +47,15 @@ app.GridNodes._runSync = function(gridNode, rootPath, waiting){ // waiting: the 
 			return;
 		}
 		delete app.GridNodes._syncing;
-		if(bookmarkItem) app.GridNodes.save();
-		for(const resolve of waiting) resolve();
+		try {
+			if(loaded) app.GridNodes.save();
+		} finally {
+			for(const resolve of waiting) resolve();
+		}
 	});
 };
-app.GridNodes._syncNode = function(gridNode, bookmarkItem){ // Copies a bookmark (or folder, with its contents) onto its node
+// Copies a bookmark (or folder, with its contents) onto its node; separators never get here (_syncChildren)
+app.GridNodes._syncNode = function(gridNode, bookmarkItem){
 	const NodeType = QDCommon.NodeType;
 	gridNode.id = bookmarkItem.id;
 	gridNode.title = bookmarkItem.title;
@@ -70,21 +72,21 @@ app.GridNodes._syncNode = function(gridNode, bookmarkItem){ // Copies a bookmark
 			gridNode.type = NodeType.folder;
 			app.GridNodes._syncChildren(gridNode, bookmarkItem.children || []); // A folder just created has no children list
 			break;
-		default:
-			gridNode.type = NodeType.empty;
-			break;
 	}
 };
 // A folder's cells after its bookmarks changed: a tile keeps its cell, a bookmark that is gone leaves a gap
-// (none at the end), and new bookmarks fill the gaps first, then go at the end.
-app.GridNodes._syncChildren = function(gridNode, bookmarks){
+// (none at the end), and new bookmarks fill the gaps first, then go at the end. Separators get no cell: one that
+// had a cell (and kept its id there) took it back from the new bookmark that filled it, on every sync.
+app.GridNodes._syncChildren = function(gridNode, bookmarkItems){
 	const NodeType = QDCommon.NodeType;
+	const bookmarks = bookmarkItems.filter(child => child.type == 'bookmark' || child.type == 'folder');
 	const bookmarkIds = new Set(bookmarks.map(child => child.id));
 	const emptyNodes = []; // Gaps, in order
 	if(!gridNode.children) gridNode.children = [];
 	const children = gridNode.children;
 	for(let i = children.length - 1; i >= 0; i--){
-		if(!children[i]) children[i] = { type: NodeType.empty };
+		// A gap is { type: empty } and nothing else: a separator's old cell (stored before) had its id, title, even a url
+		if(!children[i] || (children[i].type == NodeType.empty && children[i].id != null)) children[i] = { type: NodeType.empty };
 		if(children[i].type == NodeType.empty){
 			emptyNodes.unshift(children[i]);
 		} else if(!bookmarkIds.has(children[i].id)){ // Bookmark gone: its cell becomes a gap
@@ -125,7 +127,8 @@ app.GridNodes.getNode = function(gridNode, path){
 			return app.GridNodes.getNode(child, path.slice(child.title.length + 1));
 	return null;
 };
-app.GridNodes.getChildNode = function(gridNode, id){ // Child node by id
+app.GridNodes.getChildNode = function(gridNode, id){ // Child node by id; no id finds nothing (a gap has none)
+	if(id == null) return null;
 	return gridNode.children.find(child => child.id == id) || null;
 };
 /** @param {string} id @returns {GridNode|null} */
@@ -133,8 +136,9 @@ app.GridNodes.getNodeById = function(id){
 	const nodes = app.GridNodes.getNodeWithParents(id);
 	return nodes ? nodes[nodes.length - 1] : null;
 };
-/** [root, ..., node], or null. @param {string} id @returns {GridNode[]|null} */
+/** [root, ..., node], or null; also for no id (a gap has none). @param {string} id @returns {GridNode[]|null} */
 app.GridNodes.getNodeWithParents = function(id){
+	if(id == null) return null;
 	const find = gridNode => {
 		if(gridNode.id == id) return [gridNode];
 		for(const child of gridNode.children || []){
@@ -202,14 +206,22 @@ app.GridNodes._setImageSource = function(gridNode, source){ // A screenshot of t
 	if(source == QDCommon.ImageSource.page) delete gridNode.imageSource;
 	else gridNode.imageSource = source;
 };
-app.GridNodes.setNodeIndex = function(gridNode, index, newIndex){ // Swap two cells (drag and drop)
+/** Drag and drop: the tile `id` swaps cells with the one at newIndex (a gap, or a cell past the end, on the dial's last
+ * page). The tile is found by id, so a sync meanwhile can't make it swap another one. Answers false, changing nothing,
+ * when the tile is not in the folder (any more) or newIndex is not a cell the dial can show.
+ * @param {GridNode} gridNode @param {string} id @param {number} newIndex @returns {boolean} */
+app.GridNodes.setNodeIndex = function(gridNode, id, newIndex){
 	const children = gridNode.children;
+	const index = id == null ? -1 : children.findIndex(child => child.id == id);
+	const cellsPerPage = app.settings.grid.rows * app.settings.grid.columns || 1; // A page more than the folder fills, at most
+	if(index < 0 || !Number.isInteger(newIndex) || newIndex < 0 || newIndex >= children.length + cellsPerPage) return false;
 	while(newIndex >= children.length) children.push({ type: QDCommon.NodeType.empty });
 	const node1 = children[index];
 	children[index] = children[newIndex];
 	children[newIndex] = node1;
 	app.GridNodes._trimEmpty(gridNode);
 	app.GridNodes.save();
+	return true;
 };
 app.GridNodes._trimEmpty = function(gridNode){ // No gaps at the end of a folder
 	const children = gridNode.children;
@@ -242,14 +254,16 @@ app.GridNodes.createFolder = function(gridNode, name){
 		return newGridNode;
 	}, () => null);
 };
-app.GridNodes.deleteNode = function(gridNode, id){ // Delete a tile and its bookmark (or folder)
-	const i = gridNode.children.findIndex(child => child.id == id);
-	if(i >= 0){
-		app.Images.removeTree(gridNode.children[i]);
-		gridNode.children[i] = { type: QDCommon.NodeType.empty };
-		app.GridNodes.save();
-	}
+/** Delete a tile and its bookmark (or folder). Answers false, removing nothing, when the tile is not in the folder: the
+ * id alone could name any bookmark the user has. @param {GridNode} gridNode @param {string} id @returns {boolean} */
+app.GridNodes.deleteNode = function(gridNode, id){
+	const i = id == null ? -1 : gridNode.children.findIndex(child => child.id == id);
+	if(i < 0) return false;
+	app.Images.removeTree(gridNode.children[i]);
+	gridNode.children[i] = { type: QDCommon.NodeType.empty };
 	app.GridNodes._trimEmpty(gridNode);
+	app.GridNodes.save();
 	app.Bookmarks.quietly('onRemoved', () => browser.bookmarks.removeTree(id)).catch(() => {});
+	return true;
 };
 
