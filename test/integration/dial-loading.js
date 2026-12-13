@@ -1,7 +1,7 @@
 // The dial page (dial.html, js/dial.js, js/grid.js) when it can't draw everything at once, and its keyboard and
 // window handling: pictures that are in storage only (after a restart), a dial that reaches the background page
 // through messages alone (mockState.messagesOnly, as in a private window), Page Up, Enter on a tile, a resized
-// window, tiles that open in a new tab, the Back tile's click, and drags that must be refused.
+// window, tiles that open in a new tab, and drags that must be refused.
 // The everyday paths (pictures in memory, Page Down, the wheel, drag and drop) are in dial.js.
 //
 // Starts from: the standard bookmarks (lib/fixtures.js) with every tile holding a picture (makeVersion4), and the
@@ -11,7 +11,7 @@
 //      storage made again, and one that doesn't come asked for once per address (Refresh's screenshot stood in for)
 //   2. messages only: tiles, pictures, a changed colour and a changed picture arrive through messages
 //   3. keyboard and window: the grid set to 1 row of 3 cells (3 pages), then 2 rows of 4 (1 page)
-//   4. bookmarks set to open in a new tab; the folder "Folder" (f1) for Back and the refused drags
+//   4. bookmarks set to open in a new tab; the folder "Folder" (f1) for the refused drags
 'use strict';
 const { freshProfile, makeVersion4, changeSettings } = require('../lib/fixtures');
 
@@ -201,15 +201,8 @@ module.exports = {
 		const targetsInNewTab = await targets();
 		testPage.check('bookmarks set to open in a new tab do, folders still open in this one', testPage.same(targetsByDefault, [null, null]) && testPage.same(targetsInNewTab, ['_blank', null]), [targetsByDefault, targetsInNewTab]);
 
-		// ----- a folder: Back, and drags that are refused -----
+		// ----- a folder: drags that are refused (Back itself is in dial.js) -----
 		await testPage.loadDial('?path=%2FFolder');
-		const wentBack = await testPage.inDial(() => {
-			let calls = 0;
-			window.history.back = () => { calls++; };
-			document.querySelector('table.qd-grid a.is-back').onclick();
-			return calls;
-		});
-		testPage.check('the Back tile goes back in the tab\'s history', wentBack === 1, wentBack);
 		// Whether a drag can start at a cell (Back: 0, Site 7: 1, an empty cell: 2)
 		const dragStarts = await testPage.inDial(() => [0, 1, 2].map(cellIndex => {
 			const link = document.querySelectorAll('table.qd-grid td')[cellIndex].firstChild;

@@ -435,6 +435,18 @@
     "message": "Mapa sa zabilješkama koju prikazuje brzo biranje"
   },
 
+  "rootChangeTitle": {
+    "message": "Prikazati drugu mapu sa zabilješkama?"
+  },
+
+  "rootChangeMessage": {
+    "message": "Brzo biranje prikazat će zabilješke iz mape „$1”. Pločice iz „$2” gube svoje slike, i one ručno odabrane; ako se vratiš na nju, dobit će nove."
+  },
+
+  "rootChangeButton": {
+    "message": "Promijeni mapu"
+  },
+
   "settingsOpening": {
     "message": "Otvaranje"
   },

@@ -435,6 +435,18 @@
     "message": "La carpeta de marcadores que se muestra en la marcación rápida"
   },
 
+  "rootChangeTitle": {
+    "message": "¿Mostrar otra carpeta de marcadores?"
+  },
+
+  "rootChangeMessage": {
+    "message": "La marcación rápida mostrará los marcadores de «$1». Los mosaicos de «$2» pierden sus imágenes, también las que elegiste tú; si vuelves a ella, reciben imágenes nuevas."
+  },
+
+  "rootChangeButton": {
+    "message": "Cambiar de carpeta"
+  },
+
   "settingsOpening": {
     "message": "Apertura"
   },

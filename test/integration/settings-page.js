@@ -8,6 +8,7 @@
 // beyond their limit, then a restart. The steps build on each other:
 //   1. the form: rows brought within their limit at the start; rows end up at 3 and the toolbar button back at "settings"; the footer counts what isn't applied;
 //      numbers beyond their limits, a save that fails, Ctrl+S while a save is under way (rows and columns end as they were);
+//      another bookmarks folder asked about (Cancel, then "Other" applied, then the first folder again);
 //      Tiles shows its tile or title rows and marks the Hover values that are the Normal ones
 //   2. a background picture applied (as a smaller WebP), then cleared; a folder picture applied, rows applied (the
 //      pictures sent as kept), then the folder picture reset (sent as it is); rows end at 3 again
@@ -168,6 +169,35 @@ module.exports = {
 		testPage.check('...and Ctrl+S pressed meanwhile applies it as soon as the first save is answered', appliedAfter.form.rows === '7' && appliedAfter.inUse === 7, appliedAfter);
 		await changeSettings(testPage, { grid: { rows: 3, columns: +appliedElsewhere.columns } });
 		await testPage.waitFor('the open Settings page to follow', () => frameWindow('dial').GridRows.value === '3');
+
+		// ----- another bookmarks folder: Apply asks first (the tiles shown now lose their pictures); Cancel applies nothing -----
+		const rootInUse = () => testPage.inHost(() => backgroundPage().app.settings.grid.root);
+		const firstRoot = await rootInUse();
+		await testPage.dial().locator('#GridRoot').fill('Other');
+		await testPage.dial().locator('#GridRows').fill('4');
+		await testPage.dial().locator('#BtnApply').click();
+		const rootQuestion = await testPage.inDial(() => document.querySelector('.qd-overlay:not(.is-closing) > .qd-dialog .qd-dialog-message').textContent);
+		const rootCancelled = await testPage.answer({ ok: false });
+		const rootKept = { root: await rootInUse(), rows: await testPage.inHost(() => backgroundPage().app.settings.grid.rows), form: await form(),
+			field: await testPage.inDial(() => GridRoot.value) };
+		testPage.check('Apply with another bookmarks folder asks first, naming both folders; Cancel applies nothing and leaves the form as it was',
+			rootCancelled.title === 'Show another bookmarks folder?' && rootQuestion.includes('"Other"') && rootQuestion.includes('"' + firstRoot + '"')
+			&& rootKept.root === firstRoot && rootKept.rows === 3 && rootKept.field === 'Other' && rootKept.form.rows === '4' && !rootKept.form.apply,
+			{ rootCancelled, rootQuestion, rootKept });
+		await testPage.dial().locator('#GridRows').press('Control+s');
+		await testPage.answer();
+		await applied('the other folder to be applied');
+		const otherApplied = { root: await rootInUse(), rows: await testPage.inHost(() => backgroundPage().app.settings.grid.rows) };
+		testPage.check('...and once confirmed (here after Ctrl+S), the folder and the other edits are applied', otherApplied.root === 'Other' && otherApplied.rows === 4, otherApplied);
+		await testPage.dial().locator('#GridRoot').fill(firstRoot);
+		await testPage.dial().locator('#BtnApply').click();
+		await testPage.answer();
+		await applied('the first folder to be applied again');
+		await testPage.dial().locator('#GridRows').fill('3');
+		await testPage.dial().locator('#BtnApply').click();
+		await applied('the rows to be applied');
+		const noQuestion = await testPage.inDial(() => !document.querySelector('.qd-overlay:not(.is-closing) > .qd-dialog'));
+		testPage.check('an Apply that keeps the folder asks nothing', noQuestion && (await rootInUse()) === firstRoot);
 
 		await testPage.dial().locator('#TabTilesButton').click();
 		await testPage.inHost(command => fireEvent('rt.onMessage.dial', { cmd: command, tab: 'themes' }, {}, () => {}), SHOW_SETTINGS_TAB);

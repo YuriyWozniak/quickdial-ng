@@ -435,6 +435,18 @@
     "message": "La cartella dei segnalibri mostrata nell’accesso rapido"
   },
 
+  "rootChangeTitle": {
+    "message": "Mostrare un’altra cartella dei segnalibri?"
+  },
+
+  "rootChangeMessage": {
+    "message": "L’accesso rapido mostrerà i segnalibri di “$1”. I riquadri di “$2” perdono le loro immagini, anche quelle scelte da te; se torni a quella cartella, ne ricevono di nuove."
+  },
+
+  "rootChangeButton": {
+    "message": "Cambia cartella"
+  },
+
   "settingsOpening": {
     "message": "Apertura"
   },

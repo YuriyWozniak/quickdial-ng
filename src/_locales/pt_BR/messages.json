@@ -435,6 +435,18 @@
     "message": "A pasta de favoritos exibida na discagem rápida"
   },
 
+  "rootChangeTitle": {
+    "message": "Mostrar outra pasta de favoritos?"
+  },
+
+  "rootChangeMessage": {
+    "message": "A discagem rápida vai mostrar os favoritos de “$1”. Os blocos de “$2” perdem suas imagens, inclusive as que você escolheu; se você voltar a ela, eles recebem imagens novas."
+  },
+
+  "rootChangeButton": {
+    "message": "Trocar de pasta"
+  },
+
   "settingsOpening": {
     "message": "Abertura"
   },

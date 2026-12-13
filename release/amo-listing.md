@@ -104,6 +104,11 @@ Notes gathered for the next version; this heading becomes its number with the ve
 - An address with a port, such as localhost:8080, gets https:// too, in New bookmark and Properties. Before, it was saved as typed, as if "localhost" were its scheme.
 - A new bookmark next to a separator in the dial's bookmarks folder gets its tile. Before, the separator could keep it off the dial for good.
 - When the tiles fail to follow a bookmark change (a bookmarks folder setting that isn't a path, for one), later changes still reach them. Before, the tiles stopped following the bookmarks until Firefox was restarted.
+- Settings asks before showing another bookmarks folder on the dial, since the tiles of the folder shown now lose their pictures. Cancel applies nothing.
+- The mouse wheel turns one page per gesture: a touchpad swipe no longer turns several pages at once. With a mouse, turn the wheel notch by notch to go page by page.
+- The Back tile opens the folder above also in a folder opened in a new tab, and a middle click on it opens that folder in a new tab. Before, it did nothing there.
+- An open folder follows a new background colour right away. Before, it kept the old one until reloaded.
+- With a grid of one cell, a folder shows its tiles (without the Back tile). Before, it showed only Back.
 ```
 
 ### 0.10.0

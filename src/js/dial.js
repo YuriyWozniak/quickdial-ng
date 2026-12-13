@@ -5,17 +5,20 @@
 // probe and the screenshot maker reach them.
 // eslint-disable-next-line no-var
 var app = {
-	path: (function(){ // The folder shown: '/' or '/Work/' (?path=/Work, from a folder tile's link)
-		const path = new URL(window.location).searchParams.get('path');
-		return path ? path + '/' : '/';
-	})(),
 	RETRY_DELAY: 500, // ms after the page loads: no settings yet and no answer pending means asking the background page again
+	WHEEL_REST: 300, // ms the mouse wheel must rest before it turns another page: a touchpad sends many wheel events per swipe
 	PROPERTIES_WIDTH: 780, // the tile Properties popup: the tile and the form side by side (it shrinks to fit its content's height)
 	PROPERTIES_HEIGHT: 700 // room for the site's icons to choose from (.qd-frame never grows past the window)
 };
+// The folder a dial address shows: '/' or '/Work/' (?path=/Work, from a folder tile's link)
+app.pathOf = function(address){
+	const path = new URL(address).searchParams.get('path');
+	return path ? path + '/' : '/';
+};
+app.path = app.pathOf(window.location); // The folder shown
 
+// The page's colour until the settings come is dialbg.js's (from ?bg=); the body's own background is the settings'
 document.addEventListener('DOMContentLoaded', () => {
-	document.body.style.backgroundColor = new URL(window.location).searchParams.get('bg');
 	app.init();
 	dial.init();
 	setTimeout(() => { // Safety net for when the background page could not be reached and no broadcast arrived
@@ -27,9 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
 window.addEventListener('resize', () => {
 	if(app.settings) dial.updateGridLayout();
 });
-window.addEventListener('wheel', e => {
-	if(e.deltaY) app.turnPage(e.deltaY > 0 ? 1 : -1);
-});
+window.addEventListener('wheel', e => { app._onWheel(e); });
 window.addEventListener('keyup', e => {
 	if(e.key == 'PageDown') app.turnPage(1);
 	else if(e.key == 'PageUp') app.turnPage(-1);
@@ -150,6 +151,15 @@ app.turnPage = function(step){ // Mouse wheel, PageDown / PageUp
 	if(page < 1 || page > dial.maxPage) return;
 	dial.page = page;
 	app.draw();
+};
+// One page per wheel gesture: the first event turns a page, the rest are ignored until the wheel has rested for
+// WHEEL_REST. A mouse notch is a gesture of its own; a touchpad swipe sends many events.
+app._onWheel = function(e){
+	if(!e.deltaY) return;
+	const resting = !app._wheelTimer;
+	clearTimeout(app._wheelTimer);
+	app._wheelTimer = setTimeout(() => { app._wheelTimer = null; }, app.WHEEL_REST);
+	if(resting) app.turnPage(e.deltaY > 0 ? 1 : -1);
 };
 
 // ----- Mouse: the tile menu, and drag and drop (a tile dropped on another cell of the same folder swaps places with it;
