@@ -62,17 +62,20 @@ app.SiteInfos.fromNewTab = function(url){
 		}
 	).catch(() => null);
 };
-// The site infos from a screenshot of its tab: the picture is cut (or stretched) to the tile proportions
+// The site infos from a screenshot of its tab: the picture is cut (or stretched) to the tile proportions.
+// Measured in the screenshot's own pixels, not the tab's: captureVisibleTab draws at the display scale and the
+// tab's zoom (1.5 times the tab's CSS size at 150%), so the tab's width and height would cut off part of the page.
 app.SiteInfos._fromScreenshot = async function(tab, image){
 	const img = new Image();
 	img.src = image;
 	await img.decode(); // Drawn only once it is decoded: drawing it earlier gives a blank picture
+	const width = img.naturalWidth, height = img.naturalHeight;
 	const size = app.SiteInfos.pictureSize();
 	const { canvas, ctx } = app.SiteInfos._canvas(size);
-	if(tab.height * size.width / size.height >= tab.width){ // Cut the bottom of the page
-		ctx.drawImage(img, 0, 0, tab.width, tab.width / size.width * size.height, 0, 0, size.width, size.height);
+	if(height * size.width / size.height >= width){ // Cut the bottom of the page
+		ctx.drawImage(img, 0, 0, width, width / size.width * size.height, 0, 0, size.width, size.height);
 	} else { // Wider than the tile: stretched
-		ctx.drawImage(img, 0, 0, tab.width, tab.height, 0, 0, size.width, size.height);
+		ctx.drawImage(img, 0, 0, width, height, 0, 0, size.width, size.height);
 	}
 	ctx.restore();
 	return { url: tab.url, title: tab.title, screenshot: canvas.toDataURL('image/webp', app.Images.quality) };

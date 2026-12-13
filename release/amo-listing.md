@@ -91,6 +91,14 @@ The seven main pictures from [`screenshots/`](../screenshots/), in this order (t
 
 The "Release notes" field of each version on AMO; the same text goes to the GitHub release (`--notes`). Newest first.
 
+### Next version
+
+Notes gathered for the next version; this heading becomes its number with the version bump.
+
+```
+- Capture page takes the whole page on a scaled display (125%, 150%, remote desktop scaling) or in a zoomed tab. Before, the tile showed only the top-left part of it.
+```
+
 ### 0.10.0
 
 ```

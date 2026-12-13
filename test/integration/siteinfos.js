@@ -9,7 +9,8 @@
 // The steps build on each other only through the tiles: b1 ends without a picture, b2 and b3 captured
 // (b3 with a locked title, then b2 with a locked picture), f1 captured, b4 failed captures and then one of
 // a page that never finished loading (with shorter waiting times, set back at the end). The size limit of Refresh's
-// download is lowered for its own steps and set back after them.
+// download is lowered for its own steps and set back after them. Screenshots larger than their tab (a scaled display)
+// are made with SiteInfos._fromScreenshot directly, without a tile.
 'use strict';
 const { DOWNLOAD_LIMIT, freshProfile, stubDrawWindow, sitePage, cyrillicPage, largePage, stoppedEarly, changeSettings } = require('../lib/fixtures');
 
@@ -59,6 +60,36 @@ const setPageLimit = (testPage, limit) => testPage.inHost(maxBytes => {
 const refreshedTitle = (testPage, address) => testPage.inHost(url => backgroundPage().app.SiteInfos.fromFrame(url).then(infos => infos && infos.title), address);
 // The title of the large page served for the download limit
 const LARGE_PAGE_TITLE = 'Large page';
+// Display scales of a capture (captureVisibleTab draws at the display scale and the tab's zoom): 100% and 150%;
+// a wide tab (wider than the tile, so stretched rather than cut)
+const DISPLAY_SCALES = [1, 1.5], WIDE_TAB_SIZE = { width: 1600, height: 600 };
+// Where a tile picture is sampled, as a share of its width: left and right of the middle
+const LEFT_SAMPLE = 0.4, RIGHT_SAMPLE = 0.6;
+// The colours at those places when the whole width of the page reached the picture
+const WHOLE_WIDTH = ['blue', 'red'];
+// The picture SiteInfos makes from a screenshot of a tab (tabSize, in CSS pixels) taken at a display scale. The
+// screenshot's left half is blue and its right half red; resolves with the colour at LEFT_SAMPLE and RIGHT_SAMPLE
+// of the picture's width ('blue' or 'red'): blue then red when the whole width of the page reached the picture.
+const scaledCapture = (testPage, tabSize, scale) => testPage.inHost(async ([size, displayScale, samples]) => {
+	const page = backgroundPage();
+	const shot = page.document.createElement('canvas');
+	shot.width = Math.round(size.width * displayScale); shot.height = Math.round(size.height * displayScale);
+	const shotContext = shot.getContext('2d');
+	shotContext.fillStyle = '#0000ff'; shotContext.fillRect(0, 0, shot.width / 2, shot.height);
+	shotContext.fillStyle = '#ff0000'; shotContext.fillRect(shot.width / 2, 0, shot.width / 2, shot.height);
+	const infos = await page.app.SiteInfos._fromScreenshot({ ...size, url: 'https://shot.example/', title: 'Scaled' }, shot.toDataURL('image/png'));
+	const picture = new page.Image();
+	picture.src = infos.screenshot;
+	await picture.decode();
+	const sampled = page.document.createElement('canvas');
+	sampled.width = picture.naturalWidth; sampled.height = picture.naturalHeight;
+	const sampledContext = sampled.getContext('2d');
+	sampledContext.drawImage(picture, 0, 0);
+	return samples.map(share => {
+		const [red, , blue] = sampledContext.getImageData(Math.floor(sampled.width * share), Math.floor(sampled.height / 2), 1, 1).data;
+		return red > blue ? 'red' : 'blue';
+	});
+}, [tabSize, scale, [LEFT_SAMPLE, RIGHT_SAMPLE]]);
 
 module.exports = {
 	title: 'Refresh (sandboxed download) and Capture page (screenshot of a tab)',
@@ -143,6 +174,13 @@ module.exports = {
 			return { url, path: new URL(url, 'moz-extension://x/').searchParams.get('path') };
 		});
 		testPage.check('...whose path keeps a folder name with & # ? in it', folderAddress.path === '/R&D #1?', folderAddress);
+
+		// ----- a screenshot larger than the tab (a scaled display or a zoomed tab) -----
+		for (const scale of DISPLAY_SCALES) {
+			const tallTab = await scaledCapture(testPage, FAKE_TAB_SIZE, scale), wideTab = await scaledCapture(testPage, WIDE_TAB_SIZE, scale);
+			testPage.check('at a display scale of ' + scale * 100 + '% the whole width of the page reaches the picture, cut or stretched',
+				testPage.same(tallTab, WHOLE_WIDTH) && testPage.same(wideTab, WHOLE_WIDTH), { tallTab, wideTab });
+		}
 
 		// ----- failed captures -----
 		// Captures b4 with a failing tabs API; what it answered, the last tab call and the tile
