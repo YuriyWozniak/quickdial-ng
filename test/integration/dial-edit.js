@@ -25,7 +25,7 @@ const menuCommand = (testPage, command, tileTitle) => testPage.inDial(([cmd, tit
 }, [command, tileTitle || null]);
 // The commands of the tile menu, as the background page sends them to the dial (js/dial.js)
 const MenuCommand = { createBookmark: 200, createFolder: 201, editProperties: 203, refresh: 204, capture: 206, delete: 207, useSiteIcon: 210 };
-// Addresses New bookmark refuses: scripts (js/dial.js, app.BLOCKED_SCHEMES)
+// Addresses New bookmark refuses: scripts (js/common.js, QDCommon.toAddress)
 const SCRIPT_ADDRESSES = ['javascript:alert(1)', 'vbscript:msgbox(1)'];
 
 module.exports = {

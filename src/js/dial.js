@@ -11,8 +11,7 @@ var app = {
 	})(),
 	RETRY_DELAY: 500, // ms after the page loads: no settings yet and no answer pending means asking the background page again
 	PROPERTIES_WIDTH: 780, // the tile Properties popup: the tile and the form side by side (it shrinks to fit its content's height)
-	PROPERTIES_HEIGHT: 700, // room for the site's icons to choose from (.qd-frame never grows past the window)
-	BLOCKED_SCHEMES: /^(javascript|data|vbscript):$/i // address schemes a new bookmark can't have: scripts and inline data
+	PROPERTIES_HEIGHT: 700 // room for the site's icons to choose from (.qd-frame never grows past the window)
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -217,21 +216,13 @@ app.loadUI = function(){
 	return app._ui;
 };
 app.createBookmark = function(){
-	const withScheme = address => QDCommon.hasScheme(address) ? address : 'https://' + address; // "example.com" is a web address
 	app.loadUI().then(ui => {
 		return ui.dialog({
 			title: QDCommon.text('dialogNewBookmarkTitle'),
 			message: QDCommon.text('dialogNewBookmarkPrompt'),
 			value: 'https://', placeholder: 'https://example.com', okText: QDCommon.text('dialogNewBookmarkAdd'),
-			validate: function(address){
-				const url = withScheme(address);
-				try { // web addresses need a host; other schemes (file:, about:...) are kept, except scripts and inline data
-					const parsed = new URL(url);
-					if(/^https?:$/.test(parsed.protocol) ? parsed.hostname : !app.BLOCKED_SCHEMES.test(parsed.protocol)) return '';
-				} catch(e) {}
-				return QDCommon.text('dialogInvalidAddress');
-			},
-			transform: withScheme
+			validate: address => QDCommon.toAddress(address) ? '' : QDCommon.text('dialogInvalidAddress'),
+			transform: QDCommon.toAddress // "example.com" is a web address
 		});
 	}).then(url => { if(url) QDClient.createBookmark(app.path, url, url); });
 };

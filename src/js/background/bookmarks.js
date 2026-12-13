@@ -42,8 +42,10 @@ app.Bookmarks.quietly = function(event, change){
 	try { result = change(); } catch(e){ restore(); throw e; }
 	return result.then(value => { restore(); return value; }, e => { restore(); throw e; });
 };
-app.Bookmarks.update = function(id, changes){ // Rename or re-address a bookmark (the tile already shows the change)
-	return app.Bookmarks.quietly('onChanged', () => browser.bookmarks.update(id, changes)).catch(() => {});
+// Rename or re-address a bookmark. Resolves with whether Firefox took the change (it refuses an address it can't
+// keep, or a bookmark gone meanwhile); never rejects.
+app.Bookmarks.update = function(id, changes){
+	return app.Bookmarks.quietly('onChanged', () => browser.bookmarks.update(id, changes)).then(() => true, () => false);
 };
 
 /** The root folder of the dial (a path like "Quick Dial" or "/toolbar/Dial"), with the folders missing on the way created.

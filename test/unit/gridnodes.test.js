@@ -147,7 +147,7 @@ test('new bookmarks and folders go into the first gap, else at the end; the even
 	sandbox.app.Bookmarks.initListener();
 	root.children.push({ ...EMPTY_CELL }, bookmark('z'));
 	const created = await GridNodes.createBookmark(root, 'example.com', '');
-	assert.equal(created.url, 'http://example.com');
+	assert.equal(created.url, 'https://example.com', 'https:// as New bookmark adds it (QDCommon.toAddress)');
 	assert.equal(created.title, '');
 	assert.deepEqual(cellIds(root), ['a', created.id, 'z']);
 	const folder = await GridNodes.createFolder(root, 'New');
@@ -156,6 +156,10 @@ test('new bookmarks and folders go into the first gap, else at the end; the even
 	assert.ok(sandbox.browser.bookmarks.onCreated.listeners.has(sandbox.app.Bookmarks._onCreated), 'listening again afterwards');
 	const ownScheme = await GridNodes.createBookmark(root, 'about:config', 'Config');
 	assert.equal(ownScheme.url, 'about:config', 'an address with its own scheme keeps it');
+	const creations = () => sandbox.browser.calls.filter(call => call[0] === 'create').length;
+	const before = creations();
+	assert.equal(await GridNodes.createBookmark(root, 'javascript:alert(1)', 'Script'), null, 'an address a tile can\'t have: no bookmark');
+	assert.equal(creations(), before);
 });
 
 test('deleteNode: a gap in the middle, nothing at the end; its bookmark and pictures go', async () => {

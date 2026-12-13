@@ -58,7 +58,8 @@ app.Messages._setSettings = function(settings){
 app.Messages._updateNode = function(request){
 	const gridNode = app.GridNodes.getNodeById(request.id);
 	if(!gridNode) return false;
-	app.Messages._thenTilesChanged(app.GridNodes.updateNode(gridNode, request.value)); // and again once a new address has its title and picture
+	// Again once a new address is taken (the tile loading), and once it has its title and picture
+	app.Messages._thenTilesChanged(app.GridNodes.updateNode(gridNode, request.value, app.Messages.tilesChanged));
 	app.Messages.tilesChanged();
 	return true;
 };

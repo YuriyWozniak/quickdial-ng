@@ -222,6 +222,22 @@ var QDCommon = Object.freeze({
 
 	// Whether an address names its scheme ("https://a.example", "about:config"), unlike "a.example"
 	hasScheme(address){ return /^[a-z][a-z0-9+.-]*:/i.test(address); },
+	BLOCKED_SCHEMES: /^(javascript|data|vbscript):$/i, // address schemes a tile can't have: scripts and inline data
+	// The address a tile can have, from what was typed (New bookmark, Properties, Add to Quick Dial), or null when it is
+	// not one. "example.com" and "localhost:8080" (a port, not a scheme) get https://; web addresses need a host; other
+	// schemes (about:, file:...) are kept, except scripts and inline data.
+	toAddress(text){
+		const typed = typeof text == 'string' ? text.trim() : '';
+		if(!typed) return null;
+		const isHostAndPort = /^(localhost|[^:/]*\.[^:/]*):\d{1,5}(?:[/?#]|$)/i.test(typed);
+		const address = QDCommon.hasScheme(typed) && !isHostAndPort ? typed : 'https://' + typed;
+		try {
+			const parsed = new URL(address); // Firefox refuses "https://a b"; Chromium takes it as host "a%20b", hence the test below
+			const isWeb = /^https?:$/.test(parsed.protocol);
+			if(isWeb ? /^[^\s%]+$/.test(parsed.hostname) : !QDCommon.BLOCKED_SCHEMES.test(parsed.protocol)) return address;
+		} catch(e) {} // Not an address at all ("a b", "https://")
+		return null;
+	},
 	// A value inside nested objects, by its path ('grid.backIcon'): undefined when a level is missing
 	getPath(object, path){ return path.split('.').reduce((level, key) => level == null ? undefined : level[key], object); },
 	// Sets it, making the levels that are missing
