@@ -18,14 +18,23 @@ app.Bookmarks._resync = function(){
 // Changes of our own under way (quietly), by event: while one is, events of that kind are not ours to react to
 app.Bookmarks._quiet = { onCreated: 0, onChanged: 0, onMoved: 0, onRemoved: 0 };
 app.Bookmarks._onCreated = function(id, bookmark){
-	if(!app.Bookmarks._quiet.onCreated && app.Bookmarks._isTracked(bookmark && bookmark.parentId)) app.Bookmarks._resync();
+	const parentId = bookmark && bookmark.parentId;
+	app.Bookmarks._checkRoot(null, parentId);
+	if(!app.Bookmarks._quiet.onCreated && app.Bookmarks._isTracked(parentId)) app.Bookmarks._resync();
 };
-app.Bookmarks._onChanged = function(id){ if(!app.Bookmarks._quiet.onChanged && app.Bookmarks._isTracked(id)) app.Bookmarks._resync(); };
+app.Bookmarks._onChanged = function(id){
+	app.Bookmarks._checkRoot(id, id);
+	if(!app.Bookmarks._quiet.onChanged && app.Bookmarks._isTracked(id)) app.Bookmarks._resync();
+};
 app.Bookmarks._onMoved = function(id, moveInfo){
-	if(!app.Bookmarks._quiet.onMoved && app.Bookmarks._isTracked(id, moveInfo && moveInfo.parentId, moveInfo && moveInfo.oldParentId)) app.Bookmarks._resync();
+	const parentId = moveInfo && moveInfo.parentId, oldParentId = moveInfo && moveInfo.oldParentId;
+	app.Bookmarks._checkRoot(id, parentId, oldParentId);
+	if(!app.Bookmarks._quiet.onMoved && app.Bookmarks._isTracked(id, parentId, oldParentId)) app.Bookmarks._resync();
 };
 app.Bookmarks._onRemoved = function(id, removeInfo){
-	if(!app.Bookmarks._quiet.onRemoved && app.Bookmarks._isTracked(id, removeInfo && removeInfo.parentId)) app.Bookmarks._resync();
+	const parentId = removeInfo && removeInfo.parentId;
+	app.Bookmarks._checkRoot(id, parentId);
+	if(!app.Bookmarks._quiet.onRemoved && app.Bookmarks._isTracked(id, parentId)) app.Bookmarks._resync();
 };
 app.Bookmarks._listeners = { // browser.bookmarks event -> listener
 	onCreated: app.Bookmarks._onCreated,
@@ -35,10 +44,12 @@ app.Bookmarks._listeners = { // browser.bookmarks event -> listener
 };
 
 app.Bookmarks.initListener = function(){ // (Called from app.init) Listen to bookmark events
+	app.Bookmarks._forgetRoot(); // What changed while nobody listened is not known
 	for(const [event, listener] of Object.entries(app.Bookmarks._listeners)) browser.bookmarks[event].addListener(listener);
 };
 app.Bookmarks.removeListener = function(){ // Stop listening, e.g. while an import rebuilds the tree
 	for(const [event, listener] of Object.entries(app.Bookmarks._listeners)) browser.bookmarks[event].removeListener(listener);
+	app.Bookmarks._forgetRoot();
 };
 // Runs a bookmark change of our own without reacting to its event, e.g. quietly('onChanged', () => browser.bookmarks.update(...)).
 // Events of that kind are heard again once the change is done, or has failed, and so is every change of our own that
@@ -87,28 +98,61 @@ app.Bookmarks.portablePath = async function(rootPath){
 /** The root folder of the dial (a path like "Quick Dial", in the Bookmarks Menu, or "/toolbar/Dial"), with the folders
  * missing on the way created. Resolves with its bookmark item (with its children, unless just created), or with null
  * when the bookmarks can't be read or written, or the path names no top folder; never rejects.
+ * The folder found is remembered (_root): the next time only that folder is read, not every bookmark on the way to it
+ * (the Bookmarks Menu holds all the user's), until a bookmark event says the way may have changed (_checkRoot).
  * @param {string} rootPath @returns {Promise<browser.bookmarks.BookmarkTreeNode|null>} */
 app.Bookmarks.load = async function(rootPath){
 	if(typeof rootPath != 'string') return null; // From a stored setting or a backup: not a path at all
+	const known = app.Bookmarks._root;
+	if(known && known.path === rootPath){
+		const item = await browser.bookmarks.getSubTree(known.id).then(found => found[0], () => null);
+		if(item && item.type == 'folder') return item;
+		app.Bookmarks._forgetRoot(); // Gone (removed meanwhile, unheard): looked for by its path again
+	}
+	const changes = app.Bookmarks._rootChanges;
+	const item = await app.Bookmarks._find(rootPath);
+	// A change on the way while it was looked for may have come after the folder was read: not remembered then
+	if(item && changes == app.Bookmarks._rootChanges) app.Bookmarks._root = { path: rootPath, id: item.id };
+	return item;
+};
+// The folder `rootPath` names, walked to one level at a time, with the folders missing on the way created (see load)
+app.Bookmarks._find = async function(rootPath){
 	const absolute = rootPath.startsWith('/');
 	let path = absolute ? rootPath.slice(1) : rootPath;
 	try {
-		let start = absolute ? app.Bookmarks.ROOT_ID : app.Bookmarks.TOP_FOLDERS.menu;
+		let id = absolute ? app.Bookmarks.ROOT_ID : app.Bookmarks.TOP_FOLDERS.menu;
 		if(absolute && path.length){ // Nothing can be made beside the top folders: the first name must be one of them
 			const name = path.split('/')[0];
-			start = await app.Bookmarks._topFolderId(name);
-			if(!start) return null;
+			id = await app.Bookmarks._topFolderId(name);
+			if(!id) return null;
 			path = path.slice(name.length + 1);
 		}
-		let item = (await browser.bookmarks.getSubTree(start))[0];
+		let created = null; // The last folder made on the way: the folders under it are new too
 		while(path.length){
-			// A folder just created has no children list; a bookmark of the same name is not the folder
-			const child = (item.children || []).find(child => child.type == 'folder' && (path + '/').startsWith(child.title + '/'));
-			item = child || await browser.bookmarks.create({ parentId: item.id, title: path.slice(0, (path + '/').indexOf('/')) });
-			path = path.slice(item.title.length + 1);
+			const children = created ? [] : await browser.bookmarks.getChildren(id);
+			// A folder's name may hold "/"; a bookmark of the same name is not the folder
+			let folder = children.find(child => child.type == 'folder' && (path + '/').startsWith(child.title + '/'));
+			if(!folder) folder = created = await browser.bookmarks.create({ parentId: id, title: path.slice(0, (path + '/').indexOf('/')) });
+			id = folder.id;
+			path = path.slice(folder.title.length + 1);
 		}
-		return item;
+		return created || (await browser.bookmarks.getSubTree(id))[0]; // A folder just made has no children list
 	} catch(e){
 		return null;
 	}
+};
+// The dial's root folder as load last found it: { path, id }, or null
+app.Bookmarks._root = null;
+app.Bookmarks._rootChanges = 0; // Counts the changes that may have moved it (see _checkRoot)
+app.Bookmarks._forgetRoot = function(){
+	app.Bookmarks._root = null;
+	app.Bookmarks._rootChanges++;
+};
+// A bookmark event: the item changedId (null for one created) changed, moved or was removed, in or between the folders
+// parentIds. A change inside the dial's folder can't touch the way to it; any other may have (the folder itself renamed,
+// moved or removed, another folder of the same name made before it), and the path may name another folder now.
+app.Bookmarks._checkRoot = function(changedId, ...parentIds){
+	const rootId = app.node && app.node.id;
+	const inside = id => id != null && !!app.GridNodes.getNodeById(id);
+	if(!rootId || changedId == rootId || !parentIds.every(inside)) app.Bookmarks._forgetRoot();
 };

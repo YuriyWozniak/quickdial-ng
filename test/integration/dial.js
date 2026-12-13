@@ -5,7 +5,7 @@
 // Starts from: the standard bookmarks (lib/fixtures.js) with every tile holding a picture (makeVersion4),
 // so tiles keep their titles ("Site 1"...) and nothing is downloaded.
 // The steps build on each other:
-//   1. tiles and pictures; the colour (changed to #123456, kept from then on)
+//   1. tiles and pictures; settings it shows already, told again; the colour (changed to #123456, kept from then on)
 //   2. the folder "Folder" (f1, holding Site 7) opened by its link: a new colour (then #123456 again), Back opened alone
 //      and from the dial, with and without the Back tile
 //   3. pages: the grid set to 1 row of 3 cells (7 tiles: 3 pages at the top, 1 in the folder), Page Down, the wheel
@@ -70,6 +70,19 @@ module.exports = {
 		const pageTitle = await testPage.inDial(() => document.title);
 		testPage.check('the page title is the folder\'s', pageTitle === 'Quick Dial', pageTitle);
 
+		// ----- settings it shows already (at browser start, settingsChanged comes after the first drawing): not built again -----
+		await testPage.inDial(() => {
+			window.qdSettingsHeard = 0;
+			window.qdGridBuilds = 0;
+			const changed = app.Settings._changed, initGrid = dial.initGrid;
+			app.Settings._changed = settings => { window.qdSettingsHeard++; changed(settings); };
+			dial.initGrid = (...args) => { window.qdGridBuilds++; return initGrid.apply(dial, args); };
+		});
+		await testPage.inHost(() => { const app = backgroundPage().app; app.Messages.broadcast(app.Messages.Commands.settingsChanged); });
+		await testPage.waitFor('the settings heard', () => frameWindow('dial').qdSettingsHeard === 1);
+		const sameSettingsBuilds = await testPage.inDial(() => window.qdGridBuilds);
+		testPage.check('settings it shows already: the grid is not built again', sameSettingsBuilds === 0, sameSettingsBuilds);
+
 		// ----- the background colour, painted before the background page answers -----
 		const rememberedColor = () => testPage.inHost(() => backgroundPage().localStorage.getItem('dialBackgroundColor'));
 		const initialColor = await rememberedColor();
@@ -77,6 +90,8 @@ module.exports = {
 		await changeSettings(testPage, { backgroundColor: '#123456' });
 		const changedColor = await rememberedColor();
 		testPage.check('a changed colour is remembered', changedColor === '#123456', changedColor);
+		const newSettingsBuilds = await testPage.waitFor('the grid built for the new settings', () => frameWindow('dial').qdGridBuilds);
+		testPage.check('new settings: the grid is built again, once', newSettingsBuilds === 1, newSettingsBuilds);
 		await testPage.inHost(() => { backgroundPage().app.ready = new Promise(resolve => { window.releaseBackgroundPage = resolve; }); }); // the background page is still loading
 		await testPage.inHost(() => loadFrame('dial', 'dial.html'));
 		await sleep(PAST_SAFETY_NET); // past the dial's safety net, which must not start a second load

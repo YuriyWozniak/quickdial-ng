@@ -117,6 +117,9 @@ Notes gathered for the next version; this heading becomes its number with the ve
 - A theme saved, imported or deleted when Firefox's storage refuses it (storage full, for one) is said to be not saved, and the list stays as it was. Before, the change showed as done and was gone after a restart.
 - When Firefox's storage refuses a new tile picture, the tile keeps the picture it had. Before, it showed the new one until Firefox was restarted, then the old one, or none.
 - Apply to tiles no longer has the dial read its bookmarks folder again for the bookmark changes it makes itself.
+- When a bookmark changes, Quick Dial NG reads only its own bookmarks folder, not all bookmarks of the Bookmarks Menu on the way to it: faster with many bookmarks.
+- Apply to tiles redraws open new tabs a few times a second instead of after every tile, and draws only the icon a tile gets. Refresh, Capture page, Use site icon and Apply to tiles change a tile's bookmark only when its title changed.
+- A new tab opened while Firefox starts builds its grid and styles once instead of twice.
 ```
 
 ### 0.10.0

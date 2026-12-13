@@ -70,7 +70,7 @@ test('updateNode: a new address goes to the bookmark first; the tile takes it on
 	assert.equal(done, false, 'waits for the refresh');
 	download.finish({ url: tile.url, title: 'Moved', screenshot: WEBP_PICTURE });
 	await updated;
-	assert.deepEqual(bookmarkUpdates().pop(), ['update', 'a', { title: 'Moved', url: 'https://moved.example/' }]);
+	assert.deepEqual(bookmarkUpdates().pop(), ['update', 'a', { title: 'Moved' }], 'the site\'s title; the address is the bookmark\'s already');
 	sandbox.browser.calls.length = 0;
 	await sandbox.app.GridNodes.updateNode(tile, { title: 'Renamed' });
 	assert.equal(download.calls, 1, 'the same address: no refresh');
@@ -97,7 +97,7 @@ test('updateNode: an address without a scheme gets https://; one Firefox refuses
 	download.finish({ url: tile.url, title: 'Example', screenshot: WEBP_PICTURE });
 	await moved;
 	assert.equal(tile.image, '1');
-	assert.deepEqual(bookmarkUpdates().pop(), ['update', 'a', { title: 'Example', url: 'https://example.com' }]);
+	assert.deepEqual(bookmarkUpdates().pop(), ['update', 'a', { title: 'Example' }]);
 });
 
 // ----- where a tile's picture comes from (node.imageSource): Refresh makes the same kind again -----
@@ -109,10 +109,15 @@ const ICON_PICTURE = 'data:image/webp;base64,SUNPTg==', LETTER_PICTURE = 'data:i
 const KEPT_PICTURE = 'data:image/webp;base64,S0VQVA==';
 const SITE_ICONS = { title: 'Site A', icons: [{ picture: ICON_PICTURE, width: 180, height: 180, isVector: false }] };
 const NO_ICONS = { title: null, icons: [] };
-// Stand-ins for SiteIcons: find() answers with `found`, letter() with LETTER_PICTURE; the calls are counted
+// Stand-ins for SiteIcons: find() answers with `found`, letter() with LETTER_PICTURE; the calls are counted, and those
+// of find() that ask for every icon drawn (a tile takes only the best one)
 const fakeSiteIcons = (sandbox, found) => {
-	const calls = { find: 0, letter: 0 };
-	sandbox.app.SiteIcons.find = () => { calls.find++; return Promise.resolve(found); };
+	const calls = { find: 0, allIcons: 0, letter: 0 };
+	sandbox.app.SiteIcons.find = (url, onlyBest) => {
+		calls.find++;
+		if (onlyBest !== true) calls.allIcons++;
+		return Promise.resolve(found);
+	};
 	sandbox.app.SiteIcons.letter = () => { calls.letter++; return LETTER_PICTURE; };
 	return calls;
 };
@@ -137,6 +142,7 @@ test('Use site icon: the best icon and the page\'s title; Refresh then makes an 
 	assert.equal(storedPicture(sandbox, tile), ICON_PICTURE);
 	await TilePictures.refresh(tile);
 	assert.equal(calls.find, 2, 'Refresh looks for the icons again');
+	assert.equal(calls.allIcons, 0, 'only the best one drawn');
 	assert.equal(download.calls, 0, 'no screenshot');
 	assert.equal(tile.imageSource, ImageSource.siteIcon);
 	assert.equal(await TilePictures.useSiteIcon(sandbox.app.node), null, 'a folder has no site icon');
@@ -378,11 +384,11 @@ test('Apply to tiles: icons for every tile in every folder but the user\'s own a
 	const calls = fakeSiteIcons(sandbox, SITE_ICONS);
 	let shown = 0;
 	assert.equal(await TilePictures.applyToTiles(TilePicture.siteIcon, () => { shown++; }), 2, 'the screenshot tile and the one in the folder');
-	assert.equal(shown, 2, 'the pages are told after each tile');
+	assert.equal(shown, 2, 'the pages are told of the first tile at once, of the last before the end');
 	assert.deepEqual([shotTile.imageSource, innerTile.imageSource], [ImageSource.siteIcon, ImageSource.siteIcon]);
 	assert.equal(storedPicture(sandbox, fileTile), WEBP_PICTURE, 'the user\'s own picture stays');
 	assert.equal(keptTile.imageSource, undefined, 'and so does a kept one');
-	assert.equal(calls.find, 2);
+	assert.deepEqual([calls.find, calls.allIcons], [2, 0]);
 	assert.equal(folder.imageSource, undefined, 'a folder takes no icon');
 	assert.equal(await TilePictures.applyToTiles(TilePicture.siteIconOrPage), 0, 'icons already');
 	const shots = download.calls;
@@ -438,7 +444,52 @@ test('Apply to tiles makes the pictures of a few tiles at a time, and of every t
 		await settle(0);
 	}
 	assert.equal(await applied, TILE_COUNT);
-	assert.deepEqual([mostAtOnce, shown, made.length], [TilePictures.APPLY_AT_ONCE, TILE_COUNT, TILE_COUNT], 'never more at once; the pages told after each');
+	assert.deepEqual([mostAtOnce, made.length], [TilePictures.APPLY_AT_ONCE, TILE_COUNT], 'never more at once');
+	assert.ok(shown >= 2 && shown < TILE_COUNT, 'the pages are not told after each tile: ' + shown);
+});
+
+test('Apply to tiles tells the pages of the first tile at once, then at most once every APPLY_REPORT_MS, and of the last ones before it ends', async () => {
+	const TILE_COUNT = 6, REPORT_MS = 60;
+	const sandbox = await setup(Array.from({ length: TILE_COUNT }, (unused, index) => bookmark('t' + index)));
+	await sync(sandbox);
+	const { TilePictures } = sandbox.app, finishers = [];
+	TilePictures._make = () => new Promise(resolve => { finishers.push(() => resolve(null)); });
+	TilePictures.APPLY_REPORT_MS = REPORT_MS;
+	let shown = 0;
+	const applied = TilePictures.applyToTiles(TilePicture.siteIcon, () => { shown++; });
+	const finish = async count => {
+		for (let i = 0; i < count; i++) {
+			finishers.shift()();
+			await settle(0);
+		}
+	};
+	await settle(0);
+	await finish(1);
+	assert.equal(shown, 1, 'the first tile at once');
+	await finish(2);
+	assert.equal(shown, 1, 'the next ones wait');
+	await settle(REPORT_MS * 3);
+	assert.equal(shown, 2, 'told once for both');
+	await finish(3); // the first of them at once again, the other two wait
+	assert.equal(await applied, TILE_COUNT);
+	assert.equal(shown, 4, 'the last ones before it ends');
+	await settle(REPORT_MS * 2);
+	assert.equal(shown, 4, 'nothing left waiting');
+});
+
+test('a new title from the site goes to the bookmark, alone; a new picture alone changes no bookmark', async () => {
+	const sandbox = await setup([bookmark('a'), bookmark('b')]);
+	await sync(sandbox);
+	const { TilePictures } = sandbox.app, [tile, iconTile] = sandbox.app.node.children;
+	const bookmarkUpdates = () => plain(sandbox.browser.calls.filter(call => call[0] === 'update'));
+	sandbox.app.SiteInfos.fromFrame = url => Promise.resolve({ url, title: 'A', screenshot: WEBP_PICTURE }); // the title it has
+	await TilePictures.refresh(tile);
+	fakeSiteIcons(sandbox, { title: 'B', icons: SITE_ICONS.icons });
+	await TilePictures.useSiteIcon(iconTile);
+	assert.deepEqual(bookmarkUpdates(), [], 'the same titles: no bookmark changed');
+	sandbox.app.SiteInfos.fromFrame = url => Promise.resolve({ url, title: 'New A', screenshot: WEBP_PICTURE });
+	await TilePictures.refresh(tile);
+	assert.deepEqual(bookmarkUpdates(), [['update', 'a', { title: 'New A' }]], 'the address is the bookmark\'s already');
 });
 
 // ----- a picture storage refuses (the profile's storage is full) -----

@@ -104,6 +104,9 @@ app.listen = function(){
 app.Settings = {};
 app.Settings._changed = function(settings){
 	if(!settings || !settings.grid) return; // The background page could not be reached
+	// The background page's own settings (same process) are replaced on every change, never changed in place: the same
+	// object is what this page shows already (at browser start, settingsChanged comes after the first drawing)
+	if(settings === app.settings) return;
 	app.settings = settings;
 	document.documentElement.style.backgroundColor = ''; // Drop dialbg.js's early colour: the body's background (colour and image) fills the page from now on
 	dial.initStyles();
