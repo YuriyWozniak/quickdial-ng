@@ -36,14 +36,14 @@ app.TilePictures._saved = function(gridNode){
 // leave it as it is. A lock with no picture to keep is no lock: the tile gets one (else the dial, which asks for the
 // picture of every tile without one, would ask again and again). The title has its own lock (titleLocked).
 app.TilePictures._keepsPicture = gridNode => gridNode.imageLocked == true && gridNode.image == '1';
-app.TilePictures._applySiteInfos = function(gridNode, infos){ // A screenshot from Refresh or Capture page, or null when it failed
+// A screenshot from Refresh or Capture page, or null when it failed. The tree is saved once the picture is stored (or refused).
+app.TilePictures._applySiteInfos = async function(gridNode, infos){
 	if(infos && gridNode.titleLocked != true) gridNode.title = infos.title;
 	if(!app.TilePictures._keepsPicture(gridNode)){
 		if(infos){
-			app.Images.setNodeImage(gridNode, infos.screenshot);
-			delete gridNode.imageSource; // A screenshot of the page now
+			if(await app.Images.setNodeImage(gridNode, infos.screenshot)) delete gridNode.imageSource; // A screenshot of the page now
 		} else if(gridNode.imageSource == null || gridNode.image != '1'){ // A failed capture leaves an icon or the user's own picture as it was
-			app.Images.setNodeImage(gridNode, '0');
+			await app.Images.setNodeImage(gridNode, '0');
 		}
 	}
 	app.TilePictures._saved(gridNode);
@@ -55,10 +55,11 @@ app.TilePictures.refresh = function(gridNode){
 	return TilePictures._loadOnce(gridNode, () => {
 		switch(gridNode.type){
 			case NodeType.folder: // The dial shows the folder icon again
-				app.Images.setNodeImage(gridNode, null);
 				delete gridNode.imageSource;
-				app.GridNodes.save();
-				return { title: gridNode.title };
+				return app.Images.setNodeImage(gridNode, null).then(() => {
+					app.GridNodes.save();
+					return { title: gridNode.title };
+				});
 			case NodeType.bookmark:
 				if(TilePictures._hasOwnPicture(gridNode)) return TilePictures._refreshFromSite(gridNode, false);
 				// A new tile, or one whose picture went with its old address (or is gone from storage)
@@ -174,7 +175,7 @@ app.TilePictures._refreshFromSite = async function(gridNode, isNewIcon, found){
 		} else if(gridNode.imageSource == ImageSource.letter){
 			picture = app.SiteIcons.letter(gridNode.url, gridNode.title);
 		}
-		if(picture) app.Images.setNodeImage(gridNode, picture);
+		if(picture && !await app.Images.setNodeImage(gridNode, picture)) picture = null; // Refused by storage: as it was
 	}
 	app.TilePictures._saved(gridNode);
 	return { url: gridNode.url, title: gridNode.title, screenshot: picture };
@@ -188,9 +189,8 @@ app.TilePictures.capturePage = function(gridNode){
 				const nodes = app.GridNodes.getNodeWithParents(gridNode.id);
 				if(!nodes) return null;
 				const path = nodes.slice(1).map(n => '/' + n.title).join('');
-				return app.SiteInfos.fromNewTab(QDCommon.DIAL_PAGE + '?path=' + encodeURIComponent(path)).then(infos => { // folder names may hold & # ? or %
-					app.Images.setNodeImage(gridNode, infos ? infos.screenshot : null);
-					delete gridNode.imageSource; // Its own page now, or the folder picture
+				return app.SiteInfos.fromNewTab(QDCommon.DIAL_PAGE + '?path=' + encodeURIComponent(path)).then(async infos => { // folder names may hold & # ? or %
+					if(await app.Images.setNodeImage(gridNode, infos ? infos.screenshot : null)) delete gridNode.imageSource; // Its own page now, or the folder picture
 					app.GridNodes.save();
 					return { title: gridNode.title };
 				});

@@ -4,9 +4,10 @@
 //   QDClient (js/common.js)                       the pages' messages: what each command sends, failures, listening
 //   app.Backup (js/background/backup.js)          copying without transient fields, merging defaults,
 //                                                 linking imported tiles to bookmarks, an import whose save fails
-//   app.Images (js/background/images.js)          picture values, storage and cache, a backup's pictures stored
-//   app.Bookmarks (js/background/bookmarks.js)    which events count, listening around our own changes, the
-//                                                 dial's folder from a path (top folders in any language)
+//   app.Images (js/background/images.js)          picture values, storage and cache (a picture storage refuses),
+//                                                 a backup's pictures stored
+//   app.Bookmarks (js/background/bookmarks.js)    which events count, our own changes unheard (also overlapping
+//                                                 ones), the dial's folder from a path (top folders in any language)
 //   app.Messages (js/background/messages.js)      a handler per command; a folder or tile gone meanwhile
 //   app.Download (js/background/download.js)      a downloaded page read in the encoding it names
 //
@@ -284,19 +285,57 @@ test('Images.setNodeImage stores, keeps, marks failed and removes pictures', asy
 	assert.equal(calls.length, 0, 'no picture to remove: nothing written');
 });
 
-test('Bookmarks: events outside the tree are ignored; quietly() always listens again', async () => {
+test('Images.setNodeImage: a picture storage refuses is not the tile\'s; the tile keeps the one it had, or gets none that the dial asks for again', async () => {
+	const sandbox = loadBackground(), Images = sandbox.app.Images, local = sandbox.browser.storage.local;
+	const OLD_PICTURE = 'data:image/webp;base64,T0xE', NEW_PICTURE = 'data:image/webp;base64,TkVX';
+	const errors = [];
+	sandbox.console = { ...console, error: (...args) => { errors.push(args[0]); } };
+	const withPicture = { id: 'a' }, withoutPicture = { id: 'b' };
+	assert.equal(await Images.setNodeImage(withPicture, OLD_PICTURE), true, 'stored');
+	const workingSet = local.set;
+	local.set = () => Promise.reject(new Error('quota'));
+	assert.equal(await Images.setNodeImage(withPicture, NEW_PICTURE), false, 'refused');
+	assert.equal(withPicture.image, '1', 'the tile keeps its picture');
+	assert.deepEqual(plain(await Images.get(['a'])), { a: OLD_PICTURE }, 'the old one, read again from storage');
+	assert.equal(await Images.setNodeImage(withoutPicture, NEW_PICTURE), false);
+	assert.equal(withoutPicture.image, '0', 'a tile that had none: none could be made');
+	assert.deepEqual(plain(await Images.get(['b'])), {});
+	assert.equal(errors.length, 2, 'each failure is logged');
+	await assert.rejects(Images.storeNodeImage({ id: 'c' }, NEW_PICTURE), /quota/, 'storeNodeImage rejects with what storage said');
+	let finishWrite;
+	local.set = () => new Promise((resolve, reject) => { finishWrite = () => reject(new Error('quota')); }); // refused only later
+	const refusedLater = Images.setNodeImage(withPicture, NEW_PICTURE);
+	local.set = workingSet;
+	await Images.setNodeImage(withPicture, 'data:image/webp;base64,TkVXRVI=');
+	finishWrite();
+	await refusedLater;
+	assert.equal(Images.cached('a'), 'data:image/webp;base64,TkVXRVI=', 'a refused write doesn\'t undo a newer picture');
+});
+
+// Runs every listener of a bookmark event, as Firefox does when a bookmark changes
+const fireBookmarkEvent = (sandbox, event, ...args) => { for (const listener of [...sandbox.browser.bookmarks[event].listeners]) listener(...args); };
+
+test('Bookmarks: events outside the tree are ignored; quietly() hears nothing during the change and hears again after it', async () => {
 	const sandbox = loadBackground(), Bookmarks = sandbox.app.Bookmarks, changedListeners = sandbox.browser.bookmarks.onChanged.listeners;
+	let resyncs = 0;
+	Bookmarks._resync = () => { resyncs++; };
 	assert.ok(Bookmarks._isTracked('anything'), 'tree not loaded yet: everything counts');
 	sandbox.app.node = { id: 'qd', children: [{ id: 'a' }, { id: 'f', children: [{ id: 'b' }] }] };
 	assert.ok(Bookmarks._isTracked('b') && Bookmarks._isTracked('x', 'qd') && !Bookmarks._isTracked('x', 'y') && !Bookmarks._isTracked(undefined));
 	Bookmarks.initListener();
-	const answer = await Bookmarks.quietly('onChanged', () => { assert.ok(!changedListeners.has(Bookmarks._onChanged), 'not listening during the change'); return Promise.resolve(5); });
-	assert.equal(answer, 5);
-	assert.ok(changedListeners.has(Bookmarks._onChanged));
+	const answer = await Bookmarks.quietly('onChanged', () => { fireBookmarkEvent(sandbox, 'onChanged', 'a', {}); return Promise.resolve(5); });
+	assert.deepEqual([answer, resyncs], [5, 0], 'the change\'s own event is not heard');
+	const heardAfter = async (what, quietChange) => {
+		const before = resyncs;
+		await quietChange().catch(() => {});
+		fireBookmarkEvent(sandbox, 'onChanged', 'a', {});
+		assert.equal(resyncs, before + 1, what);
+	};
+	await heardAfter('heard after a change', () => Bookmarks.quietly('onChanged', () => Promise.resolve()));
 	await assert.rejects(Bookmarks.quietly('onChanged', () => Promise.reject(new Error('no'))));
-	assert.ok(changedListeners.has(Bookmarks._onChanged), 'after a failed change');
+	await heardAfter('heard after a failed change', () => Promise.resolve());
 	assert.throws(() => Bookmarks.quietly('onChanged', () => { throw new Error('sync'); }));
-	assert.ok(changedListeners.has(Bookmarks._onChanged), 'after a change that threw');
+	await heardAfter('heard after a change that threw', () => Promise.resolve());
 	Bookmarks.removeListener();
 	assert.equal(changedListeners.size, 0);
 	assert.equal(await Bookmarks.update('a', { title: 'T' }), true);
@@ -304,6 +343,29 @@ test('Bookmarks: events outside the tree are ignored; quietly() always listens a
 	assert.deepEqual(plain(sandbox.browser.calls.at(-1)), ['update', 'a', { title: 'T' }]);
 	sandbox.browser.bookmarks.update = () => Promise.reject(new Error('refused'));
 	assert.equal(await Bookmarks.update('a', { url: 'https://b.example/' }), false, 'a refused change answers false, never rejects');
+});
+
+test('Bookmarks.quietly: changes of our own that overlap are all unheard until the last one is done; one during an import doesn\'t listen again', async () => {
+	const sandbox = loadBackground(), Bookmarks = sandbox.app.Bookmarks;
+	let resyncs = 0;
+	Bookmarks._resync = () => { resyncs++; };
+	sandbox.app.node = { id: 'qd', children: [{ id: 'a' }, { id: 'b' }] };
+	Bookmarks.initListener();
+	const finishers = [];
+	const pendingChange = () => Bookmarks.quietly('onChanged', () => new Promise(resolve => { finishers.push(resolve); }));
+	const first = pendingChange(), second = pendingChange(); // as Apply to tiles updates a few bookmarks at a time
+	finishers[0]();
+	await first;
+	fireBookmarkEvent(sandbox, 'onChanged', 'b', {}); // the second change's own event
+	assert.equal(resyncs, 0, 'not heard while the second change is under way');
+	finishers[1]();
+	await second;
+	fireBookmarkEvent(sandbox, 'onChanged', 'a', {}); // someone changes a bookmark in the Library
+	assert.equal(resyncs, 1, 'heard once both are done');
+	Bookmarks.removeListener(); // as Backup.import does while it rebuilds the tree
+	await Bookmarks.quietly('onChanged', () => Promise.resolve());
+	fireBookmarkEvent(sandbox, 'onChanged', 'a', {});
+	assert.equal(resyncs, 1, 'a change of our own doesn\'t make the listener come back during an import');
 });
 
 test('Download.decodePage reads a page in the encoding of its byte order mark, its header or its <meta> tag, else as UTF-8', () => {
