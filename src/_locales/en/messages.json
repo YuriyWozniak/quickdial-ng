@@ -435,6 +435,18 @@
     "message": "The bookmarks folder shown on the dial"
   },
 
+  "rootChangeTitle": {
+    "message": "Show another bookmarks folder?"
+  },
+
+  "rootChangeMessage": {
+    "message": "The dial will show the bookmarks in \"$1\". The tiles of \"$2\" lose their pictures, including those you chose yourself; if you switch back, they get new ones."
+  },
+
+  "rootChangeButton": {
+    "message": "Change folder"
+  },
+
   "settingsOpening": {
     "message": "Opening"
   },

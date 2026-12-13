@@ -161,7 +161,8 @@ dial.cellIndex = function(target){ // cell number on this page of the cell an el
 	const cell = dial.grid && target && target.closest ? target.closest('td') : null;
 	return cell && dial.grid.contains(cell) ? +cell.dataset.index : -1;
 };
-dial.isBackShown = () => !!app.settings.grid.backNode && app.path != '/';
+// Back takes the first cell of a folder's pages: not in a grid of one cell, which would leave no cell for the tiles
+dial.isBackShown = () => !!app.settings.grid.backNode && app.path != '/' && app.settings.grid.rows * app.settings.grid.columns > 1;
 dial.isBackCell = cellIndex => cellIndex == 0 && dial.isBackShown();
 dial.nodeIndex = function(cellIndex){ // position in the folder of the tile shown at cellIndex
 	const g = app.settings.grid;
@@ -217,11 +218,35 @@ dial._showEmpty = function(link){
 	dial._resetTile(link, null, 'is-empty');
 	link.removeAttribute('href');
 };
+// Back: a link to the folder above (a middle click or Ctrl+click opens it in a new tab). A plain click goes back in
+// the tab's history when the tab came from that folder, so it isn't there twice; otherwise (the folder was opened in
+// a new tab, or from a link) the folder above takes this page's place.
 dial._showBack = function(link){
 	dial._resetTile(link, null, 'is-back');
 	link.lastChild.innerText = QDCommon.text('tileBackTitle');
-	link.href = '#';
-	link.onclick = () => { window.history.back(); };
+	const parentPath = app.path.slice(0, app.path.lastIndexOf('/', app.path.length - 2) + 1); // '/Work/Sub/' -> '/Work/'
+	link.href = dial.folderAddress(parentPath);
+	link.onclick = e => {
+		if(e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+		e.preventDefault();
+		if(dial._cameFrom(parentPath)) window.history.back();
+		else window.location.replace(link.href);
+	};
+};
+// The dial's address for a folder ('/' or '/Work/'); ?bg= lets dialbg.js paint the page's colour before the settings come
+dial.folderAddress = function(path){
+	const folder = path == '/' ? '' : '&path=' + encodeURIComponent(path.slice(0, -1));
+	return '?bg=' + encodeURIComponent(app.settings.backgroundColor) + folder;
+};
+// Whether the page before this one in the tab is the dial on the folder at path
+dial._cameFrom = function(path){
+	if(window.history.length < 2 || !document.referrer) return false;
+	try {
+		const from = new URL(document.referrer);
+		return from.origin == window.location.origin && from.pathname == window.location.pathname && app.pathOf(from) == path;
+	} catch(e) {
+		return false;
+	}
 };
 dial._showFolder = function(link, node, unfinished){
 	dial._resetTile(link, node, 'is-folder');
@@ -229,7 +254,7 @@ dial._showFolder = function(link, node, unfinished){
 	else dial._showPicture(link, node, unfinished);
 	link.lastChild.innerText = node.title;
 	dial._openIn(link, app.settings.grid.openFolderMethod);
-	link.href = '?bg=' + encodeURIComponent(app.settings.backgroundColor) + '&path=' + encodeURIComponent(app.path + node.title);
+	link.href = dial.folderAddress(app.path + node.title + '/');
 };
 dial._showBookmark = function(link, node, unfinished){
 	dial._resetTile(link, node, 'is-bookmark');

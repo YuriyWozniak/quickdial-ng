@@ -435,6 +435,18 @@
     "message": "Folder zakładek, który pokazuje panel"
   },
 
+  "rootChangeTitle": {
+    "message": "Pokazać inny folder zakładek?"
+  },
+
+  "rootChangeMessage": {
+    "message": "Panel pokaże zakładki z folderu „$1”. Kafelki z „$2” stracą swoje obrazy, także te wybrane przez Ciebie; po powrocie do niego dostaną nowe."
+  },
+
+  "rootChangeButton": {
+    "message": "Zmień folder"
+  },
+
   "settingsOpening": {
     "message": "Otwieranie"
   },

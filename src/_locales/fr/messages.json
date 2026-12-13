@@ -435,6 +435,18 @@
     "message": "Le dossier de marque-pages que montre l’accès rapide"
   },
 
+  "rootChangeTitle": {
+    "message": "Afficher un autre dossier de marque-pages ?"
+  },
+
+  "rootChangeMessage": {
+    "message": "L’accès rapide affichera les marque-pages de « $1 ». Les vignettes de « $2 » perdent leurs images, y compris celles que vous avez choisies ; si vous y revenez, elles en reçoivent de nouvelles."
+  },
+
+  "rootChangeButton": {
+    "message": "Changer de dossier"
+  },
+
   "settingsOpening": {
     "message": "Ouverture"
   },

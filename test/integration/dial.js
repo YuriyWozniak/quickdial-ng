@@ -6,8 +6,10 @@
 // so tiles keep their titles ("Site 1"...) and nothing is downloaded.
 // The steps build on each other:
 //   1. tiles and pictures; the colour (changed to #123456, kept from then on)
-//   2. the folder "Folder" (f1, holding Site 7) with and without the Back tile
-//   3. pages: the grid set to 1 row of 3 cells (7 tiles: 3 pages at the top, 1 in the folder)
+//   2. the folder "Folder" (f1, holding Site 7) opened by its link: a new colour (then #123456 again), Back opened alone
+//      and from the dial, with and without the Back tile
+//   3. pages: the grid set to 1 row of 3 cells (7 tiles: 3 pages at the top, 1 in the folder), Page Down, the wheel
+//      (one page per gesture), then 1 cell in the folder
 //   4. drag and drop: the grid set to 2 rows of 4; tiles swapped at the top and in the folder
 //   5. grid lines on that grid: inner lines, the frame, "While dragging", and none again
 // Drags are synthetic drag events: Playwright's mouse drag doesn't reach into the frame.
@@ -94,9 +96,29 @@ module.exports = {
 		// ----- folders and Back -----
 		const folderLink = await testPage.inDial(() => document.querySelector('table.qd-grid a.is-folder').getAttribute('href'));
 		testPage.check('a folder tile opens the dial on that folder', folderLink === '?bg=%23123456&path=%2FFolder', folderLink);
-		await testPage.loadDial('?path=%2FFolder');
-		const folderDial = { tiles: (await shownTiles(testPage)).filter(tile => tile !== '-'), title: await testPage.inDial(() => document.title) };
-		testPage.check('a folder\'s dial: Back first, then its tiles', testPage.same(folderDial.tiles, ['back:Back', 'bookmark:Site 7']) && folderDial.title === 'Folder', folderDial);
+		await testPage.loadDial(folderLink);
+		const folderDial = { tiles: (await shownTiles(testPage)).filter(tile => tile !== '-'), title: await testPage.inDial(() => document.title),
+			back: await testPage.inDial(() => document.querySelector('table.qd-grid a.is-back').getAttribute('href')) };
+		testPage.check('a folder\'s dial: Back first (a link to the folder above), then its tiles', testPage.same(folderDial.tiles, ['back:Back', 'bookmark:Site 7'])
+			&& folderDial.title === 'Folder' && folderDial.back === '?bg=%23123456', folderDial);
+		await changeSettings(testPage, { backgroundColor: '#654321' });
+		await testPage.waitFor('the folder\'s dial to follow', () => frameWindow('dial').app.settings.backgroundColor === '#654321');
+		const folderColor = await testPage.inDial(() => getComputedStyle(document.body).backgroundColor);
+		testPage.check('a folder\'s dial opened with its link\'s colour (?bg=) follows a new colour', folderColor === 'rgb(101, 67, 33)', folderColor);
+		await changeSettings(testPage, { backgroundColor: '#123456' });
+		// Back in a folder's dial opened alone (a new tab, a link): no dial to go back to, so the folder above opens in its place
+		await testPage.inDial(() => { window.qdWentBack = 0; window.history.back = () => { window.qdWentBack++; }; });
+		await testPage.dial().locator('table.qd-grid a.is-back').click();
+		await testPage.waitFor('the top folder', () => { const shown = frameWindow('dial'); return shown.app && shown.app.path === '/' && shown.document.querySelector('table.qd-grid a.is-bookmark'); });
+		const afterBack = { wentBack: await testPage.inDial(() => window.qdWentBack), tiles: (await shownTiles(testPage)).slice(0, 1) };
+		testPage.check('Back in a folder\'s dial opened alone opens the folder above', afterBack.wentBack === undefined && testPage.same(afterBack.tiles, ['bookmark:Site 1']), afterBack);
+		// Back in a folder opened from the dial in the same tab: back in the tab's history, so the dial isn't in it twice
+		await testPage.dial().locator('table.qd-grid a.is-folder').click();
+		await testPage.waitFor('the folder', () => { const shown = frameWindow('dial'); return shown.app && shown.app.path === '/Folder/' && shown.document.querySelector('table.qd-grid a.is-back'); });
+		await testPage.inDial(() => { window.qdWentBack = 0; window.history.back = () => { window.qdWentBack++; }; });
+		await testPage.dial().locator('table.qd-grid a.is-back').click();
+		const fromDial = await testPage.inDial(() => ({ wentBack: window.qdWentBack, path: app.path }));
+		testPage.check('Back in a folder opened from the dial goes back in the tab\'s history', fromDial.wentBack === 1 && fromDial.path === '/Folder/', fromDial);
 		await changeSettings(testPage, { grid: { backNode: false } });
 		await testPage.waitFor('the dial to follow', () => !frameWindow('dial').document.querySelector('table.qd-grid a.is-back'));
 		const tilesWithoutBack = (await shownTiles(testPage)).filter(tile => tile !== '-');
@@ -143,17 +165,31 @@ module.exports = {
 		const currentPage = () => testPage.inDial(() => [dial.page, dial.maxPage, ...[...document.querySelectorAll('table.qd-grid a')].map(link => link.className === 'is-empty' ? '-' : link.lastChild.innerText)]);
 		const pageDown = () => testPage.inDial(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'PageDown' })));
 		const wheel = deltaY => testPage.inDial(delta => window.dispatchEvent(new WheelEvent('wheel', { deltaY: delta })), deltaY);
-		const WHEEL_STEP = 100;
+		const WHEEL_STEP = 100, WHEEL_REST = await testPage.inDial(() => app.WHEEL_REST), PAST_WHEEL_REST = WHEEL_REST + 100;
 		const pagesSeen = [await currentPage()];
 		await pageDown(); pagesSeen.push(await currentPage());
 		await wheel(WHEEL_STEP); pagesSeen.push(await currentPage());
 		await pageDown(); pagesSeen.push(await currentPage());
+		await sleep(PAST_WHEEL_REST);
 		await wheel(-WHEEL_STEP); pagesSeen.push(await currentPage());
 		testPage.check('Page Down and the wheel turn pages, and stop at the last one', testPage.same(pagesSeen, [[1, 3, 'Site 1', 'Site 2', 'Site 3'], [2, 3, 'Site 4', 'Site 5', 'Site 6'],
 			[3, 3, 'Folder', '-', '-'], [3, 3, 'Folder', '-', '-'], [2, 3, 'Site 4', 'Site 5', 'Site 6']]), pagesSeen);
+		// A touchpad sends many wheel events for one swipe: one page for the whole of it, until the wheel rests
+		await testPage.inDial(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'PageUp' })));
+		await sleep(PAST_WHEEL_REST);
+		const SWIPE_EVENTS = 8;
+		for (let i = 0; i < SWIPE_EVENTS; i++) { await wheel(WHEEL_STEP / 4); await sleep(WHEEL_REST / 6); }
+		const afterSwipe = [(await currentPage())[0]];
+		await sleep(PAST_WHEEL_REST);
+		await wheel(WHEEL_STEP); afterSwipe.push((await currentPage())[0]);
+		testPage.check('one wheel gesture turns one page, however long; the next one, after a rest, turns the next', testPage.same(afterSwipe, [2, 3]), afterSwipe);
 		await testPage.loadDial('?path=%2FFolder');
 		const folderPage = await currentPage();
 		testPage.check('in a folder, Back takes a cell on every page', testPage.same(folderPage, [1, 1, 'Back', 'Site 7', '-']), folderPage);
+		await changeSettings(testPage, { grid: { rows: 1, columns: 1 } });
+		await testPage.waitFor('the 1-cell grid', () => frameWindow('dial').document.querySelectorAll('table.qd-grid td').length === 1);
+		const oneCellFolder = await currentPage();
+		testPage.check('a grid of one cell shows a folder\'s tiles, without Back', testPage.same(oneCellFolder, [1, 1, 'Site 7']), oneCellFolder);
 
 		// ----- drag and drop: tiles swap places -----
 		const folderTileIds = () => testPage.inHost(() => backgroundPage().app.node.children[6].children.map(tile => tile.id || '-'));

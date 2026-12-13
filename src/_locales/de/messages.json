@@ -435,6 +435,18 @@
     "message": "Der Lesezeichenordner, den die Schnellwahl anzeigt"
   },
 
+  "rootChangeTitle": {
+    "message": "Anderen Lesezeichenordner anzeigen?"
+  },
+
+  "rootChangeMessage": {
+    "message": "Die Schnellwahl zeigt dann die Lesezeichen in „$1“. Die Kacheln von „$2“ verlieren ihre Bilder, auch selbst gewählte; wechseln Sie zurück, erhalten sie neue."
+  },
+
+  "rootChangeButton": {
+    "message": "Ordner wechseln"
+  },
+
   "settingsOpening": {
     "message": "Öffnen"
   },

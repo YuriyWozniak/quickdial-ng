@@ -47,10 +47,20 @@ app.init = function(){
 // they could not be saved otherwise (the dial uses them all the same; Apply tries again). Pictures go only when they
 // changed. One Apply at a time: Apply (or Ctrl+S) pressed while the previous one waits for its save applies the form
 // as soon as that save is answered. Settings changed meanwhile (this Apply's own, or another window's) are shown then.
-app.apply = function(){
-	if(!app.settings || !app.changes.isDirty()) return;
+// Another bookmarks folder is asked about first (rootConfirmed: it was): Cancel applies nothing and leaves the form as it is.
+app.apply = function(rootConfirmed){
+	if(!app.settings || !app.changes.isDirty() || app.askingRoot) return;
 	if(app.applying){
 		app.applyAgain = true;
+		return;
+	}
+	const root = app.Form.current().grid.root;
+	if(root != app.settings.grid.root && rootConfirmed !== true){
+		app.askingRoot = true;
+		app.confirmRoot(app.settings.grid.root, root).then(ok => {
+			app.askingRoot = false;
+			if(ok) app.apply(true);
+		});
 		return;
 	}
 	app.applying = true;
@@ -61,6 +71,12 @@ app.apply = function(){
 		app.changes.markSaved(QDCommon.text('statusAppliedToDial'));
 		if(app.Form.countChanges()) app.changes.mark(); // edited again meanwhile
 	}, () => app.changes.markFailed(QDCommon.text('statusNotSaved'))).then(app.applyAnswered);
+};
+// The tiles of the folder shown now lose their pictures when the dial shows another one (the background page removes
+// them: Messages._setSettings). Resolves true to go on.
+app.confirmRoot = function(oldRoot, newRoot){
+	return QDUI.dialog({ title: QDCommon.text('rootChangeTitle'), message: QDCommon.text('rootChangeMessage', newRoot, oldRoot),
+		okText: QDCommon.text('rootChangeButton'), danger: true }).then(ok => !!ok);
 };
 app.applyAnswered = function(){
 	app.applying = false;
@@ -75,7 +91,7 @@ app.applyAnswered = function(){
 };
 // The buttons below every tab: Apply (also Ctrl+S), Discard changes, Open the dial; closing the tab with changes not applied asks first
 app.setupActions = function(){
-	BtnApply.onclick = app.apply;
+	BtnApply.onclick = () => { app.apply(); };
 	BtnDiscard.onclick = function(){
 		app.Form.fill(app.settings);
 		app.Previews.update();
