@@ -107,7 +107,7 @@ The extension is `src/`: a Manifest V2 WebExtension in plain scripts, with no bu
 |---|---|
 | `src/js/background/` | The background page, one file per part, listed in [`app.js`](src/js/background/app.js) |
 | `src/dial.html`, `src/js/dial.js`, `src/js/grid.js` | The dial. `grid.js` draws the tiles; `dial.js` gets them from the background page and handles the mouse, the keyboard and the tile commands |
-| `src/html/settings.html`, `src/js/settings*.js` | Settings; the Themes and Backup sections have their own files |
+| `src/html/settings.html`, `src/js/settings*.js` | Settings: `settings.js` sets up the sections, `settingsform.js` reads and fills the form, `settingspreviews.js` draws the previews; the Themes and Backup sections have their own files |
 | `src/html/properties.html`, `src/js/properties.js`, `src/js/iconpicker.js` | A tile's Properties and its icon picker |
 | `src/js/common.js`, `src/js/ui.js` | Shared by the pages: message commands and the message client (`QDClient`), picture helpers, form and dialog helpers |
 | `src/js/themes.js`, `src/js/tilelook.js`, `src/js/themelist.js` | The look of the dial: the style, its checks and theme files (every page, the background page too); a tile drawn and its click effect (the dial, Settings, Properties); the built-in themes and title fonts (Settings) |
@@ -132,7 +132,7 @@ npm run screenshots    # remake screenshots/ from the current code
 
 [test/README.md](test/README.md) explains the tests, [CODE_STYLE.md](CODE_STYLE.md) the formatting and naming, and [CONTRIBUTING.md](CONTRIBUTING.md) how to send a change. `node release/lint.js src --self-hosted` checks the package with `web-ext lint`.
 
-A release is a version bump in `src/manifest.json` plus its notes in [release/amo-listing.md](release/amo-listing.md), sent as a pull request. After the merge, the **Release** workflow tests and builds the package (`src/` without its comments) and, once approved, submits it to addons.mozilla.org. When Mozilla approves it, the **Publish** workflow puts the same signed `.xpi` on GitHub Releases. [release/README.md](release/README.md) has the setup and the manual way.
+A release is a version bump in `src/manifest.json` plus its notes in [release/amo-listing.md](release/amo-listing.md), sent as a pull request. After the merge, the **Release** workflow (started by hand on the Actions tab) tests and builds the package (`src/` without its comments) and, once approved, submits it to addons.mozilla.org. When Mozilla approves it, the **Publish** workflow puts the same signed `.xpi` on GitHub Releases. [release/README.md](release/README.md) has the setup and the manual way.
 
 ## Feedback
 

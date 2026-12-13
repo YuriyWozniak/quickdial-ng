@@ -205,4 +205,4 @@ First version on addons.mozilla.org.
 
 ## Notes to Reviewer
 
-See [Publishing on addons.mozilla.org](README.md#publishing-on-addonsmozillaorg-listed) in the release README.
+See [Notes to Reviewer](README.md#notes-to-reviewer) in the release README.
