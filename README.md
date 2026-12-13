@@ -120,6 +120,7 @@ Checks and tests:
 npm install --include=dev
 npm run check          # ESLint (with the project's own rules) and TypeScript's checker
 npm run test:unit      # logic tests in plain Node, nothing else to install
+npm run test:changed   # only the checks this branch's changes need, as the CI picks them
 
 cd test
 npm install

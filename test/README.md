@@ -2,7 +2,7 @@
 
 Two kinds of tests, plus performance benchmarks in [`bench/`](bench/README.md) and the README screenshot maker in [`screenshots/`](screenshots/README.md):
 
-- **Unit tests** (`unit/`) check the logic on its own: theme rules and files, upgrades of stored data, the tile tree and its sync with the bookmarks, backup helpers, pictures. They load the extension's scripts from `src/js` into plain Node (`node:test`, no browser) and run in about a second. They need nothing installed.
+- **Unit tests** (`unit/`) check the logic on its own: theme rules and files, upgrades of stored data, the tile tree and its sync with the bookmarks, backup helpers, pictures. They load the extension's scripts from `src/js` into plain Node (`node:test`, no browser) and run in about two seconds. They need nothing installed.
 - **Integration tests** (`integration/`) run the extension's real pages in Chromium (through Playwright) against a simulated Firefox WebExtension API, so they run anywhere Node.js runs, without Firefox. Each suite covers one area and starts from a fresh profile, so any of them can run alone.
 
 The tests of the release scripts are in `release/`: `strip.test.js` checks [`release/strip.js`](../release/strip.js), which removes the comments from the package. They need the release folder's packages (`npm install` in `release/`), then `npm run test:release` from the repository root.
@@ -40,7 +40,23 @@ Each suite prints a `PASS`/`FAIL` line per check (a failure also shows what it g
 
 The unit tests print Node's test report; `node --test --test-reporter=spec "unit/*.test.js"` lists every test by name.
 
-The suites test `src/` by default. With `QDNG_SRC` set to another copy of it, they test that one: the CI's `package-tests` job runs them all on the package without comments, made by `node ../release/strip.js ../src <empty folder>`.
+The suites test `src/` by default. With `QDNG_SRC` set to another copy of it, they test that one: the CI's `package-tests` job runs them all on the package without comments, made by `node ../release/strip.js ../src <empty folder>`. With `QDNG_BROWSER` set to `chrome` or `msedge`, they use only that installed browser; the CI does that with the Chrome its machines have, so it downloads no Chromium.
+
+## Which checks a change needs
+
+[`affected.js`](affected.js) picks the checks from the files a change touches, and the CI runs only those (its first job, "what changed"; a job not needed shows as skipped, which passes as a required check):
+
+| Check | Needed when these change |
+|---|---|
+| lint and types | `src/`, any `.js`/`.mjs`/`.css` file, the ESLint rules and configuration, `jsconfig.json`, `package.json` |
+| unit tests | `src/`, `test/unit/`, `package.json` |
+| integration tests | `src/`, `test/integration/`, `test/lib/`, `mock.js`, `index.html`, `run.js`, this folder's `package.json` |
+| package (unsigned) | `src/`, the release scripts (`release/*.js`, `*.json`), `test/release/` |
+| integration tests (package) | `release/strip.js` or its packages: the package check already compares every stripped file with its source |
+
+Anything else (the READMEs, screenshots, `release/amo-listing.md`) needs none of them; the release-notes check always runs. A change to `ci.yml` or `affected.js` runs everything, and so do a release and **Run workflow**. A push to develop measures coverage in the same integration run (the code no test ran is on the run's page); pull requests don't.
+
+Locally, `npm run test:changed` at the top of the repository runs the checks this branch needs against `origin/develop`, uncommitted and new files included (`node test/affected.js` only names them). While working on one area, `node run.js <suite>` is enough; the CI runs the rest on the pull request.
 
 ## Integration suites
 
@@ -103,6 +119,7 @@ No test reaches the internet: an address other than the test server gets a stub 
 | File | Purpose |
 |---|---|
 | `run.js` | Runs the integration suites: copies `src/` to a temporary folder, serves it over a local HTTP server, starts the browser, and gives each suite a fresh page. |
+| `affected.js` | Which checks a change needs, from the files it touches (the CI's first job, and `npm run test:changed`). |
 | `integration/*.js` | One suite per area: `module.exports = { title, run(testPage) }`. |
 | `lib/harness.js` | What suites use through `testPage` (each method is described there): `check`, `same`, `log`; `inHost` (run code in the host page), `waitFor` (wait for a condition there); `loadBg`, `idle`, `loadDial`, `loadSettings`, `settled`; `frame`, `inFrame`, `inDial`, `dial` (a page's frame); `answer` (a dialog), `download`, `waitForSent` (what the test server sent). Also used by the screenshot maker. |
 | `lib/fixtures.js` | Shared test data and stand-ins: the bookmarks, original Quick Dial data, pictures, settings changes, a recording tabs API, a stand-in for Firefox's `drawWindow`, local web pages and large files. |
