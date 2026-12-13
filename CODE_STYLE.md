@@ -16,11 +16,10 @@ How the code of Quick Dial NG is written and named. `npm run check` ([ESLint](es
 | --- | --- | --- |
 | Parts of `app`, page globals | PascalCase; page globals start with `QD` | `app.GridNodes`, `app.Settings`, `QDCommon`, `QDClient`, `QDThemes`, `QDTileLook`, `QDThemeList`, `QDUI` |
 | Frozen lookup objects (enums) | PascalCase, members camelCase | `QDCommon.Commands.getNodeById`, `QDCommon.NodeType.folder` |
-| Constructors | PascalCase | `PopupPanel` (js/ui.js) |
 | Functions and methods | camelCase, starting with a verb | `getNodeById`, `refreshNode`, `readJsonFile`, `toCssUrl` |
 | Event handlers | `on` + event | `_onDrop`, `_onKeyDown` |
 | Variables and properties | camelCase | `cellsPerPage`, `backIcon`, `dial.titleElement` |
-| True/false values | say what is true | `isFolder`, `hasLegacySwitch`, `titleBelow`, `urlChanged` |
+| True/false values | say what is true | `isFolder`, `hasLegacySwitch`, `titleBelow`, `rootChanged` |
 | Constants | UPPER_SNAKE | `LOADING_ICON`, `TOOLBAR_ACTIONS`, `LEGACY_ICONS`, `FIELDS` |
 | Internal to a part | leading `_` | `app.Settings._serialize`, `app._selectedLink` |
 | Kept on a node only while the extension runs | leading `__` (never saved: `Settings._serialize` drops them) | `node.__isLoading` |
