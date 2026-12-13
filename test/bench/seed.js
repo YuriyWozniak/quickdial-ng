@@ -10,7 +10,7 @@
 	const SHARED = BENCH_SHARED;
 	const { STAGE, STAGES, FORMATS } = SHARED;
 	const DEFAULT_WATCHDOG_MS = 140000; // run.js passes its own, 10 s before it gives up
-	const OPTIONS = Object.assign({ stages: STAGES, tabs: SHARED.DEFAULT_TABS, tabPause: SHARED.DEFAULT_TAB_PAUSE_MS, label: null, watchdogMs: DEFAULT_WATCHDOG_MS }, BENCH_OPTIONS);
+	const OPTIONS = Object.assign({ stages: STAGES, tabs: SHARED.DEFAULT_TABS, tabPause: SHARED.DEFAULT_TAB_PAUSE_MS, label: null, menuBookmarks: 0, watchdogMs: DEFAULT_WATCHDOG_MS }, BENCH_OPTIONS);
 	const IS_ORIGINAL = BENCH_FORMAT === FORMATS.orig;
 
 	// The seeded profile: a Quick Dial folder with 13 bookmarks on an 8 x 12 grid, shaped like a real imported one
@@ -18,6 +18,9 @@
 	const TILE_CELLS = [0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 35, 48, 60]; // cells that hold a bookmark; the others stay empty
 	const BOOKMARKS_MENU_ID = 'menu________', FOLDER_TITLE = 'Quick Dial';
 	const siteTitle = index => 'Site ' + index, siteUrl = index => 'https://site' + index + '.example/';
+	// --menu-bookmarks: the user's other bookmarks, in folders of OTHER_PER_FOLDER in a folder before the Quick Dial one
+	const OTHER_FOLDER_TITLE = 'Other bookmarks', OTHER_PER_FOLDER = 50;
+	const otherUrl = index => 'https://other' + index + '.example/page';
 	const NODE_TYPE = { empty: 0, folder: 1, bookmark: 2 }; // as the extension stores them
 	const STORED_IMAGE = '1'; // node.image when the picture is stored under its own key (Quick Dial NG)
 	const IMAGE_KEY_PREFIX = 'img_'; // that key: app.Images.storageKey
@@ -147,13 +150,15 @@
 	}
 	async function seedProfile() {
 		const menu = (await browser.bookmarks.getSubTree(BOOKMARKS_MENU_ID))[0];
-		const leftover = (menu.children || []).find(child => child.title === FOLDER_TITLE && !child.url);
-		if (leftover) await browser.bookmarks.removeTree(leftover.id); // of a failed attempt
+		const leftovers = (menu.children || []).filter(child => (child.title === FOLDER_TITLE || child.title === OTHER_FOLDER_TITLE) && !child.url);
+		for (const leftover of leftovers) await browser.bookmarks.removeTree(leftover.id); // of a failed attempt
 		const folder = await browser.bookmarks.create({ parentId: BOOKMARKS_MENU_ID, title: FOLDER_TITLE });
 		const children = [], images = {};
 		let imageChars = 0;
 		for (let i = 0; i < TILE_CELLS.length; i++) {
 			const bookmark = await browser.bookmarks.create({ parentId: folder.id, title: siteTitle(i), url: siteUrl(i) });
+			// The other bookmarks once Places has taken one: in a new profile, a bookmark made before it is ready may never be answered
+			if (i == 0) await seedOtherBookmarks();
 			while (children.length < TILE_CELLS[i]) children.push({ type: NODE_TYPE.empty });
 			const image = makeImage(i + 1);
 			imageChars += image.length;
@@ -168,7 +173,21 @@
 		const data = { [SEEDED_KEY]: true, version: DATA_VERSION[BENCH_FORMAT], settings: makeBenchSettings(), node };
 		if (!IS_ORIGINAL) for (const id in images) data[IMAGE_KEY_PREFIX + id] = images[id];
 		await rawSet(data);
-		return { seeded: BENCH_FORMAT, tiles: TILE_CELLS.length, cells: children.length, imageKb: Math.round(imageChars / BYTES_PER_KB) };
+		return { seeded: BENCH_FORMAT, tiles: TILE_CELLS.length, cells: children.length, imageKb: Math.round(imageChars / BYTES_PER_KB), menuBookmarks: OPTIONS.menuBookmarks, otherSeedMs };
+	}
+	let otherSeedMs = 0;
+	async function seedOtherBookmarks() { // before the Quick Dial folder, as a profile that has had bookmarks for long
+		if (!OPTIONS.menuBookmarks) return;
+		const start = performance.now();
+		const other = await browser.bookmarks.create({ parentId: BOOKMARKS_MENU_ID, title: OTHER_FOLDER_TITLE, index: 0 });
+		for (let first = 0; first < OPTIONS.menuBookmarks; first += OTHER_PER_FOLDER) {
+			const folder = await browser.bookmarks.create({ parentId: other.id, title: 'Folder ' + (first / OTHER_PER_FOLDER + 1) });
+			const count = Math.min(OTHER_PER_FOLDER, OPTIONS.menuBookmarks - first);
+			const indexes = Array.from({ length: count }, (unused, offset) => first + offset);
+			// A folder's at once (they come in any order): a few thousand one at a time take a while
+			await Promise.all(indexes.map(i => browser.bookmarks.create({ parentId: folder.id, title: 'Other ' + i, url: otherUrl(i) })));
+		}
+		otherSeedMs = Math.round(performance.now() - start);
 	}
 
 	// ---------- the extension's background page ----------

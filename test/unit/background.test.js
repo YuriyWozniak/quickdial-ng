@@ -7,7 +7,9 @@
 //   app.Images (js/background/images.js)          picture values, storage and cache (a picture storage refuses),
 //                                                 a backup's pictures stored
 //   app.Bookmarks (js/background/bookmarks.js)    which events count, our own changes unheard (also overlapping
-//                                                 ones), the dial's folder from a path (top folders in any language)
+//                                                 ones), the dial's folder from a path (top folders in any language),
+//                                                 then read alone until a change outside it
+//   app.SiteIcons (js/background/siteicons.js)    every icon drawn for Properties, only the best one for a tile
 //   app.Messages (js/background/messages.js)      a handler per command; a folder or tile gone meanwhile
 //   app.Download (js/background/download.js)      a downloaded page read in the encoding it names
 //
@@ -366,6 +368,72 @@ test('Bookmarks.quietly: changes of our own that overlap are all unheard until t
 	await Bookmarks.quietly('onChanged', () => Promise.resolve());
 	fireBookmarkEvent(sandbox, 'onChanged', 'a', {});
 	assert.equal(resyncs, 1, 'a change of our own doesn\'t make the listener come back during an import');
+});
+
+test('Bookmarks.load: the folder found is read alone the next time, not the folders on the way, until a change outside it', async () => {
+	const sandbox = loadBackground(), { app } = sandbox, bookmarks = sandbox.browser.bookmarks;
+	bookmarks.find('menu________').children.push({ id: 'w', type: 'folder', title: 'Work', children: [
+		{ id: 'qd', type: 'folder', title: 'Dial', children: [{ id: 'a', type: 'bookmark', title: 'A', url: 'https://a.example/' }] }] });
+	const reads = [];
+	for (const method of ['getSubTree', 'getChildren']) {
+		const read = bookmarks[method];
+		bookmarks[method] = id => { reads.push(method + ' ' + id); return read(id); };
+	}
+	const loadRoot = async (path = 'Work/Dial') => {
+		reads.length = 0;
+		const item = await app.Bookmarks.load(path);
+		return [item && item.id, ...reads];
+	};
+	const WALKED = ['qd', 'getChildren menu________', 'getChildren w', 'getSubTree qd'], READ_ALONE = ['qd', 'getSubTree qd'];
+	app.Bookmarks._resync = () => {};
+	app.node = { id: 'qd', children: [{ id: 'a' }] };
+	app.Bookmarks.initListener();
+	assert.deepEqual(await loadRoot(), WALKED, 'found one level at a time; only the folder itself is read with what it holds');
+	assert.deepEqual(await loadRoot(), READ_ALONE, 'then read alone');
+	fireBookmarkEvent(sandbox, 'onChanged', 'a', { title: 'B' });
+	fireBookmarkEvent(sandbox, 'onCreated', 'n', { parentId: 'qd' });
+	fireBookmarkEvent(sandbox, 'onMoved', 'a', { parentId: 'qd', oldParentId: 'qd' });
+	fireBookmarkEvent(sandbox, 'onRemoved', 'a', { parentId: 'qd' });
+	assert.deepEqual(await loadRoot(), READ_ALONE, 'changes inside the folder');
+	fireBookmarkEvent(sandbox, 'onCreated', 'x', { parentId: 'w' }); // another "Dial" may come first now
+	assert.deepEqual(await loadRoot(), WALKED, 'a change on the way: looked for again');
+	fireBookmarkEvent(sandbox, 'onMoved', 'a', { parentId: 'menu________', oldParentId: 'qd' });
+	assert.deepEqual(await loadRoot(), WALKED, 'a tile moved out of it: the other folder changed too');
+	bookmarks.find('qd').title = 'Renamed';
+	fireBookmarkEvent(sandbox, 'onChanged', 'qd', { title: 'Renamed' });
+	const afterRename = await loadRoot();
+	assert.notEqual(afterRename[0], 'qd', 'the folder itself renamed: the path names a new one, as before');
+	assert.deepEqual(afterRename.slice(1), ['getChildren menu________', 'getChildren w']);
+	bookmarks.find('w').children.pop(); // removed while nobody listened
+	app.node = { id: afterRename[0], children: [] };
+	const afterRemoval = await loadRoot();
+	assert.equal(afterRemoval[1], 'getSubTree ' + afterRename[0], 'tried alone first');
+	assert.deepEqual(afterRemoval.slice(2, 4), ['getChildren menu________', 'getChildren w'], 'gone: looked for by its path again');
+	assert.deepEqual((await loadRoot('Work'))[1], 'getChildren menu________', 'another path: looked for');
+	// A change on the way while it is looked for: what was read may be older than the change
+	const walkingRead = bookmarks.getChildren;
+	bookmarks.getChildren = id => {
+		if (id === 'w') fireBookmarkEvent(sandbox, 'onCreated', 'y', { parentId: 'menu________' });
+		return walkingRead(id);
+	};
+	await loadRoot();
+	bookmarks.getChildren = walkingRead;
+	assert.deepEqual((await loadRoot()).slice(1, 3), ['getChildren menu________', 'getChildren w'], 'not remembered then');
+	app.Bookmarks.removeListener(); // An import: what changes meanwhile is not heard
+	assert.deepEqual((await loadRoot()).slice(1, 2), ['getChildren menu________']);
+});
+
+test('SiteIcons.find draws every icon for Properties to choose from, only the best one for a tile', async () => {
+	const sandbox = loadBackground(), SiteIcons = sandbox.app.SiteIcons, SIZES = [16, 180, 32], drawn = [];
+	SiteIcons._readPage = () => Promise.resolve({ title: 'Site', candidates: SIZES.map(size => ({ href: 'https://a.example/' + size + '.png', size })) });
+	SiteIcons._load = candidate => Promise.resolve({ image: {}, dataUrl: candidate.href, width: candidate.size, height: candidate.size, isVector: false });
+	SiteIcons._compose = icon => { drawn.push(icon.width); return 'picture ' + icon.width; };
+	const pictures = found => plain(found.icons.map(icon => icon.picture));
+	assert.deepEqual(pictures(await SiteIcons.find('https://a.example/')), ['picture 180', 'picture 32', 'picture 16']);
+	assert.deepEqual(drawn, [180, 32, 16]);
+	drawn.length = 0;
+	const best = await SiteIcons.find('https://a.example/', true);
+	assert.deepEqual([best.title, pictures(best), drawn], ['Site', ['picture 180'], [180]]);
 });
 
 test('Download.decodePage reads a page in the encoding of its byte order mark, its header or its <meta> tag, else as UTF-8', () => {

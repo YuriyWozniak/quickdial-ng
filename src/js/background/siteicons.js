@@ -31,9 +31,11 @@ app.SiteIcons.LETTER_FONT = 'system-ui, "Segoe UI", sans-serif';
 /**
  * The icons of the site at url, best first (SVG, then the largest), and the page's title.
  * Resolves with { title: null, icons: [] } for an address that isn't a web page or can't be reached.
- * @param {string} url @returns {Promise<{ title: string|null, icons: SiteIcon[] }>}
+ * onlyBest: only the best icon is drawn as a tile picture, and `icons` holds just that one (a tile takes no other;
+ * Properties shows them all to choose from).
+ * @param {string} url @param {boolean} [onlyBest] @returns {Promise<{ title: string|null, icons: SiteIcon[] }>}
  */
-app.SiteIcons.find = async function(url){
+app.SiteIcons.find = async function(url, onlyBest){
 	const SiteIcons = app.SiteIcons;
 	if(!/^https?:\/\//i.test(url || '')) return { title: null, icons: [] };
 	try {
@@ -47,7 +49,7 @@ app.SiteIcons.find = async function(url){
 		}
 		icons.sort((first, second) => SiteIcons._rank(second) - SiteIcons._rank(first));
 		const choice = icon => ({ picture: SiteIcons._compose(icon), width: icon.isVector ? 0 : icon.width, height: icon.isVector ? 0 : icon.height, isVector: icon.isVector });
-		return { title: page.title, icons: icons.map(choice) };
+		return { title: page.title, icons: (onlyBest ? icons.slice(0, 1) : icons).map(choice) };
 	} catch(e) {
 		console.warn('Quick Dial NG: no site icons for ' + url, e);
 		return { title: null, icons: [] };

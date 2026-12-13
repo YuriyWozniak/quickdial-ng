@@ -9,7 +9,7 @@ const { IS_WINDOWS, ROOT, FIREFOX_PROCESS, FIREFOX_ENV, SHARED, ARG, fail, sleep
 
 const { FORMATS, STAGE, STAGES } = SHARED;
 const UPSTREAM_COMMIT = 'b1f76da'; // the original Quick Dial code, for "orig"
-const DEFAULTS = { format: FORMATS.ng, stages: STAGES.join(','), tabs: SHARED.DEFAULT_TABS, tabPause: SHARED.DEFAULT_TAB_PAUSE_MS, timeout: 150 };
+const DEFAULTS = { format: FORMATS.ng, stages: STAGES.join(','), tabs: SHARED.DEFAULT_TABS, tabPause: SHARED.DEFAULT_TAB_PAUSE_MS, menuBookmarks: 0, timeout: 150 };
 const RESULT_POLL_MS = 250; // how often to look for the result files
 const REPORT_BEFORE_TIMEOUT_S = 10, MIN_WATCHDOG_S = 10; // seed.js reports what it has this long before run.js gives up
 const STAGE_SEPARATOR = ',';
@@ -44,13 +44,15 @@ const USAGE = `Usage: node test/bench/run.js [${FORMATS.ng}|${FORMATS.orig}] [op
                       Firefox finishes closing a tab in its main process, which the extension can't see: without
                       the pause, opening the next tab (openToOrigin) measures slower.
   --label <text>      added to the results, to tell runs apart
+  --menu-bookmarks <n> other bookmarks in the Bookmarks Menu, beside the Quick Dial folder, as a real profile has
+                      (default ${DEFAULTS.menuBookmarks})
   --firefox <exe>     Firefox to use (default: ${FIREFOX_ENV}, then the usual Windows install, then web-ext's choice)
   --web-ext-dir <dir> a folder whose node_modules has web-ext (default: ${ENV_WEB_EXT_DIR}, ${RELEASE_DIR}/${RELEASE_CONFIG}, ${RELEASE_DIR}/, ${TEST_DIR}/)
   --timeout <s>       give up after this long (default ${DEFAULTS.timeout})
   --headful           show the Firefox window`;
 
 const parsedArgs = parseArgs(process.argv.slice(2), {
-	src: ARG.string, stages: ARG.string, newtab: ARG.bool, tabs: ARG.int, 'tab-pause': ARG.int, label: ARG.string,
+	src: ARG.string, stages: ARG.string, newtab: ARG.bool, tabs: ARG.int, 'tab-pause': ARG.int, label: ARG.string, 'menu-bookmarks': ARG.int,
 	firefox: ARG.string, 'web-ext-dir': ARG.string, timeout: ARG.int, headful: ARG.bool
 }, USAGE);
 const options = Object.assign({}, DEFAULTS, parsedArgs);
@@ -63,7 +65,7 @@ if (options.stages.includes(STAGE.newtab) && options.tabs < 1) fail(`--tabs need
 
 // What seed.js needs to know (bench/config.js)
 const benchOptions = {
-	stages: options.stages, tabs: options.tabs, tabPause: options.tabPause, label: options.label || null,
+	stages: options.stages, tabs: options.tabs, tabPause: options.tabPause, label: options.label || null, menuBookmarks: options.menuBookmarks,
 	watchdogMs: Math.max(MIN_WATCHDOG_S, options.timeout - REPORT_BEFORE_TIMEOUT_S) * 1000
 };
 

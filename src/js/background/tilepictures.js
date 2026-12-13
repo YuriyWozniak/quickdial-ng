@@ -27,10 +27,11 @@ app.TilePictures._loadOnce = function(gridNode, load){
 	app.TilePictures._loading.set(gridNode, promise);
 	return promise;
 };
-// The tile and its bookmark after its title or picture changed
-app.TilePictures._saved = function(gridNode){
+// The tile after its title or picture changed, and its bookmark when the title did (oldTitle: the title before).
+// The address is the bookmark's already: none of these change it.
+app.TilePictures._saved = function(gridNode, oldTitle){
 	app.GridNodes.save();
-	app.Bookmarks.update(gridNode.id, { title: gridNode.title, url: gridNode.url });
+	if(gridNode.title !== oldTitle) app.Bookmarks.update(gridNode.id, { title: gridNode.title });
 };
 // Whether the tile keeps its picture ("Keep this picture"): Refresh, Capture page, Use site icon and Apply to tiles
 // leave it as it is. A lock with no picture to keep is no lock: the tile gets one (else the dial, which asks for the
@@ -38,6 +39,7 @@ app.TilePictures._saved = function(gridNode){
 app.TilePictures._keepsPicture = gridNode => gridNode.imageLocked == true && gridNode.image == '1';
 // A screenshot from Refresh or Capture page, or null when it failed. The tree is saved once the picture is stored (or refused).
 app.TilePictures._applySiteInfos = async function(gridNode, infos){
+	const oldTitle = gridNode.title;
 	if(infos && gridNode.titleLocked != true) gridNode.title = infos.title;
 	if(!app.TilePictures._keepsPicture(gridNode)){
 		if(infos){
@@ -46,7 +48,7 @@ app.TilePictures._applySiteInfos = async function(gridNode, infos){
 			await app.Images.setNodeImage(gridNode, '0');
 		}
 	}
-	app.TilePictures._saved(gridNode);
+	app.TilePictures._saved(gridNode, oldTitle);
 	return infos;
 };
 /** Refresh. @param {GridNode} gridNode @returns {Promise<object|null>} */
@@ -97,7 +99,7 @@ app.TilePictures.newTileKind = function(){
 app.TilePictures._make = async function(gridNode, kind){
 	const TilePicture = QDCommon.TilePicture, ImageSource = QDCommon.ImageSource;
 	if(kind == TilePicture.siteIcon || kind == TilePicture.siteIconOrPage){
-		const found = await app.SiteIcons.find(gridNode.url);
+		const found = await app.SiteIcons.find(gridNode.url, true);
 		if(found.icons.length || kind == TilePicture.siteIcon){
 			gridNode.imageSource = ImageSource.siteIcon;
 			return app.TilePictures._refreshFromSite(gridNode, true, found);
@@ -118,12 +120,29 @@ app.TilePictures._takes = function(gridNode, kind){
 	return !isIcon;
 };
 app.TilePictures.APPLY_AT_ONCE = 4; // Apply to tiles: this many tiles get their pictures at the same time (each downloads its site)
+// Apply to tiles tells of new pictures at most once in this many ms: each open dial page reads its folder and draws it again
+app.TilePictures.APPLY_REPORT_MS = 300;
 /** Settings › Tiles › Apply to tiles: every tile in every folder that takes a picture of the kind `kind` (see _takes)
- * gets one, APPLY_AT_ONCE tiles at a time; onTile() is called after each. Resolves with the number of those tiles.
- * @param {number} kind one of QDCommon.TilePicture @param {() => void} [onTile] @returns {Promise<number>} */
-app.TilePictures.applyToTiles = async function(kind, onTile){
+ * gets one, APPLY_AT_ONCE tiles at a time. onTiles() is called when tiles got theirs: at once for the first, then at
+ * most once every APPLY_REPORT_MS for those done meanwhile, and for the last ones before the promise resolves.
+ * Resolves with the number of those tiles.
+ * @param {number} kind one of QDCommon.TilePicture @param {() => void} [onTiles] @returns {Promise<number>} */
+app.TilePictures.applyToTiles = async function(kind, onTiles){
 	const TilePictures = app.TilePictures;
 	if(!QDCommon.isTilePicture(kind)) return 0;
+	let reportedAt = -Infinity, timer = null;
+	const report = () => {
+		clearTimeout(timer);
+		timer = null;
+		reportedAt = Date.now();
+		onTiles();
+	};
+	const tileDone = () => {
+		if(!onTiles || timer) return; // Told with the report already waiting
+		const wait = reportedAt + TilePictures.APPLY_REPORT_MS - Date.now();
+		if(wait <= 0) report();
+		else timer = setTimeout(report, wait);
+	};
 	const tiles = [];
 	const collect = gridNode => {
 		for(const child of gridNode.children || []){
@@ -134,8 +153,9 @@ app.TilePictures.applyToTiles = async function(kind, onTile){
 	collect(app.node);
 	await QDCommon.forEachAtOnce(tiles, TilePictures.APPLY_AT_ONCE, async gridNode => {
 		await TilePictures._loadOnce(gridNode, () => TilePictures._takes(gridNode, kind) ? TilePictures._make(gridNode, kind) : null); // It may have changed meanwhile
-		if(onTile) onTile();
+		tileDone();
 	});
+	if(timer) report();
 	return tiles.length;
 };
 /** "Use site icon": the tile's picture becomes the site's icon (a letter tile when the site has none), and Refresh
@@ -165,8 +185,9 @@ app.TilePictures._hasUserPicture = function(gridNode){
 // kept picture stay. found: the site's icons when they were looked for already (SiteIcons.find).
 app.TilePictures._refreshFromSite = async function(gridNode, isNewIcon, found){
 	const ImageSource = QDCommon.ImageSource;
-	if(!found) found = await app.SiteIcons.find(gridNode.url);
+	if(!found) found = await app.SiteIcons.find(gridNode.url, true);
 	let picture = null; // none: the picture stays as it is
+	const oldTitle = gridNode.title;
 	if(found.title && gridNode.titleLocked != true) gridNode.title = found.title;
 	if(!app.TilePictures._keepsPicture(gridNode)){
 		if(gridNode.imageSource == ImageSource.siteIcon){
@@ -177,7 +198,7 @@ app.TilePictures._refreshFromSite = async function(gridNode, isNewIcon, found){
 		}
 		if(picture && !await app.Images.setNodeImage(gridNode, picture)) picture = null; // Refused by storage: as it was
 	}
-	app.TilePictures._saved(gridNode);
+	app.TilePictures._saved(gridNode, oldTitle);
 	return { url: gridNode.url, title: gridNode.title, screenshot: picture };
 };
 /** Capture page. @param {GridNode} gridNode @returns {Promise<object|null>} */

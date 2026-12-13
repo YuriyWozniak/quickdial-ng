@@ -25,7 +25,7 @@ app.Backup._mergeDefaults = function(defaults, value){ // Imported values win; a
 app.Backup._loadRoot = async function(rootPath){ // Promise<bookmark subtree of the Quick Dial root folder> (created if missing)
 	const item = await app.Bookmarks.load(rootPath);
 	if(!item) throw new Error(QDCommon.text('backupNoBookmarksFolder', rootPath));
-	return (await browser.bookmarks.getSubTree(item.id))[0];
+	return item.children ? item : Object.assign(item, { children: [] }); // A folder just made comes without its (empty) list
 };
 // Whether an entry of a backup's tile tree is a tile: a folder, or a bookmark with an address
 app.Backup._isTile = function(child){
