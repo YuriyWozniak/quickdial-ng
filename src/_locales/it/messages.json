@@ -432,7 +432,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "La cartella dei segnalibri mostrata nell’accesso rapido"
+    "message": "La cartella dei segnalibri mostrata nell’accesso rapido. Un nome da solo indica una cartella nel Menu segnalibri; per un altro posto, inizia con <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> o <code>/menu/</code>, come in <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {

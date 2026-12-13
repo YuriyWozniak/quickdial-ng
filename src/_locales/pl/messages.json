@@ -432,7 +432,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "Folder zakładek, który pokazuje panel"
+    "message": "Folder zakładek, który pokazuje panel. Sama nazwa oznacza folder w menu zakładek; aby wskazać inne miejsce, zacznij od <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> lub <code>/menu/</code>, np. <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {

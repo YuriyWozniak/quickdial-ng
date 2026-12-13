@@ -432,7 +432,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "Le dossier de marque-pages que montre l’accès rapide"
+    "message": "Le dossier de marque-pages que montre l’accès rapide. Un nom seul désigne un dossier du menu des marque-pages ; pour un autre emplacement, commencez par <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> ou <code>/menu/</code>, comme dans <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {

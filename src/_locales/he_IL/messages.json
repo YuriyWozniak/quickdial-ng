@@ -432,7 +432,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "תיקיית הסימניות שמוצגת בחיוג המהיר"
+    "message": "תיקיית הסימניות שמוצגת בחיוג המהיר. שם בלבד מציין תיקייה בתפריט הסימניות; למיקום אחר יש להתחיל ב־<code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> או <code>/menu/</code>, למשל <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {

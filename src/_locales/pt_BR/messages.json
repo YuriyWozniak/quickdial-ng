@@ -432,7 +432,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "A pasta de favoritos exibida na discagem rápida"
+    "message": "A pasta de favoritos exibida na discagem rápida. Só um nome indica uma pasta no menu de favoritos; para outro lugar, comece com <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> ou <code>/menu/</code>, como em <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {

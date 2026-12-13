@@ -432,7 +432,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "La carpeta de marcadores que se muestra en la marcación rápida"
+    "message": "La carpeta de marcadores que se muestra en la marcación rápida. Un nombre sin más indica una carpeta del menú de marcadores; para otro lugar, empieza por <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> o <code>/menu/</code>, como en <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {

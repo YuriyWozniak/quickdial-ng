@@ -432,7 +432,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "Тека закладок, яку показує швидкий набір"
+    "message": "Тека закладок, яку показує швидкий набір. Саме лише ім'я означає теку в меню закладок; для іншого місця почніть з <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> або <code>/menu/</code>, наприклад <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {

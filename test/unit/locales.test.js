@@ -5,12 +5,14 @@
 // Few, ... Other, by the language's plural rules), getMessage('key'), a built-in theme's nameKey and
 // descriptionKey and the keys themes.js throws as Error messages. Every one of them must be in English,
 // every English text must be used, and every other language must have the same texts with the same
-// $1..$9 placeholders and <b>/<code>/<br> markup, plus every plural form its language needs.
+// $1..$9 placeholders and <b>/<code>/<br> markup, plus every plural form its language needs. The hint of
+// the bookmarks folder names the top folders a path can start with, as the code knows them, in every language.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { loadBackground } = require('./load');
 
 const SRC = path.join(__dirname, '..', '..', 'src');
 const LOCALES = path.join(SRC, '_locales');
@@ -101,6 +103,16 @@ test('locales: an entry is its message only', () => {
 	for (const lang of ['en', ...otherLanguages]) {
 		const withMore = Object.entries(messagesOf(lang)).filter(([, entry]) => Object.keys(entry).join() !== 'message').map(([key]) => key);
 		assert.deepEqual(withMore, [], `${lang}: fields other than the message`);
+	}
+});
+
+// The top folder names (/toolbar/...) are the same in every Firefox language, so no language translates them
+test('locales: the bookmarks folder hint names every top folder, untranslated', () => {
+	const tops = Object.keys(loadBackground().app.Bookmarks.TOP_FOLDERS).map(name => `<code>/${name}/</code>`);
+	assert.ok(tops.length >= 4, 'found the top folders');
+	for (const lang of ['en', ...otherLanguages]) {
+		const hint = messagesOf(lang).settingsBookmarksFolderHint.message;
+		assert.deepEqual(tops.filter(top => !hint.includes(top)), [], `${lang}: top folders missing from the hint`);
 	}
 });
 

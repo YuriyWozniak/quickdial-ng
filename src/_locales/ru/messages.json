@@ -432,7 +432,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "Папка закладок, которую показывает экспресс-панель"
+    "message": "Папка закладок, которую показывает экспресс-панель. Просто имя означает папку в меню закладок; для другого места начните с <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> или <code>/menu/</code>, например <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {
