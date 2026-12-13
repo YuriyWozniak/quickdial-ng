@@ -97,6 +97,9 @@ Notes gathered for the next version; this heading becomes its number with the ve
 
 ```
 - Capture page takes the whole page on a scaled display (125%, 150%, remote desktop scaling) or in a zoomed tab. Before, the tile showed only the top-left part of it.
+- Keep this picture and Keep this title now work apart: Refresh, Capture page and Use site icon give a tile with a kept picture the site's new title, unless its title is kept too.
+- A tile set to keep its picture but left without one (its address changed in the Library, or a backup without its picture) gets a picture once. Before, an open new tab downloaded its page again and again.
+- A tile picture that went missing from Firefox's storage is made again, instead of leaving an empty tile.
 ```
 
 ### 0.10.0

@@ -7,7 +7,8 @@
 // Starts from: the standard bookmarks (lib/fixtures.js) with every tile holding a picture (makeVersion4), and the
 // background page restarted, so no picture is in memory.
 // The steps build on each other:
-//   1. pictures loaded from storage; late pictures for a tile that shows something else by now
+//   1. pictures loaded from storage; late pictures for a tile that shows something else by now; a picture lost from
+//      storage made again, and one that doesn't come asked for once per address (Refresh's screenshot stood in for)
 //   2. messages only: tiles, pictures, a changed colour and a changed picture arrive through messages
 //   3. keyboard and window: the grid set to 1 row of 3 cells (3 pages), then 2 rows of 4 (1 page)
 //   4. bookmarks set to open in a new tab; the folder "Folder" (f1) for Back and the refused drags
@@ -29,6 +30,36 @@ const picturesShown = testPage => testPage.waitFor('the pictures', () => [...fra
 const picturesInMemory = testPage => testPage.inHost(ids => ids.filter(id => backgroundPage().app.Images.cached(id)).length, BOOKMARK_IDS);
 // [page, last page, then the titles on the page ('-' for an empty cell)]
 const currentPage = testPage => testPage.inDial(() => [dial.page, dial.maxPage, ...[...document.querySelectorAll('table.qd-grid a')].map(link => link.className === 'is-empty' ? '-' : link.lastChild.innerText)]);
+// The tiles of the pictures the dial asks for: one whose picture is lost from storage, one whose picture isn't made;
+// that one's address, and another one for it
+const LOST_TILE = 'b3', UNMADE_TILE = 'b4', UNMADE_ADDRESS = 'https://site4.example/', MOVED_ADDRESS = 'https://moved.example/';
+// The size of the stand-in screenshots (pixels)
+const SCREENSHOT_SIZE = 40;
+// Refresh's screenshots answer at once with a small picture and the tile's own title; counted in qdScreenshots,
+// the real one kept in qdFromFrame
+const standInScreenshots = testPage => testPage.inHost(size => {
+	const page = backgroundPage(), app = page.app, canvas = page.document.createElement('canvas');
+	canvas.width = size; canvas.height = size;
+	const screenshot = canvas.toDataURL('image/webp');
+	page.qdScreenshots = 0;
+	page.qdFromFrame = app.SiteInfos.fromFrame;
+	app.SiteInfos.fromFrame = url => {
+		page.qdScreenshots++;
+		return Promise.resolve({ url, title: app.node.children.find(child => child.url === url).title, screenshot });
+	};
+}, SCREENSHOT_SIZE);
+// Redraws that would each ask again for a picture the dial still lacks, had it not asked already
+const REDRAW_ROUNDS = 2;
+// Has the dial drawn REDRAW_ROUNDS times more, and the background page settle after each
+const redrawnAgain = async testPage => {
+	for (let round = 0; round < REDRAW_ROUNDS; round++) {
+		const drawnBefore = await testPage.inDial(() => (window.qdDraws = (window.qdDraws || 0)));
+		await testPage.inDial(() => { if (!window.qdCounting) { window.qdCounting = true; const draw = app.draw; app.draw = () => { window.qdDraws++; draw(); }; } });
+		await testPage.inHost(() => backgroundPage().app.Messages.tilesChanged());
+		await testPage.waitFor('the dial drawn again', count => frameWindow('dial').qdDraws > count, drawnBefore);
+		await testPage.idle();
+	}
+};
 const pressKey = (testPage, type, key, repeat = false) => testPage.inDial(([eventType, eventKey, isRepeat]) => window.dispatchEvent(new KeyboardEvent(eventType, { key: eventKey, repeat: isRepeat })), [type, key, repeat]);
 
 module.exports = {
@@ -69,6 +100,42 @@ module.exports = {
 		await setLoading(false);
 		await picturesShown(testPage);
 		testPage.check('...and its picture once it is made', true);
+
+		// ----- pictures the dial asks the background page to make: once per tile and address -----
+		await standInScreenshots(testPage);
+		await testPage.inHost(tileId => {
+			const app = backgroundPage().app;
+			app.Images._cache.delete(tileId);
+			delete mockState.storage[app.Images.storageKey(tileId)];
+			app.Messages.tilesChanged();
+		}, LOST_TILE);
+		await testPage.waitFor('the lost picture made again', tileId => backgroundPage().qdScreenshots === 1 && !!mockState.storage[backgroundPage().app.Images.storageKey(tileId)], LOST_TILE);
+		await picturesShown(testPage);
+		testPage.check('a picture marked as stored that storage doesn\'t have is made again, and shown', true);
+		const askedForPictures = () => testPage.inHost(() => [backgroundPage().qdScreenshots, backgroundPage().qdRefreshes]);
+		await testPage.inHost(tileId => {
+			const page = backgroundPage(), app = page.app, tile = app.GridNodes.getNodeById(tileId);
+			page.qdRefreshes = 0;
+			page.qdRefresh = app.TilePictures.refresh;
+			// A background page that makes no picture and doesn't mark the tile as having none: each answer redraws the dial
+			app.TilePictures.refresh = () => { page.qdRefreshes++; return Promise.resolve(null); };
+			return app.Images.setNodeImage(tile, null).then(() => app.Messages.tilesChanged());
+		}, UNMADE_TILE);
+		await testPage.waitFor('the dial to ask for the picture', () => backgroundPage().qdRefreshes >= 1);
+		await redrawnAgain(testPage);
+		const askedOnce = await askedForPictures();
+		await testPage.inHost(([tileId, address]) => { backgroundPage().app.GridNodes.getNodeById(tileId).url = address; backgroundPage().app.Messages.tilesChanged(); }, [UNMADE_TILE, MOVED_ADDRESS]);
+		await redrawnAgain(testPage);
+		const askedForNewAddress = await askedForPictures();
+		testPage.check('a picture that doesn\'t come is asked for once per tile and address, not on every redraw', testPage.same(askedOnce, [1, 1]) && testPage.same(askedForNewAddress, [1, 2]),
+			{ askedOnce, askedForNewAddress });
+		await testPage.inHost(([tileId, address]) => {
+			const page = backgroundPage(), app = page.app, tile = app.GridNodes.getNodeById(tileId);
+			tile.url = address;
+			app.TilePictures.refresh = page.qdRefresh;
+			return app.TilePictures.refresh(tile).then(() => { app.SiteInfos.fromFrame = page.qdFromFrame; app.Messages.tilesChanged(); });
+		}, [UNMADE_TILE, UNMADE_ADDRESS]);
+		await picturesShown(testPage);
 
 		// ----- messages only: the background page's window can't be reached -----
 		await testPage.inHost(() => { mockState.messagesOnly = true; });

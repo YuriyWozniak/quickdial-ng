@@ -121,11 +121,29 @@ app.GridNodes._changed = function(node){
 	app.draw();
 };
 
-// Draws the current page, then loads the pictures it left pending and has the missing ones made
+// Draws the current page, then loads the pictures it left pending and has the missing ones made: those of tiles
+// without a picture, and those marked as stored that storage doesn't have (lost)
 app.draw = function(){
 	const drawn = dial.populateGrid();
-	drawn.missing.forEach(link => { QDClient.refreshNode(app.path, link.gridNode.id); });
-	if(drawn.pending.length) app.getImages(drawn.pending.map(p => p.node.id)).then(images => { dial.showImages(drawn.pending, images); });
+	for(const child of app.node.children) if(child && child.image) app._asked.missing.delete(child.id); // Answered: a picture, or none
+	drawn.missing.forEach(link => { if(app._askOnce('missing', link.gridNode)) QDClient.refreshNode(app.path, link.gridNode.id); });
+	if(drawn.pending.length) app.getImages(drawn.pending.map(p => p.node.id)).then(images => {
+		dial.showImages(drawn.pending, images);
+		for(const entry of drawn.pending){
+			if(images[entry.node.id]) app._asked.lost.delete(entry.node.id);
+			else if(entry.link.gridNode == entry.node && app._askOnce('lost', entry.node)) QDClient.remakeLostPicture(app.path, entry.node.id);
+		}
+	});
+};
+// The pictures this page asked the background page to make, by kind ('missing', 'lost'): tile id -> its address then.
+// A tile is asked for once per address while it is waiting: if the picture doesn't come (the background page should
+// mark it as none), the page doesn't ask again on every redraw. Once the tile has a picture (or none), it is forgotten.
+app._asked = { missing: new Map(), lost: new Map() };
+app._askOnce = function(kind, gridNode){ // Whether to ask now; remembers it
+	const asked = app._asked[kind];
+	if(asked.has(gridNode.id) && asked.get(gridNode.id) == gridNode.url) return false;
+	asked.set(gridNode.id, gridNode.url);
+	return true;
 };
 app.turnPage = function(step){ // Mouse wheel, PageDown / PageUp
 	if(!app.settings || !app.node) return;

@@ -60,17 +60,19 @@ test('the root folder is a folder: a bookmark of the same name before it is pass
 	assert.equal((await sandbox.app.Bookmarks.load('Quick Dial')).id, 'qd');
 });
 
-test('sync: a new address drops the stored picture; a gone bookmark takes its picture with it', async () => {
+test('sync: a new address drops the stored picture and its lock; a gone bookmark takes its picture with it', async () => {
 	const sandbox = await setup([bookmark('a'), bookmark('b')]);
 	await sync(sandbox);
 	await sandbox.app.Images.setNodeImage(sandbox.app.node.children[0], 'data:image/webp;base64,AAAA');
 	await sandbox.app.Images.setNodeImage(sandbox.app.node.children[1], 'data:image/webp;base64,BBBB');
+	sandbox.app.node.children[0].imageLocked = true;
 	const folder = sandbox.browser.bookmarks.find('qd');
 	folder.children[0].url = 'https://moved.example/';
 	folder.children.pop();
 	await sync(sandbox);
 	await settle();
 	assert.equal(sandbox.app.node.children[0].image, undefined);
+	assert.equal(sandbox.app.node.children[0].imageLocked, undefined, 'nothing is left to keep: the tile gets a picture for its new address');
 	assert.ok(!('img_a' in sandbox.browser.store) && !('img_b' in sandbox.browser.store));
 });
 
