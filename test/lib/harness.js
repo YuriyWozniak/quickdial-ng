@@ -72,13 +72,15 @@ async function serve(rootDir) {
 	return { port: server.address().port, close: () => new Promise(resolve => server.close(resolve)), sent: sentList };
 }
 
-// Playwright's own Chromium, or else Edge / Chrome if it isn't downloaded.
+// Playwright's own Chromium, or else Edge / Chrome if it isn't downloaded. QDNG_BROWSER=chrome (or msedge) uses
+// only that installed browser: the CI's machines have Chrome, so they skip downloading Chromium.
 async function launch(port) {
 	const { chromium } = playwright();
 	const errors = [];
 	// The server port is picked by the system; Chromium refuses some ports (e.g. 6566) unless allowed
 	const args = ['--explicitly-allowed-ports=' + port];
-	for (const launchOptions of [{ args }, { channel: 'msedge', args }, { channel: 'chrome', args }]) {
+	const choices = process.env.QDNG_BROWSER ? [{ channel: process.env.QDNG_BROWSER, args }] : [{ args }, { channel: 'msedge', args }, { channel: 'chrome', args }];
+	for (const launchOptions of choices) {
 		try { return await chromium.launch(launchOptions); } catch (e) { errors.push(e.message.split('\n')[0]); }
 	}
 	throw new Error('No browser could be started. Run "npx playwright install chromium" in the test folder.\n  ' + errors.join('\n  '));

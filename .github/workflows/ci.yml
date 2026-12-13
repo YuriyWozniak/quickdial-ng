@@ -1,5 +1,7 @@
 # CI: checks every pull request and every push to develop. Each job runs on its own fresh Ubuntu machine, in parallel.
 # The jobs only call the repository's own scripts, so any failure can be reproduced locally with the same command.
+# Only the checks a change needs run (test/affected.js, the first job): a job not needed shows as skipped, which
+# counts as passed for the required checks. A release and "Run workflow" run them all.
 name: CI
 
 on:
@@ -25,10 +27,43 @@ concurrency:
 
 env:
   NODE_VERSION: 26
+  # The integration suites use the machine's own Chrome (test/lib/harness.js), so no job downloads Chromium
+  QDNG_BROWSER: chrome
 
 jobs:
+  # Which checks the changed files need. A pull request is checked out as its merge into develop, so the first
+  # parent is develop and the diff is the pull request's own changes; a push compares with the commit before it.
+  # The machine's own Node runs the script (no setup-node: it needs nothing but git).
+  changes:
+    name: what changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lint: ${{ steps.affected.outputs.lint }}
+      unit: ${{ steps.affected.outputs.unit }}
+      integration: ${{ steps.affected.outputs.integration }}
+      package: ${{ steps.affected.outputs.package }}
+      packageTests: ${{ steps.affected.outputs.packageTests }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 2
+      - id: affected
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) node test/affected.js HEAD^1 HEAD --github-output ;;
+            push) git fetch --quiet --depth=1 origin "$BEFORE" && node test/affected.js "$BEFORE" HEAD --github-output ;;
+            *) node test/affected.js --all --github-output ;;
+          esac
+
+  # Each job below runs when its check is needed, and also when "what changed" itself failed (its answer is then
+  # missing, not 'false'), so a broken selection runs too much rather than too little.
   lint:
     name: lint and types
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.lint != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -42,6 +77,8 @@ jobs:
       - run: npm run check # ESLint and the type check
 
   unit-tests:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.unit != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -51,7 +88,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm run test:unit # plain Node, nothing to install
 
+  # On a push to develop the same run also measures which lines of src/js the tests ran (in the log) and lists the
+  # code no test ran (on the run's page): one run of the suites per merge, instead of a second job on every change.
   integration-tests:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.integration != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -65,12 +106,19 @@ jobs:
           cache: npm
           cache-dependency-path: test/package.json
       - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
-      - run: node run.js
+      - if: ${{ github.event_name != 'push' }}
+        run: node run.js
+      - if: ${{ github.event_name == 'push' }}
+        run: node run.js --uncovered "$RUNNER_TEMP/uncovered.md"
+      - if: ${{ github.event_name == 'push' && !cancelled() }}
+        run: test ! -f "$RUNNER_TEMP/uncovered.md" || cat "$RUNNER_TEMP/uncovered.md" >> "$GITHUB_STEP_SUMMARY"
 
-  # The same page suites on the package without comments (release/strip.js), the code the releases ship
+  # The same page suites on the package without comments (release/strip.js), the code the releases ship: for every
+  # release, and when the stripping changes (the package job checks each stripped file against its source anyway)
   package-tests:
     name: integration tests (package)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.packageTests != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -88,36 +136,15 @@ jobs:
       - run: npm install --no-audit --no-fund
         working-directory: release
       - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
       - run: node ../release/strip.js ../src "$RUNNER_TEMP/package"
       - run: node run.js
         env:
           QDNG_SRC: ${{ runner.temp }}/package
 
-  # Which lines of src/js the tests ran (in the log) and the code no test ran (on the run's page). To read, not a
-  # check: the tests run slower with coverage, so this job never fails the run (the jobs above are what must pass).
-  coverage:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    continue-on-error: true
-    defaults:
-      run:
-        working-directory: test
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: test/package.json
-      - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
-      - run: node run.js --uncovered "$RUNNER_TEMP/uncovered.md"
-      - if: ${{ !cancelled() }}
-        run: test ! -f "$RUNNER_TEMP/uncovered.md" || cat "$RUNNER_TEMP/uncovered.md" >> "$GITHUB_STEP_SUMMARY"
-
   package:
     name: package (unsigned)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.package != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -145,6 +172,7 @@ jobs:
           path: web-ext-artifacts/*.zip
           retention-days: 14
 
+  # Always: a few seconds, and a version bump can come with any change
   release-notes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
