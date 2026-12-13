@@ -52,6 +52,7 @@ app.Bookmarks.update = function(id, changes){
  * Resolves with its bookmark item (with its children, unless just created), or with null when the bookmarks can't be read or written; never rejects.
  * @param {string} rootPath @returns {Promise<browser.bookmarks.BookmarkTreeNode|null>} */
 app.Bookmarks.load = async function(rootPath){
+	if(typeof rootPath != 'string') return null; // From a stored setting or a backup: not a path at all
 	const absolute = rootPath.startsWith('/');
 	let path = absolute ? rootPath.slice(1) : rootPath;
 	try {

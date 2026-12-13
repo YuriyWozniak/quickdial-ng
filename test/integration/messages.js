@@ -70,10 +70,15 @@ module.exports = {
 		testPage.check('...an unlocked tile takes the new page\'s title and picture', unlocked.title === 'two.example' && unlocked.url === 'https://two.example/', unlocked);
 
 		// ----- tiles: swap, create, delete, refresh a folder -----
-		await ask(testPage, { cmd: Commands.setNodeIndex, path: '/', index: 0, newIndex: 1 });
+		const swapped = await ask(testPage, { cmd: Commands.setNodeIndex, path: '/', id: 'b1', newIndex: 1 });
 		await testPage.idle();
 		const swappedIds = await testPage.inHost(() => mockState.storage.node.children.slice(0, 2).map(tile => tile.id));
-		testPage.check('setNodeIndex swaps two tiles', testPage.same(swappedIds, ['b2', 'b1']), swappedIds);
+		testPage.check('setNodeIndex swaps two tiles (the dragged one by id)', swapped === true && testPage.same(swappedIds, ['b2', 'b1']), [swapped, swappedIds]);
+		const refusedSwaps = [await ask(testPage, { cmd: Commands.setNodeIndex, path: '/', id: 'gone', newIndex: 0 }), await ask(testPage, { cmd: Commands.setNodeIndex, path: '/', id: 'b1', newIndex: 100000 })];
+		const refusedDelete = await ask(testPage, { cmd: Commands.deleteNode, path: '/', id: 'not-on-the-dial' });
+		const afterRefused = await testPage.inHost(() => backgroundPage().app.node.children.map(tile => tile.id || '-'));
+		testPage.check('...a tile not in the folder, or a cell far past the end, is refused; deleteNode refuses an id that is not a tile there',
+			testPage.same(refusedSwaps, [false, false]) && refusedDelete === false && testPage.same(afterRefused.slice(0, 2), ['b2', 'b1']) && afterRefused.length === 7, [refusedSwaps, refusedDelete, afterRefused]);
 		await ask(testPage, { cmd: Commands.createBookmark, path: '/Folder/', url: 'folder-site.example', title: 'folder-site.example' });
 		await ask(testPage, { cmd: Commands.createFolder, path: '/', name: 'Sub' });
 		await testPage.idle();

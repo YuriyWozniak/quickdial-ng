@@ -80,11 +80,11 @@ test('QDClient sends each command with its fields, answers failures with empty v
 	sandbox.browser.runtime.sendMessage = message => { sent.push(plain(message)); return failing ? Promise.reject(new Error('no page')) : Promise.resolve(message.cmd); };
 	sandbox.browser.runtime.onMessage = { addListener: listener => listeners.push(listener) };
 	await QDClient.updateNode('b1', { title: 'T' });
-	await QDClient.setNodeIndex('/Work/', 2, 5);
+	await QDClient.setNodeIndex('/Work/', 'b2', 5);
 	await QDClient.createBookmark('/', 'https://a.b/', 'https://a.b/');
 	assert.deepEqual(sent, [
 		{ cmd: Commands.updateNode, id: 'b1', value: { title: 'T' } },
-		{ cmd: Commands.setNodeIndex, path: '/Work/', index: 2, newIndex: 5 },
+		{ cmd: Commands.setNodeIndex, path: '/Work/', id: 'b2', newIndex: 5 },
 		{ cmd: Commands.createBookmark, path: '/', url: 'https://a.b/', title: 'https://a.b/' }
 	]);
 	failing = true;
@@ -229,11 +229,13 @@ test('Messages: a handler for every command the pages send; a folder or tile gon
 	const gone = '/Renamed meanwhile/';
 	assert.equal(await handle({ cmd: Commands.createBookmark, path: gone, url: 'https://b.example/', title: 'B' }), null);
 	assert.equal(await handle({ cmd: Commands.createFolder, path: gone, name: 'F' }), null);
-	assert.equal(await handle({ cmd: Commands.setNodeIndex, path: gone, index: 0, newIndex: 1 }), null);
+	assert.equal(await handle({ cmd: Commands.setNodeIndex, path: gone, id: 'a', newIndex: 1 }), null);
 	assert.equal(await handle({ cmd: Commands.deleteNode, path: gone, id: 'a' }), null);
 	assert.equal(await handle({ cmd: Commands.refreshNode, path: '/', id: 'gone' }), null);
 	assert.equal(await handle({ cmd: Commands.getNode, path: gone }), null);
 	assert.equal(await handle({ cmd: Commands.updateNode, id: 'gone', value: { title: 'X' } }), false);
+	assert.equal(await handle({ cmd: Commands.setNodeIndex, path: '/', id: 'gone', newIndex: 1 }), false, 'a tile not in the folder');
+	assert.equal(await handle({ cmd: Commands.deleteNode, path: '/', id: 'gone' }), false);
 	assert.deepEqual(plain(app.node.children.map(tile => tile.id)), ['a'], 'nothing changed');
 	assert.equal(await handle({ cmd: Commands.deleteNode, path: '/', id: 'a' }), true, 'a folder that is there: done');
 	assert.deepEqual(plain(app.node.children.map(tile => tile.id)), []);

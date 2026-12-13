@@ -354,7 +354,8 @@ var QDClient = (function(){
 		getNodeFolders: id => send(Commands.getNodeFolders, { id }).then(names => names || [], () => []),
 		getImages: ids => send(Commands.getImages, { ids }).then(images => images || {}, () => ({})), // { id: data URL }
 		updateNode: (id, value) => send(Commands.updateNode, { id, value }), // Answers false when the tile is gone
-		setNodeIndex: (path, index, newIndex) => send(Commands.setNodeIndex, { path, index, newIndex }),
+		// Drag and drop: the tile `id` swaps cells with the one at newIndex. Answers false when the tile or the cell is not there.
+		setNodeIndex: (path, id, newIndex) => send(Commands.setNodeIndex, { path, id, newIndex }),
 		createBookmark: (path, url, title) => send(Commands.createBookmark, { path, url, title }),
 		createFolder: (path, name) => send(Commands.createFolder, { path, name }),
 		deleteNode: (path, id) => send(Commands.deleteNode, { path, id }),

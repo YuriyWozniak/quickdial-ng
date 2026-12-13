@@ -1,5 +1,6 @@
 // app.GridNodes (js/background/gridnodes.js): the tile tree, its sync with the bookmarks folder, and edits
-// (swap, new bookmark or folder, delete). How tiles get their titles and pictures: tilepictures.test.js.
+// (swap, new bookmark or folder, delete), and what they refuse: separators, a tile not in the folder, a cell the dial
+// can't show, a sync that fails. How tiles get their titles and pictures: tilepictures.test.js.
 //
 // The tile tree mirrors the "Quick Dial" bookmarks folder: a folder's children are its cells in order,
 // with { type: 0 } for a gap; tiles keep their cells while bookmarks come and go. Here the bookmarks are
@@ -52,6 +53,33 @@ test('sync: a bookmark gone from the end leaves no gap at the end, also when a g
 	folder.children = folder.children.filter(child => child.id !== 'c');
 	await sync(sandbox);
 	assert.deepEqual(cellIds(sandbox.app.node), ['a']);
+});
+
+// A separator of the fake tree (Firefox lists them among a folder's children)
+const separator = id => ({ id, type: 'separator', title: '' });
+
+test('sync: a separator gets no cell, so a new bookmark listed before it keeps its tile', async () => {
+	const sandbox = await setup([separator('s'), bookmark('a')]);
+	await sync(sandbox);
+	assert.deepEqual(cellIds(sandbox.app.node), ['a']);
+	sandbox.browser.bookmarks.find('qd').children.unshift(bookmark('b'));
+	await sync(sandbox);
+	await sync(sandbox);
+	assert.deepEqual(cellIds(sandbox.app.node), ['a', 'b'], 'still there after the next sync');
+});
+
+test('sync: a separator\'s cell stored before becomes a plain gap, which a new bookmark then fills for good', async () => {
+	const sandbox = await setup([bookmark('a'), separator('s')]);
+	await sync(sandbox);
+	const root = sandbox.app.node;
+	root.children.unshift({ type: NodeType.empty, id: 's', title: '', url: 'https://old.example/' }); // as stored before
+	await sync(sandbox);
+	assert.deepEqual(plain(root.children[0]), EMPTY_CELL, 'nothing of the separator is left');
+	sandbox.browser.bookmarks.find('qd').children.unshift(bookmark('b'));
+	await sync(sandbox);
+	await sync(sandbox);
+	assert.deepEqual(cellIds(root), ['b', 'a']);
+	assert.equal(root.children[0].url, 'https://b.example/');
 });
 
 test('the root folder is a folder: a bookmark of the same name before it is passed over', async () => {
@@ -126,18 +154,37 @@ test('finding nodes: by path, by id, with parents', async () => {
 	assert.equal(GridNodes.getNodeById('t').title, 'T');
 	assert.deepEqual(plain(GridNodes.getNodeWithParents('t').map(node => node.id)), ['qd', 'f', 'g', 't']);
 	assert.equal(GridNodes.getNodeById('zzz'), null);
+	assert.equal(GridNodes.getNodeById(undefined), null, 'no id: not the gap, which has none');
+	assert.equal(GridNodes.getChildNode(root, undefined), null);
+	assert.equal(GridNodes.getNodeWithParents(null), null);
 });
 
-test('setNodeIndex swaps two cells, growing the folder if needed, never leaving a gap at the end', () => {
+test('setNodeIndex: the tile, found by id, swaps cells with another, growing the folder if needed, never leaving a gap at the end', () => {
 	const sandbox = loadBackground();
 	sandbox.app.settings = sandbox.app.Settings.defaults();
 	const GridNodes = sandbox.app.GridNodes, folder = { children: [{ id: 'a', type: NodeType.bookmark }, { id: 'b', type: NodeType.bookmark }, { ...EMPTY_CELL }] };
-	GridNodes.setNodeIndex(folder, 0, 1);
+	assert.equal(GridNodes.setNodeIndex(folder, 'a', 1), true);
 	assert.deepEqual(cellIds(folder), ['b', 'a'], 'the gap at the end is trimmed');
-	GridNodes.setNodeIndex(folder, 0, 5);
+	GridNodes.setNodeIndex(folder, 'b', 5);
 	assert.deepEqual(cellIds(folder), ['-', 'a', '-', '-', '-', 'b']);
-	GridNodes.setNodeIndex(folder, 5, 0);
+	GridNodes.setNodeIndex(folder, 'b', 0);
 	assert.deepEqual(cellIds(folder), ['b', 'a']);
+});
+
+test('setNodeIndex refuses, changing nothing, a tile not in the folder and a cell the dial can\'t show', () => {
+	const sandbox = loadBackground();
+	sandbox.app.settings = sandbox.app.Settings.defaults();
+	sandbox.app.settings.grid.rows = 2;
+	sandbox.app.settings.grid.columns = 3; // 6 cells a page: the last cell a tile can go to is 8 (3 cells + 6 - 1)
+	const GridNodes = sandbox.app.GridNodes, folder = { children: [{ id: 'a', type: NodeType.bookmark }, { ...EMPTY_CELL }, { id: 'b', type: NodeType.bookmark }] };
+	const refused = [[undefined, 0, 'no tile (a gap has no id)'], ['gone', 0, 'a tile not in the folder'], ['a', -1, 'before the first cell'],
+		['a', 1.5, 'not a whole number'], ['a', '1', 'text'], ['a', NaN, 'not a number'], ['a', 9, 'past the page after the folder'], ['a', 1e9, 'far past it']];
+	for (const [id, newIndex, why] of refused) {
+		assert.equal(GridNodes.setNodeIndex(folder, id, newIndex), false, why);
+		assert.deepEqual(cellIds(folder), ['a', '-', 'b'], why + ': nothing changed');
+	}
+	assert.equal(GridNodes.setNodeIndex(folder, 'a', 8), true, 'the last cell of the next page');
+	assert.deepEqual(cellIds(folder), ['-', '-', 'b', '-', '-', '-', '-', '-', 'a']);
 });
 
 test('new bookmarks and folders go into the first gap, else at the end; the event of our own change is not heard', async () => {
@@ -175,6 +222,21 @@ test('deleteNode: a gap in the middle, nothing at the end; its bookmark and pict
 	assert.deepEqual(plain(sandbox.browser.calls.filter(call => call[0] === 'removeTree')), [['removeTree', 'b'], ['removeTree', 'c']]);
 });
 
+test('deleteNode: an id that is not a tile of the folder removes nothing, not even a bookmark elsewhere', async () => {
+	const sandbox = await setup([bookmark('a'), bookmarkFolder('f', 'F', [bookmark('c')])]);
+	await sync(sandbox);
+	const GridNodes = sandbox.app.GridNodes, root = sandbox.app.node;
+	root.children.splice(1, 0, { ...EMPTY_CELL });
+	assert.equal(GridNodes.deleteNode(root, 'c'), false, 'a tile of another folder');
+	assert.equal(GridNodes.deleteNode(root, 'elsewhere'), false, 'a bookmark outside the dial');
+	assert.equal(GridNodes.deleteNode(root, undefined), false, 'no id: not the gap');
+	await settle();
+	assert.deepEqual(cellIds(root), ['a', '-', 'f']);
+	assert.deepEqual(plain(sandbox.browser.calls.filter(call => call[0] === 'removeTree')), []);
+	assert.equal(GridNodes.deleteNode(root.children[2], 'c'), true, 'in its own folder');
+	assert.deepEqual(plain(sandbox.browser.calls.filter(call => call[0] === 'removeTree')), [['removeTree', 'c']]);
+});
+
 test('sync: bookmarks that can\'t be read leave the tree as it is, unlocked; the next sync catches up', async () => {
 	const sandbox = await setup([bookmark('a')]);
 	await sync(sandbox);
@@ -188,6 +250,27 @@ test('sync: bookmarks that can\'t be read leave the tree as it is, unlocked; the
 	bookmarksApi.getSubTree = workingGetSubTree;
 	await sync(sandbox);
 	assert.deepEqual(cellIds(sandbox.app.node), ['a', 'b']);
+});
+
+test('a sync that fails still ends, and so does one waiting for it: a root path that is not text, a load that throws', async () => {
+	const sandbox = await setup([bookmark('a')]);
+	await sync(sandbox);
+	const { GridNodes, Bookmarks } = sandbox.app, workingLoad = Bookmarks.load;
+	const logged = [];
+	sandbox.console = { ...console, error: (...args) => logged.push(args) };
+	assert.equal(await Bookmarks.load(5), null, 'a root path that is not text: null, as for bookmarks that can\'t be read');
+	await GridNodes.sync(sandbox.app.node, 5);
+	assert.equal(GridNodes._syncing, undefined, 'not left locked');
+	Bookmarks.load = () => Promise.reject(new Error('broken'));
+	const failing = GridNodes.sync(sandbox.app.node, 'Quick Dial');
+	const waiting = GridNodes.sync(sandbox.app.node, 'Quick Dial'); // asked for while the first runs
+	await Promise.all([failing, waiting]);
+	assert.equal(GridNodes._syncing, undefined, 'not left locked by a load that rejects');
+	assert.equal(logged.length, 2, 'each failure logged');
+	Bookmarks.load = workingLoad;
+	sandbox.browser.bookmarks.find('qd').children.push(bookmark('b'));
+	await sync(sandbox);
+	assert.deepEqual(cellIds(sandbox.app.node), ['a', 'b'], 'the next sync runs');
 });
 
 test('a burst of bookmark events syncs once more for all of them and tells the pages once, after the last', async () => {
