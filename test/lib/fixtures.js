@@ -146,7 +146,7 @@ function largePage(testPage, fileName, title) {
 // Whether the test server's answer (testPage.waitForSent) was stopped by the browser before a padded file's end
 const stoppedEarly = sent => !sent.complete && sent.bytes < PADDING_BYTES;
 
-// The names of the built-in themes, in the order Settings › Themes lists them (src/js/themes.js)
+// The names of the built-in themes, in the order Settings › Themes lists them (src/js/themelist.js)
 const BUILTIN_THEMES = ['Classic', 'Anori', 'Plum', 'Desktop', 'Dusk', 'Retro PC', 'Retro Mono'];
 
 // The text of a key in a language's messages.json (lang: 'en', 'uk', 'he_IL'...), as { key: text }

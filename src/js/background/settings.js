@@ -81,8 +81,7 @@ app.Settings._read = function(){
 			|| Object.keys(stored).some(key => !resolved.includes(key)) // a stored picture nothing points at is removed,
 			|| missing.length > 0; // and the default replaces a picture that is gone
 		if(missing.length) console.warn('Quick Dial NG: pictures missing from storage, the defaults are used: ' + missing.join(', '));
-		if(app.Settings.migrate(app.settings)) migrated = true;
-		QDThemes.complete(app.settings); // Style settings added in later versions (0.4.0: glass, shadows, title font...) start at their Classic values
+		if(app.Settings.migrate(app.settings)) migrated = true; // Style settings added in later versions start at their Classic values too (limitValues)
 		const isOriginalData = data.version == app.Settings.ORIGINAL_VERSION;
 		if(isOriginalData || isNewProfile){ // Stored in the current layout before the load is done
 			// The original Quick Dial's data: its pictures first move out of the tile tree into their own keys (WebP)
@@ -167,16 +166,19 @@ app.Settings.migrateIcons = function(settings){
 	return changed;
 };
 
-// Settings nothing reads any more: the start page timer (replaced by the home page override in 0.3.5)
-// and the fixed picture size (the original Quick Dial made pictures follow the tile proportions, see SiteInfos).
+// Settings nothing reads any more: the start page timer (replaced by the home page override in 0.3.5), the fixed
+// picture size (the original Quick Dial made pictures follow the tile proportions, see Images.pictureSize) and the
+// title of the original Quick Dial 1.x (grid.title, grid.titleHeight; the tile titles are grid.cells.title...).
 // Returns true when `settings` changed.
+app.Settings.OBSOLETE = { '': ['startpageTimeout'], 'grid': ['title', 'titleHeight'], 'grid.cells': ['previewWidth', 'previewHeight'] }; // { level: keys }
 app.Settings.dropObsolete = function(settings){
 	if(!settings) return false;
 	let changed = false;
-	if('startpageTimeout' in settings){ delete settings.startpageTimeout; changed = true; }
-	const cells = settings.grid && settings.grid.cells;
-	for(const key of ['previewWidth', 'previewHeight']){
-		if(cells && key in cells){ delete cells[key]; changed = true; }
+	for(const [path, keys] of Object.entries(app.Settings.OBSOLETE)){
+		const level = path ? QDCommon.getPath(settings, path) : settings;
+		for(const key of keys){
+			if(level && typeof level == 'object' && key in level){ delete level[key]; changed = true; }
+		}
 	}
 	return changed;
 };
@@ -193,9 +195,11 @@ app.Settings.addMissing = function(settings){
 // Values stored outside their limits come within them, as the Settings page's Apply brings them (0.9.1 gave rows,
 // columns and the style numbers upper limits): numbers by QDCommon.NUMBER_LIMITS, the style as a theme's is checked
 // (QDThemes: its limits, and the Classic value for one that isn't valid at all). Otherwise Settings would count each
-// such value as a change the user didn't make. Returns true when `settings` changed.
+// such value as a change the user didn't make. This also writes every style key, so the style settings added in later
+// versions (0.4.0: glass, shadows, title font...; 0.10.0: grid lines) start at their Classic values: nothing else
+// fills them in. Returns true when `settings` changed.
 app.Settings.limitValues = function(settings){
-	if(!settings || !settings.grid) return false;
+	if(!settings || typeof settings != 'object') return false;
 	const withoutPictures = () => JSON.stringify(settings, (key, value) => app.Settings.PICTURE_KEYS.has(key) ? undefined : value); // they can be megabytes
 	const before = withoutPictures();
 	let defaults = null;
@@ -256,8 +260,9 @@ app.Settings.update = function(settings){ // Save new settings: the user's own. 
 // Pictures the user picks in Settings (the background, the Back and folder icons) are data URLs of up to
 // several megabytes. In app.settings they stay CSS values like the built-in ones, so the pages use them as
 // before; in storage each has its own key and the stored settings hold STORED_PICTURE in its place. Saving
-// a tile change then writes a few kilobytes, not the pictures again. { storage key: path in the settings }
-app.Settings.PICTURES = { 'picture_background': 'backgroundImage', 'picture_backIcon': 'grid.backIcon', 'picture_folderIcon': 'grid.folderIcon' };
+// a tile change then writes a few kilobytes, not the pictures again. { storage key: path in the settings }:
+// picture_background, picture_backIcon, picture_folderIcon (QDCommon.PICTURE_PATHS)
+app.Settings.PICTURES = Object.fromEntries(Object.entries(QDCommon.PICTURE_PATHS).map(([name, path]) => ['picture_' + name, path]));
 app.Settings.PICTURE_KEYS = new Set(Object.values(app.Settings.PICTURES).map(path => path.split('.').pop())); // their keys in the settings: backIcon...
 app.Settings.STORED_PICTURE = QDCommon.KEPT_PICTURE;
 app.Settings._savedPictures = {}; // { storage key: value } as stored, to write only the pictures that changed

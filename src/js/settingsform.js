@@ -57,7 +57,7 @@ app.Form.FIELDS = (function(){
 	return fields;
 })();
 // The settings that hold pictures, which can be megabytes: they are copied or sent only when needed
-app.Form.PICTURE_PATHS = ['backgroundImage', 'grid.backIcon', 'grid.folderIcon'];
+app.Form.PICTURE_PATHS = Object.values(QDCommon.PICTURE_PATHS);
 app.Form.PICTURE_KEYS = new Set(app.Form.PICTURE_PATHS.map(path => path.split('.').pop()));
 // The settings without a form field of their own: the pictures and the theme's gradient. What the form shows of them,
 // by settings path, is in shownPictures: set when the form is filled and when a picture is picked or cleared.
@@ -87,6 +87,7 @@ app.Form.fill = function(settings){
 	});
 	AccentCustom.checked = !AccentDefault.checked; // the accent's Default | Custom are two radio buttons; FIELDS knows the first
 	for(const path of app.Form.PICTURES) app.Form.shownPictures[path] = QDCommon.getPath(settings, path);
+	app.Form.forget();
 };
 // form -> settings (written into `settings`, which is returned)
 app.Form.read = function(settings){
@@ -124,12 +125,21 @@ app.Form.setNumberLimits = function(){
 
 // A copy of settings without the pictures
 app.Form.copyWithoutPictures = settings => JSON.parse(JSON.stringify(settings, (key, value) => app.Form.PICTURE_KEYS.has(key) ? undefined : value));
-// What the form shows right now, as a full settings object (the saved settings are not touched). It runs on every
-// key press (the previews, the count of changes), so the pictures are not copied: read puts them back from
-// shownPictures anyway.
-app.Form.current = function(){
+// What the form shows right now, as a new full settings object (the saved settings are not touched). The pictures are
+// not copied: read puts them back from shownPictures anyway.
+app.Form.toSettings = function(){
 	return app.Form.read(app.Form.copyWithoutPictures(app.settings));
 };
+// The same, made once per edit: every edit has the previews, the theme cards and the count of changes read it. It is
+// kept until the form changes again: an edit (its input event, which comes before its change event and before the
+// page's own listeners hear of it), a fill, or a change made by script, which calls forget. Nothing may change the object
+// it answers: toSettings makes one to change.
+app.Form._current = null;
+app.Form.current = function(){
+	return app.Form._current || (app.Form._current = app.Form.toSettings());
+};
+app.Form.forget = function(){ app.Form._current = null; };
+document.addEventListener('input', app.Form.forget, true); // before settings.js adds its listeners (app.init)
 // The settings Apply sends: each picture that is still `applied` (as { path: value }) goes as QDCommon.KEPT_PICTURE,
 // not again (the background page keeps the one in use)
 app.Form.toSend = function(applied){

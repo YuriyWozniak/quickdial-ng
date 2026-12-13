@@ -39,7 +39,7 @@ dial.initStyles = function(){
 	dial._addLineRules(add);
 	dial._addTitleRules(add);
 	dial._addPictureRules(add);
-	QDThemes.clickEffectRules(dial.TILE, c.clickEffect, c.titleColorHover).forEach(insert);
+	QDTileLook.clickEffectRules(dial.TILE, c.clickEffect, c.titleColorHover).forEach(insert);
 	dial.applyAccent();
 	if(oldStyle) document.head.removeChild(oldStyle);
 };
@@ -171,6 +171,7 @@ dial.nodeIndex = function(cellIndex){ // position in the folder of the tile show
 dial.updateGridLayout = function(){ // Cell and tile sizes for this window (normal and hover)
 	const g = app.settings.grid, c = g.cells, rules = dial.layoutRules;
 	const titleBelow = c.titlePosition != QDThemes.TitlePosition.over; // a title over the picture takes no room of its own
+	const ratio = QDCommon.tileRatio(g); // height : width of a cell
 	const parentWidth = dial.grid.parentElement.offsetWidth;
 	const parentHeight = dial.grid.parentElement.offsetHeight;
 	const px = v => v + 'px';
@@ -178,8 +179,8 @@ dial.updateGridLayout = function(){ // Cell and tile sizes for this window (norm
 		const margin = c['margin' + suffix], border = c['borderSize' + suffix], titleBorder = titleBelow ? c['titleBorderSize' + suffix] : 0;
 		let cellWidth = (parentWidth - 2 * g.margin) / g.columns;
 		let cellHeight = (parentHeight - 2 * g.margin) / g.rows;
-		if(cellWidth <= cellHeight * g.ratioX / g.ratioY) cellHeight = cellWidth / g.ratioX * g.ratioY;
-		else cellWidth = cellHeight / g.ratioY * g.ratioX;
+		if(cellWidth * ratio <= cellHeight) cellHeight = cellWidth * ratio;
+		else cellWidth = cellHeight / ratio;
 		const linkWidth = cellWidth - 2 * (margin + 1) - 2 * border;
 		const linkHeight = cellHeight - 2 * (margin + 1) - 2 * border - titleBorder;
 		cell.width = px(cellWidth);
@@ -328,7 +329,7 @@ dial.showImages = function(pending, images){
 };
 // The click effect of the settings on a tile (Back, a folder or a bookmark); pointerX, pointerY: the pointer, or none for the middle
 dial.showClick = function(link, pointerX, pointerY){
-	if(+app.settings.grid.cells.clickEffect && !link.classList.contains('is-empty')) QDThemes.playClickEffect(link, pointerX, pointerY);
+	if(+app.settings.grid.cells.clickEffect && !link.classList.contains('is-empty')) QDTileLook.playClickEffect(link, pointerX, pointerY);
 };
 // A spinner until the background page sends the new picture. The tile keeps its own class (is-bookmark, is-folder):
 // is-loading comes after their rules, so its picture wins. The next redraw sets the class again (_resetTile).

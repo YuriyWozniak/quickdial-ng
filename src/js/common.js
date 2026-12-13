@@ -90,6 +90,10 @@ var QDCommon = Object.freeze({
 	// the stored settings, the one under its own storage key (app.Settings.STORED_PICTURE); in the settings the Settings
 	// page sends, the one in use, which it did not change (app.Settings.useKeptPictures)
 	KEPT_PICTURE: '1',
+	// The settings that hold those pictures, by name: { name: settings path }. They can be megabytes, so the Settings page
+	// copies and sends them only when needed (app.Form), and the background page stores each under 'picture_' + its name
+	// (app.Settings.PICTURES).
+	PICTURE_PATHS: Object.freeze({ background: 'backgroundImage', backIcon: 'grid.backIcon', folderIcon: 'grid.folderIcon' }),
 	// Tile shape (width : height) of a new install, and wherever the setting is missing
 	TILE_RATIO_X: 4,
 	TILE_RATIO_Y: 3,
@@ -240,10 +244,12 @@ var QDCommon = Object.freeze({
 	},
 	// A value inside nested objects, by its path ('grid.backIcon'): undefined when a level is missing
 	getPath(object, path){ return path.split('.').reduce((level, key) => level == null ? undefined : level[key], object); },
-	// Sets it, making the levels that are missing
+	// Sets it, making the levels that are missing or are no object. A path through __proto__, constructor or prototype
+	// sets nothing: it would reach Object.prototype (settings and styles can come from a backup or a theme file).
 	setPath(object, path, value){
 		const keys = path.split('.'), last = keys.pop();
-		keys.reduce((level, key) => level[key] || (level[key] = {}), object)[last] = value;
+		if(keys.concat(last).some(key => key == '__proto__' || key == 'constructor' || key == 'prototype')) return;
+		keys.reduce((level, key) => level[key] && typeof level[key] == 'object' ? level[key] : (level[key] = {}), object)[last] = value;
 	},
 	// A number kept within limits ({ min, max, step }, each optional, as NUMBER_LIMITS or a number field gives them),
 	// and whole when there is no step

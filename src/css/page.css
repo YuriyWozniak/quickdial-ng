@@ -211,7 +211,7 @@
 .qd-segment:focus-visible, .qd-segment:has(input:focus-visible) { outline: 2px solid var(--qd-focus); outline-offset: -2px; }
 
 /* ========== tile preview ==========
-   Sample tiles drawn the way the dial draws them (QDThemes.paintTile), on the dial's background:
+   Sample tiles drawn the way the dial draws them (QDTileLook.paintTile, js/tilelook.js), on the dial's background:
    Settings › Tiles and the theme cards, and the tile in Properties. The stage's colours come from
    the user's settings (set by the page), not from the window's theme. */
 .qd-tile-stage {

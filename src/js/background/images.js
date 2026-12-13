@@ -7,6 +7,28 @@ app.Images.quality = QDCommon.WEBP_QUALITY; // Screenshots (SiteInfos) too
 app.Images.maxSize = QDCommon.IMAGE_MAX_SIZE; // Longest side in pixels for imported/uploaded images
 app.Images.storageKey = id => 'img_' + id;
 
+// The size of a tile picture: pages are drawn at PREVIEW_WIDTH, the height follows the tile shape (SiteInfos draws pages
+// at this size, SiteIcons its icons and letter tiles); pictures are stored at CANVAS_SCALE of it
+app.Images.PREVIEW_WIDTH = 1200;
+app.Images.CANVAS_SCALE = 0.5;
+app.Images.pictureSize = function(){
+	const width = app.Images.PREVIEW_WIDTH;
+	return { width, height: width * QDCommon.tileRatio(app.settings.grid) };
+};
+// A canvas at CANVAS_SCALE of `size`, scaled so drawing uses the coordinates of `size` (ctx.restore() once drawn)
+app.Images.canvas = function(size){
+	const canvas = document.createElement('canvas');
+	canvas.style.width = size.width + 'px';
+	canvas.style.height = size.height + 'px';
+	canvas.width = size.width * app.Images.CANVAS_SCALE;
+	canvas.height = size.height * app.Images.CANVAS_SCALE;
+	const ctx = canvas.getContext('2d');
+	ctx.clearRect(0, 0, size.width, size.height);
+	ctx.save();
+	ctx.scale(app.Images.CANVAS_SCALE, app.Images.CANVAS_SCALE);
+	return { canvas, ctx };
+};
+
 app.Images.unwrap = QDCommon.fromCssUrl; // 'url("data:...")' -> 'data:...'
 app.Images.get = function(ids){ // Promise<{ id: dataUrl }>
 	const result = {};

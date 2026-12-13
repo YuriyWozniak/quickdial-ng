@@ -18,7 +18,7 @@ const themeCards = () => ({ tab: !document.getElementById('TabThemes').hidden, c
 	current: [...document.querySelectorAll('.qd-theme.is-current .qd-theme-name')].map(heading => heading.firstChild.textContent) });
 // Anori's values in the Settings form (its accent colour; the title over the picture; glass level 6)
 const ANORI = { accent: '#00794a', titlePosition: '1', glass: '6' };
-// The built-in themes by their place in QDThemes.BUILTIN
+// The built-in themes by their place in QDThemeList.BUILTIN (js/themelist.js, loaded by the Settings page only)
 const CLASSIC_INDEX = 0, ANORI_INDEX = 1, DESKTOP_INDEX = 3;
 // The kinds of picture new tiles get (QDCommon.TilePicture), and a tile's picture source (QDCommon.ImageSource)
 const TilePicture = { siteIcon: 1 }, ImageSource = { siteIcon: 1 };
@@ -68,8 +68,8 @@ module.exports = {
 		await testPage.waitFor('the theme to be applied', () => backgroundPage().app.settings.accentColor);
 		await testPage.idle();
 		const applied = await testPage.inHost(anoriIndex => {
-			const settings = backgroundPage().app.settings, Themes = backgroundPage().QDThemes;
-			return { accent: settings.accentColor, gradient: !!settings.backgroundGradient, isAnori: Themes.equal(Themes.extract(settings), Themes.BUILTIN[anoriIndex].style) };
+			const settings = backgroundPage().app.settings, Themes = backgroundPage().QDThemes, anori = frameWindow('dial').QDThemeList.BUILTIN[anoriIndex];
+			return { accent: settings.accentColor, gradient: !!settings.backgroundGradient, isAnori: Themes.equal(Themes.extract(settings), anori.style) };
 		}, ANORI_INDEX);
 		const layoutAfter = await layout();
 		testPage.check('Apply puts Anori on; layout and background picture are kept', applied.accent === ANORI.accent && applied.gradient && applied.isAnori
@@ -84,11 +84,11 @@ module.exports = {
 		});
 		testPage.check('the dial draws Anori: picture over the gradient, glass, shadow, title over the picture', drawn.background.startsWith('url(') && drawn.background.includes('back.svg')
 			&& drawn.radius === '14px' && drawn.blur === 'blur(14px)' && drawn.shadow && drawn.titlePosition === 'absolute' && drawn.panelHeight === drawn.linkHeight, drawn);
-		const classicBack = await testPage.inHost(classicIndex => {
+		const classicBack = await testPage.inHost(() => {
 			const app = backgroundPage().app, Themes = backgroundPage().QDThemes, settings = JSON.parse(JSON.stringify(app.settings));
-			Themes.apply(settings, Themes.BUILTIN[classicIndex].style);
+			Themes.apply(settings, Themes.CLASSIC); // the Classic theme's style (the background page has no theme list)
 			return app.Settings.update(settings).then(() => Themes.equal(Themes.extract(app.settings), Themes.CLASSIC));
-		}, CLASSIC_INDEX);
+		});
 		testPage.check('Classic brings the original look back', classicBack);
 
 		// ----- a theme drawn for icons offers site icons for new tiles, and Apply to tiles; the tiles' pictures stay until then -----

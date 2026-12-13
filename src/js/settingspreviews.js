@@ -34,9 +34,9 @@ app.Previews.update = function(){
 	TileStage.style.backgroundColor = s.backgroundColor;
 	TileStage.style.backgroundImage = dialBackground;
 	const ratio = QDCommon.tileRatio(s.grid), Previews = app.Previews;
-	QDThemes.paintTile(TileNormal, s.grid.cells, false, ratio, Previews.SAMPLE_TILE_WIDTH, Previews.SAMPLE_TILE_MAX_HEIGHT);
-	QDThemes.paintTile(TileHover, s.grid.cells, true, ratio, Previews.SAMPLE_TILE_WIDTH, Previews.SAMPLE_TILE_MAX_HEIGHT);
-	Previews.clickEffectStyle.textContent = QDThemes.clickEffectRules('.qd-tile-stage .qd-tile', s.grid.cells.clickEffect, s.grid.cells.titleColorHover).join('\n');
+	QDTileLook.paintTile(TileNormal, s.grid.cells, false, ratio, Previews.SAMPLE_TILE_WIDTH, Previews.SAMPLE_TILE_MAX_HEIGHT);
+	QDTileLook.paintTile(TileHover, s.grid.cells, true, ratio, Previews.SAMPLE_TILE_WIDTH, Previews.SAMPLE_TILE_MAX_HEIGHT);
+	Previews.clickEffectStyle.textContent = QDTileLook.clickEffectRules('.qd-tile-stage .qd-tile', s.grid.cells.clickEffect, s.grid.cells.titleColorHover).join('\n');
 	Previews.markSameAsNormal();
 	Previews.paintGrid(s, ratio, dialBackground);
 	app.Themes.markCurrent(s);

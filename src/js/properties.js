@@ -66,7 +66,7 @@ app.paintPreview = function(hover){
 	if(!settings) return; // not read yet
 	TileStage.style.backgroundColor = settings.backgroundColor;
 	TileStage.style.backgroundImage = QDThemes.background(settings.backgroundImage, settings.backgroundGradient);
-	QDThemes.paintTile(TilePreview, settings.grid.cells, hover, QDCommon.tileRatio(settings.grid), app.PREVIEW_WIDTH, app.PREVIEW_MAX_HEIGHT);
+	QDTileLook.paintTile(TilePreview, settings.grid.cells, hover, QDCommon.tileRatio(settings.grid), app.PREVIEW_WIDTH, app.PREVIEW_MAX_HEIGHT);
 };
 
 app.showImage = function(){

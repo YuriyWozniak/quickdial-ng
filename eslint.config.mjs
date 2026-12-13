@@ -65,6 +65,8 @@ export default [
 				QDCommon: 'readonly', // js/common.js
 				QDClient: 'readonly', // js/common.js
 				QDThemes: 'readonly', // js/themes.js
+				QDTileLook: 'readonly', // js/tilelook.js: not on the background page (see below)
+				QDThemeList: 'readonly', // js/themelist.js: Settings only (see below)
 				QDUI: 'readonly' // js/ui.js
 			}
 		},
@@ -87,7 +89,12 @@ export default [
 	},
 	// The scripts that define those globals (with `var` and an /* exported */ comment, so they are window properties)
 	{ files: ['src/js/common.js'], languageOptions: { globals: { QDCommon: 'off', QDClient: 'off' } } },
-	{ files: ['src/js/themes.js'], languageOptions: { globals: { QDThemes: 'off' } } },
+	{ files: ['src/js/themes.js'], languageOptions: { globals: { QDThemes: 'off', QDTileLook: 'off', QDThemeList: 'off' } } },
+	{ files: ['src/js/tilelook.js'], languageOptions: { globals: { QDTileLook: 'off', QDThemeList: 'off' } } },
+	{ files: ['src/js/themelist.js'], languageOptions: { globals: { QDThemeList: 'off', QDTileLook: 'off' } } },
+	// ...and the pages that don't load those two (manifest.json, dial.html, properties.html) can't use them
+	{ files: ['src/js/background/*.js', 'src/js/common.js', 'src/js/dialbg.js'], languageOptions: { globals: { QDTileLook: 'off', QDThemeList: 'off' } } },
+	{ files: ['src/js/grid.js', 'src/js/dial.js', 'src/js/properties.js', 'src/js/iconpicker.js'], languageOptions: { globals: { QDThemeList: 'off' } } },
 	{ files: ['src/js/ui.js'], languageOptions: { globals: { QDUI: 'off' } } },
 	// The dial page: js/grid.js draws (dial), js/dial.js controls (app); each uses the other's global
 	{ files: ['src/js/grid.js'], languageOptions: { globals: { app: 'readonly' } } },

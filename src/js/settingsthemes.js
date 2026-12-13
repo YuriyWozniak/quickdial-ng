@@ -13,14 +13,14 @@ app.Themes.setup = function(){
 		if(ThemeFile.files[0]) app.readJsonFile(ThemeFile.files[0]).then(app.Themes.importFile);
 	};
 };
-app.Themes.all = function(){ return QDThemes.BUILTIN.concat(app.Themes.list); };
+app.Themes.all = function(){ return QDThemeList.BUILTIN.concat(app.Themes.list); };
 // What the user sees of a theme: a built-in one's name and description come from the language files
 app.Themes.displayName = theme => theme.builtin ? QDCommon.text(theme.nameKey) : theme.name;
 app.Themes.displayDescription = theme => theme.builtin ? QDCommon.text(theme.descriptionKey) : theme.description || '';
 // A built-in theme's name, as stored (English) or as shown in this language
 app.Themes.isBuiltinName = function(name){
 	const lower = String(name).trim().toLowerCase();
-	return QDThemes.isBuiltinName(name) || QDThemes.BUILTIN.some(t => app.Themes.displayName(t).toLowerCase() == lower);
+	return QDThemes.isBuiltinName(name) || QDThemeList.BUILTIN.some(t => app.Themes.displayName(t).toLowerCase() == lower);
 };
 app.Themes.find = function(name){
 	name = String(name).trim().toLowerCase();
@@ -66,7 +66,7 @@ app.Themes.render = function(){
 			tile.appendChild(makeElement('div', 'qd-tile-title', QDCommon.text(hover ? 'tileStateHover' : 'themeSampleTileTitle')));
 			slot.appendChild(tile);
 			preview.appendChild(slot);
-			QDThemes.paintTile(tile, theme.style.grid.cells, hover, ratio, app.Previews.SAMPLE_TILE_WIDTH, app.Previews.SAMPLE_TILE_MAX_HEIGHT);
+			QDTileLook.paintTile(tile, theme.style.grid.cells, hover, ratio, app.Previews.SAMPLE_TILE_WIDTH, app.Previews.SAMPLE_TILE_MAX_HEIGHT);
 		});
 		card.appendChild(preview);
 		const body = makeElement('div', 'qd-theme-body');
@@ -88,14 +88,16 @@ app.Themes.render = function(){
 		body.appendChild(actions);
 		card.appendChild(body);
 		ThemeList.appendChild(card);
-		return { theme: theme, card: card, current: current, use: use };
+		return { theme: theme, card: card, current: current, use: use, styleText: QDThemes.serialize(theme.style) };
 	});
 	app.Themes.markCurrent(app.Form.current());
 };
-app.Themes.markCurrent = function(settings){ // highlights the theme the form currently matches
-	const style = QDThemes.extract(settings);
+// Highlights the theme the form currently matches. It runs on every edit: each card keeps its style as text (styleText),
+// so only the form's style is made into text here.
+app.Themes.markCurrent = function(settings){
+	const styleText = QDThemes.serialize(settings); // its style: serialize keeps only that
 	app.Themes.cards.forEach(entry => {
-		const isCurrent = QDThemes.equal(style, entry.theme.style);
+		const isCurrent = entry.styleText === styleText;
 		entry.card.classList.toggle('is-current', isCurrent);
 		entry.current.hidden = !isCurrent;
 		entry.use.hidden = entry.use.disabled = isCurrent;
@@ -113,7 +115,7 @@ app.Themes.icon = function(paths){ // built from our own markup above, never fro
 	return document.importNode(svg, true);
 };
 app.Themes.use = function(theme){
-	const s = QDThemes.apply(app.Form.current(), theme.style);
+	const s = QDThemes.apply(app.Form.toSettings(), theme.style);
 	app.Form.fill(s);
 	app.Previews.update();
 	app.changes.mark();
@@ -127,14 +129,15 @@ app.Themes.use = function(theme){
 app.Themes.useSiteIcons = function(){
 	const report = (text, isBusy, isError) => app.showStatus(ThemeStatus, text, isError, isBusy);
 	GridNewTilePicture.value = String(QDCommon.TilePicture.siteIcon);
+	app.Form.forget(); // set by script: no input event
 	app.changes.mark();
 	app.showStatus(ThemeStatus, QDCommon.text('themeSiteIconsChosen'), false, false,
 		[{ label: QDCommon.text('settingsApplyTilePicture'), onclick: () => app.applyTilePicture(report) }]);
 };
 // Asks for a name and description: resolves to { name, description } or null
 app.Themes.ask = function(title, okText, forSaving){
-	const style = QDThemes.extract(app.Form.current());
-	const match = app.Themes.all().find(t => QDThemes.equal(style, t.style));
+	const styleText = QDThemes.serialize(app.Form.current());
+	const match = app.Themes.all().find(t => QDThemes.serialize(t.style) === styleText);
 	const own = match && !match.builtin ? match : null; // The user's own theme the form shows: its name and description are offered again
 	return QDUI.dialog({
 		title: title,

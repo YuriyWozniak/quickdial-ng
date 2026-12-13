@@ -98,9 +98,9 @@ app.SiteIcons.drawIcon = async function(icon){
 	return SiteIcons._compose({ image, width, height, isVector: icon.isVector === true }, background);
 };
 
-// A transparent canvas of a tile picture (the size of the pictures SiteInfos makes) and the side of the icon on it
+// A transparent canvas of a tile picture (as stored: app.Images.pictureSize at its CANVAS_SCALE) and the side of the icon on it
 app.SiteIcons._pictureCanvas = function(){
-	const size = app.SiteInfos.pictureSize(), scale = app.SiteInfos.CANVAS_SCALE;
+	const size = app.Images.pictureSize(), scale = app.Images.CANVAS_SCALE;
 	const canvas = document.createElement('canvas');
 	canvas.width = Math.round(size.width * scale);
 	canvas.height = Math.round(size.height * scale);

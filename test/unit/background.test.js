@@ -66,6 +66,30 @@ test('QDCommon: the tile shape, with the default shape where a value is missing'
 	assert.equal(QDCommon.tileRatio({ ratioX: 0, ratioY: '' }), DEFAULT_RATIO, 'empty or zero: the default');
 });
 
+test('QDCommon.getPath and setPath: values by path; levels made where missing or no object; nothing through __proto__', () => {
+	const { QDCommon } = load('js/common.js'), { getPath, setPath } = QDCommon;
+	const settings = { grid: { cells: 'not an object' } };
+	setPath(settings, 'grid.cells.margin', 4);
+	setPath(settings, 'grid.lines.width', 2);
+	assert.deepEqual(plain(settings), { grid: { cells: { margin: 4 }, lines: { width: 2 } } });
+	assert.equal(getPath(settings, 'grid.lines.width'), 2);
+	assert.equal(getPath(settings, 'grid.missing.width'), undefined);
+	const POLLUTED_KEY = 'polluted';
+	for (const path of ['__proto__.' + POLLUTED_KEY, 'grid.constructor.prototype.' + POLLUTED_KEY, 'grid.__proto__']) setPath(settings, path, true);
+	assert.ok(!(POLLUTED_KEY in {}) && !(POLLUTED_KEY in settings.grid), 'nothing reaches the prototypes');
+	assert.equal(Object.getPrototypeOf(settings.grid), Object.getPrototypeOf(settings));
+});
+
+test('Images.pictureSize: tile pictures follow the tile shape, the default one where it is missing', () => {
+	const sandbox = loadBackground(), { app } = sandbox;
+	const sizeFor = grid => { app.settings = { grid }; return plain(app.Images.pictureSize()); };
+	assert.deepEqual(sizeFor({ ratioX: 4, ratioY: 3 }), { width: app.Images.PREVIEW_WIDTH, height: app.Images.PREVIEW_WIDTH * 3 / 4 });
+	assert.deepEqual(sizeFor({ ratioX: 16, ratioY: 9 }), { width: app.Images.PREVIEW_WIDTH, height: app.Images.PREVIEW_WIDTH * 9 / 16 });
+	assert.deepEqual(sizeFor({ ratioX: '1', ratioY: '1' }), { width: app.Images.PREVIEW_WIDTH, height: app.Images.PREVIEW_WIDTH });
+	assert.deepEqual(sizeFor({}), sizeFor({ ratioX: 4, ratioY: 3 }), 'no shape: the default');
+	assert.deepEqual(sizeFor({ ratioX: 1, ratioY: 1, title: true, titleHeight: 20 }), sizeFor({ ratioX: 1, ratioY: 1 }), 'the Quick Dial 1.x title takes nothing off');
+});
+
 test('QDCommon.toAddress: the address a tile can have, from what was typed, or null', () => {
 	const { QDCommon } = load('js/common.js');
 	const KEPT = ['https://a.example/x?y#z', 'http://a.example', 'about:config', 'file:///C:/notes.txt', 'ftp://files.example/', 'moz-extension://abc/page.html', 'tel:5551234'];
@@ -174,6 +198,9 @@ test('Backup.import: nothing in use is removed until the new data is stored; a w
 			{ id: 'old-c', type: NodeType.bookmark, title: 'C', url: 'https://c.example/', image: '1' }] },
 		images: { a: 'data:image/webp;base64,TkVXQQ==', 'old-c': 'data:image/webp;base64,TkVXQw==' } };
 	backup.settings.grid.rows = '7';
+	// ...and a style from an older version: a value that isn't one, a part it didn't have
+	Object.assign(backup.settings.grid.cells, { borderColor: 'red; x', titleFont: 'x;} body{display:none' });
+	delete backup.settings.grid.lines;
 
 	const set = local.set, inUse = { settings: app.settings, node: app.node, stored: plain(store.settings) };
 	local.set = items => 'settings' in items ? Promise.reject(new Error('quota')) : set(items); // the pictures fit, the settings don't
@@ -190,6 +217,9 @@ test('Backup.import: nothing in use is removed until the new data is stored; a w
 	assert.deepEqual([store.img_a, store['img_' + tileC.id]], ['data:image/webp;base64,TkVXQQ==', 'data:image/webp;base64,TkVXQw==']);
 	assert.deepEqual([app.settings.backgroundColor, app.settings.backgroundImage, app.settings.grid.rows], ['#123456', null, 7],
 		'a picture from another server is no picture; rows written as text count');
+	const classic = sandbox.QDThemes.CLASSIC;
+	assert.deepEqual(plain([app.settings.grid.cells.borderColor, app.settings.grid.cells.titleFont, app.settings.grid.lines]),
+		plain([classic.grid.cells.borderColor, classic.grid.cells.titleFont, classic.grid.lines]), 'style values checked once, by Settings.migrate: Classic\'s in their place');
 });
 
 test('Bookmarks.load: after "/", a top folder by its fixed name or by the title Firefox gives it in its language; a backup keeps the fixed name', async () => {
