@@ -432,7 +432,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "Фасцикла обележивача коју приказује брзо бирање"
+    "message": "Фасцикла обележивача коју приказује брзо бирање. Само име значи фасциклу у менију обележивача; за друго место почните са <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> или <code>/menu/</code>, нпр. <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {

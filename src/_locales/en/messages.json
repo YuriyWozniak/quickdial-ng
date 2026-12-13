@@ -432,7 +432,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "The bookmarks folder shown on the dial"
+    "message": "The bookmarks folder shown on the dial. A name alone means a folder in the Bookmarks Menu; for another place, start with <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> or <code>/menu/</code>, as in <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {

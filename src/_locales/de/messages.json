@@ -432,7 +432,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "Der Lesezeichenordner, den die Schnellwahl anzeigt"
+    "message": "Der Lesezeichenordner, den die Schnellwahl anzeigt. Ein Name allein meint einen Ordner im Lesezeichen-Menü; für einen anderen Ort beginnen Sie mit <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> oder <code>/menu/</code>, etwa <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {

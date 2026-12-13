@@ -432,7 +432,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "Mapa sa zabilješkama koju prikazuje brzo biranje"
+    "message": "Mapa sa zabilješkama koju prikazuje brzo biranje. Samo ime znači mapu u izborniku zabilješki; za drugo mjesto počni s <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> ili <code>/menu/</code>, npr. <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {

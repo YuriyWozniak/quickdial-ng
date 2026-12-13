@@ -121,6 +121,7 @@ Notes gathered for the next version; this heading becomes its number with the ve
 - Apply to tiles redraws open new tabs a few times a second instead of after every tile, and draws only the icon a tile gets. Refresh, Capture page, Use site icon and Apply to tiles change a tile's bookmark only when its title changed.
 - A new tab opened while Firefox starts builds its grid and styles once instead of twice.
 - New tabs no longer build the built-in themes, which only Settings shows. In Settings, each key press in a field reads the form once, and the theme cards are compared with it without going through every theme again.
+- Settings › Grid › Bookmarks folder says how to name a folder outside the Bookmarks Menu: start with /toolbar/, /other/, /mobile/ or /menu/, as in /toolbar/Quick Dial.
 ```
 
 ### 0.10.0
