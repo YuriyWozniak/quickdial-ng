@@ -91,37 +91,16 @@ The seven main pictures from [`screenshots/`](../screenshots/), in this order (t
 
 The "Release notes" field of each version on AMO; the same text goes to the GitHub release (`--notes`). Newest first.
 
-### Next version
-
-Notes gathered for the next version; this heading becomes its number with the version bump.
+### 0.10.1
 
 ```
-- Capture page takes the whole page on a scaled display (125%, 150%, remote desktop scaling) or in a zoomed tab. Before, the tile showed only the top-left part of it.
-- Keep this picture and Keep this title now work apart: Refresh, Capture page and Use site icon give a tile with a kept picture the site's new title, unless its title is kept too.
-- A tile set to keep its picture but left without one (its address changed in the Library, or a backup without its picture) gets a picture once. Before, an open new tab downloaded its page again and again.
-- A tile picture that went missing from Firefox's storage is made again, instead of leaving an empty tile.
-- Properties: an address typed without https:// (example.com) gets it, as in New bookmark, and one that isn't an address is refused. Before, the tile lost its picture and the old address came back.
-- An address with a port, such as localhost:8080, gets https:// too, in New bookmark and Properties. Before, it was saved as typed, as if "localhost" were its scheme.
-- A new bookmark next to a separator in the dial's bookmarks folder gets its tile. Before, the separator could keep it off the dial for good.
-- When the tiles fail to follow a bookmark change (a bookmarks folder setting that isn't a path, for one), later changes still reach them. Before, the tiles stopped following the bookmarks until Firefox was restarted.
-- Settings asks before showing another bookmarks folder on the dial, since the tiles of the folder shown now lose their pictures. Cancel applies nothing.
-- The mouse wheel turns one page per gesture: a touchpad swipe no longer turns several pages at once. With a mouse, turn the wheel notch by notch to go page by page.
-- The Back tile opens the folder above also in a folder opened in a new tab, and a middle click on it opens that folder in a new tab. Before, it did nothing there.
-- An open folder follows a new background colour right away. Before, it kept the old one until reloaded.
-- With a grid of one cell, a folder shows its tiles (without the Back tile). Before, it showed only Back.
-- A bookmarks folder that starts with "/" names Firefox's top folders as /menu, /toolbar, /other or /mobile, in every language of Firefox (their titles as Firefox shows them still work). Export writes them so, and the backup imports in a Firefox of another language. Before, "/toolbar/…" was never found.
-- An import that can't be stored (Firefox's storage full, for one) leaves the settings, tiles and pictures as they were. Before, the tiles could be left without their pictures.
-- An imported backup can't make the dial load a background or folder picture from another server, nor leave the dial blank with a picture value that isn't one: such a value gets the default.
-- Imported settings with numbers written as text (rows, columns) are kept within their limits too.
-- Import converts the pictures of a backup a few at a time, so a large backup no longer takes all of them into memory at once.
-- A theme saved, imported or deleted when Firefox's storage refuses it (storage full, for one) is said to be not saved, and the list stays as it was. Before, the change showed as done and was gone after a restart.
-- When Firefox's storage refuses a new tile picture, the tile keeps the picture it had. Before, it showed the new one until Firefox was restarted, then the old one, or none.
-- Apply to tiles no longer has the dial read its bookmarks folder again for the bookmark changes it makes itself.
-- When a bookmark changes, Quick Dial NG reads only its own bookmarks folder, not all bookmarks of the Bookmarks Menu on the way to it: faster with many bookmarks.
-- Apply to tiles redraws open new tabs a few times a second instead of after every tile, and draws only the icon a tile gets. Refresh, Capture page, Use site icon and Apply to tiles change a tile's bookmark only when its title changed.
-- A new tab opened while Firefox starts builds its grid and styles once instead of twice.
-- New tabs no longer build the built-in themes, which only Settings shows. In Settings, each key press in a field reads the form once, and the theme cards are compared with it without going through every theme again.
-- Settings › Grid › Bookmarks folder says how to name a folder outside the Bookmarks Menu: start with /toolbar/, /other/, /mobile/ or /menu/, as in /toolbar/Quick Dial.
+- Capture page takes the whole page on a scaled display (125%, 150%, remote desktop scaling) or in a zoomed tab. Before, the tile showed only its top-left part.
+- Keep this picture and Keep this title work apart: Refresh, Capture page and Use site icon give a tile with a kept picture the site's new title, unless its title is kept too. A tile set to keep a picture it doesn't have gets one once (before, an open new tab downloaded its page again and again), and a picture that went missing from Firefox's storage is made again.
+- Properties adds https:// to an address typed without it (example.com, localhost:8080), as New bookmark does, and refuses one that isn't an address. Before, the tile lost its picture and the old address came back.
+- Folders: the mouse wheel turns one page per gesture, so a touchpad swipe no longer turns several pages. The Back tile works in a folder opened in a new tab, and a middle click on it opens the folder above in a new tab. A grid of one cell shows a folder's tiles, and an open folder follows a new background colour right away.
+- Bookmarks folder: Settings asks before showing another folder on the dial, since the tiles of the one shown now lose their pictures. A folder outside the Bookmarks Menu is named /toolbar/…, /other/…, /mobile/… or /menu/… in every language of Firefox, as the hint under the field now says (before, "/toolbar/…" was never found), and backups exported so import in a Firefox of another language. A new bookmark next to a separator gets its tile, and the tiles keep following bookmark changes after one fails.
+- Import and storage: an import that can't be stored leaves the settings, tiles and pictures as they were; a backup can't make the dial load a picture from another server; imported rows and columns stay within their limits; a large backup's pictures are converted a few at a time. When Firefox's storage refuses a theme or a tile picture, Settings says it isn't saved and the tile keeps the picture it had, instead of a change that is gone after a restart.
+- Faster: after a bookmark change only the dial's own folder is read, not the whole Bookmarks Menu; Apply to tiles redraws open new tabs a few times a second and changes a bookmark only when its title changed; a new tab opened while Firefox starts builds its grid once, and new tabs no longer build the built-in themes.
 ```
 
 ### 0.10.0
