@@ -11,7 +11,7 @@ A release goes to addons.mozilla.org (AMO), where Mozilla reviews and signs it, 
 | [`strip.js`](strip.js) | Takes the comments out of the package ([Comments in the package](#comments-in-the-package)) |
 | [`amo.js`](amo.js) | Keeps the AMO page up to date ([The listing](#the-listing-on-addonsmozillaorg)) |
 | [`make-icon-sets.js`](make-icon-sets.js) | Makes the icon picker's downloadable sets ([Icon sets](#icon-sets)) |
-| [`make-amo-icon.js`](make-amo-icon.js) | Makes `amo-icon.png` from `src/img/icon.svg` |
+| [`make-amo-icon.js`](make-amo-icon.js) | Makes `amo-icon.png` from `amo-icon.svg`, the website's logo (the extension's monochrome icon fades into AMO's dark theme) |
 
 ## With GitHub Actions (the usual way)
 
