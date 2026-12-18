@@ -5,6 +5,7 @@ A release goes to addons.mozilla.org (AMO), where Mozilla reviews and signs it, 
 | File | What it is |
 |---|---|
 | [`amo-listing.md`](amo-listing.md) | The texts of the AMO page and every version's release notes |
+| [`amo-listing/`](amo-listing/) | The AMO page's summary, description and captions in the other languages |
 | [`release.js`](release.js) | Builds, signs and publishes a version by hand (below) |
 | [`notes.js`](notes.js) | A version's release notes from `amo-listing.md`; `--check` is the CI's release-notes check |
 | [`lint.js`](lint.js) | `web-ext lint` on a package, with the warning the desktop-only manifest is allowed |
@@ -113,7 +114,7 @@ Versions 0.3.4 to 0.4.0 were signed as *unlisted* add-ons and installed from Git
 
 ## The listing on addons.mozilla.org
 
-The AMO page (summary, description, screenshots, icon) is kept in [amo-listing.md](amo-listing.md) and brought up to date with [`amo.js`](amo.js), which uses the same API key, from `AMO_JWT_ISSUER`/`AMO_JWT_SECRET` or the key file above. The commands are listed at the top of `amo-listing.md`; `node release/amo.js info` shows what differs. The release notes reach AMO with each version.
+The AMO page (summary, description, screenshots, icon) is kept in [amo-listing.md](amo-listing.md), with its translations in [amo-listing/](amo-listing/), and brought up to date with [`amo.js`](amo.js), which uses the same API key, from `AMO_JWT_ISSUER`/`AMO_JWT_SECRET` or the key file above. The commands are listed at the top of `amo-listing.md`; `node release/amo.js info` shows what differs. The release notes reach AMO with each version.
 
 ## Comments in the package
 

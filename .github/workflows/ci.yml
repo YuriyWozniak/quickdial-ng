@@ -183,3 +183,5 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       # A version bumped in src/manifest.json must come with its notes in release/amo-listing.md
       - run: node release/notes.js --check
+      # The AMO page's translations must have everything the English text has
+      - run: node release/amo.js check
