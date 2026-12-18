@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Keeps Quick Dial NG's page on addons.mozilla.org (AMO) the same as release/amo-listing.md, through the AMO API (v5).
+// Keeps Quick Dial NG's page on addons.mozilla.org (AMO) the same as release/amo-listing.md (English) and
+// release/amo-listing/<language>.md (its translations), through the AMO API (v5).
 // Versions are submitted by the Release workflow (web-ext sign); this script is for the listing itself.
 // The API key comes from AMO_JWT_ISSUER and AMO_JWT_SECRET, or else from the key file of release.js
 // (amoKeyFile in release/config.local.json or QDNG_AMO_KEY_FILE). It is used only to sign requests and never printed.
@@ -10,7 +11,9 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
 const SCRIPT = 'node release/amo.js';
 const USAGE = `Usage: ${SCRIPT} info                  the listing, its screenshots and the latest versions; what differs
-       ${SCRIPT} listing               summary and description from amo-listing.md
+       ${SCRIPT} check                 whether every translation has all the texts; needs no API key (the CI runs it)
+       ${SCRIPT} listing               summary and description from amo-listing.md, in every language
+       ${SCRIPT} captions              the captions of the screenshots on AMO, in every language
        ${SCRIPT} icon                  release/amo-icon.png
        ${SCRIPT} previews [<png>...]   replace screenshots with these files (default: all in amo-listing.md),
                                        in the same place, captions from amo-listing.md
@@ -53,6 +56,8 @@ const CAPTION_CHECK_TRIES = 5;
 // ---------- files ----------
 const CONFIG_FILE = path.join(__dirname, 'config.local.json');
 const LISTING_FILE = path.join(__dirname, 'amo-listing.md');
+const TRANSLATIONS_DIR = path.join(__dirname, 'amo-listing');
+const TRANSLATION_EXT = '.md'; // <language>.md, with the language's code on AMO (uk, es-ES, pt-BR)
 const ICON_FILE = path.join(__dirname, 'amo-icon.png');
 const DEFAULT_OUT_DIR = path.join(__dirname, 'signed');
 const PREVIEW_STATE_FILE = 'amo-previews.json'; // in the output folder
@@ -63,8 +68,15 @@ const PNG = 'image/png';
 const SUMMARY_HEADING = '## Summary', DESCRIPTION_HEADING = '## Description';
 const CODE_BLOCK = /```[a-z]*\n([\s\S]*?)\n```/; // the first one after a heading
 const SCREENSHOT_ROW = /^\| \d+ \| \[`([^`]+)`\]\(([^)]+)\) \| (.+?) \|$/gm; // | 1 | [`file.png`](path) | caption |
+const TRANSLATED_CAPTION_ROW = /^\| `([^`]+)` \| (.+?) \|$/gm; // | `file.png` | caption |
+const SUMMARY_MAX_LENGTH = 250; // AMO's limit
+
+// ---------- checking a translation against the English text ----------
+const LINE_KINDS = [['blank', /^$/], ['title', /^\*\*.+\*\*$/], ['list item', /^- /]]; // anything else is a paragraph
+const LINK_ADDRESS = /\]\(([^)]*)\)/g;
 
 // ---------- comparing the description (the API returns it rendered as HTML) ----------
+const HTML_INLINE_TAG = /<\/?(a|strong|em|code)\b[^>]*>/g; // no space around these: "GitHub</a>."
 const HTML_TAG = /<[^>]+>/g;
 const HTML_ENTITIES = { '&#39;': "'", '&#x27;': "'", '&quot;': '"', '&gt;': '>', '&lt;': '<', '&amp;': '&' };
 const HTML_ENTITY = new RegExp(Object.keys(HTML_ENTITIES).join('|'), 'g');
@@ -128,39 +140,81 @@ async function api(method, url, body, tries = 0) {
 }
 
 const blob = (file, type) => new Blob([fs.readFileSync(file)], { type });
-const localized = text => ({ [LOCALE]: text });
 const en = o => o && (o[LOCALE] || Object.values(o)[0]);
-// The screenshots as the public listing shows them now: public, not throttled; the time in the query string gets
-// past AMO's cache, which keeps the listing for up to 6 minutes
-const listedPreviews = async () => (await (await fetch(`${API}${ADDON}/?lang=${LOCALE}&at=${Date.now()}`)).json()).previews;
-// Sets captions again until the listing shows every one of them. uploads: [{ name, id, caption }]
+// The languages whose text on AMO differs from ours. Both: { <language>: text }
+const differingLanguages = (shown, wanted) => Object.keys(wanted).filter(language => (shown || {})[language] !== wanted[language]);
+// The screenshots as the public listing shows them now, captions in every language: public, not throttled; the time
+// in the query string gets past AMO's cache, which keeps the listing for up to 6 minutes
+const listedPreviews = async () => (await (await fetch(`${API}${ADDON}/?at=${Date.now()}`)).json()).previews;
+// Sets captions again until the listing shows every one of them, in every language. uploads: [{ name, id, caption }]
 async function ensureCaptions(uploads) {
 	for (let attempt = 1; ; attempt++) {
 		await wait(CAPTION_CHECK_DELAY_S);
-		const shownCaptions = new Map((await listedPreviews()).map(preview => [preview.id, en(preview.caption)]));
-		const lost = uploads.filter(upload => shownCaptions.get(upload.id) !== upload.caption);
+		const shownCaptions = new Map((await listedPreviews()).map(preview => [preview.id, preview.caption]));
+		const lost = uploads.filter(upload => differingLanguages(shownCaptions.get(upload.id), upload.caption).length);
 		if (!lost.length) return;
 		if (attempt > CAPTION_CHECK_TRIES) fail(`AMO still shows no caption for ${lost.map(upload => upload.name).join(', ')}`);
 		for (const upload of lost) {
-			await api('PATCH', `${ADDON}/previews/${upload.id}/`, { caption: localized(upload.caption) });
+			await api('PATCH', `${ADDON}/previews/${upload.id}/`, { caption: upload.caption });
 			console.log(new Date().toISOString(), 'caption set again', upload.name, '->', upload.id);
 		}
 	}
 }
-const listing = () => fs.readFileSync(LISTING_FILE, 'utf8').replace(/\r\n/g, '\n');
-// The first code block after a heading of amo-listing.md
-function block(md, heading) {
-	const i = md.indexOf(heading);
-	if (i < 0) fail(`not found in ${path.basename(LISTING_FILE)}: ${heading}`);
-	return md.slice(i).match(CODE_BLOCK)[1];
-}
-// Screenshot file name -> its caption and path, from the table in amo-listing.md
-function screenshots() {
-	const out = {};
-	for (const [, name, rel, caption] of listing().matchAll(SCREENSHOT_ROW)) out[name] = { caption, file: path.resolve(__dirname, rel) };
+// Every language's file: { <language>: its Markdown }, English first
+function listings() {
+	const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+	const out = { [LOCALE]: read(LISTING_FILE) };
+	for (const name of fs.readdirSync(TRANSLATIONS_DIR).filter(name => name.endsWith(TRANSLATION_EXT)).sort())
+		out[path.basename(name, TRANSLATION_EXT)] = read(path.join(TRANSLATIONS_DIR, name));
 	return out;
 }
-const plainText = s => s.replace(HTML_TAG, ' ').replace(HTML_ENTITY, e => HTML_ENTITIES[e]).replace(MD_LINK, '$1')
+// The first code block after a heading, in every language: { <language>: text }, as AMO takes it
+function blocks(heading) {
+	const out = {};
+	for (const [language, md] of Object.entries(listings())) {
+		const i = md.indexOf(heading), found = i >= 0 && md.slice(i).match(CODE_BLOCK);
+		if (!found) fail(`${language}: no text under "${heading}"`);
+		out[language] = found[1];
+	}
+	return out;
+}
+// Screenshot file name -> its path and its caption in every language, from the tables of the listing files
+function screenshots() {
+	const out = {}, { [LOCALE]: english, ...translations } = listings();
+	for (const [, name, rel, caption] of english.matchAll(SCREENSHOT_ROW))
+		out[name] = { caption: { [LOCALE]: caption }, file: path.resolve(__dirname, rel) };
+	for (const [language, md] of Object.entries(translations))
+		for (const [, name, caption] of md.matchAll(TRANSLATED_CAPTION_ROW)) {
+			if (!out[name]) fail(`${language}: ${name} isn't a screenshot of ${path.basename(LISTING_FILE)}`);
+			out[name].caption[language] = caption;
+		}
+	return out;
+}
+// What each line of a description is (title, paragraph, list item, blank), and the addresses it links to
+const lineKinds = text => text.split('\n').map(line => (LINE_KINDS.find(([, pattern]) => pattern.test(line)) || ['paragraph'])[0]);
+const linkAddresses = text => [...text.matchAll(LINK_ADDRESS)].map(match => match[1]).join(' ');
+// What is wrong with the texts: a summary too long for AMO, or a translation that lacks something the English has
+function listingProblems() {
+	const problems = [], descriptions = blocks(DESCRIPTION_HEADING), english = descriptions[LOCALE];
+	for (const [language, text] of Object.entries(blocks(SUMMARY_HEADING)))
+		if (text.length > SUMMARY_MAX_LENGTH) problems.push(`${language}: the summary has ${text.length} characters, AMO takes ${SUMMARY_MAX_LENGTH}`);
+	const englishKinds = lineKinds(english);
+	for (const [language, text] of Object.entries(descriptions)) {
+		const kinds = lineKinds(text);
+		const line = Array.from({ length: Math.max(kinds.length, englishKinds.length) }).findIndex((_, i) => kinds[i] !== englishKinds[i]);
+		if (line >= 0) problems.push(`${language}: line ${line + 1} of the description is ${kinds[line] || 'missing'}, in English ${englishKinds[line] || 'missing'}`);
+		if (linkAddresses(text) !== linkAddresses(english)) problems.push(`${language}: the description's links aren't the English ones`);
+	}
+	for (const [name, { caption }] of Object.entries(screenshots()))
+		for (const language of Object.keys(descriptions)) if (!caption[language]) problems.push(`${language}: no caption for ${name}`);
+	return problems;
+}
+// Before anything is sent to AMO
+function checkListing() {
+	const problems = listingProblems();
+	if (problems.length) fail(`the listing's texts need a correction:\n  ${problems.join('\n  ')}`);
+}
+const plainText = s => s.replace(HTML_INLINE_TAG, '').replace(HTML_TAG, ' ').replace(HTML_ENTITY, e => HTML_ENTITIES[e]).replace(MD_LINK, '$1')
 	.replace(MD_MARKUP, ' ').replace(/\s+/g, ' ').trim();
 function difference(x, y) {
 	let i = 0;
@@ -170,22 +224,53 @@ function difference(x, y) {
 	return `differs at ${i}: ${around(x)} vs ${around(y)}`;
 }
 
+// "same in 12 languages", or the first difference in each language that has one
+function printDifferences(title, shown, wanted, normalize = text => text) {
+	const differences = Object.entries(wanted).map(([language, text]) => [language, difference(normalize((shown || {})[language] || ''), normalize(text))])
+		.filter(([, found]) => found !== 'same');
+	if (!differences.length) console.log(`${title}: same in ${Object.keys(wanted).length} languages`);
+	for (const [language, found] of differences) console.log(`${title} ${language}: ${found}`);
+}
+
 const commands = {
 	async info() {
 		const a = await api('GET', ADDON + '/');
-		const md = listing();
+		const known = Object.values(screenshots());
 		console.log({ id: a.id, status: a.status, current: a.current_version && a.current_version.version, icon: a.icon_url });
-		console.log('summary:', difference(en(a.summary), block(md, SUMMARY_HEADING)));
-		console.log('description:', difference(plainText(en(a.description)), plainText(block(md, DESCRIPTION_HEADING))));
-		for (const p of a.previews) console.log('screenshot', p.id, 'pos', p.position, JSON.stringify(en(p.caption)));
+		printDifferences('summary', a.summary, blocks(SUMMARY_HEADING));
+		printDifferences('description', a.description, blocks(DESCRIPTION_HEADING), plainText);
+		for (const p of a.previews) {
+			console.log('screenshot', p.id, 'pos', p.position, JSON.stringify(en(p.caption)));
+			const wanted = known.find(s => en(s.caption) === en(p.caption));
+			if (wanted) printDifferences('  caption', p.caption, wanted.caption);
+		}
 		const v = await api('GET', `${ADDON}/versions/?filter=all_with_unlisted&page_size=${VERSIONS_SHOWN}`);
 		for (const x of v.results) console.log('version', x.version, x.channel, x.file && x.file.status, Object.keys(x.compatibility || {}).join('+'));
 	},
+	async check() {
+		checkListing();
+		console.log(`OK: the listing has all its texts in ${Object.keys(listings()).length} languages.`);
+	},
 	async listing() {
-		const md = listing();
-		const r = await api('PATCH', ADDON + '/', {
-			summary: localized(block(md, SUMMARY_HEADING)), description: localized(block(md, DESCRIPTION_HEADING)) });
-		console.log('summary:', en(r.summary).length, 'characters; description:', en(r.description).length, 'characters');
+		checkListing();
+		const r = await api('PATCH', ADDON + '/', { summary: blocks(SUMMARY_HEADING), description: blocks(DESCRIPTION_HEADING) });
+		for (const language of Object.keys(listings()))
+			console.log(`${language}: summary ${(r.summary[language] || '').length} characters, description ${(r.description[language] || '').length}`);
+	},
+	// Screenshots are matched by their English caption; only the captions that differ are sent
+	async captions() {
+		checkListing();
+		const listed = await listedPreviews(), changed = [];
+		for (const [name, { caption }] of Object.entries(screenshots())) {
+			const same = listed.filter(p => en(p.caption) === en(caption));
+			if (same.length !== 1) { console.log('skip', name, `(${same.length} screenshots on AMO have its caption)`); continue; }
+			if (!differingLanguages(same[0].caption, caption).length) { console.log('same', name); continue; }
+			await api('PATCH', `${ADDON}/previews/${same[0].id}/`, { caption });
+			changed.push({ name, id: same[0].id, caption });
+			console.log('caption', name, '->', same[0].id);
+		}
+		if (changed.length) await ensureCaptions(changed);
+		console.log('captions done:', changed.length);
 	},
 	async icon() {
 		const f = new FormData(); f.append('icon', blob(ICON_FILE, PNG), path.basename(ICON_FILE));
@@ -196,6 +281,7 @@ const commands = {
 	// amo-previews.json in the output folder records a replacement in progress, so a rerun after an interruption
 	// (AMO throttles edits, sometimes for an hour) finishes it instead of adding another screenshot.
 	async previews(...files) {
+		checkListing();
 		const known = screenshots();
 		if (!files.length) files = Object.values(known).map(s => s.file);
 		fs.mkdirSync(cfg.outDir, { recursive: true });
@@ -206,7 +292,7 @@ const commands = {
 		for (const file of files) {
 			const name = path.basename(file), caption = known[name] && known[name].caption;
 			if (!caption) { console.log('skip', name, `(no caption in ${path.basename(LISTING_FILE)})`); continue; }
-			const same = (await listedPreviews()).filter(p => en(p.caption) === caption);
+			const same = (await listedPreviews()).filter(p => en(p.caption) === en(caption));
 			let s = state[name];
 			if (!s) {
 				if (same.length !== 1) { console.log('skip', name, `(${same.length} screenshots on AMO have its caption)`); continue; }
@@ -215,7 +301,7 @@ const commands = {
 				s = state[name] = { id: n.id, position: same[0].position, captioned: false }; save();
 			}
 			if (!s.captioned) {
-				await api('PATCH', `${ADDON}/previews/${s.id}/`, { caption: localized(caption), position: s.position });
+				await api('PATCH', `${ADDON}/previews/${s.id}/`, { caption, position: s.position });
 				s.captioned = true; save();
 			}
 			for (const old of same.filter(p => p.id !== s.id)) await api('DELETE', `${ADDON}/previews/${old.id}/`);
@@ -232,6 +318,7 @@ const commands = {
 	// Resumable: amo-previews-set.json in the output folder records what is uploaded, so a rerun after an
 	// interruption (AMO throttles edits) goes on instead of uploading the same picture twice.
 	async 'previews-set'() {
+		checkListing();
 		const wanted = Object.entries(screenshots()); // [name, { caption, file }], in the order of the table
 		if (!wanted.length) fail(`no screenshots in ${path.basename(LISTING_FILE)}`);
 		for (const [name, { file }] of wanted) if (!fs.existsSync(file)) fail(`${name} not found: ${file}`);
@@ -247,7 +334,7 @@ const commands = {
 				s = state.uploaded[name] = { id: (await api('POST', ADDON + '/previews/', f)).id, captioned: false }; save();
 			}
 			if (!s.captioned) {
-				await api('PATCH', `${ADDON}/previews/${s.id}/`, { caption: localized(caption), position });
+				await api('PATCH', `${ADDON}/previews/${s.id}/`, { caption, position });
 				s.captioned = true; save();
 			}
 			console.log(new Date().toISOString(), 'uploaded', name, '->', s.id, 'pos', position);
