@@ -67,9 +67,9 @@ I make this alone. It's open source (MPL 2.0). If something is broken or missing
 | Field | Value |
 |---|---|
 | Categories | Tabs, Bookmarks |
-| Homepage | `https://github.com/YuriyWozniak/quickdial-ng` |
+| Homepage | `https://qdng.srv.if.ua`, set in English only: the other languages show the same |
 | Support site | `https://github.com/YuriyWozniak/quickdial-ng/issues` |
-| Support email | (none) |
+| Support email | Set on AMO |
 | License | Mozilla Public License 2.0 |
 | Privacy policy | None needed: nothing is collected. |
 | Compatibility | Firefox (desktop) only; untick Firefox for Android. |
