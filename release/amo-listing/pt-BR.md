@@ -3,59 +3,59 @@
 ## Summary
 
 ```
-Uma discagem rápida para a nova aba, feita com os seus próprios favoritos. Capturas, ícones de sites ou imagens suas, pastas, temas. Fiz para mim, porque queria que o Quick Dial iniciasse mais rápido. Nada é coletado.
+Seus favoritos em blocos a cada nova aba, com capturas dos sites, ícones ou imagens suas, pastas e temas. Criei para uso próprio, porque queria um Quick Dial que iniciasse mais rápido. Não coleta nenhum dado.
 ```
 
 ## Description
 
 ```markdown
-Esta é a página de nova aba que eu uso todos os dias. Uma grade de blocos, nada mais, e cada bloco é um dos meus favoritos.
+Criei esta página de nova aba para mim e uso todos os dias. É uma grade simples de blocos, e cada um leva a um dos meus favoritos.
 
-Antes eu usava o [Quick Dial](https://addons.mozilla.org/firefox/addon/quick-dial/), do MatMoul, e gostava dele. Aí os blocos foram se acumulando e o Firefox começou a iniciar mais devagar. Foi o suficiente para eu fazer um fork e refazer o jeito de guardar as imagens. No meu próprio perfil, 10,5 MB de imagens caíram para cerca de 1,5 MB, e o Firefox inicia mais rápido. Eu devia ter parado por aí. Não parei, então agora tem temas, ícones de sites e uma discagem rápida que sabe se passar pela área de trabalho de um computador.
+Antes eu usava o [Quick Dial](https://addons.mozilla.org/firefox/addon/quick-dial/), do MatMoul, e estava satisfeito com ele. Só que, quanto mais blocos eu adicionava, mais o Firefox demorava para abrir. Acabei fazendo um fork e mudando a forma de salvar as imagens. No meu perfil elas ocupavam 10,5 MB e agora ocupam cerca de 1,5 MB, e o Firefox abre mais rápido. Eu podia ter parado por aí, mas tomei gosto pela coisa. Vieram então os temas, os ícones dos sites e até um visual que imita a área de trabalho do computador.
 
 **Como funciona**
 
-Existe uma pasta de favoritos chamada “Quick Dial”. Tudo o que você coloca nela aparece como um bloco. Uma subpasta vira um bloco de pasta. São favoritos comuns, então o Firefox Sync leva tudo sozinho para os seus outros computadores (só as imagens ficam onde foram feitas). E sim, dá para adicionar, editar, arrastar e excluir blocos na própria página, sem abrir o gerenciador de favoritos.
+Todos os blocos ficam em uma pasta de favoritos comum, chamada “Quick Dial”. Cada favorito que você coloca nela vira um bloco, e cada subpasta também. O Firefox Sync sincroniza tudo com seus outros computadores, como faz com os demais favoritos. Só as imagens ficam no computador em que foram criadas. Você nem precisa abrir o gerenciador de favoritos, porque dá para adicionar, editar, mover e excluir blocos na própria página.
 
 **Imagens**
 
-Um bloco pode mostrar uma captura do site do jeito que você o vê, com login e tudo. Não gosta de capturas? Use o ícone do próprio site. Site sem ícone ganha uma letra. Há também três conjuntos de ícones livres, baixados só se você pedir. Ou simplesmente cole, arraste ou envie qualquer imagem sua.
+Um bloco pode mostrar uma captura do site exatamente como você o vê, inclusive com o login feito. Se não gostar de capturas, use o ícone do site (se ele não tiver, aparece uma letra no lugar). Há também três conjuntos de ícones com licença livre, que só são baixados se você quiser. E, claro, você pode colar, arrastar ou enviar qualquer imagem.
 
 **Aparência**
 
-Quase tudo pode ser mudado. Linhas e colunas, formato dos blocos, margens, títulos, o fundo. As linhas da grade também, se você quiser ver as células, o tempo todo ou só enquanto arrasta um bloco. Se isso parece trabalho, escolha um tema e pronto. Clássico se parece com o Quick Dial original. Anori e Crepúsculo têm blocos de vidro. Ameixa é para uma grade grande com os sites em grupos. Área de trabalho, PC retrô e Retrô mono deixam tudo com cara de área de trabalho com ícones. Montou um visual que você gosta? Salve como um tema seu, ou exporte para um arquivo .json e dê para alguém.
+Dá para personalizar quase tudo, do número de linhas e colunas ao formato dos blocos, às margens, aos títulos e ao fundo. Você também pode exibir as linhas da grade, sempre ou só enquanto move um bloco. Não quer ficar ajustando nada? Escolha um tema pronto. Clássico lembra o Quick Dial original, Anori e Crepúsculo têm efeito de vidro, e Ameixa é ótimo para uma grade grande com os sites agrupados. Com Área de trabalho, PC retrô e Retrô mono, a página fica parecendo uma área de trabalho cheia de ícones. Gostou do resultado dos seus ajustes? Salve como um novo tema ou exporte em um arquivo .json para compartilhar.
 
-**O que não tem**
+**Privacidade**
 
-Não tem conta. Não tem nuvem. Não tem anúncios nem serviços de favicon. Nada é coletado e nada é enviado para lugar nenhum, suas configurações e imagens ficam no seu perfil do Firefox. Se precisar delas em outro PC, “Exportar backup” põe tudo em um arquivo só. Está vindo do Quick Dial? Clique com o botão direito na página, escolha “Importar do Quick Dial…” e os seus blocos chegam como estavam.
+Não é preciso criar conta, e não há nuvem, anúncios nem serviços externos de ícones. A extensão não coleta nem envia dados, e suas configurações e imagens ficam no seu perfil do Firefox. Para levar tudo para outro computador, escolha “Exportar backup” e salve em um único arquivo. Se você vem do Quick Dial, clique com o botão direito na página e escolha “Importar do Quick Dial…”. Seus blocos continuam do jeito que estavam.
 
-**Uma coisa para saber**
+**Bom saber**
 
-O Quick Dial NG também se define como página inicial, para você ver os blocos assim que o Firefox abre. O Firefox vai perguntar uma vez se tudo bem. Mudou de ideia depois? Configurações do Firefox › Início.
+O Quick Dial NG também passa a ser a página inicial, então seus blocos aparecem assim que o Firefox abre. O navegador pede sua confirmação uma única vez. Você pode trocar de página inicial quando quiser em Configurações do Firefox › Início.
 
 **Permissões**
 
-Ele pede algumas, e aqui está para que serve cada uma.
+Veja para que serve cada uma.
 
-- Favoritos. Os blocos são favoritos.
-- Acesso a todos os sites. Necessário para capturar a imagem de um site, ler o título e buscar o ícone. Os conjuntos de ícones vêm das versões publicadas deste projeto no GitHub, e só quando você baixa um.
-- Abas. Uma captura abre o site em uma aba em segundo plano e depois a fecha. O botão da barra de ferramentas também abre a discagem rápida ou as configurações.
-- Menus. Os menus do botão direito na página e no botão da barra de ferramentas.
-- Armazenamento. Configurações, temas e imagens precisam morar em algum lugar.
+- Favoritos. São eles que formam os blocos.
+- Acesso a todos os sites. Permite fazer as capturas e obter o título e o ícone dos sites. Os conjuntos de ícones vêm da página do projeto no GitHub, e só quando você decide baixá-los.
+- Abas. Para fazer uma captura, a extensão abre o site em uma aba em segundo plano e depois a fecha. O botão da barra de ferramentas também abre uma aba com os blocos ou as configurações.
+- Menus. Para as opções do menu de contexto da página e do botão da barra de ferramentas.
+- Armazenamento. É onde ficam as configurações, os temas e as imagens.
 
-Funciona no Firefox 140 ou mais recente, só no computador. Fala 12 idiomas, entre eles ucraniano, croata, alemão e polonês, e segue o idioma do Firefox, a menos que você escolha outro nas configurações.
+É necessário o Firefox 140 ou mais recente, só no computador. A interface está disponível em 12 idiomas, entre eles ucraniano, croata, alemão e polonês. Ela acompanha o idioma do Firefox, mas você pode escolher outro nas configurações.
 
-Eu faço isso sozinho. O código é aberto (MPL 2.0). Se algo estiver quebrado ou faltando, me conte no [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). Eu leio tudo.
+Desenvolvo a extensão sozinho e o código é aberto (MPL 2.0). Se algo não funcionar ou se sentir falta de alguma coisa, escreva para mim no [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). Leio todas as mensagens.
 ```
 
 ## Screenshots
 
 | File | Caption |
 |---|---|
-| `dial-desktop.png` | A discagem rápida como área de trabalho: ícones com nome sobre o seu papel de parede, em colunas nas bordas, com pastas. |
-| `dial-zones.png` | Uma grade grande com os sites agrupados nos cantos e espaço entre os grupos. |
-| `dial-categories.png` | Por categoria: em cada grupo, os preferidos são blocos e o resto fica em pastas. |
-| `dial-folder.png` | Uma pasta aberta, com o bloco Voltar. |
-| `dial-anori.png` | A discagem rápida de sempre no tema integrado Anori: blocos de vidro e títulos sobre as imagens. |
-| `settings.png` | Configurações › Temas: veja a prévia de um tema, aplique, ou salve, exporte e importe o seu. As configurações seguem o modo claro ou escuro do Firefox. |
-| `properties.png` | Propriedades do favorito: o bloco como ele aparece, com a imagem da página, o ícone do site, um ícone de um conjunto ou uma imagem sua. |
+| `dial-desktop.png` | Com cara de área de trabalho: ícones com nome e pastas sobre o seu papel de parede, alinhados nas laterais. |
+| `dial-zones.png` | Uma grade grande com os sites agrupados nos cantos. |
+| `dial-categories.png` | Sites por categoria: os preferidos sempre à mão e o resto em pastas. |
+| `dial-folder.png` | Uma pasta aberta. O bloco Voltar leva ao nível anterior. |
+| `dial-anori.png` | Os blocos de sempre com o tema integrado Anori: efeito de vidro e títulos sobre as imagens. |
+| `settings.png` | Configurações › Temas: veja e aplique um tema pronto, ou salve, exporte e importe os seus. Visual claro ou escuro, conforme o Firefox. |
+| `properties.png` | Propriedades do favorito, com uma prévia do bloco. A imagem pode ser a da página, o ícone do site, um ícone de um conjunto ou uma sua. |

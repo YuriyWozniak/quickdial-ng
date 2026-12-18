@@ -3,59 +3,59 @@
 ## Summary
 
 ```
-Marcación rápida para la pestaña nueva, hecha con tus propios marcadores. Capturas, iconos de sitios o tus imágenes, carpetas, temas. La hice para mí porque quería que Quick Dial arrancara más rápido. No se recopila nada.
+Tus marcadores en mosaicos en cada pestaña nueva, con capturas, iconos o tus propias imágenes, carpetas y temas. Lo hice para mí, porque quería que Quick Dial arrancara más rápido. No recopila ningún dato.
 ```
 
 ## Description
 
 ```markdown
-Esta es la página de pestaña nueva que uso todos los días. Una cuadrícula de mosaicos, nada más, y cada mosaico es uno de mis marcadores.
+Hice esta página de pestaña nueva para mí y la uso a diario. Es una simple cuadrícula de mosaicos, y cada uno lleva a uno de mis marcadores.
 
-Antes usaba [Quick Dial](https://addons.mozilla.org/firefox/addon/quick-dial/), de MatMoul, y me gustaba. Luego se me fueron juntando mosaicos y Firefox empezó a arrancar más despacio. Con eso me bastó para hacer un fork y rehacer la forma de guardar las imágenes. En mi propio perfil, 10,5 MB de imágenes se quedaron en 1,5 MB más o menos, y Firefox arranca más rápido. Tendría que haber parado ahí. No lo hice, así que ahora hay temas, iconos de sitios y una marcación rápida que sabe hacerse pasar por el escritorio de un ordenador.
+Antes tenía instalado [Quick Dial](https://addons.mozilla.org/firefox/addon/quick-dial/), de MatMoul, y estaba contento con él. Pero cuantos más mosaicos añadía, más tardaba Firefox en arrancar. Al final hice un fork y cambié la forma de guardar las imágenes. En mi perfil ocupaban 10,5 MB y ahora rondan 1,5 MB, y Firefox arranca más rápido. Podría haberlo dejado ahí, pero me fui animando. Así llegaron los temas, los iconos de los sitios y hasta un diseño que imita el escritorio del ordenador.
 
 **Cómo funciona**
 
-Hay una carpeta de marcadores llamada «Quick Dial». Todo lo que pongas en ella aparece como un mosaico. Una subcarpeta se convierte en un mosaico de carpeta. Son marcadores normales, así que Firefox Sync los lleva solo a tus otros ordenadores (solo las imágenes se quedan donde se hicieron). Y sí, puedes añadir, editar, arrastrar y eliminar mosaicos en la propia página, sin abrir el gestor de marcadores.
+Todos los mosaicos están en una carpeta de marcadores normal y corriente llamada «Quick Dial». Cada marcador que guardas en ella se convierte en un mosaico, y cada subcarpeta también. Firefox Sync los sincroniza con tus otros ordenadores, igual que el resto de tus marcadores. Lo único que no se sincroniza son las imágenes, que se quedan en el equipo donde se crearon. No hace falta abrir el gestor de marcadores, porque puedes añadir, editar, mover y eliminar mosaicos desde la propia página.
 
 **Imágenes**
 
-Un mosaico puede mostrar una captura del sitio tal y como lo ves tú, con la sesión iniciada y todo. ¿No te gustan las capturas? Usa el icono del propio sitio. Si no tiene icono, sale una letra. También hay tres conjuntos de iconos libres, que se descargan solo si lo pides. O pega, arrastra o sube cualquier imagen que tengas.
+Un mosaico puede mostrar una captura del sitio tal como lo ves tú, incluso con la sesión iniciada. Si no te convencen las capturas, elige el icono del sitio (si no tiene, aparecerá una letra en su lugar). También hay tres conjuntos de iconos con licencia libre, que solo se descargan si tú lo pides. Y, por supuesto, puedes pegar, arrastrar o subir cualquier imagen.
 
 **Aspecto**
 
-Se puede cambiar casi todo. Filas y columnas, forma de los mosaicos, márgenes, títulos, el fondo. También las líneas de la cuadrícula, si quieres ver las celdas, siempre o solo mientras arrastras un mosaico. Si eso te suena a trabajo, elige un tema y listo. Clásico se parece al Quick Dial original. Anori y Atardecer tienen mosaicos de cristal. Ciruela es para una cuadrícula grande con los sitios en grupos. Escritorio, PC retro y Retro mono hacen que todo parezca un escritorio con iconos. ¿Te ha quedado un aspecto que te gusta? Guárdalo como tu propio tema, o expórtalo a un archivo .json y dáselo a alguien.
+Se puede personalizar casi todo, desde el número de filas y columnas hasta la forma de los mosaicos, los márgenes, los títulos y el fondo. También puedes mostrar las líneas de la cuadrícula, siempre o solo mientras mueves un mosaico. ¿No te apetece ajustar nada? Elige uno de los temas incluidos. Clásico recuerda al Quick Dial original, Anori y Atardecer tienen efecto de cristal, y Ciruela va muy bien para una cuadrícula grande con los sitios agrupados. Con Escritorio, PC retro y Retro mono, la página parece un escritorio lleno de iconos. Si das con un diseño que te gusta, guárdalo como tema propio o expórtalo a un archivo .json para compartirlo.
 
-**Lo que no hay**
+**Privacidad**
 
-Ni cuenta. Ni nube. Ni anuncios, ni servicios de favicons. No se recopila nada ni se envía nada a ninguna parte, tus ajustes e imágenes se quedan en tu perfil de Firefox. Si los necesitas en otro PC, «Exportar copia de seguridad» lo mete todo en un archivo. ¿Vienes de Quick Dial? Haz clic derecho en la página, elige «Importar desde Quick Dial…» y tus mosaicos llegan tal como estaban.
+No hay que crear ninguna cuenta, y no hay nube, anuncios ni servicios externos de iconos. La extensión no recopila ni envía datos, y tanto los ajustes como las imágenes se quedan en tu perfil de Firefox. Para llevártelos a otro ordenador, elige «Exportar copia de seguridad» y se guardará todo en un solo archivo. Si vienes de Quick Dial, haz clic derecho en la página y elige «Importar desde Quick Dial…». Tus mosaicos se conservarán tal como estaban.
 
-**Una cosa que conviene saber**
+**Ten en cuenta**
 
-Quick Dial NG también se pone como página de inicio, para que veas los mosaicos en cuanto arranca Firefox. Firefox te preguntará una vez si te parece bien. ¿Has cambiado de idea después? Ajustes de Firefox › Inicio.
+Quick Dial NG pasa a ser también la página de inicio, así que verás tus mosaicos nada más abrir Firefox. El navegador te pedirá confirmación una sola vez. Puedes cambiarla cuando quieras en Ajustes de Firefox › Inicio.
 
 **Permisos**
 
-Pide unos cuantos, y esto es para lo que sirve cada uno.
+Esto es para lo que sirve cada uno.
 
-- Marcadores. Los mosaicos son marcadores.
-- Acceso a todos los sitios web. Hace falta para capturar la imagen de un sitio, leer su título y obtener su icono. Los conjuntos de iconos salen de las versiones publicadas de este proyecto en GitHub, y solo cuando descargas uno.
-- Pestañas. Una captura abre el sitio en una pestaña en segundo plano y luego la cierra. El botón de la barra de herramientas también abre la marcación rápida o los ajustes.
-- Menús. Los menús del clic derecho en la página y en el botón de la barra de herramientas.
-- Almacenamiento. Los ajustes, los temas y las imágenes tienen que vivir en algún sitio.
+- Marcadores. Son los que forman los mosaicos.
+- Acceso a todos los sitios web. Permite hacer las capturas y obtener el título y el icono de cada sitio. Los conjuntos de iconos proceden de la página del proyecto en GitHub, y solo si los descargas.
+- Pestañas. Para hacer una captura, la extensión abre el sitio en una pestaña en segundo plano y luego la cierra. El botón de la barra de herramientas también abre una pestaña con los mosaicos o los ajustes.
+- Menús. Para las opciones del menú contextual de la página y del botón de la barra de herramientas.
+- Almacenamiento. Aquí se guardan los ajustes, los temas y las imágenes.
 
-Funciona en Firefox 140 o posterior, solo en ordenador. Habla 12 idiomas, entre ellos ucraniano, croata, alemán y polaco, y sigue el idioma de Firefox salvo que elijas otro en los ajustes.
+Necesitas Firefox 140 o una versión posterior, solo en ordenador. La interfaz está traducida a 12 idiomas, entre ellos el ucraniano, el croata, el alemán y el polaco. Se muestra en el idioma de Firefox, aunque puedes elegir otro en los ajustes.
 
-Esto lo hago yo solo. Es de código abierto (MPL 2.0). Si algo falla o falta, dímelo en [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). Lo leo todo.
+Desarrollo la extensión yo solo y el código es abierto (MPL 2.0). Si algo no funciona o echas algo en falta, escríbeme en [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). Leo todos los mensajes.
 ```
 
 ## Screenshots
 
 | File | Caption |
 |---|---|
-| `dial-desktop.png` | La marcación rápida como un escritorio: iconos con su nombre sobre tu fondo, en columnas a los lados, con carpetas. |
-| `dial-zones.png` | Una cuadrícula grande con tus sitios agrupados en las esquinas y espacio entre los grupos. |
-| `dial-categories.png` | Ordenado por categorías: en cada grupo, los favoritos son mosaicos y el resto está en carpetas. |
-| `dial-folder.png` | Una carpeta abierta, con el mosaico Atrás. |
-| `dial-anori.png` | La marcación rápida de siempre con el tema integrado Anori: mosaicos de cristal y títulos sobre las imágenes. |
-| `settings.png` | Ajustes › Temas: previsualiza un tema, aplícalo, o guarda, exporta e importa el tuyo. Los ajustes siguen el modo claro u oscuro de Firefox. |
-| `properties.png` | Propiedades del marcador: el mosaico tal como se ve, con la imagen de la página, el icono del sitio, un icono de un conjunto o tu propia imagen. |
+| `dial-desktop.png` | Con aspecto de escritorio: iconos con su nombre y carpetas sobre tu fondo de pantalla, alineados a los lados. |
+| `dial-zones.png` | Una cuadrícula grande con los sitios agrupados en las esquinas. |
+| `dial-categories.png` | Sitios por categorías: tus favoritos siempre a mano y el resto en carpetas. |
+| `dial-folder.png` | Una carpeta abierta. El mosaico Atrás te lleva al nivel anterior. |
+| `dial-anori.png` | Los mosaicos de siempre con el tema Anori, incluido en la extensión: efecto de cristal y títulos sobre las imágenes. |
+| `settings.png` | Ajustes › Temas: prueba y aplica un tema, o guarda, exporta e importa los tuyos. Aspecto claro u oscuro, según Firefox. |
+| `properties.png` | Propiedades del marcador, con una vista previa del mosaico. La imagen puede ser la de la página, el icono del sitio, un icono de un conjunto o una tuya. |
