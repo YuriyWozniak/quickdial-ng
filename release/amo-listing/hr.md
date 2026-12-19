@@ -43,7 +43,7 @@ Evo čemu služi svaka od njih.
 - Izbornici. Stavke u izborniku koji se otvara desnim klikom na stranici i na gumbu alatne trake.
 - Pohrana. Ovdje se spremaju postavke, teme i slike.
 
-Potreban je Firefox 153 ili noviji, samo na računalu. Sučelje je prevedeno na 12 jezika, među kojima su ukrajinski, hrvatski, njemački i poljski. Jezik je isti kao u Firefoxu, a drugi možeš odabrati u postavkama.
+Potreban je Firefox 153 ili noviji, samo na računalu. Sučelje je prevedeno na jezika, među kojima su ukrajinski, hrvatski, njemački i poljski. Jezik je isti kao u Firefoxu, a drugi možeš odabrati u postavkama.
 
 Dodatak razvijam sâm, a kôd je otvoren (MPL 2.0). Ako nešto ne radi ili ti nešto nedostaje, javi se na [GitHubu](https://github.com/YuriyWozniak/quickdial-ng/issues). Pročitam svaku poruku.
 ```
