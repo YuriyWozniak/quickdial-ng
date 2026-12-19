@@ -23,7 +23,7 @@
 	--qd-font-size-h2: 14px;  /* card headings */
 	--qd-font-size: 13px;
 	--qd-font-size-sm: 12px;  /* hints, small buttons */
-	--qd-font-size-caps: 11px; /* badges, captions on pictures */
+	--qd-font-size-caps: 11px; /* badges */
 
 	/* sizes and corners */
 	--qd-control-h: 32px;
@@ -54,6 +54,7 @@
 	--qd-border-soft: #e5e5ec;
 	--qd-text: #15141a;
 	--qd-muted: #5b5b66;
+	--qd-accent-default: #0061e0; /* the accent of a theme that has none, in both schemes (Settings › Themes: the cards' sample pictures) */
 	--qd-accent: #0061e0;
 	--qd-accent-hover: #0250bb;
 	--qd-accent-active: #053e94;
