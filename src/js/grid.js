@@ -17,6 +17,9 @@ dial.init = function(){
 
 // ----- Styles: one stylesheet built from the settings, replaced as a whole when they change -----
 dial.TILE = '.qd-grid td>a'; // A tile: its first <div> is the picture, its last the title
+// A tile under the pointer, or reached with Tab: both get the hover look (a keyboard user sees which tile Enter opens)
+dial.TILE_ACTIVE = dial.TILE + ':is(:hover, :focus-visible)';
+dial.FOCUS_OUTLINE_FALLBACK = 'Highlight'; // the system's selection colour, for a theme without an accent colour
 // What a smooth hover fades on a tile and on its picture and title
 dial.TILE_FADES = ['margin', 'width', 'height', 'border-color', 'border-width', 'border-radius', 'opacity', 'box-shadow', 'transform', 'backdrop-filter'];
 dial.TITLE_FADES = ['color', 'background-color', 'height', 'line-height', 'font-size', 'border-color'];
@@ -53,7 +56,7 @@ dial._addPageRules = function(add){ // The page and its background
 // The grid, its cells, and the tiles with their pictures' panels, as they are and under the pointer.
 // Returns the rules updateGridLayout sizes for the window.
 dial._addTileRules = function(add, insert){
-	const c = app.settings.grid.cells, Themes = QDThemes, TILE = dial.TILE;
+	const c = app.settings.grid.cells, Themes = QDThemes, TILE = dial.TILE, ACTIVE = dial.TILE_ACTIVE;
 	const smooth = (+c.hoverEffect || Themes.HoverEffect.instant) != Themes.HoverEffect.instant;
 	const hoverTransform = Themes.hoverTransform(c.hoverEffect);
 	const blur = radius => 'backdrop-filter: ' + (radius > 0 ? 'blur(' + radius + 'px)' : 'none');
@@ -64,17 +67,20 @@ dial._addTileRules = function(add, insert){
 	const tile = add(TILE, ['display: block', 'position: relative', 'z-index: 0', 'outline: none', 'overflow: hidden', 'text-decoration: none',
 		'margin: ' + c.margin + 'px', 'opacity: ' + c.opacity, 'border: ' + c.borderSize + 'px solid ' + c.borderColor,
 		'border-radius: ' + c.borderRadius + 'px', 'box-shadow: ' + Themes.shadow(c.shadow), blur(c.blur), smooth && fading(dial.TILE_FADES)]);
-	const tileHover = add(TILE + ':hover', ['z-index: 1', 'border-color: ' + c.borderColorHover, 'border-width: ' + c.borderSizeHover + 'px',
+	const tileHover = add(ACTIVE, ['z-index: 1', 'border-color: ' + c.borderColorHover, 'border-width: ' + c.borderSizeHover + 'px',
 		'margin: ' + c.marginHover + 'px', 'opacity: ' + c.opacityHover, 'border-radius: ' + c.borderRadiusHover + 'px',
 		'box-shadow: ' + Themes.shadow(c.shadowHover), blur(c.blurHover), hoverTransform && 'transform: ' + hoverTransform]);
+	// The hover look alone may not differ from the normal one: a ring in the theme's accent marks the tile Tab reached
+	const accent = QDCommon.HEX_COLOR.test(app.settings.accentColor || '') ? app.settings.accentColor : dial.FOCUS_OUTLINE_FALLBACK;
+	add(TILE + ':focus-visible', ['outline: 2px solid ' + accent, 'outline-offset: 2px']);
 	if(smooth) add(TILE + '>div', [fading(dial.TITLE_FADES)]);
 	insert('@media (prefers-reduced-motion: reduce) { '
 		+ TILE + ' { transition-property: ' + dial.STILL_TILE_FADES.join(', ') + ' !important; } '
 		+ TILE + '>div { transition-property: ' + dial.STILL_TITLE_FADES.join(', ') + ' !important; } '
-		+ TILE + ':hover { transform: none !important; } }');
+		+ ACTIVE + ' { transform: none !important; } }');
 	const panel = add(TILE + '>div:first-child', ['background-repeat: no-repeat']);
 	if(c.backgroundColor) panel.backgroundColor = Themes.rgba(c.backgroundColor, c.backgroundOpacity);
-	const panelHover = add(TILE + ':hover>div:first-child');
+	const panelHover = add(ACTIVE + '>div:first-child');
 	panelHover.backgroundColor = Themes.rgba(c.backgroundColorHover, c.backgroundOpacityHover);
 	return { cell, cellHover, tile, tileHover, panel, panelHover };
 };
@@ -113,7 +119,7 @@ dial._addTitleRules = function(add){ // The titles, as they are and under the po
 		'text-align: center', 'overflow: hidden', 'white-space: nowrap', 'text-overflow: ellipsis', 'color: ' + c.titleColor,
 		'border-top: ' + c.titleBorderSize + 'px solid ' + c.borderColor,
 		'background-color: ' + Themes.rgba(c.titleBackgroundColor, c.titleBackgroundOpacity), ...overPicture]);
-	add(TILE + ':hover>div:last-child', [shown(c.titleHover), 'height: ' + c.titleHeightHover + 'px', 'line-height: ' + c.titleHeightHover + 'px',
+	add(dial.TILE_ACTIVE + '>div:last-child', [shown(c.titleHover), 'height: ' + c.titleHeightHover + 'px', 'line-height: ' + c.titleHeightHover + 'px',
 		'font-size: ' + c.titleFontSizeHover + 'pt', 'color: ' + c.titleColorHover, 'border-top-width: ' + c.titleBorderSizeHover + 'px',
 		'border-top-color: ' + c.borderColorHover, 'background-color: ' + Themes.rgba(c.titleBackgroundColorHover, c.titleBackgroundOpacityHover)]);
 };
