@@ -44,6 +44,7 @@ jobs:
       integration: ${{ steps.affected.outputs.integration }}
       package: ${{ steps.affected.outputs.package }}
       packageTests: ${{ steps.affected.outputs.packageTests }}
+      firefox: ${{ steps.affected.outputs.firefox }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -140,6 +141,24 @@ jobs:
       - run: node run.js
         env:
           QDNG_SRC: ${{ runner.temp }}/package
+
+  # The extension in real Firefox (test/firefox/smoke.js): what the Chromium suites can't see, such as Capture page
+  # at 150% display scaling. Kept light: the runner image's own Firefox, geckodriver ($GECKOWEBDRIVER) and Node, no
+  # npm packages, only the two folders it needs, and one Firefox for all its checks (about a minute). Not on a push
+  # to develop: the pull request already ran it on the same merge.
+  firefox:
+    name: Firefox smoke test
+    needs: changes
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.firefox != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          sparse-checkout: |
+            src
+            test/firefox
+      - run: firefox --version && GECKODRIVER="${GECKOWEBDRIVER:+$GECKOWEBDRIVER/geckodriver}" node test/firefox/smoke.js
 
   package:
     name: package (unsigned)
