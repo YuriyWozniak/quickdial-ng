@@ -57,7 +57,7 @@ It asks for a few, and here is what each one is for.
 - Menus. The right-click menus on the dial and on the toolbar button.
 - Storage. Settings, themes and pictures have to live somewhere.
 
-Works in Firefox 153 or later, on the desktop only. It speaks languages, Ukrainian, Croatian, German and Polish among them, and follows Firefox's language unless you pick another in Settings.
+Works in Firefox 153 or later, on the desktop only. It speaks 14 languages, Ukrainian, Croatian, German and Polish among them, and follows Firefox's language unless you pick another in Settings.
 
 I make this alone. It's open source (MPL 2.0). If something is broken or missing, tell me on [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). I read everything.
 ```
