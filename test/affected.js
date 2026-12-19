@@ -26,6 +26,8 @@ const CHECKS = {
 	// The integration suites again on the package without comments: only when the stripping itself changes,
 	// since the package check above already proves each stripped file is its source without the comments
 	packageTests: [/^release\/strip\.js$/, /^release\/package(-lock)?\.json$/],
+	// The smoke test in real Firefox: the scripts, pages and manifest it runs (not the styles, pictures or texts)
+	firefox: [/^src\/(js|html)\//, /^src\/manifest\.json$/, /^test\/firefox\//],
 };
 // A change to how the checks are picked or run in the CI runs them all
 const RUN_ALL = [/^\.github\/workflows\/ci\.yml$/, /^test\/affected\.js$/];
@@ -64,6 +66,7 @@ const RUNNERS = {
 	unit: () => run('unit tests', 'npm', ['run', 'test:unit']),
 	integration: () => run('integration tests', process.execPath, ['run.js'], { cwd: __dirname }),
 	package: () => run('strip.js tests (needs npm ci in release/)', 'npm', ['run', 'test:release']),
+	firefox: () => run('Firefox smoke test (needs Firefox and geckodriver)', process.execPath, ['firefox/smoke.js'], { cwd: __dirname }),
 	packageTests: () => {
 		const packageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qdng-package-'));
 		try {

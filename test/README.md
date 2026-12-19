@@ -1,9 +1,10 @@
 # Tests
 
-Two kinds of tests, plus performance benchmarks in [`bench/`](bench/README.md) and the README screenshot maker in [`screenshots/`](screenshots/README.md):
+Three kinds of tests, plus performance benchmarks in [`bench/`](bench/README.md) and the README screenshot maker in [`screenshots/`](screenshots/README.md):
 
 - **Unit tests** (`unit/`) check the logic on its own: theme rules and files, upgrades of stored data, the tile tree and its sync with the bookmarks, backup helpers, pictures. They load the extension's scripts from `src/js` into plain Node (`node:test`, no browser) and run in about two seconds. They need nothing installed.
 - **Integration tests** (`integration/`) run the extension's real pages in Chromium (through Playwright) against a simulated Firefox WebExtension API, so they run anywhere Node.js runs, without Firefox. Each suite covers one area and starts from a fresh profile, so any of them can run alone.
+- **The Firefox smoke test** (`firefox/smoke.js`) checks in real Firefox what the simulated API can't show. It installs `src/` as a temporary add-on through geckodriver in a fresh profile, with the display scaled to 150%, and checks that the dial shows a bookmarks folder's tiles, that Capture page takes the whole page (the right edge too), that a folder under `/toolbar/` works as the dial's folder, and that a backup imports again. It also reports whether Firefox still lets extensions use `drawWindow`, which Refresh needs. It needs Firefox and [geckodriver](https://github.com/mozilla/geckodriver/releases) on the PATH (or `FIREFOX_BIN` and `GECKODRIVER` set to them), and no npm packages. `QDNG_HEADFUL=1` shows the window.
 
 The tests of the release scripts are in `release/`: `strip.test.js` checks [`release/strip.js`](../release/strip.js), which removes the comments from the package. They need the release folder's packages (`npm ci` in `release/`), then `npm run test:release` from the repository root.
 
@@ -34,6 +35,7 @@ Then, in this folder:
 | `node run.js --list` | lists the suites |
 | `node run.js --jobs 1` | one suite at a time (by default up to four run at once) |
 | `npm run coverage` | all of it, then which lines of `src/js` ran, per file, with the functions that never ran |
+| `npm run test:firefox` | the Firefox smoke test (`node firefox/smoke.js`), about a minute |
 | `node run.js --uncovered uncovered.md` | the same, and the code no test ran, piece by piece with line numbers, in that file (CI shows it on the run's page) |
 
 Each suite prints a `PASS`/`FAIL` line per check (a failure also shows what it got). A suite also fails on a script error in its pages (its last check, `no script errors`). `FAIL suite stopped: …` means a step could not go on, usually `timed out waiting for <what>`: the checks after it in that suite didn't run, and the other suites are unaffected. The run ends with `ALL PASS` (exit code 0) or `SOME FAILED` (exit code 1).
@@ -53,6 +55,7 @@ The suites test `src/` by default. With `QDNG_SRC` set to another copy of it, th
 | integration tests | `src/`, `test/integration/`, `test/lib/`, `mock.js`, `index.html`, `run.js`, this folder's `package.json` |
 | package (unsigned) | `src/`, the release scripts (`release/*.js`, `*.json`), `test/release/` |
 | integration tests (package) | `release/strip.js` or its packages: the package check already compares every stripped file with its source |
+| Firefox smoke test | `src/js/`, `src/html/`, `src/manifest.json`, `test/firefox/` (pull requests, releases and **Run workflow**; not a push to develop, whose pull request already ran it) |
 
 Anything else (the READMEs, screenshots, `release/amo-listing.md`) needs none of them; the release-notes check always runs. A change to `ci.yml` or `affected.js` runs everything, and so do a release and **Run workflow**. A push to develop measures coverage in the same integration run (the code no test ran is on the run's page); pull requests don't.
 

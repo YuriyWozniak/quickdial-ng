@@ -137,6 +137,8 @@ export default [
 	},
 	// The screenshots draw a browser window around the pages: its host page has setBrowser (screenshots/browser-frame.js)
 	{ files: ['test/screenshots/make-screenshots.js'], languageOptions: { globals: { setBrowser: 'readonly' } } },
+	// The Firefox smoke test hands functions to the extension's pages, where they run (firefox.run)
+	{ files: ['test/firefox/*.js'], languageOptions: { globals: { ...globals.browser, ...globals.webextensions, app: 'readonly', QDCommon: 'readonly' } } },
 	{ files: ['test/mock.js'], languageOptions: { sourceType: 'script', globals: { ...globals.browser, mockState: 'writable' } } },
 	// Benchmarks (test/bench): the Node tools may leave a catch empty where a failure only means "not yet" or "already gone"
 	{ files: ['test/bench/*.js'], rules: { 'no-empty': ['error', { allowEmptyCatch: true }] } },
