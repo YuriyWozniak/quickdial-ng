@@ -104,6 +104,7 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 - A tile reached with the Tab key shows that it is selected: it takes its hover look and a ring in the theme's accent colour. Before, nothing showed which tile Enter would open.
 - A pale theme accent colour (yellow, light green) stays readable in Settings and Properties: text and focus rings in the accent take a darker shade of it in the light appearance. Buttons and switches keep the colour as it is.
 - Windows contrast themes: in Settings and Properties a focused field shows its focus, and the selected section, the chosen option and a switch that is on stand out in the theme's selection colour. The previews keep their own colours.
+- Settings: the sample tiles' Normal and Hover captions are no longer in capitals, and the sample page on the tiles has its header bar in the theme's accent colour (each theme's own on the theme cards).
 ```
 
 ### 0.10.1

@@ -20,6 +20,8 @@ const themeCards = () => ({ tab: !document.getElementById('TabThemes').hidden, c
 const ANORI = { accent: '#00794a', titlePosition: '1', glass: '6' };
 // A pale yellow accent, and the darker shade of it the light pages write text in (QDCommon.accentInk)
 const PALE_ACCENT = '#ffd400', PALE_ACCENT_INK = 'rgb(133, 110, 0)';
+// Anori's accent and the default one (a theme without an accent), as the browser writes them in a gradient
+const ANORI_ACCENT_RGB = 'rgb(0, 121, 74)', DEFAULT_ACCENT_RGB = 'rgb(0, 97, 224)';
 // The built-in themes by their place in QDThemeList.BUILTIN (js/themelist.js, loaded by the Settings page only)
 const CLASSIC_INDEX = 0, ANORI_INDEX = 1, DESKTOP_INDEX = 3;
 // The kinds of picture new tiles get (QDCommon.TilePicture), and a tile's picture source (QDCommon.ImageSource)
@@ -59,6 +61,9 @@ module.exports = {
 		await testPage.loadSettings('themes');
 		const themesTab = await testPage.inDial(themeCards);
 		testPage.check('the Themes tab lists the built-in and custom themes, Classic in use', themesTab.tab && testPage.same(themesTab.cards, [...BUILTIN_THEMES, 'Mine']) && testPage.same(themesTab.current, ['Classic']), themesTab);
+		const sampleHeaders = await testPage.inDial(indexes => indexes.map(index => getComputedStyle(document.querySelectorAll('.qd-theme')[index].querySelector('.qd-tile-img')).backgroundImage), [CLASSIC_INDEX, ANORI_INDEX]);
+		testPage.check('a theme card\'s sample page has its header bar in that theme\'s accent (Firefox blue without one)',
+			sampleHeaders[0].includes(DEFAULT_ACCENT_RGB) && sampleHeaders[1].includes(ANORI_ACCENT_RGB), sampleHeaders);
 		await testPage.dial().locator('.qd-theme').nth(ANORI_INDEX).locator('button', { hasText: 'Use' }).click();
 		const formWithAnori = await testPage.inDial(() => ({ accent: AccentColor.value, titlePosition: GridCellsTitlePosition.value, glass: GridCellsBackgroundOpacity.value, dirty: !BtnApply.disabled,
 			current: [...document.querySelectorAll('.qd-theme.is-current .qd-theme-name')].map(heading => heading.firstChild.textContent),
