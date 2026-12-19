@@ -59,6 +59,7 @@
 	--qd-accent-active: #053e94;
 	--qd-accent-text: #ffffff;
 	--qd-accent-soft: #deeafc;
+	--qd-accent-ink: var(--qd-accent); /* text in the accent colour: a darker shade when the theme's accent is too pale to read */
 	--qd-focus: #0061e0;
 	--qd-danger: #c50042;
 	--qd-danger-hover: #a3003a;
@@ -107,14 +108,16 @@
 	}
 }
 
-/* theme accent (QDUI.setAccent): one color in, every accent shade derived from it */
+/* theme accent (QDUI.setAccent): one color in, every accent shade derived from it; text and the focus ring take
+   the shade that reads on the light surfaces (--qd-user-accent-ink, the accent itself unless it is pale) */
 :root.qd-accented {
 	--qd-accent: var(--qd-user-accent);
 	--qd-accent-hover: color-mix(in srgb, var(--qd-user-accent) 85%, black);
 	--qd-accent-active: color-mix(in srgb, var(--qd-user-accent) 70%, black);
 	--qd-accent-text: var(--qd-user-accent-text);
 	--qd-accent-soft: color-mix(in srgb, var(--qd-user-accent) 14%, white);
-	--qd-focus: var(--qd-user-accent);
+	--qd-accent-ink: var(--qd-user-accent-ink);
+	--qd-focus: var(--qd-user-accent-ink);
 }
 @media (prefers-color-scheme: dark) {
 	:root.qd-accented { /* lighter shades, so the accent stays readable on dark surfaces */
@@ -123,6 +126,7 @@
 		--qd-accent-active: color-mix(in srgb, var(--qd-user-accent) 28%, white);
 		--qd-accent-text: #15141a;
 		--qd-accent-soft: color-mix(in srgb, var(--qd-user-accent) 30%, var(--qd-bg));
+		--qd-accent-ink: var(--qd-accent);
 		--qd-focus: var(--qd-accent);
 	}
 }
@@ -279,7 +283,7 @@
 .qd-lock:hover { color: var(--qd-text); border-color: var(--qd-muted); }
 .qd-lock-on, .qd-lock:has(input:checked) .qd-lock-off { display: none; }
 .qd-lock:has(input:checked) .qd-lock-on { display: block; }
-.qd-lock:has(input:checked) { color: var(--qd-accent); background: var(--qd-accent-soft); border-color: var(--qd-accent); }
+.qd-lock:has(input:checked) { color: var(--qd-accent-ink); background: var(--qd-accent-soft); border-color: var(--qd-accent); }
 
 /* ========== buttons ========== */
 .qd-btn {
@@ -335,7 +339,7 @@
 	font: inherit;
 	font-size: var(--qd-font-size-sm);
 	font-weight: 500;
-	color: var(--qd-accent);
+	color: var(--qd-accent-ink);
 	background: none;
 	border: 0;
 	border-radius: var(--qd-radius-xs);

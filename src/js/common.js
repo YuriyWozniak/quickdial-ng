@@ -260,6 +260,45 @@ var QDCommon = Object.freeze({
 		const limited = Math.min(limits.max ?? Infinity, Math.max(limits.min ?? -Infinity, value));
 		return limits.step ? limited : Math.round(limited);
 	},
+
+	// ----- Colours (#rrggbb), for the theme's accent on the pages (QDUI.setAccent) -----
+	// Contrast that text needs on its background (WCAG AA, normal text)
+	TEXT_CONTRAST: 4.5,
+	// How much of the accent the light pages' soft accent background has (--qd-accent-soft in css/ui.css)
+	ACCENT_SOFT_SHARE: .14,
+	// How much darker each step of accentInk makes the accent
+	ACCENT_INK_STEP: .02,
+	// A colour's [red, green, blue], 0-255
+	rgbOf(hex){
+		const value = parseInt(hex.slice(1), 16);
+		return [value >> 16 & 255, value >> 8 & 255, value & 255];
+	},
+	// A colour's relative luminance, 0 (black) to 1 (white)
+	luminance(hex){
+		const linear = channel => { channel /= 255; return channel <= .03928 ? channel / 12.92 : Math.pow((channel + .055) / 1.055, 2.4); };
+		const [red, green, blue] = QDCommon.rgbOf(hex).map(linear);
+		return .2126 * red + .7152 * green + .0722 * blue;
+	},
+	// The contrast ratio of two colours, 1 to 21
+	contrast(hexA, hexB){
+		const [lighter, darker] = [QDCommon.luminance(hexA), QDCommon.luminance(hexB)].sort((a, b) => b - a);
+		return (lighter + .05) / (darker + .05);
+	},
+	// Two colours mixed as CSS color-mix(in srgb, a share, b) does
+	mix(hexA, share, hexB){
+		const [rgbA, rgbB] = [QDCommon.rgbOf(hexA), QDCommon.rgbOf(hexB)];
+		return '#' + rgbA.map((channel, i) => Math.round(channel * share + rgbB[i] * (1 - share)).toString(16).padStart(2, '0')).join('');
+	},
+	// The accent as text on the light pages: the accent itself when it reads on its soft background, or else
+	// the first shade of it, step by step towards black, that does (a pale yellow becomes a dark ochre)
+	accentInk(accent){
+		const soft = QDCommon.mix(accent, QDCommon.ACCENT_SOFT_SHARE, '#ffffff');
+		let ink = accent;
+		for(let share = 1 - QDCommon.ACCENT_INK_STEP; QDCommon.contrast(ink, soft) < QDCommon.TEXT_CONTRAST && share > 0; share -= QDCommon.ACCENT_INK_STEP){
+			ink = QDCommon.mix(accent, share, '#000000');
+		}
+		return ink;
+	},
 	/**
 	 * Runs task(item) for every item, at most `count` at a time. Resolves once every task has ended; when one fails,
 	 * no new one starts, the running ones end, and the promise rejects with the first failure.

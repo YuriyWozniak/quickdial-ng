@@ -102,6 +102,7 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 - In a Firefox whose language has no translation here, the pages are marked as the English they show, and laid out left to right: Firefox in Arabic or Persian showed the English texts right to left.
 - Translations reviewed again in the other languages: Serbian names a browser tab as Firefox does (језичак), Ukrainian, Russian and Polish use one word for the mouse pointer, and Discard changes no longer reads like Cancel in Ukrainian and Italian.
 - A tile reached with the Tab key shows that it is selected: it takes its hover look and a ring in the theme's accent colour. Before, nothing showed which tile Enter would open.
+- A pale theme accent colour (yellow, light green) stays readable in Settings and Properties: text and focus rings in the accent take a darker shade of it in the light appearance. Buttons and switches keep the colour as it is.
 ```
 
 ### 0.10.1

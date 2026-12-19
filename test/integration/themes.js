@@ -18,6 +18,8 @@ const themeCards = () => ({ tab: !document.getElementById('TabThemes').hidden, c
 	current: [...document.querySelectorAll('.qd-theme.is-current .qd-theme-name')].map(heading => heading.firstChild.textContent) });
 // Anori's values in the Settings form (its accent colour; the title over the picture; glass level 6)
 const ANORI = { accent: '#00794a', titlePosition: '1', glass: '6' };
+// A pale yellow accent, and the darker shade of it the light pages write text in (QDCommon.accentInk)
+const PALE_ACCENT = '#ffd400', PALE_ACCENT_INK = 'rgb(133, 110, 0)';
 // The built-in themes by their place in QDThemeList.BUILTIN (js/themelist.js, loaded by the Settings page only)
 const CLASSIC_INDEX = 0, ANORI_INDEX = 1, DESKTOP_INDEX = 3;
 // The kinds of picture new tiles get (QDCommon.TilePicture), and a tile's picture source (QDCommon.ImageSource)
@@ -63,6 +65,14 @@ module.exports = {
 			gradientRow: !BackgroundGradientRow.hidden, accented: document.documentElement.classList.contains('qd-accented') }));
 		testPage.check('"Use" fills the form with Anori', formWithAnori.accent === ANORI.accent && formWithAnori.titlePosition === ANORI.titlePosition && formWithAnori.glass === ANORI.glass
 			&& testPage.same(formWithAnori.current, ['Anori']) && formWithAnori.dirty && formWithAnori.gradientRow && formWithAnori.accented, formWithAnori);
+		// the selected section's text, once its colour has faded to the new one (.qd-tab's transition)
+		await testPage.inDial(accent => window.QDUI.setAccent(accent), PALE_ACCENT);
+		const paleAccentTab = await testPage.waitFor('the darker shade', expected => {
+			const color = getComputedStyle(frameWindow('dial').document.querySelector('.qd-tab[aria-selected="true"]')).color;
+			return color === expected && color;
+		}, PALE_ACCENT_INK);
+		await testPage.inDial(() => window.QDUI.setAccent(AccentColor.value));
+		testPage.check('a pale accent is darkened where it is text (the selected section)', paleAccentTab === PALE_ACCENT_INK, paleAccentTab);
 		testPage.check('the dial is not changed before Apply', (await testPage.inHost(() => backgroundPage().app.settings.accentColor)) === null);
 		await testPage.dial().locator('#BtnApply').click();
 		await testPage.waitFor('the theme to be applied', () => backgroundPage().app.settings.accentColor);

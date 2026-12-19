@@ -66,6 +66,25 @@ test('QDCommon: the tile shape, with the default shape where a value is missing'
 	assert.equal(QDCommon.tileRatio({ ratioX: 0, ratioY: '' }), DEFAULT_RATIO, 'empty or zero: the default');
 });
 
+// Theme accents: Firefox blue and the Windows 98 theme's navy read as text as they are; a pale yellow, a light green
+// and Anori's green (just under the needed contrast on its soft background) don't
+const READABLE_ACCENTS = ['#0061e0', '#000080'], PALE_ACCENTS = ['#ffd400', '#8bc34a', '#00794a'];
+// A pale accent is darkened step by step, so its shade reads but is not much darker than it needs to be
+const MAX_OVERSHOOT = .5;
+
+test('QDCommon.accentInk: the accent as text, darkened only as far as a pale one needs to read on its soft background', () => {
+	const { QDCommon } = load('js/common.js');
+	const { accentInk, contrast, mix, ACCENT_SOFT_SHARE, TEXT_CONTRAST } = QDCommon;
+	assert.equal(contrast('#000000', '#ffffff'), 21);
+	assert.equal(mix('#ffffff', .5, '#000000'), '#808080', 'mixed as color-mix() does');
+	const soft = accent => mix(accent, ACCENT_SOFT_SHARE, '#ffffff');
+	for (const accent of READABLE_ACCENTS) assert.equal(accentInk(accent), accent, accent);
+	for (const accent of PALE_ACCENTS) {
+		const inkContrast = contrast(accentInk(accent), soft(accent));
+		assert.ok(inkContrast >= TEXT_CONTRAST && inkContrast < TEXT_CONTRAST + MAX_OVERSHOOT, `${accent} -> ${accentInk(accent)}: ${inkContrast}`);
+	}
+});
+
 test('QDCommon.getPath and setPath: values by path; levels made where missing or no object; nothing through __proto__', () => {
 	const { QDCommon } = load('js/common.js'), { getPath, setPath } = QDCommon;
 	const settings = { grid: { cells: 'not an object' } };
