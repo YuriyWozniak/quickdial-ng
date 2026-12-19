@@ -38,6 +38,7 @@ For when a workflow can't do its part (0.10.0, for one, was put on GitHub from t
 
 - Node.js 18 or later and git, with push access to the repository (for the tag).
 - `npm ci` in this folder (the versions in `package-lock.json`, the same the workflows use): [web-ext](https://github.com/mozilla/web-ext), and the parsers `strip.js` checks its work with. An existing web-ext install can be used instead (`webExtDir` below); `strip.js` still needs this folder's packages.
+  `package.json` overrides two packages deep inside web-ext, for security fixes that its own dependencies don't allow yet: `css-what` 8.1 (cheerio-select asks for 6) and `minimatch` 11 under `multimatch` (which asks for 10). Remove an override once `npm ls` shows web-ext's own dependencies reaching a fixed version, then check `npm audit`.
 - For `amo.js` only: an AMO API key ([Manage API Keys](https://addons.mozilla.org/developers/addon/api/key/)) in a text file **outside the repository**:
   ```
   JWT_ISSUER=user:12345:678
