@@ -105,9 +105,9 @@ function key() {
 		fail(`No AMO API key: set ${ENV_ISSUER} and ${ENV_SECRET}, or amoKeyFile in release/config.local.json`);
 	const text = fs.readFileSync(cfg.keyFile, 'utf8');
 	const get = name => {
-		const m = text.match(new RegExp(`^\\s*${name}\\s*=\\s*(\\S+)`, 'm'));
-		if (!m) fail(`${name} missing in the key file`);
-		return m[1];
+		const keyMatch = text.match(new RegExp(`^\\s*${name}\\s*=\\s*(\\S+)`, 'm'));
+		if (!keyMatch) fail(`${name} missing in the key file`);
+		return keyMatch[1];
 	};
 	return keys = { iss: get(KEY_FILE_ISSUER), secret: get(KEY_FILE_SECRET) };
 }
@@ -125,22 +125,22 @@ async function api(method, url, body, tries = 0) {
 	const opts = { method, headers: { Authorization: `${AUTH_SCHEME} ${jwt()}` } };
 	if (body instanceof FormData) opts.body = body;
 	else if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
-	const r = await fetch(url.startsWith('http') ? url : API + url, opts);
-	const text = await r.text();
+	const response = await fetch(url.startsWith('http') ? url : API + url, opts);
+	const text = await response.text();
 	let data; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-	if (r.status === HTTP_TOO_MANY_REQUESTS && tries < THROTTLE_MAX_RETRIES) { // wait as long as AMO asks
-		const s = +((JSON.stringify(data).match(THROTTLE_WAIT) || [])[1] || THROTTLE_DEFAULT_WAIT_S) + THROTTLE_MARGIN_S;
-		if (s > THROTTLE_MAX_WAIT_S)
-			fail(`AMO is throttling edits for ${s} s, longer than ${ENV_MAX_WAIT} (${THROTTLE_MAX_WAIT_S} s): run "${SCRIPT} ${process.argv.slice(2).join(' ')}" again later`);
-		console.log(`  throttled, waiting ${s} s`); await wait(s);
+	if (response.status === HTTP_TOO_MANY_REQUESTS && tries < THROTTLE_MAX_RETRIES) { // wait as long as AMO asks
+		const waitSeconds = +((JSON.stringify(data).match(THROTTLE_WAIT) || [])[1] || THROTTLE_DEFAULT_WAIT_S) + THROTTLE_MARGIN_S;
+		if (waitSeconds > THROTTLE_MAX_WAIT_S)
+			fail(`AMO is throttling edits for ${waitSeconds} s, longer than ${ENV_MAX_WAIT} (${THROTTLE_MAX_WAIT_S} s): run "${SCRIPT} ${process.argv.slice(2).join(' ')}" again later`);
+		console.log(`  throttled, waiting ${waitSeconds} s`); await wait(waitSeconds);
 		return api(method, url, body, tries + 1);
 	}
-	if (!r.ok) throw new Error(`${method} ${url} -> ${r.status} ${JSON.stringify(data)}`);
+	if (!response.ok) throw new Error(`${method} ${url} -> ${response.status} ${JSON.stringify(data)}`);
 	return data;
 }
 
 const blob = (file, type) => new Blob([fs.readFileSync(file)], { type });
-const en = o => o && (o[LOCALE] || Object.values(o)[0]);
+const inEnglish = o => o && (o[LOCALE] || Object.values(o)[0]);
 // The languages whose text on AMO differs from ours. Both: { <language>: text }
 const differingLanguages = (shown, wanted) => Object.keys(wanted).filter(language => (shown || {})[language] !== wanted[language]);
 // The screenshots as the public listing shows them now, captions in every language: public, not throttled; the time
@@ -171,8 +171,8 @@ function listings() {
 // The first code block after a heading, in every language: { <language>: text }, as AMO takes it
 function blocks(heading) {
 	const out = {};
-	for (const [language, md] of Object.entries(listings())) {
-		const i = md.indexOf(heading), found = i >= 0 && md.slice(i).match(CODE_BLOCK);
+	for (const [language, markdown] of Object.entries(listings())) {
+		const i = markdown.indexOf(heading), found = i >= 0 && markdown.slice(i).match(CODE_BLOCK);
 		if (!found) fail(`${language}: no text under "${heading}"`);
 		out[language] = found[1];
 	}
@@ -183,8 +183,8 @@ function screenshots() {
 	const out = {}, { [LOCALE]: english, ...translations } = listings();
 	for (const [, name, rel, caption] of english.matchAll(SCREENSHOT_ROW))
 		out[name] = { caption: { [LOCALE]: caption }, file: path.resolve(__dirname, rel) };
-	for (const [language, md] of Object.entries(translations))
-		for (const [, name, caption] of md.matchAll(TRANSLATED_CAPTION_ROW)) {
+	for (const [language, markdown] of Object.entries(translations))
+		for (const [, name, caption] of markdown.matchAll(TRANSLATED_CAPTION_ROW)) {
 			if (!out[name]) fail(`${language}: ${name} isn't a screenshot of ${path.basename(LISTING_FILE)}`);
 			out[name].caption[language] = caption;
 		}
@@ -216,12 +216,12 @@ function checkListing() {
 }
 const plainText = s => s.replace(HTML_INLINE_TAG, '').replace(HTML_TAG, ' ').replace(HTML_ENTITY, e => HTML_ENTITIES[e]).replace(MD_LINK, '$1')
 	.replace(MD_MARKUP, ' ').replace(/\s+/g, ' ').trim();
-function difference(x, y) {
+function difference(shown, wanted) {
 	let i = 0;
-	while (i < x.length && x[i] === y[i]) i++;
-	if (i >= Math.max(x.length, y.length)) return 'same';
+	while (i < shown.length && shown[i] === wanted[i]) i++;
+	if (i >= Math.max(shown.length, wanted.length)) return 'same';
 	const around = s => JSON.stringify(s.slice(Math.max(0, i - DIFF_CONTEXT_BEFORE), i + DIFF_CONTEXT_AFTER));
-	return `differs at ${i}: ${around(x)} vs ${around(y)}`;
+	return `differs at ${i}: ${around(shown)} vs ${around(wanted)}`;
 }
 
 // "same in 12 languages", or the first difference in each language that has one
@@ -234,18 +234,18 @@ function printDifferences(title, shown, wanted, normalize = text => text) {
 
 const commands = {
 	async info() {
-		const a = await api('GET', ADDON + '/');
+		const addon = await api('GET', ADDON + '/');
 		const known = Object.values(screenshots());
-		console.log({ id: a.id, status: a.status, current: a.current_version && a.current_version.version, icon: a.icon_url });
-		printDifferences('summary', a.summary, blocks(SUMMARY_HEADING));
-		printDifferences('description', a.description, blocks(DESCRIPTION_HEADING), plainText);
-		for (const p of a.previews) {
-			console.log('screenshot', p.id, 'pos', p.position, JSON.stringify(en(p.caption)));
-			const wanted = known.find(s => en(s.caption) === en(p.caption));
-			if (wanted) printDifferences('  caption', p.caption, wanted.caption);
+		console.log({ id: addon.id, status: addon.status, current: addon.current_version && addon.current_version.version, icon: addon.icon_url });
+		printDifferences('summary', addon.summary, blocks(SUMMARY_HEADING));
+		printDifferences('description', addon.description, blocks(DESCRIPTION_HEADING), plainText);
+		for (const preview of addon.previews) {
+			console.log('screenshot', preview.id, 'pos', preview.position, JSON.stringify(inEnglish(preview.caption)));
+			const wanted = known.find(s => inEnglish(s.caption) === inEnglish(preview.caption));
+			if (wanted) printDifferences('  caption', preview.caption, wanted.caption);
 		}
-		const v = await api('GET', `${ADDON}/versions/?filter=all_with_unlisted&page_size=${VERSIONS_SHOWN}`);
-		for (const x of v.results) console.log('version', x.version, x.channel, x.file && x.file.status, Object.keys(x.compatibility || {}).join('+'));
+		const versions = await api('GET', `${ADDON}/versions/?filter=all_with_unlisted&page_size=${VERSIONS_SHOWN}`);
+		for (const versionInfo of versions.results) console.log('version', versionInfo.version, versionInfo.channel, versionInfo.file && versionInfo.file.status, Object.keys(versionInfo.compatibility || {}).join('+'));
 	},
 	async check() {
 		checkListing();
@@ -253,16 +253,16 @@ const commands = {
 	},
 	async listing() {
 		checkListing();
-		const r = await api('PATCH', ADDON + '/', { summary: blocks(SUMMARY_HEADING), description: blocks(DESCRIPTION_HEADING) });
+		const result = await api('PATCH', ADDON + '/', { summary: blocks(SUMMARY_HEADING), description: blocks(DESCRIPTION_HEADING) });
 		for (const language of Object.keys(listings()))
-			console.log(`${language}: summary ${(r.summary[language] || '').length} characters, description ${(r.description[language] || '').length}`);
+			console.log(`${language}: summary ${(result.summary[language] || '').length} characters, description ${(result.description[language] || '').length}`);
 	},
 	// Screenshots are matched by their English caption; only the captions that differ are sent
 	async captions() {
 		checkListing();
 		const listed = await listedPreviews(), changed = [];
 		for (const [name, { caption }] of Object.entries(screenshots())) {
-			const same = listed.filter(p => en(p.caption) === en(caption));
+			const same = listed.filter(p => inEnglish(p.caption) === inEnglish(caption));
 			if (same.length !== 1) { console.log('skip', name, `(${same.length} screenshots on AMO have its caption)`); continue; }
 			if (!differingLanguages(same[0].caption, caption).length) { console.log('same', name); continue; }
 			await api('PATCH', `${ADDON}/previews/${same[0].id}/`, { caption });
@@ -273,9 +273,9 @@ const commands = {
 		console.log('captions done:', changed.length);
 	},
 	async icon() {
-		const f = new FormData(); f.append('icon', blob(ICON_FILE, PNG), path.basename(ICON_FILE));
-		const r = await api('PATCH', ADDON + '/', f);
-		console.log('icon:', r.icon_url);
+		const form = new FormData(); form.append('icon', blob(ICON_FILE, PNG), path.basename(ICON_FILE));
+		const result = await api('PATCH', ADDON + '/', form);
+		console.log('icon:', result.icon_url);
 	},
 	// Each new screenshot goes in the place of the one with the same caption, which is then deleted. Resumable:
 	// amo-previews.json in the output folder records a replacement in progress, so a rerun after an interruption
@@ -292,22 +292,22 @@ const commands = {
 		for (const file of files) {
 			const name = path.basename(file), caption = known[name] && known[name].caption;
 			if (!caption) { console.log('skip', name, `(no caption in ${path.basename(LISTING_FILE)})`); continue; }
-			const same = (await listedPreviews()).filter(p => en(p.caption) === en(caption));
-			let s = state[name];
-			if (!s) {
+			const same = (await listedPreviews()).filter(p => inEnglish(p.caption) === inEnglish(caption));
+			let stored = state[name];
+			if (!stored) {
 				if (same.length !== 1) { console.log('skip', name, `(${same.length} screenshots on AMO have its caption)`); continue; }
-				const f = new FormData(); f.append('image', blob(file, PNG), name); f.append('position', String(same[0].position));
-				const n = await api('POST', ADDON + '/previews/', f);
-				s = state[name] = { id: n.id, position: same[0].position, captioned: false }; save();
+				const form = new FormData(); form.append('image', blob(file, PNG), name); form.append('position', String(same[0].position));
+				const created = await api('POST', ADDON + '/previews/', form);
+				stored = state[name] = { id: created.id, position: same[0].position, captioned: false }; save();
 			}
-			if (!s.captioned) {
-				await api('PATCH', `${ADDON}/previews/${s.id}/`, { caption, position: s.position });
-				s.captioned = true; save();
+			if (!stored.captioned) {
+				await api('PATCH', `${ADDON}/previews/${stored.id}/`, { caption, position: stored.position });
+				stored.captioned = true; save();
 			}
-			for (const old of same.filter(p => p.id !== s.id)) await api('DELETE', `${ADDON}/previews/${old.id}/`);
+			for (const old of same.filter(p => p.id !== stored.id)) await api('DELETE', `${ADDON}/previews/${old.id}/`);
 			delete state[name]; save(); // finished: the next run replaces it again
-			replaced.push({ name, id: s.id, caption });
-			console.log(new Date().toISOString(), 'replaced', name, '->', s.id, 'pos', s.position);
+			replaced.push({ name, id: stored.id, caption });
+			console.log(new Date().toISOString(), 'replaced', name, '->', stored.id, 'pos', stored.position);
 		}
 		if (replaced.length) await ensureCaptions(replaced);
 		if (!Object.keys(state).length) fs.rmSync(stateFile, { force: true });
@@ -328,23 +328,23 @@ const commands = {
 		const save = () => fs.writeFileSync(stateFile, JSON.stringify(state, null, 1));
 		for (const [index, [name, { caption, file }]] of wanted.entries()) {
 			const position = index + 1;
-			let s = state.uploaded[name];
-			if (!s) {
-				const f = new FormData(); f.append('image', blob(file, PNG), name); f.append('position', String(position));
-				s = state.uploaded[name] = { id: (await api('POST', ADDON + '/previews/', f)).id, captioned: false }; save();
+			let stored = state.uploaded[name];
+			if (!stored) {
+				const form = new FormData(); form.append('image', blob(file, PNG), name); form.append('position', String(position));
+				stored = state.uploaded[name] = { id: (await api('POST', ADDON + '/previews/', form)).id, captioned: false }; save();
 			}
-			if (!s.captioned) {
-				await api('PATCH', `${ADDON}/previews/${s.id}/`, { caption, position });
-				s.captioned = true; save();
+			if (!stored.captioned) {
+				await api('PATCH', `${ADDON}/previews/${stored.id}/`, { caption, position });
+				stored.captioned = true; save();
 			}
-			console.log(new Date().toISOString(), 'uploaded', name, '->', s.id, 'pos', position);
+			console.log(new Date().toISOString(), 'uploaded', name, '->', stored.id, 'pos', position);
 		}
 		await ensureCaptions(wanted.map(([name, { caption }]) => ({ name, id: state.uploaded[name].id, caption })));
 		const keep = new Set(Object.values(state.uploaded).map(s => s.id));
-		for (const p of (await api('GET', `${ADDON}/?lang=${LOCALE}`)).previews) {
-			if (keep.has(p.id)) continue;
-			await api('DELETE', `${ADDON}/previews/${p.id}/`);
-			console.log(new Date().toISOString(), 'deleted', p.id, JSON.stringify(en(p.caption)));
+		for (const preview of (await api('GET', `${ADDON}/?lang=${LOCALE}`)).previews) {
+			if (keep.has(preview.id)) continue;
+			await api('DELETE', `${ADDON}/previews/${preview.id}/`);
+			console.log(new Date().toISOString(), 'deleted', preview.id, JSON.stringify(inEnglish(preview.caption)));
 		}
 		fs.rmSync(stateFile, { force: true });
 		console.log('screenshots done:', wanted.length);
@@ -354,12 +354,12 @@ const commands = {
 	// (0.4.1 to 0.7.0): what the manifest sets can't be changed on AMO.
 	async compat(version) {
 		if (!version) fail(`Usage: ${SCRIPT} compat <version>`);
-		const v = await api('GET', `${ADDON}/versions/${version}/`);
-		console.log('before', JSON.stringify(v.compatibility));
-		if (!v.compatibility[APP_ANDROID]) { console.log('already Firefox (desktop) only'); return; }
-		const r = await api('PATCH', `${ADDON}/versions/${v.id}/`, { compatibility: { [APP_DESKTOP]: v.compatibility[APP_DESKTOP] } });
-		console.log('after', JSON.stringify(r.compatibility));
-		if (r.compatibility[APP_ANDROID]) fail(`AMO still lists ${APP_ANDROID} for ${version}`);
+		const versionInfo = await api('GET', `${ADDON}/versions/${version}/`);
+		console.log('before', JSON.stringify(versionInfo.compatibility));
+		if (!versionInfo.compatibility[APP_ANDROID]) { console.log('already Firefox (desktop) only'); return; }
+		const result = await api('PATCH', `${ADDON}/versions/${versionInfo.id}/`, { compatibility: { [APP_DESKTOP]: versionInfo.compatibility[APP_DESKTOP] } });
+		console.log('after', JSON.stringify(result.compatibility));
+		if (result.compatibility[APP_ANDROID]) fail(`AMO still lists ${APP_ANDROID} for ${version}`);
 	},
 };
 

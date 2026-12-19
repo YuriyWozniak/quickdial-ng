@@ -12,12 +12,12 @@ const ICON_SIZE = 128;
 (async () => {
 	const svg = fs.readFileSync(path.join(__dirname, 'amo-icon.svg'), 'utf8');
 	const out = path.join(__dirname, 'amo-icon.png');
-	const b = await chromium.launch();
-	const pg = await b.newPage({ viewport: { width: ICON_SIZE, height: ICON_SIZE }, deviceScaleFactor: 1, colorScheme: 'light' });
-	await pg.setContent(`<html><body style="margin:0;background:transparent">
+	const browser = await chromium.launch();
+	const page = await browser.newPage({ viewport: { width: ICON_SIZE, height: ICON_SIZE }, deviceScaleFactor: 1, colorScheme: 'light' });
+	await page.setContent(`<html><body style="margin:0;background:transparent">
 		<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}" width="${ICON_SIZE}" height="${ICON_SIZE}" style="display:block"></body></html>`);
-	await pg.waitForFunction(() => document.images[0].complete);
-	await pg.screenshot({ path: out, omitBackground: true });
-	await b.close();
+	await page.waitForFunction(() => document.images[0].complete);
+	await page.screenshot({ path: out, omitBackground: true });
+	await browser.close();
 	console.log('Saved ' + out);
 })();
