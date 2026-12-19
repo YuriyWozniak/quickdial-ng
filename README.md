@@ -117,13 +117,13 @@ The extension is `src/`: a Manifest V2 WebExtension in plain scripts, with no bu
 Checks and tests:
 
 ```sh
-npm install --include=dev
+npm ci --include=dev    # the tools at the versions in package-lock.json
 npm run check          # ESLint (with the project's own rules) and TypeScript's checker
 npm run test:unit      # logic tests in plain Node, nothing else to install
 npm run test:changed   # only the checks this branch's changes need, as the CI picks them
 
 cd test
-npm install
+npm ci
 npm test               # unit tests, then the pages in Chromium against a simulated Firefox API
 npm test -- dial sync  # only some areas
 npm run coverage       # which code the tests run

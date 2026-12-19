@@ -23,7 +23,7 @@ function webExtBin(dir) {
 	for (let d = path.resolve(dir); !pkgJson; d = path.dirname(d)) {
 		const p = path.join(d, 'node_modules', 'web-ext', 'package.json');
 		if (fs.existsSync(p)) pkgJson = p;
-		else if (path.dirname(d) === d) fail(`web-ext not found from ${dir}. Run "npm install" in the release folder or set webExtDir.`);
+		else if (path.dirname(d) === d) fail(`web-ext not found from ${dir}. Run "npm ci" in the release folder or set webExtDir.`);
 	}
 	const pkg = JSON.parse(fs.readFileSync(pkgJson, 'utf8'));
 	const bin = typeof pkg.bin === 'string' ? pkg.bin : pkg.bin['web-ext'];

@@ -90,7 +90,7 @@ function findWebExt() {
 			if (path.dirname(dir) === dir) break;
 		}
 	}
-	fail(`web-ext not found. Run "npm install" in the ${RELEASE_DIR} folder, or use --web-ext-dir / ${ENV_WEB_EXT_DIR}.`);
+	fail(`web-ext not found. Run "npm ci" in the ${RELEASE_DIR} folder, or use --web-ext-dir / ${ENV_WEB_EXT_DIR}.`);
 }
 
 function runCommand(command, commandArgs, spawnOptions = {}) {

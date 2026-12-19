@@ -72,8 +72,8 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: package.json
-      - run: npm install --no-audit --no-fund
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
       - run: npm run check # ESLint and the type check
 
   unit-tests:
@@ -104,8 +104,8 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: test/package.json
-      - run: npm install --no-audit --no-fund
+          cache-dependency-path: test/package-lock.json
+      - run: npm ci --no-audit --no-fund
       - if: ${{ github.event_name != 'push' }}
         run: node run.js
       - if: ${{ github.event_name == 'push' }}
@@ -131,11 +131,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: |
-            test/package.json
-            release/package.json
-      - run: npm install --no-audit --no-fund
+            test/package-lock.json
+            release/package-lock.json
+      - run: npm ci --no-audit --no-fund
         working-directory: release
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: node ../release/strip.js ../src "$RUNNER_TEMP/package"
       - run: node run.js
         env:
@@ -156,8 +156,8 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: release/package.json
-      - run: npm install --no-audit --no-fund
+          cache-dependency-path: release/package-lock.json
+      - run: npm ci --no-audit --no-fund
       # The tests of strip.js, which need the packages installed here
       - run: node --test "../test/release/*.test.js"
       # The package is src/ without comments (strip.js), as release.js builds it, linted with the rules
