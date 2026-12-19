@@ -57,7 +57,7 @@ It asks for a few, and here is what each one is for.
 - Menus. The right-click menus on the dial and on the toolbar button.
 - Storage. Settings, themes and pictures have to live somewhere.
 
-Works in Firefox 153 or later, on the desktop only. It speaks 12 languages, Ukrainian, Croatian, German and Polish among them, and follows Firefox's language unless you pick another in Settings.
+Works in Firefox 153 or later, on the desktop only. It speaks languages, Ukrainian, Croatian, German and Polish among them, and follows Firefox's language unless you pick another in Settings.
 
 I make this alone. It's open source (MPL 2.0). If something is broken or missing, tell me on [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). I read everything.
 ```
@@ -93,18 +93,15 @@ The seven main pictures from [`screenshots/`](../screenshots/), in this order (t
 
 The "Release notes" field of each version on AMO; the same text goes to the GitHub release (`--notes`). Newest first.
 
-### Next version
+### 0.11.0
 
 ```
-- Chinese (Simplified) and Japanese: every text is translated, and 简体中文 and 日本語 are in Settings › Page › Language.
-- Needs Firefox 153 or later, the current Extended Support Release (ESR 140 reached its end of life in September). In an older Firefox, 0.10.1 stays installed.
-- The add-on's home page in Firefox's Add-ons Manager is the website, qdng.srv.if.ua.
+- Chinese (Simplified) and Japanese: every text is translated, and 简体中文 and 日本語 are in Settings › Page › Language. The other languages were reviewed again: Serbian names a browser tab as Firefox does (језичак), Ukrainian, Russian and Polish use one word for the mouse pointer, and Discard changes no longer reads like Cancel in Ukrainian and Italian.
+- Needs Firefox 153 or later, the current Extended Support Release (ESR 140 reached its end of life in September). In an older Firefox, 0.10.1 stays installed. The add-on's home page in Firefox's Add-ons Manager is now the website, qdng.srv.if.ua.
 - In a Firefox whose language has no translation here, the pages are marked as the English they show, and laid out left to right: Firefox in Arabic or Persian showed the English texts right to left.
-- Translations reviewed again in the other languages: Serbian names a browser tab as Firefox does (језичак), Ukrainian, Russian and Polish use one word for the mouse pointer, and Discard changes no longer reads like Cancel in Ukrainian and Italian.
-- A tile reached with the Tab key shows that it is selected: it takes its hover look and a ring in the theme's accent colour. Before, nothing showed which tile Enter would open.
-- A pale theme accent colour (yellow, light green) stays readable in Settings and Properties: text and focus rings in the accent take a darker shade of it in the light appearance. Buttons and switches keep the colour as it is.
+- Keyboard: a tile reached with the Tab key shows that it is selected, with its hover look and a ring in the theme's accent colour. Before, nothing showed which tile Enter would open.
 - Windows contrast themes: in Settings and Properties a focused field shows its focus, and the selected section, the chosen option and a switch that is on stand out in the theme's selection colour. The previews keep their own colours.
-- Settings: the sample tiles' Normal and Hover captions are no longer in capitals, and the sample page on the tiles has its header bar in the theme's accent colour (each theme's own on the theme cards).
+- Accent colours: a pale one (yellow, light green) stays readable in Settings and Properties, since text and focus rings in the accent take a darker shade of it in the light appearance; buttons and switches keep the colour as it is. In Settings the sample page on the tiles has its header bar in the theme's accent colour, and the sample tiles' Normal and Hover captions are no longer in capitals.
 ```
 
 ### 0.10.1
