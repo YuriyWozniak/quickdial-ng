@@ -57,7 +57,7 @@ The suites test `src/` by default. With `QDNG_SRC` set to another copy of it, th
 | integration tests (package) | `release/strip.js` or its packages: the package check already compares every stripped file with its source |
 | Firefox smoke test | `src/js/`, `src/html/`, `src/manifest.json`, `test/firefox/` (pull requests, releases and **Run workflow**; not a push to develop, whose pull request already ran it) |
 
-Anything else (the READMEs, screenshots, `release/amo-listing.md`) needs none of them; the release-notes check always runs. A change to `ci.yml` or `affected.js` runs everything, and so do a release and **Run workflow**. A push to develop measures coverage in the same integration run (the code no test ran is on the run's page); pull requests don't.
+Anything else (the READMEs, screenshots, `release/amo-listing.md`) needs none of them; the release-notes checks always run, in the "what changed" job. Checks of a few seconds share a machine rather than start one each: the unit tests run in the lint job. A change to `ci.yml` or `affected.js` runs everything, and so do a release and **Run workflow**. A push to develop measures coverage in the same integration run (the code no test ran is on the run's page); pull requests don't.
 
 Locally, `npm run test:changed` at the top of the repository runs the checks this branch needs against `origin/develop`, uncommitted and new files included (`node test/affected.js` only names them). While working on one area, `node run.js <suite>` is enough; the CI runs the rest on the pull request.
 

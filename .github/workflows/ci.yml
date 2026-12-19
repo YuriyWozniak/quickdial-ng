@@ -33,7 +33,9 @@ env:
 jobs:
   # Which checks the changed files need. A pull request is checked out as its merge into develop, so the first
   # parent is develop and the diff is the pull request's own changes; a push compares with the commit before it.
-  # The machine's own Node runs the script (no setup-node: it needs nothing but git).
+  # The machine's own Node runs the script (no setup-node: it needs nothing but git). The release-notes checks run
+  # here too, on every change: a few seconds, and a version bump can come with any change. Each job below costs a
+  # machine of its own, so checks of a few seconds share one.
   changes:
     name: what changed
     runs-on: ubuntu-latest
@@ -58,13 +60,18 @@ jobs:
             push) git fetch --quiet --depth=1 origin "$BEFORE" && node test/affected.js "$BEFORE" HEAD --github-output ;;
             *) node test/affected.js --all --github-output ;;
           esac
+      # A version bumped in src/manifest.json must come with its notes in release/amo-listing.md
+      - run: node release/notes.js --check
+      # The AMO page's translations must have everything the English text has
+      - run: node release/amo.js check
 
   # Each job below runs when its check is needed, and also when "what changed" itself failed (its answer is then
   # missing, not 'false'), so a broken selection runs too much rather than too little.
+  # Lint and types, and the unit tests (plain Node, about two seconds): one machine, each step when it's needed
   lint:
-    name: lint and types
+    name: lint, types and unit tests
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.lint != 'false' }}
+    if: ${{ !cancelled() && (needs.changes.outputs.lint != 'false' || needs.changes.outputs.unit != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -74,20 +81,12 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: package-lock.json
-      - run: npm ci --no-audit --no-fund
-      - run: npm run check # ESLint and the type check
-
-  unit-tests:
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.unit != 'false' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - run: npm run test:unit # plain Node, nothing to install
+      - if: ${{ needs.changes.outputs.unit != 'false' }}
+        run: npm run test:unit # before npm ci: plain Node, nothing to install
+      - if: ${{ needs.changes.outputs.lint != 'false' }}
+        run: npm ci --no-audit --no-fund
+      - if: ${{ needs.changes.outputs.lint != 'false' }}
+        run: npm run check # ESLint and the type check
 
   # On a push to develop the same run also measures which lines of src/js the tests ran (in the log) and lists the
   # code no test ran (on the run's page): one run of the suites per merge, instead of a second job on every change.
@@ -190,17 +189,3 @@ jobs:
           name: quickdial-ng-unsigned-${{ github.sha }}
           path: web-ext-artifacts/*.zip
           retention-days: 14
-
-  # Always: a few seconds, and a version bump can come with any change
-  release-notes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      # A version bumped in src/manifest.json must come with its notes in release/amo-listing.md
-      - run: node release/notes.js --check
-      # The AMO page's translations must have everything the English text has
-      - run: node release/amo.js check

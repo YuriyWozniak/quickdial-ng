@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_BASE = 'origin/develop';
 
 // A check is needed when a changed file (its path from the repository root) matches one of its patterns.
-// Other files (the READMEs, screenshots, updates.json...) need none of these; the CI's release-notes check always runs.
+// Other files (the READMEs, screenshots, updates.json...) need none of these; the CI's release-notes checks always run (in its "what changed" job).
 const CHECKS = {
 	// ESLint and the type check: scripts and stylesheets anywhere, and their configuration
 	lint: [/^src\//, /\.(js|mjs|cjs|css)$/, /^eslint-rules\//, /^(eslint\.config\.mjs|jsconfig\.json|package(-lock)?\.json)$/],
