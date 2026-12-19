@@ -228,12 +228,10 @@
 	border-radius: var(--qd-radius);
 }
 .qd-tile-figure { display: flex; flex-direction: column; align-items: center; gap: var(--qd-row); margin: 0; }
-.qd-tile-caption { /* white on a dark pill, readable over any background the user picks */
+.qd-tile-caption { /* white on a dark pill, readable over any background the user picks; in sentence case, as every heading */
 	padding: 2px 8px;
-	font-size: var(--qd-font-size-caps);
+	font-size: var(--qd-font-size-sm);
 	font-weight: 600;
-	letter-spacing: .06em;
-	text-transform: uppercase;
 	color: var(--qd-caption-text);
 	background: var(--qd-caption-bg);
 	border-radius: var(--qd-radius-pill);

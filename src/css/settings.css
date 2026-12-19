@@ -19,7 +19,7 @@
 	grid-template-areas: "head main" "nav main" "side main" "side foot";
 }
 .qd-settings > :is(.qd-header, .qd-tabs, .qd-side) { background: var(--qd-surface); border-inline-end: 1px solid var(--qd-border-soft); }
-.qd-settings > .qd-header { grid-area: head; gap: 10px; padding: 20px 16px 18px 20px; border-bottom: 0; }
+.qd-settings > .qd-header { grid-area: head; gap: 10px; padding-block: 20px 18px; padding-inline: 20px 16px; border-bottom: 0; }
 .qd-settings > .qd-tabs { grid-area: nav; }
 .qd-settings > .qd-side { grid-area: side; }
 .qd-settings > .qd-content {
@@ -162,10 +162,13 @@
 .qd-grid-preview figcaption { text-align: center; }
 
 /* ========== tile preview and style table (Tiles) ==========
-   The sample tiles (page.css) here have the fixed sample picture of a page. */
+   The sample tiles (page.css) here have the sample picture of a page: its header bar in the accent (on a theme
+   card, that theme's own: --qd-sample-accent, set by settingsthemes.js), 14 of its 80 units high. */
 .qd-tile-img {
 	flex: 1;
-	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Crect width='120' height='80' fill='%23f3f3f7'/%3E%3Crect width='120' height='14' fill='%230061e0'/%3E%3Crect x='10' y='24' width='60' height='8' rx='2' fill='%23c9c9d6'/%3E%3Crect x='10' y='38' width='92' height='5' rx='2' fill='%23dcdce6'/%3E%3Crect x='10' y='48' width='84' height='5' rx='2' fill='%23dcdce6'/%3E%3Crect x='10' y='58' width='70' height='5' rx='2' fill='%23dcdce6'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+	background:
+		linear-gradient(var(--qd-sample-accent, var(--qd-accent)) 0 0) top / 100% 17.5% no-repeat,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Crect width='120' height='80' fill='%23f3f3f7'/%3E%3Crect x='10' y='24' width='60' height='8' rx='2' fill='%23c9c9d6'/%3E%3Crect x='10' y='38' width='92' height='5' rx='2' fill='%23dcdce6'/%3E%3Crect x='10' y='48' width='84' height='5' rx='2' fill='%23dcdce6'/%3E%3Crect x='10' y='58' width='70' height='5' rx='2' fill='%23dcdce6'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 .qd-tile-stage .qd-tile { cursor: pointer; } /* a click plays the click effect (settings.js) */
 .qd-stage-hint { margin: var(--qd-row) 2px 0; }
@@ -226,6 +229,7 @@
 	background-size: cover;
 	border-bottom: 1px solid var(--qd-border-soft);
 }
+.qd-theme-preview { --qd-sample-accent: var(--qd-accent-default); } /* a theme without an accent of its own */
 .qd-theme-preview .qd-tile-slot { zoom: .5; } /* the same sample tiles as the Tiles tab, at half size */
 .qd-theme-body { flex: 1; display: flex; flex-direction: column; gap: var(--qd-gap-sm); padding: 10px 12px 10px; }
 .qd-theme-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--qd-gap-sm); margin: 0; font-size: var(--qd-font-size); font-weight: 600; }
