@@ -6,9 +6,9 @@ A release goes to addons.mozilla.org (AMO), where Mozilla reviews and signs it, 
 |---|---|
 | [`amo-listing.md`](amo-listing.md) | The texts of the AMO page and every version's release notes |
 | [`amo-listing/`](amo-listing/) | The AMO page's summary, description and captions in the other languages |
-| [`release.js`](release.js) | Builds, signs and publishes a version by hand (below) |
+| [`release.js`](release.js) | Builds the AMO package, and puts the signed file on GitHub, by hand (below) |
 | [`notes.js`](notes.js) | A version's release notes from `amo-listing.md`; `--check` is the CI's release-notes check |
-| [`lint.js`](lint.js) | `web-ext lint` on a package, with the warning the desktop-only manifest is allowed |
+| [`lint.js`](lint.js) | `web-ext lint` on a package: any error or warning stops it |
 | [`strip.js`](strip.js) | Takes the comments out of the package ([Comments in the package](#comments-in-the-package)) |
 | [`amo.js`](amo.js) | Keeps the AMO page up to date ([The listing](#the-listing-on-addonsmozillaorg)) |
 | [`make-icon-sets.js`](make-icon-sets.js) | Makes the icon picker's downloadable sets ([Icon sets](#icon-sets)) |
@@ -36,9 +36,9 @@ For when a workflow can't do its part (0.10.0, for one, was put on GitHub from t
 
 ### Requirements
 
-- Node.js 18 or later and git, with push access to the repository.
+- Node.js 18 or later and git, with push access to the repository (for the tag).
 - `npm ci` in this folder (the versions in `package-lock.json`, the same the workflows use): [web-ext](https://github.com/mozilla/web-ext), and the parsers `strip.js` checks its work with. An existing web-ext install can be used instead (`webExtDir` below); `strip.js` still needs this folder's packages.
-- An AMO API key ([Manage API Keys](https://addons.mozilla.org/developers/addon/api/key/)) in a text file **outside the repository**:
+- For `amo.js` only: an AMO API key ([Manage API Keys](https://addons.mozilla.org/developers/addon/api/key/)) in a text file **outside the repository**:
   ```
   JWT_ISSUER=user:12345:678
   JWT_SECRET=...
@@ -51,9 +51,9 @@ Copy `config.example.json` to `config.local.json` (ignored by git) and adjust th
 
 | Key | Environment variable | Default | Meaning |
 |---|---|---|---|
-| `amoKeyFile` | `QDNG_AMO_KEY_FILE` | none (required to sign) | The AMO API key file. |
+| `amoKeyFile` | `QDNG_AMO_KEY_FILE` | none | The AMO API key file (`amo.js`). |
 | `webExtDir` | `QDNG_WEB_EXT_DIR` | this folder | A folder whose `node_modules` contains `web-ext`. |
-| `outDir` | `QDNG_OUT_DIR` | `release/signed` (ignored by git) | Where packages and signed `.xpi` files are kept. |
+| `outDir` | `QDNG_OUT_DIR` | `release/signed` (ignored by git) | Where the AMO packages are saved. |
 
 Environment variables override the config file.
 
@@ -86,31 +86,29 @@ It checks the file (signed by Mozilla, the right version, and the files of the c
 
 ### What release.js does
 
-`release.js` takes a version that is already committed in `src/manifest.json`. Every step checks whether it was already done and skips it, so after a failure (e.g. a network error) just run the same command again.
+`release.js` takes a version that is already committed in `src/manifest.json`, and either `--amo` (the package) or `--xpi` (the signed file). Every step checks whether it was already done and skips it, so after a failure (e.g. a network error) just run the same command again.
 
 1. **Commit.** Uses the last commit on `origin/develop` that changed `src/` (or `--commit`). Checks that its `src/manifest.json` has the requested version.
-2. **Lint and sign.** Exports `src/` exactly as it is at that commit (not your working copy), removes its comments ([Comments in the package](#comments-in-the-package)) and lints the result with `release/lint.js`; any error or warning stops the release (dry runs included), except the one in `ALLOWED_WARNINGS`: the manifest has no `gecko_android` (desktop only), so the linter warns that `data_collection_permissions` needs Firefox for Android 142. The CI lints the same package with the same script. With `--amo` it stops here, with the package and the source code archive in the output folder. Otherwise, without `--xpi`, it signs the package as an *unlisted* add-on with `web-ext sign` ([Self-hosted builds](#self-hosted-builds-up-to-040)). If the signed file is already in the output folder, signing is skipped.
-3. **Verify.** Checks that the `.xpi` is signed by Mozilla (`META-INF/mozilla.rsa`), has the right version and contains exactly the source files of the commit without comments, or as they are (the versions released before comments were removed, up to 0.9.1, and builds made with `--keep-comments`). An AMO file may lack `update_url`.
+2. **Package (`--amo`).** Exports `src/` exactly as it is at that commit (not your working copy), without `update_url`, removes its comments ([Comments in the package](#comments-in-the-package)) and lints the result with `release/lint.js` (listed rules); any error or warning stops it, dry runs included. The CI lints the same package with the same script. It stops here, with the package and the source code archive in the output folder.
+3. **Verify (`--xpi`).** Checks that the `.xpi` is signed by Mozilla (`META-INF/mozilla.rsa`), has the right version and contains exactly the source files of the commit without comments, or as they are (the versions released before comments were removed, up to 0.9.1). An AMO file may lack `update_url`.
 4. **Tag.** Tags the commit as `v<version>` and pushes the tag. It stops if the tag already exists at another commit.
 5. **GitHub release.** Creates the release *Quick Dial NG &lt;version&gt;* with the notes from `--notes` and attaches the `.xpi`.
-6. **updates.json.** Only for a self-hosted (unlisted) file; skipped for a file signed through AMO, which has no `update_url`.
 
 | Option | Meaning |
 |---|---|
 | `--notes <file>` | Release notes (Markdown). Only used when the release is created. |
 | `--commit <rev>` | Release this commit instead of the last one that changed `src/`. |
-| `--xpi <file>` | Use an already signed file instead of the output folder; no signing. |
-| `--amo` | Only build the package for a listed version on AMO; no signing, tag or release. |
-| `--no-updates-json` | Publish a self-hosted release without offering it as an automatic update. |
-| `--keep-comments` | Package the source with its comments (for trying something out; releases are made without them). |
+| `--xpi <file>` | The file Mozilla signed: check it, tag the commit, create the GitHub release with it. |
+| `--amo` | Build the package for AMO and the source code archive; no tag or release. |
+| `--keep-comments` | With `--amo`: package the source with its comments (for trying something out; releases are made without them). |
 | `--config <file>` | Use another config file. |
-| `--dry-run` | Check everything and report what would be done, without signing, tagging, uploading or committing. |
+| `--dry-run` | Check everything and report what would be done, without building, tagging or uploading. |
 
-A version can be signed only once on AMO. If something is wrong with a signed build, fix it and release the next version.
+A version can be submitted only once on AMO. If something is wrong with a signed build, fix it and release the next version.
 
 ### Self-hosted builds (up to 0.4.0)
 
-Versions 0.3.4 to 0.4.0 were signed as *unlisted* add-ons and installed from GitHub; Firefox updates those copies through [`updates.json`](../updates.json), whose entries now lead them to 0.4.1 and from there to AMO. `release.js` without `--amo` or `--xpi` still makes such a release: it signs the package unlisted (Mozilla's approval usually takes a few minutes), saves it as `quickdial-ng-<version>.xpi`, and in step 6 adds the version to `updates.json` with its download link and `sha256` hash, then commits and pushes to `develop`. Since `develop` is protected, that push is refused: use `--no-updates-json` and add the entry in a pull request. Nothing needs this today; it is kept for a build outside AMO.
+Versions 0.3.4 to 0.4.0 were signed as *unlisted* add-ons and installed from GitHub; Firefox updates those copies through [`updates.json`](../updates.json), whose entries lead them to 0.4.1 and from there to AMO. Keep `updates.json` as it is. `release.js` no longer makes such builds (the unlisted signing and the `updates.json` step were removed in December 2026; they are in the git history before that).
 
 ## The listing on addons.mozilla.org
 
@@ -122,7 +120,7 @@ The AMO page (summary, description, screenshots, icon) is kept in [amo-listing.m
 
 Every file it changes is checked: a script must parse to the same syntax tree (espree, the parser ESLint uses), a stylesheet to the same rules (css-tree), and a page may differ only in comments and spaces. Anything else stops the release. A page with code of its own (an inline `<script>` or `<style>`) is refused: code belongs in `.js` and `.css` files. The CI runs `test/release/strip.test.js` and, when `strip.js` changes and for a release, all integration suites on the package without comments (the `package-tests` job). To see the package's files: `node release/strip.js src <empty folder>` (after `npm ci` in this folder).
 
-Mozilla's policy asks for the original source of code that was processed before packaging, with the steps that reproduce it. So every submission, listed or unlisted, uploads the repository at the commit as its source code (`quickdial-ng-<version>-source.zip`), and the Notes to Reviewer say how to make the package from it.
+Mozilla's policy asks for the original source of code that was processed before packaging, with the steps that reproduce it. So every submission uploads the repository at the commit as its source code (`quickdial-ng-<version>-source.zip`), and the Notes to Reviewer say how to make the package from it.
 
 ## Icon sets
 

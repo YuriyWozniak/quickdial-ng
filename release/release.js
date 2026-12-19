@@ -1,18 +1,17 @@
 #!/usr/bin/env node
-// Builds, signs and publishes a Quick Dial NG release. See README.md in this folder.
-// Usage: node release/release.js <version> [--commit <rev>] [--notes <file>] [--xpi <file>]
-//        [--no-updates-json] [--amo] [--keep-comments] [--dry-run] [--config <file>]
+// Builds the AMO package of a Quick Dial NG version, or puts the file Mozilla signed on GitHub. See README.md in this folder.
+// Usage: node release/release.js <version> --amo [--commit <rev>] [--keep-comments] [--dry-run] [--config <file>]
+//        node release/release.js <version> --xpi <file> [--commit <rev>] [--notes <file>] [--dry-run] [--config <file>]
 'use strict';
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const zlib = require('zlib');
-const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 const { lint: lintSource, webExtBin } = require('./lint.js');
 const { stripSource, summary: stripSummary } = require('./strip.js');
 
-const OWNER = 'YuriyWozniak', REPO = 'quickdial-ng', ADDON_ID = 'quickdial-ng@yuriywozniak';
+const OWNER = 'YuriyWozniak', REPO = 'quickdial-ng';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const ROOT = path.resolve(__dirname, '..');
 
@@ -21,7 +20,7 @@ function parseArgs(argv) {
 	const a = { flags: {} };
 	for (let i = 0; i < argv.length; i++) {
 		const v = argv[i];
-		if (['--dry-run', '--no-updates-json', '--amo', '--keep-comments', '-h', '--help'].includes(v)) a.flags[v.replace(/^-+/, '')] = true;
+		if (['--dry-run', '--amo', '--keep-comments', '-h', '--help'].includes(v)) a.flags[v.replace(/^-+/, '')] = true;
 		else if (/^--(commit|notes|xpi|config)$/.test(v)) {
 			if (i + 1 >= argv.length) fail(`${v} needs a value`);
 			a.flags[v.slice(2)] = argv[++i];
@@ -40,7 +39,6 @@ function loadConfig(file) {
 	const base = path.dirname(cfgPath);
 	const abs = p => p && path.resolve(base, p);
 	return {
-		keyFile: abs(process.env.QDNG_AMO_KEY_FILE || cfg.amoKeyFile),
 		webExtDir: abs(process.env.QDNG_WEB_EXT_DIR || cfg.webExtDir) || __dirname,
 		outDir: abs(process.env.QDNG_OUT_DIR || cfg.outDir) || path.join(__dirname, 'signed'),
 	};
@@ -154,22 +152,6 @@ function checkXpi(xpiPath, version, src) {
 	fail(`${path.basename(xpiPath)} matches the source neither without comments nor with them:\n  ${(strippedDiffs || rawDiffs).join('\n  ')}`);
 }
 
-function sha256(file) { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); }
-
-// ---------- signing ----------
-function readKeys(file) {
-	if (!file) fail('No AMO key file configured (amoKeyFile in release/config.local.json or QDNG_AMO_KEY_FILE).');
-	if (!fs.existsSync(file)) fail(`AMO key file not found: ${file}`);
-	const kv = {};
-	for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-		const m = line.match(/^\s*(JWT_ISSUER|JWT_SECRET)\s*=\s*(\S+)\s*$/);
-		if (m) kv[m[1]] = m[2];
-	}
-	if (!kv.JWT_ISSUER || !kv.JWT_SECRET || /^paste-/.test(kv.JWT_ISSUER) || /^paste-/.test(kv.JWT_SECRET))
-		fail(`Fill in JWT_ISSUER and JWT_SECRET in ${file} first.`);
-	return kv;
-}
-
 function writeSource(src, dir) {
 	for (const [name, data] of src) {
 		fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
@@ -177,16 +159,14 @@ function writeSource(src, dir) {
 	}
 }
 
-// Lint exactly what will be signed, with the rules of lint.js. The GitHub builds are self-hosted: they have
-// their own update_url, which the linter otherwise rejects as if they were listed on addons.mozilla.org.
-// The AMO package (listed) is linted with the stricter listed rules.
-function lint(src, cfg, listed) {
+// Lints exactly what will be submitted, with the rules of lint.js for add-ons listed on addons.mozilla.org
+function lint(src, cfg) {
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'qdng-lint-'));
 	try {
 		const srcDir = path.join(work, 'src');
 		writeSource(src, srcDir);
-		log(`Linting the source (${listed ? 'listed' : 'self-hosted'} rules)...`);
-		const problems = lintSource(srcDir, { selfHosted: !listed, webExtDir: cfg.webExtDir });
+		log('Linting the source (listed rules)...');
+		const problems = lintSource(srcDir, { webExtDir: cfg.webExtDir });
 		if (problems) fail(`web-ext lint reported ${problems} problem(s) (see above); fix them before releasing.`);
 		log('Lint: no errors or warnings that count');
 	} finally {
@@ -219,32 +199,6 @@ function buildAmo(src, cfg, zipPath) {
 function sourceArchive(commit, zipPath) {
 	fs.mkdirSync(path.dirname(zipPath), { recursive: true });
 	git(['archive', '--format=zip', '-o', zipPath, commit]);
-}
-
-// sourceCommit: the commit whose source is uploaded along with the package (null when the package is the source as it is)
-function sign(src, cfg, xpiPath, sourceCommit) {
-	const keys = readKeys(cfg.keyFile);
-	const bin = webExtBin(cfg.webExtDir);
-	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'qdng-sign-'));
-	try {
-		const srcDir = path.join(work, 'src'), artifacts = path.join(work, 'out'), sourceZip = path.join(work, 'source.zip');
-		writeSource(src, srcDir);
-		if (sourceCommit) sourceArchive(sourceCommit, sourceZip);
-		log('Signing on addons.mozilla.org (unlisted). Approval usually takes a few minutes...');
-		const r = spawnSync(process.execPath, [bin, 'sign', '--source-dir', srcDir, '--artifacts-dir', artifacts,
-			'--channel', 'unlisted', '--approval-timeout', '900000', ...(sourceCommit ? ['--upload-source-code', sourceZip] : [])], {
-			cwd: work, stdio: 'inherit',
-			env: { ...process.env, WEB_EXT_API_KEY: keys.JWT_ISSUER, WEB_EXT_API_SECRET: keys.JWT_SECRET },
-		});
-		if (r.status !== 0) fail(`web-ext sign failed (exit ${r.status})`);
-		const out = fs.existsSync(artifacts) ? fs.readdirSync(artifacts).filter(f => f.endsWith('.xpi')) : [];
-		if (out.length !== 1) fail(`Expected one signed .xpi, found ${out.length}`);
-		fs.mkdirSync(path.dirname(xpiPath), { recursive: true });
-		fs.copyFileSync(path.join(artifacts, out[0]), xpiPath);
-		log(`Signed: ${xpiPath}`);
-	} finally {
-		fs.rmSync(work, { recursive: true, force: true });
-	}
 }
 
 // ---------- GitHub ----------
@@ -284,9 +238,10 @@ async function main() {
 	if (!/^\d+(\.\d+){1,3}$/.test(version)) fail(`"${version}" is not a valid add-on version`);
 	const dry = !!flags['dry-run'];
 	const cfg = loadConfig(flags.config);
+	if (!flags.amo === !flags.xpi) fail('Give either --amo (the package for addons.mozilla.org) or --xpi <file> (the file Mozilla signed).');
 	const tag = 'v' + version, xpiName = `quickdial-ng-${version}.xpi`;
-	const xpiPath = flags.xpi ? path.resolve(flags.xpi) : path.join(cfg.outDir, xpiName);
-	if (dry) log('Dry run: nothing is signed, pushed or uploaded.');
+	const xpiPath = flags.xpi && path.resolve(flags.xpi);
+	if (dry) log('Dry run: nothing is built, pushed or uploaded.');
 
 	// 1. Which commit
 	git(['fetch', '-q', '--tags', 'origin']);
@@ -303,7 +258,7 @@ async function main() {
 	if (flags.amo) {
 		const amo = packageSource(amoSource(src), flags['keep-comments']), zipPath = path.join(cfg.outDir, `quickdial-ng-${version}-amo.zip`);
 		const sourceZipPath = flags['keep-comments'] ? null : path.join(cfg.outDir, `quickdial-ng-${version}-source.zip`);
-		lint(amo, cfg, true);
+		lint(amo, cfg);
 		if (dry) log(`Would build ${zipPath}${sourceZipPath ? ` and ${sourceZipPath}` : ''}`);
 		else {
 			buildAmo(amo, cfg, zipPath);
@@ -315,14 +270,9 @@ async function main() {
 		return;
 	}
 
-	// 2. Signed file (the source is linted first whenever it is going to be signed, dry runs included)
-	const toSign = !fs.existsSync(xpiPath) && !flags.xpi ? packageSource(src, flags['keep-comments']) : null;
-	if (toSign) lint(toSign, cfg);
-	if (fs.existsSync(xpiPath)) log(`Using signed file ${xpiPath}`);
-	else if (flags.xpi) fail(`File not found: ${xpiPath}`);
-	else if (dry) { log(`Would sign the source and save ${xpiPath}`); }
-	else sign(toSign, cfg, xpiPath, flags['keep-comments'] ? null : commit);
-	if (fs.existsSync(xpiPath)) log(`${xpiName}: signed, version ${version}, matches the source ${checkXpi(xpiPath, version, src)}`);
+	// 2. The signed file (--xpi)
+	if (!fs.existsSync(xpiPath)) fail(`File not found: ${xpiPath}`);
+	log(`${path.basename(xpiPath)}: signed, version ${version}, matches the source ${checkXpi(xpiPath, version, src)}`);
 
 	// 3. Tag
 	const remoteTag = git(['ls-remote', '--tags', 'origin', `refs/tags/${tag}`]);
@@ -350,7 +300,7 @@ async function main() {
 		log(`Created release ${tag}`);
 	}
 	if (rel.data && rel.data.assets && rel.data.assets.some(a => a.name === xpiName)) log(`${xpiName} already attached`);
-	else if (dry || !fs.existsSync(xpiPath)) log(`Would upload ${xpiName}`);
+	else if (dry) log(`Would upload ${xpiName}`);
 	else {
 		const up = await gh(token, 'POST', `https://uploads.github.com/repos/${OWNER}/${REPO}/releases/${rel.data.id}/assets?name=${xpiName}`,
 			fs.readFileSync(xpiPath), 'application/x-xpinstall');
@@ -358,36 +308,6 @@ async function main() {
 		log(`Uploaded ${xpiName} (${up.data.size} bytes)`);
 	}
 
-	// 5. updates.json, only for self-hosted builds. A file signed through AMO (listed) has no update_url: copies
-	// installed from it update from AMO, and older GitHub copies reach AMO through the entries already listed.
-	// (develop is protected against direct pushes: for a self-hosted build, use --no-updates-json and add the
-	// entry to updates.json through a pull request.)
-	const listed = fs.existsSync(xpiPath) &&
-		!JSON.parse(readZip(fs.readFileSync(xpiPath)).get('manifest.json').toString('utf8'))
-			.browser_specific_settings?.gecko?.update_url;
-	if (listed && !flags['no-updates-json']) log('updates.json: not needed, the file is from addons.mozilla.org (no update_url)');
-	else if (!flags['no-updates-json']) {
-		const ujPath = path.join(ROOT, 'updates.json');
-		const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
-		if (branch !== 'develop') fail(`updates.json is committed on develop, but ${branch} is checked out`);
-		if (!dry) git(['pull', '-q', '--ff-only', 'origin', 'develop']);
-		const data = JSON.parse(fs.readFileSync(ujPath, 'utf8'));
-		const list = data.addons[ADDON_ID].updates;
-		if (list.some(u => u.version === version)) log(`updates.json already lists ${version}`);
-		else if (dry) log(`Would add ${version} to updates.json, commit and push`);
-		else {
-			list.push({
-				version,
-				update_link: `https://github.com/${OWNER}/${REPO}/releases/download/${tag}/${xpiName}`,
-				update_hash: 'sha256:' + sha256(xpiPath),
-			});
-			fs.writeFileSync(ujPath, JSON.stringify(data, null, 2) + '\n');
-			git(['add', 'updates.json']);
-			git(['commit', '-q', '-m', `updates.json: add ${version}`, '--', 'updates.json']);
-			git(['push', '-q', 'origin', 'develop']);
-			log(`updates.json: added ${version}`);
-		}
-	}
 	log(`Done: https://github.com/${OWNER}/${REPO}/releases/tag/${tag}`);
 }
 
