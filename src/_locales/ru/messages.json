@@ -1,4 +1,8 @@
 {
+  "languageTag": {
+    "message": "ru"
+  },
+
   "menuAddToQuickDial": {
     "message": "Добавить в Quick Dial NG"
   },

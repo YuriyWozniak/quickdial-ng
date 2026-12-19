@@ -1,4 +1,8 @@
 {
+  "languageTag": {
+    "message": "es"
+  },
+
   "menuAddToQuickDial": {
     "message": "Añadir a Quick Dial NG"
   },

@@ -154,14 +154,17 @@ var QDCommon = Object.freeze({
 		QDCommon._chosen.language = valid ? chosen.language : '';
 		QDCommon._chosen.messages = valid ? chosen.messages : null;
 	},
-	/** The language of the texts as a language tag ('uk', 'pt-BR'): for lang attributes and Intl. @returns {string} */
+	/** The language of the texts as a language tag ('uk', 'pt-BR'): for lang attributes and Intl. Without a language chosen
+	 * in Settings, the one of the texts Firefox picked (each messages.json names its own in languageTag), not Firefox's own:
+	 * Firefox in Dutch shows the English texts. @returns {string} */
 	language(){
-		return QDCommon._chosen.language ? QDCommon._chosen.language.replace('_', '-') : browser.i18n.getUILanguage();
+		if(QDCommon._chosen.language) return QDCommon._chosen.language.replace('_', '-');
+		return browser.i18n.getMessage('languageTag') || browser.i18n.getUILanguage();
 	},
-	/** The writing direction of the texts: 'rtl' or 'ltr'. @returns {string} */
+	/** The writing direction of the texts: 'rtl' or 'ltr'. Not Firefox's @@bidi_dir, which follows Firefox's language even
+	 * where the texts are another one (Firefox in Arabic shows the English texts, left to right). @returns {string} */
 	direction(){
-		if(QDCommon._chosen.language) return QDCommon.RTL_LANGUAGE.test(QDCommon._chosen.language) ? 'rtl' : 'ltr';
-		return browser.i18n.getMessage('@@bidi_dir') || 'ltr';
+		return QDCommon.RTL_LANGUAGE.test(QDCommon.language()) ? 'rtl' : 'ltr';
 	},
 	/**
 	 * A text from the language files (_locales/<language>/messages.json), with $1, $2... filled from the
