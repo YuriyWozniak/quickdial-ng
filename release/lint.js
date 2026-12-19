@@ -19,10 +19,10 @@ function fail(msg) { console.error('Error: ' + msg); process.exit(1); }
 // (require.resolve can't: web-ext doesn't export package.json)
 function webExtBin(dir) {
 	let pkgJson = null;
-	for (let d = path.resolve(dir); !pkgJson; d = path.dirname(d)) {
-		const p = path.join(d, 'node_modules', 'web-ext', 'package.json');
-		if (fs.existsSync(p)) pkgJson = p;
-		else if (path.dirname(d) === d) fail(`web-ext not found from ${dir}. Run "npm ci" in the release folder or set webExtDir.`);
+	for (let folder = path.resolve(dir); !pkgJson; folder = path.dirname(folder)) {
+		const candidate = path.join(folder, 'node_modules', 'web-ext', 'package.json');
+		if (fs.existsSync(candidate)) pkgJson = candidate;
+		else if (path.dirname(folder) === folder) fail(`web-ext not found from ${dir}. Run "npm ci" in the release folder or set webExtDir.`);
 	}
 	const pkg = JSON.parse(fs.readFileSync(pkgJson, 'utf8'));
 	const bin = typeof pkg.bin === 'string' ? pkg.bin : pkg.bin['web-ext'];
@@ -35,21 +35,21 @@ function webExtBin(dir) {
 function lint(sourceDir, { selfHosted = false, webExtDir = __dirname } = {}) {
 	const args = ['lint', '--source-dir', path.resolve(sourceDir), '--output', 'json'];
 	if (selfHosted) args.push(SELF_HOSTED);
-	const r = spawnSync(process.execPath, [webExtBin(webExtDir), ...args],
+	const result = spawnSync(process.execPath, [webExtBin(webExtDir), ...args],
 		{ cwd: path.dirname(path.resolve(sourceDir)), encoding: 'utf8', maxBuffer: LINT_OUTPUT_LIMIT });
-	const jsonStart = r.stdout ? r.stdout.indexOf('{') : -1;
+	const jsonStart = result.stdout ? result.stdout.indexOf('{') : -1;
 	let report;
-	try { report = JSON.parse(r.stdout.slice(jsonStart)); } catch { report = null; }
-	if (jsonStart < 0 || !report) fail(`web-ext lint gave no report:\n${r.stdout || ''}${r.stderr || ''}`);
+	try { report = JSON.parse(result.stdout.slice(jsonStart)); } catch { report = null; }
+	if (jsonStart < 0 || !report) fail(`web-ext lint gave no report:\n${result.stdout || ''}${result.stderr || ''}`);
 	const where = m => m.file ? ` (${m.file}${m.line ? ':' + m.line : ''})` : '';
 	const show = (kind, m) => console.log(`  ${kind} ${m.code}: ${m.message}${where(m)}`);
 	let problems = 0;
-	for (const m of report.errors || []) { show('error', m); problems++; }
-	for (const m of report.warnings || []) {
-		if (ALLOWED_WARNINGS.has(m.code)) show('warning (allowed)', m);
-		else { show('warning', m); problems++; }
+	for (const message of report.errors || []) { show('error', message); problems++; }
+	for (const message of report.warnings || []) {
+		if (ALLOWED_WARNINGS.has(message.code)) show('warning (allowed)', message);
+		else { show('warning', message); problems++; }
 	}
-	for (const m of report.notices || []) show('notice', m);
+	for (const message of report.notices || []) show('notice', message);
 	return problems;
 }
 

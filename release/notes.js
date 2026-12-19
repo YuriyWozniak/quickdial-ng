@@ -18,27 +18,27 @@ function fail(msg) { console.error('Error: ' + msg); process.exit(1); }
 
 // The text inside the code block under "### <version>" in the "## Release notes" section, or null
 function notesOf(version) {
-	const md = fs.readFileSync(LISTING, 'utf8').replace(/\r\n/g, '\n');
-	const section = md.split(/^## /m).find(s => s.startsWith('Release notes'));
+	const markdown = fs.readFileSync(LISTING, 'utf8').replace(/\r\n/g, '\n');
+	const section = markdown.split(/^## /m).find(s => s.startsWith('Release notes'));
 	if (!section) fail('amo-listing.md has no "## Release notes" section');
 	const block = section.split(/^### /m).find(s => s.split('\n')[0].trim() === version);
 	if (!block) return null;
-	const m = block.match(/^```[^\n]*\n([\s\S]*?)^```/m);
-	return m && m[1].trim() ? m[1].trim() + '\n' : null;
+	const codeBlock = block.match(/^```[^\n]*\n([\s\S]*?)^```/m);
+	return codeBlock && codeBlock[1].trim() ? codeBlock[1].trim() + '\n' : null;
 }
 
 // The "Notes to Reviewer" code block in release/README.md, with <version> replaced by the version
 function reviewerNotes(version) {
-	const md = fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8').replace(/\r\n/g, '\n');
-	const m = md.match(/^Notes to Reviewer:\s*\n```[^\n]*\n([\s\S]*?)^```/m);
-	if (!m) fail('release/README.md has no "Notes to Reviewer:" code block');
-	return m[1].trim().replaceAll('<version>', version);
+	const readme = fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8').replace(/\r\n/g, '\n');
+	const notesBlock = readme.match(/^Notes to Reviewer:\s*\n```[^\n]*\n([\s\S]*?)^```/m);
+	if (!notesBlock) fail('release/README.md has no "Notes to Reviewer:" code block');
+	return notesBlock[1].trim().replaceAll('<version>', version);
 }
 
 function tagExists(tag) {
-	const r = spawnSync('git', ['ls-remote', '--tags', 'origin', `refs/tags/${tag}`], { cwd: ROOT, encoding: 'utf8' });
-	if (r.status !== 0) fail(`git ls-remote failed:\n${r.stderr}`);
-	return r.stdout.trim() !== '';
+	const result = spawnSync('git', ['ls-remote', '--tags', 'origin', `refs/tags/${tag}`], { cwd: ROOT, encoding: 'utf8' });
+	if (result.status !== 0) fail(`git ls-remote failed:\n${result.stderr}`);
+	return result.stdout.trim() !== '';
 }
 
 const args = process.argv.slice(2);
@@ -64,8 +64,8 @@ if (args[0] === '--check') {
 	if (opts['amo-metadata']) {
 		// For web-ext sign --amo-metadata: the version's fields on addons.mozilla.org
 		const metadata = { version: {
-			release_notes: { 'en-US': notes.trim() },
-			approval_notes: reviewerNotes(args[0]),
+			'release_notes': { 'en-US': notes.trim() }, // AMO's field names
+			'approval_notes': reviewerNotes(args[0]),
 			compatibility: ['firefox'], // desktop only: Android can't replace the new tab page
 		} };
 		fs.writeFileSync(opts['amo-metadata'], JSON.stringify(metadata, null, 2) + '\n');

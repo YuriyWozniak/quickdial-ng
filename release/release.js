@@ -17,18 +17,18 @@ const ROOT = path.resolve(__dirname, '..');
 
 // ---------- arguments and config ----------
 function parseArgs(argv) {
-	const a = { flags: {} };
+	const parsed = { flags: {} };
 	for (let i = 0; i < argv.length; i++) {
-		const v = argv[i];
-		if (['--dry-run', '--amo', '--keep-comments', '-h', '--help'].includes(v)) a.flags[v.replace(/^-+/, '')] = true;
-		else if (/^--(commit|notes|xpi|config)$/.test(v)) {
-			if (i + 1 >= argv.length) fail(`${v} needs a value`);
-			a.flags[v.slice(2)] = argv[++i];
-		} else if (v.startsWith('-')) fail(`Unknown option ${v}`);
-		else if (!a.version) a.version = v;
-		else fail(`Unexpected argument ${v}`);
+		const arg = argv[i];
+		if (['--dry-run', '--amo', '--keep-comments', '-h', '--help'].includes(arg)) parsed.flags[arg.replace(/^-+/, '')] = true;
+		else if (/^--(commit|notes|xpi|config)$/.test(arg)) {
+			if (i + 1 >= argv.length) fail(`${arg} needs a value`);
+			parsed.flags[arg.slice(2)] = argv[++i];
+		} else if (arg.startsWith('-')) fail(`Unknown option ${arg}`);
+		else if (!parsed.version) parsed.version = arg;
+		else fail(`Unexpected argument ${arg}`);
 	}
-	return a;
+	return parsed;
 }
 
 function loadConfig(file) {
@@ -49,10 +49,10 @@ function fail(msg) { console.error('Error: ' + msg); process.exit(1); }
 function log(msg) { console.log(msg); }
 
 function git(args, opts = {}) {
-	const r = spawnSync('git', args, { cwd: ROOT, encoding: opts.binary ? 'buffer' : 'utf8', maxBuffer: 64 << 20 });
-	if (r.error) fail(`git ${args[0]}: ${r.error.message}`);
-	if (r.status !== 0 && !opts.allowFail) fail(`git ${args.join(' ')} failed:\n${r.stderr}`);
-	return opts.binary ? r.stdout : (r.status === 0 ? r.stdout.trim() : null);
+	const result = spawnSync('git', args, { cwd: ROOT, encoding: opts.binary ? 'buffer' : 'utf8', maxBuffer: 64 << 20 });
+	if (result.error) fail(`git ${args[0]}: ${result.error.message}`);
+	if (result.status !== 0 && !opts.allowFail) fail(`git ${args.join(' ')} failed:\n${result.stderr}`);
+	return opts.binary ? result.stdout : (result.status === 0 ? result.stdout.trim() : null);
 }
 
 // Minimal ZIP reader (stored and deflated entries), enough for .xpi files and git archives.
@@ -62,15 +62,15 @@ function readZip(buf) {
 		if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
 	if (eocd < 0) throw new Error('not a zip file');
 	const count = buf.readUInt16LE(eocd + 10);
-	let p = buf.readUInt32LE(eocd + 16);
+	let offset = buf.readUInt32LE(eocd + 16);
 	const files = new Map();
-	for (let n = 0; n < count; n++) {
-		if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error('bad zip central directory');
-		const method = buf.readUInt16LE(p + 10), csize = buf.readUInt32LE(p + 20);
-		const nlen = buf.readUInt16LE(p + 28), xlen = buf.readUInt16LE(p + 30), clen = buf.readUInt16LE(p + 32);
-		const local = buf.readUInt32LE(p + 42);
-		const name = buf.toString('utf8', p + 46, p + 46 + nlen);
-		p += 46 + nlen + xlen + clen;
+	for (let entry = 0; entry < count; entry++) {
+		if (buf.readUInt32LE(offset) !== 0x02014b50) throw new Error('bad zip central directory');
+		const method = buf.readUInt16LE(offset + 10), csize = buf.readUInt32LE(offset + 20);
+		const nlen = buf.readUInt16LE(offset + 28), xlen = buf.readUInt16LE(offset + 30), clen = buf.readUInt16LE(offset + 32);
+		const local = buf.readUInt32LE(offset + 42);
+		const name = buf.toString('utf8', offset + 46, offset + 46 + nlen);
+		offset += 46 + nlen + xlen + clen;
 		if (name.endsWith('/')) continue;
 		const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
 		const raw = buf.subarray(start, start + csize);
@@ -92,10 +92,10 @@ function sourceAt(commit) {
 // The add-on's own update address (GitHub). addons.mozilla.org refuses it in listed add-ons, which
 // update from AMO instead, so the AMO package is the source without it.
 function withoutUpdateUrl(manifest) {
-	const m = JSON.parse(manifest);
-	const gecko = m.browser_specific_settings && m.browser_specific_settings.gecko;
+	const manifestData = JSON.parse(manifest);
+	const gecko = manifestData.browser_specific_settings && manifestData.browser_specific_settings.gecko;
 	if (gecko) delete gecko.update_url;
-	return m;
+	return manifestData;
 }
 
 function amoSource(src) {
@@ -106,13 +106,13 @@ function amoSource(src) {
 
 // The signer rewrites manifest.json and line endings may differ; compare what matters.
 // A file signed through AMO (listed) has no update_url; it still matches the source.
-function sameContent(name, a, b) {
+function sameContent(name, first, second) {
 	if (name === 'manifest.json') {
-		try { return JSON.stringify(withoutUpdateUrl(a)) === JSON.stringify(withoutUpdateUrl(b)); } catch { return false; }
+		try { return JSON.stringify(withoutUpdateUrl(first)) === JSON.stringify(withoutUpdateUrl(second)); } catch { return false; }
 	}
-	if (a.equals(b)) return true;
-	const t = x => x.toString('latin1').replace(/\r\n/g, '\n');
-	return t(a) === t(b);
+	if (first.equals(second)) return true;
+	const asText = x => x.toString('latin1').replace(/\r\n/g, '\n');
+	return asText(first) === asText(second);
 }
 
 // What goes into a package: the source without comments (strip.js), or as it is with --keep-comments
@@ -127,10 +127,10 @@ function packageSource(src, keepComments) {
 // How the files of a signed .xpi differ from the expected ones (none: they match)
 function differences(files, expected) {
 	const diffs = [];
-	for (const n of files.keys()) if (!n.startsWith('META-INF/') && !expected.has(n)) diffs.push('only in .xpi: ' + n);
-	for (const n of expected.keys()) {
-		if (!files.has(n)) diffs.push('missing in .xpi: ' + n);
-		else if (!sameContent(n, files.get(n), expected.get(n))) diffs.push('differs: ' + n);
+	for (const fileName of files.keys()) if (!fileName.startsWith('META-INF/') && !expected.has(fileName)) diffs.push('only in .xpi: ' + fileName);
+	for (const fileName of expected.keys()) {
+		if (!files.has(fileName)) diffs.push('missing in .xpi: ' + fileName);
+		else if (!sameContent(fileName, files.get(fileName), expected.get(fileName))) diffs.push('differs: ' + fileName);
 	}
 	return diffs;
 }
@@ -140,8 +140,8 @@ function differences(files, expected) {
 function checkXpi(xpiPath, version, src) {
 	const files = readZip(fs.readFileSync(xpiPath));
 	if (!files.has('META-INF/mozilla.rsa')) fail(`${xpiPath} is not signed by Mozilla`);
-	const v = JSON.parse(files.get('manifest.json')).version;
-	if (v !== version) fail(`${xpiPath} contains version ${v}, not ${version}`);
+	const foundVersion = JSON.parse(files.get('manifest.json')).version;
+	if (foundVersion !== version) fail(`${xpiPath} contains version ${foundVersion}, not ${version}`);
 	// An old source strip.js can't handle was never packaged without comments: only the source as it is can match
 	let stripped = null;
 	try { stripped = stripSource(src); } catch (e) { log(`The source can't be stripped (${e.message}); comparing with it as it is`); }
@@ -182,9 +182,9 @@ function buildAmo(src, cfg, zipPath) {
 	try {
 		const srcDir = path.join(work, 'src'), artifacts = path.join(work, 'out');
 		writeSource(src, srcDir);
-		const r = spawnSync(process.execPath, [bin, 'build', '--source-dir', srcDir, '--artifacts-dir', artifacts,
+		const result = spawnSync(process.execPath, [bin, 'build', '--source-dir', srcDir, '--artifacts-dir', artifacts,
 			'--filename', path.basename(zipPath), '--overwrite-dest'], { cwd: work, stdio: 'inherit' });
-		if (r.status !== 0) fail(`web-ext build failed (exit ${r.status})`);
+		if (result.status !== 0) fail(`web-ext build failed (exit ${result.status})`);
 		fs.mkdirSync(path.dirname(zipPath), { recursive: true });
 		fs.copyFileSync(path.join(artifacts, path.basename(zipPath)), zipPath);
 		log(`AMO package: ${zipPath}`);
@@ -204,16 +204,16 @@ function sourceArchive(commit, zipPath) {
 // ---------- GitHub ----------
 function githubToken() {
 	if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN;
-	const r = spawnSync('git', ['credential', 'fill'], {
+	const result = spawnSync('git', ['credential', 'fill'], {
 		cwd: ROOT, encoding: 'utf8', input: 'protocol=https\nhost=github.com\n\n',
 		env: { ...process.env, GCM_INTERACTIVE: 'never', GIT_TERMINAL_PROMPT: '0' },
 	});
-	const m = r.status === 0 && r.stdout.match(/^password=(.+)$/m);
-	if (!m) fail('No GitHub login found (set GITHUB_TOKEN or sign in with Git Credential Manager).');
-	return m[1].trim();
+	const passwordLine = result.status === 0 && result.stdout.match(/^password=(.+)$/m);
+	if (!passwordLine) fail('No GitHub login found (set GITHUB_TOKEN or sign in with Git Credential Manager).');
+	return passwordLine[1].trim();
 }
 
-async function gh(token, method, url, body, contentType = 'application/json') {
+async function githubApi(token, method, url, body, contentType = 'application/json') {
 	const res = await fetch(url.startsWith('http') ? url : API + url, {
 		method,
 		headers: {
@@ -289,23 +289,23 @@ async function main() {
 
 	// 4. Release and asset
 	const token = githubToken();
-	let rel = await gh(token, 'GET', `/releases/tags/${tag}`);
+	let rel = await githubApi(token, 'GET', `/releases/tags/${tag}`);
 	if (rel.status === 200) log(`Release ${tag} already exists`);
 	else if (rel.status !== 404) fail(`GitHub returned ${rel.status} for release ${tag}`);
 	else if (dry) log(`Would create release "Quick Dial NG ${version}"${flags.notes ? ` with notes from ${flags.notes}` : ''}`);
 	else {
 		const notes = flags.notes ? fs.readFileSync(flags.notes, 'utf8') : '';
-		rel = await gh(token, 'POST', '/releases', { tag_name: tag, name: `Quick Dial NG ${version}`, body: notes, make_latest: 'legacy' });
+		rel = await githubApi(token, 'POST', '/releases', { 'tag_name': tag, name: `Quick Dial NG ${version}`, body: notes, 'make_latest': 'legacy' }); // GitHub's field names
 		if (rel.status !== 201) fail(`Creating the release failed (${rel.status}): ${JSON.stringify(rel.data)}`);
 		log(`Created release ${tag}`);
 	}
 	if (rel.data && rel.data.assets && rel.data.assets.some(a => a.name === xpiName)) log(`${xpiName} already attached`);
 	else if (dry) log(`Would upload ${xpiName}`);
 	else {
-		const up = await gh(token, 'POST', `https://uploads.github.com/repos/${OWNER}/${REPO}/releases/${rel.data.id}/assets?name=${xpiName}`,
+		const upload = await githubApi(token, 'POST', `https://uploads.github.com/repos/${OWNER}/${REPO}/releases/${rel.data.id}/assets?name=${xpiName}`,
 			fs.readFileSync(xpiPath), 'application/x-xpinstall');
-		if (up.status !== 201) fail(`Upload failed (${up.status}): ${JSON.stringify(up.data)}`);
-		log(`Uploaded ${xpiName} (${up.data.size} bytes)`);
+		if (upload.status !== 201) fail(`Upload failed (${upload.status}): ${JSON.stringify(upload.data)}`);
+		log(`Uploaded ${xpiName} (${upload.data.size} bytes)`);
 	}
 
 	log(`Done: https://github.com/${OWNER}/${REPO}/releases/tag/${tag}`);

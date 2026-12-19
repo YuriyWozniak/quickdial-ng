@@ -38,9 +38,9 @@ export default {
 		const check = identifier => {
 			if (identifier.name.length < minLength && !allowed.has(identifier.name)) context.report({ node: identifier, messageId: 'tooShort', data: { name: identifier.name } });
 		};
-		const checkFunction = fn => {
-			if (fn.id) check(fn.id);
-			if (!isShortArrow(fn)) fn.params.flatMap(boundIdentifiers).forEach(check);
+		const checkFunction = functionNode => {
+			if (functionNode.id) check(functionNode.id);
+			if (!isShortArrow(functionNode)) functionNode.params.flatMap(boundIdentifiers).forEach(check);
 		};
 		return {
 			VariableDeclarator: declarator => boundIdentifiers(declarator.id).forEach(check),

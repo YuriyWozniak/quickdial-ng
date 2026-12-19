@@ -1,4 +1,5 @@
-// ESLint for the extension's code (src/): the scripts and the stylesheets (@eslint/css).
+// ESLint for the extension's code (src/: the scripts and the stylesheets, @eslint/css), and for the Node scripts around it:
+// the tests, the release scripts and this setup's own rules.
 // Run: npm install, then npm run lint (or npm run lint:fix).
 // The pages are plain scripts sharing a few globals; no build step, no modules.
 import fs from 'node:fs';
@@ -16,7 +17,7 @@ const VIEWPORT_UNITS = logical.allowUnits.items.enum;
 // Settings and Properties reach their form elements by id (window.BtnApply...): those ids are globals there
 const idsOf = page => Object.fromEntries([...fs.readFileSync(new URL(page, import.meta.url), 'utf8').matchAll(/\sid="([A-Za-z_][\w]*)"/g)].map(m => [m[1], 'readonly']));
 
-// CODE_STYLE.md, for the extension's scripts and the tests alike: names that say what they hold (qdng/descriptive-names:
+// CODE_STYLE.md, for the extension's scripts, the tests and the release scripts alike: names that say what they hold (qdng/descriptive-names:
 // short ones only for loop indexes, events and one-line arrow functions), camelCase (UPPER_SNAKE constants are allowed),
 // semicolons, const where nothing reassigns, no var
 const CODE_STYLE_RULES = {
@@ -29,11 +30,11 @@ const CODE_STYLE_RULES = {
 };
 
 export default [
-	{ files: ['src/**/*.js', 'test/**/*.js'] },
-	{ ignores: ['*.mjs', 'release/**', 'node_modules/**', 'web-ext-artifacts/**', 'test/node_modules/**'] },
-	{ files: ['**/*.js'], ...js.configs.recommended },
+	{ files: ['src/**/*.js', 'test/**/*.js', 'release/**/*.js', 'eslint-rules/*.mjs', 'eslint.config.mjs'] },
+	{ ignores: ['node_modules/**', 'web-ext-artifacts/**', 'test/node_modules/**', 'release/node_modules/**', 'release/signed/**'] },
+	{ files: ['**/*.js', '**/*.mjs'], ...js.configs.recommended },
 	// The project's own rules (eslint-rules/), for every script and stylesheet; each block below turns on those it needs
-	{ files: ['**/*.js', 'src/**/*.css'], plugins: { qdng } },
+	{ files: ['**/*.js', '**/*.mjs', 'src/**/*.css'], plugins: { qdng } },
 
 	// Stylesheets: the recommended rules, and logical properties for left and right (CODE_STYLE.md: layout works right to left too)
 	{
@@ -105,10 +106,11 @@ export default [
 	// A page's other scripts (its tabs, the icon picker) are loaded after its main one, which defines app
 	{ files: ['src/js/settingsform.js', 'src/js/settingspreviews.js', 'src/js/settingsthemes.js', 'src/js/settingsbackup.js', 'src/js/iconpicker.js'], languageOptions: { globals: { app: 'readonly' } } },
 
-	// Tests (Node). Functions passed to page.evaluate run in the test pages, so the integration tests may
-	// also use the host page's helpers (test/index.html, test/mock.js) and the pages' own globals.
+	// Node scripts: the tests, the release scripts, and the ESLint setup itself (ES modules). Functions passed to page.evaluate
+	// run in the test pages, so the integration tests may also use the host page's helpers (test/index.html, test/mock.js)
+	// and the pages' own globals (below).
 	{
-		files: ['test/**/*.js'],
+		files: ['test/**/*.js', 'release/**/*.js', 'eslint-rules/*.mjs', 'eslint.config.mjs'],
 		languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: { ...globals.node } },
 		rules: {
 			...CODE_STYLE_RULES,
@@ -118,6 +120,9 @@ export default [
 			'space-before-blocks': 'error'
 		}
 	},
+	{ files: ['**/*.mjs'], languageOptions: { sourceType: 'module' } },
+	// Two release scripts draw pictures in a Playwright page: the functions they pass to it run there
+	{ files: ['release/make-amo-icon.js', 'release/make-icon-sets.js'], languageOptions: { globals: { ...globals.browser } } },
 	{
 		files: ['test/integration/*.js', 'test/lib/*.js', 'test/screenshots/*.js'],
 		languageOptions: {
