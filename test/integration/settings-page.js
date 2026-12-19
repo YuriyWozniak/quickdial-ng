@@ -255,6 +255,30 @@ module.exports = {
 			&& testPage.same(titleRowsShown.pressed, ['false', 'true']) && !titleRowsShown.marginSame, titleRowsShown);
 		await testPage.dial().locator('#BtnDiscard').click();
 
+		// ----- Windows' contrast themes (forced colours): what is chosen still looks chosen, and a focused field shows it -----
+		await testPage.page.emulateMedia({ forcedColors: 'active' });
+		const forcedLook = await testPage.inDial(() => {
+			const noFades = document.head.appendChild(document.createElement('style'));
+			noFades.textContent = '* { transition: none !important; }';
+			const background = element => getComputedStyle(element).backgroundColor;
+			const switchBox = document.querySelector('.qd-switch'), wasChecked = switchBox.checked;
+			switchBox.checked = false;
+			const switchOff = background(switchBox);
+			switchBox.checked = true;
+			const switchOn = background(switchBox);
+			switchBox.checked = wasChecked;
+			const field = [...document.querySelectorAll('input[type=number]')].find(numberField => numberField.offsetParent); // one shown now
+			field.focus();
+			const fieldOutline = document.activeElement === field && getComputedStyle(field).outlineStyle;
+			field.blur();
+			noFades.remove();
+			return { section: background(TabTilesButton) !== background(TabGridButton), segment: background(TilesPartTile) !== background(TilesPartTitle),
+				switch: switchOn !== switchOff, fieldOutline };
+		});
+		await testPage.page.emulateMedia({ forcedColors: 'none' });
+		testPage.check('in a contrast theme the selected section, the chosen segment and a switch that is on stand out; a focused field has an outline',
+			testPage.same(forcedLook, { section: true, segment: true, switch: true, fieldOutline: 'solid' }), forcedLook);
+
 		// ----- the click effect: picked from the list, it plays on the sample tile and is applied like the rest -----
 		await testPage.dial().locator('#GridCellsClickEffect').selectOption(RIPPLE);
 		const picked = await testPage.inDial(() => ({ playing: TileHover.classList.contains('is-clicked'), css: app.Previews.clickEffectStyle.textContent, apply: BtnApply.disabled }));

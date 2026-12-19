@@ -208,7 +208,8 @@
 .qd :is(input[type=text], input[type=url], input[type=number], input[type=color], select):hover { border-color: var(--qd-muted); }
 .qd :is(input[type=text], input[type=url], input[type=number], select):focus,
 .qd input[type=color]:focus-visible {
-	outline: none;
+	outline: 2px solid transparent; /* unseen beside the ring, but drawn in Windows' contrast themes, which drop shadows */
+	outline-offset: -1px;
 	border-color: var(--qd-focus);
 	box-shadow: var(--qd-ring);
 }
@@ -391,6 +392,19 @@
 .qd-dialog input + .qd-dialog-label { margin-top: 10px; }
 .qd-dialog-error { min-height: 18px; font-size: var(--qd-font-size-sm); color: var(--qd-danger); }
 .qd-dialog-actions { display: flex; justify-content: flex-end; gap: var(--qd-row); margin-top: 10px; }
+
+/* ========== Windows' contrast themes (forced colours) ==========
+   Firefox then paints backgrounds in the theme's own colours, so a state shown by a fill alone would be lost:
+   the switch draws itself in system colours instead, on in the selection colour. page.css and settings.css have
+   the same for their own controls. */
+@media (forced-colors: active) {
+	.qd-switch, .qd-switch::before { forced-color-adjust: none; }
+	.qd-switch { background: Canvas; border-color: ButtonText; }
+	.qd-switch::before { background: ButtonText; box-shadow: none; }
+	.qd-switch:checked { background: Highlight; border-color: Highlight; }
+	.qd-switch:checked::before { background: HighlightText; }
+	.qd-lock:has(input:checked) { border-width: 2px; }
+}
 
 /* ========== motion ========== */
 @keyframes qd-fade { from { opacity: 0; } to { opacity: 1; } }
