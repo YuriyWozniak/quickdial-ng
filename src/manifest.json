@@ -5,7 +5,7 @@
   "description": "__MSG_extensionDescription__",
   "version": "0.10.1",
   "author": "YuriyWozniak (fork of Quick Dial by MatMoul)",
-  "homepage_url": "https://github.com/YuriyWozniak/quickdial-ng",
+  "homepage_url": "https://qdng.srv.if.ua/",
   "developer": {
     "name": "YuriyWozniak",
     "url": "https://github.com/YuriyWozniak/quickdial-ng"
@@ -71,7 +71,7 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "quickdial-ng@yuriywozniak",
-      "strict_min_version": "140.0",
+      "strict_min_version": "153.0",
       "update_url": "https://raw.githubusercontent.com/YuriyWozniak/quickdial-ng/develop/updates.json",
       "data_collection_permissions": {
         "required": ["none"]

@@ -43,7 +43,7 @@ Ecco a cosa serve ciascuno.
 - Menu. Per le voci del menu contestuale della pagina e del pulsante nella barra degli strumenti.
 - Archiviazione. Qui vengono salvati impostazioni, temi e immagini.
 
-Serve Firefox 140 o versioni successive, solo su computer. L’interfaccia è tradotta in 12 lingue, tra cui ucraino, croato, tedesco e polacco. Di solito segue la lingua di Firefox, ma nelle impostazioni puoi sceglierne un’altra.
+Serve Firefox 153 o versioni successive, solo su computer. L’interfaccia è tradotta in 12 lingue, tra cui ucraino, croato, tedesco e polacco. Di solito segue la lingua di Firefox, ma nelle impostazioni puoi sceglierne un’altra.
 
 Sviluppo l’estensione da solo e il codice è aperto (MPL 2.0). Se qualcosa non funziona o senti la mancanza di qualcosa, scrivimi su [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). Leggo tutti i messaggi.
 ```

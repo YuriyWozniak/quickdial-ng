@@ -44,7 +44,7 @@ export default [
 			...css.configs.recommended.rules,
 			// The tokens (--qd-*) are defined in css/ui.css, or set by script, so another file can't look them up
 			'css/no-invalid-properties': ['error', { allowUnknownVariables: true }],
-			// Baseline means every major browser, Safari included; the extension runs only in Firefox (140 and later).
+			// Baseline means every major browser, Safari included; the extension runs only in Firefox (153 and later).
 			// Newly available features are fine there, and so are these two, unprefixed in Firefox.
 			'css/use-baseline': ['error', { available: 'newly', allowProperties: ['user-select', 'accent-color'] }],
 			'css/prefer-logical-properties': ['error', { allowProperties: UP_DOWN_PROPERTIES, allowUnits: VIEWPORT_UNITS }],

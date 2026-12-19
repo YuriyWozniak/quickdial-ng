@@ -43,7 +43,7 @@ Hier steht, wofür die einzelnen Berechtigungen gebraucht werden.
 - Menüs. Für die Einträge im Kontextmenü der Seite und der Symbolleisten-Schaltfläche.
 - Speicher. Hier liegen Einstellungen, Themes und Bilder.
 
-Voraussetzung ist Firefox 140 oder neuer auf dem Desktop. Die Oberfläche ist in 12 Sprachen verfügbar, darunter Ukrainisch, Kroatisch, Deutsch und Polnisch. Sie richtet sich nach der Sprache von Firefox, in den Einstellungen können Sie aber auch eine andere wählen.
+Voraussetzung ist Firefox 153 oder neuer auf dem Desktop. Die Oberfläche ist in 12 Sprachen verfügbar, darunter Ukrainisch, Kroatisch, Deutsch und Polnisch. Sie richtet sich nach der Sprache von Firefox, in den Einstellungen können Sie aber auch eine andere wählen.
 
 Ich entwickle die Erweiterung allein, der Quellcode ist offen (MPL 2.0). Wenn etwas nicht funktioniert oder Ihnen etwas fehlt, schreiben Sie mir auf [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). Ich lese jede Nachricht.
 ```
