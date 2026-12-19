@@ -43,7 +43,7 @@ Voici à quoi sert chacune d’elles.
 - Menus. Pour les menus contextuels de la page et du bouton de la barre d’outils.
 - Stockage. Pour conserver les paramètres, les thèmes et les images.
 
-L’extension nécessite Firefox 153 ou une version ultérieure, sur ordinateur uniquement. L’interface est traduite en langues, dont l’ukrainien, le croate, l’allemand et le polonais. Elle s’affiche dans la langue de Firefox, mais vous pouvez en choisir une autre dans les paramètres.
+L’extension nécessite Firefox 153 ou une version ultérieure, sur ordinateur uniquement. L’interface est traduite en 14 langues, dont l’ukrainien, le croate, l’allemand et le polonais. Elle s’affiche dans la langue de Firefox, mais vous pouvez en choisir une autre dans les paramètres.
 
 Je développe cette extension seul et son code est ouvert (MPL 2.0). Si quelque chose ne marche pas ou vous manque, écrivez-moi sur [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). Je lis tous les messages.
 ```
