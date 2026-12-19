@@ -274,6 +274,15 @@
 }
 .qd-steps .qd-btn { margin-top: 6px; }
 
+/* ========== Windows' contrast themes (forced colours, see ui.css) ==========
+   The selected section is drawn in system colours; the grid preview and the theme cards' previews keep their own
+   colours, since they show what the dial will look like. */
+@media (forced-colors: active) {
+	.qd-tab[aria-selected="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+	.qd-grid-preview-stage, .qd-theme-preview { forced-color-adjust: none; }
+	.qd-theme.is-current { border-width: 2px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.qd-panel { animation: none; }
 }

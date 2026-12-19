@@ -46,8 +46,9 @@ export default [
 			// The tokens (--qd-*) are defined in css/ui.css, or set by script, so another file can't look them up
 			'css/no-invalid-properties': ['error', { allowUnknownVariables: true }],
 			// Baseline means every major browser, Safari included; the extension runs only in Firefox (153 and later).
-			// Newly available features are fine there, and so are these two, unprefixed in Firefox.
-			'css/use-baseline': ['error', { available: 'newly', allowProperties: ['user-select', 'accent-color'] }],
+			// Newly available features are fine there, and so are these three, unprefixed in Firefox
+			// (forced-color-adjust since Firefox 113; Safari lacks it).
+			'css/use-baseline': ['error', { available: 'newly', allowProperties: ['user-select', 'accent-color', 'forced-color-adjust'] }],
 			'css/prefer-logical-properties': ['error', { allowProperties: UP_DOWN_PROPERTIES, allowUnits: VIEWPORT_UNITS }],
 			// CODE_STYLE.md: qd- and is-* classes (and the .qd root the base styles sit under), PascalCase ids,
 			// --qd- custom properties, and colours only from the tokens in css/ui.css

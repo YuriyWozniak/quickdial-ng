@@ -408,3 +408,16 @@
 .qd-icon-cell-img.is-mask { background-color: currentColor; mask-repeat: no-repeat; mask-position: center; mask-size: 24px 24px; }
 .qd-source-hint { margin: 0; }
 .qd-source-hint:empty { display: none; }
+
+/* ========== Windows' contrast themes (forced colours, see ui.css) ==========
+   The chosen segment, the shown source tab and the unsaved-changes dot are drawn in system colours; the previews
+   and the icons keep their own colours, since they show what the dial will look like. */
+@media (forced-colors: active) {
+	.qd-segment:is([aria-pressed="true"], :has(input:checked)),
+	.qd-source-tab[aria-pressed="true"]::after,
+	.qd-status.is-dirty::before { forced-color-adjust: none; }
+	.qd-segment:is([aria-pressed="true"], :has(input:checked)) { color: HighlightText; background: Highlight; }
+	.qd-source-tab[aria-pressed="true"]::after,
+	.qd-status.is-dirty::before { background: Highlight; }
+	.qd-tile-stage, .qd-preview, .qd-icon-choice-img, .qd-icon-cell-img { forced-color-adjust: none; }
+}
