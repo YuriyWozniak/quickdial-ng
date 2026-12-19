@@ -255,6 +255,19 @@ module.exports = {
 			&& testPage.same(titleRowsShown.pressed, ['false', 'true']) && !titleRowsShown.marginSame, titleRowsShown);
 		await testPage.dial().locator('#BtnDiscard').click();
 
+		// ----- the sample tiles' captions in sentence case, as every heading; the page's header laid out right to left too -----
+		const pageLook = await testPage.inDial(() => {
+			const caption = getComputedStyle(document.querySelector('.qd-tile-caption')).textTransform;
+			const header = document.querySelector('.qd-settings > .qd-header'), padding = () => getComputedStyle(header).paddingLeft + ' ' + getComputedStyle(header).paddingRight;
+			const leftToRight = padding();
+			document.documentElement.dir = 'rtl';
+			const rightToLeft = padding();
+			document.documentElement.dir = 'ltr';
+			return { caption, leftToRight, rightToLeft };
+		});
+		testPage.check('the sample tiles\' captions keep their case; the header\'s wider padding is at the start in both directions',
+			testPage.same(pageLook, { caption: 'none', leftToRight: '20px 16px', rightToLeft: '16px 20px' }), pageLook);
+
 		// ----- the click effect: picked from the list, it plays on the sample tile and is applied like the rest -----
 		await testPage.dial().locator('#GridCellsClickEffect').selectOption(RIPPLE);
 		const picked = await testPage.inDial(() => ({ playing: TileHover.classList.contains('is-clicked'), css: app.Previews.clickEffectStyle.textContent, apply: BtnApply.disabled }));

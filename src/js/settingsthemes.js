@@ -49,6 +49,8 @@ app.Themes.render = function(){
 		const preview = makeElement('div', 'qd-theme-preview');
 		preview.style.backgroundColor = theme.style.backgroundColor;
 		preview.style.backgroundImage = QDThemes.background(null, theme.style.backgroundGradient);
+		// the sample page's header bar in the theme's accent (css/settings.css, .qd-tile-img)
+		if(QDCommon.HEX_COLOR.test(theme.style.accentColor || '')) preview.style.setProperty('--qd-sample-accent', theme.style.accentColor);
 		// Export and Delete are icons: their names are their tooltips and what a screen reader says
 		function iconButton(label, title, icon, onclick){
 			const control = makeElement('button', 'qd-icon-btn');
