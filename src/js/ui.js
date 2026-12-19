@@ -214,13 +214,12 @@ var QDUI = (function(){
 			root.classList.remove('qd-accented');
 			root.style.removeProperty('--qd-user-accent');
 			root.style.removeProperty('--qd-user-accent-text');
+			root.style.removeProperty('--qd-user-accent-ink');
 			return;
 		}
-		const rgb = parseInt(hex.slice(1), 16);
-		const lin = channel => { channel /= 255; return channel <= .03928 ? channel / 12.92 : Math.pow((channel + .055) / 1.055, 2.4); };
-		const lum = .2126 * lin(rgb >> 16 & 255) + .7152 * lin(rgb >> 8 & 255) + .0722 * lin(rgb & 255);
 		root.style.setProperty('--qd-user-accent', hex);
-		root.style.setProperty('--qd-user-accent-text', lum > .4 ? '#15141a' : '#ffffff'); // whichever reads better on it
+		root.style.setProperty('--qd-user-accent-text', QDCommon.luminance(hex) > .4 ? '#15141a' : '#ffffff'); // whichever reads better on it
+		root.style.setProperty('--qd-user-accent-ink', QDCommon.accentInk(hex)); // text and the focus ring on the light pages
 		root.classList.add('qd-accented');
 	}
 

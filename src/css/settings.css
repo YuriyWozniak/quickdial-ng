@@ -50,7 +50,7 @@
 	transition: color .15s, background-color .15s;
 }
 .qd-tab:hover { color: var(--qd-text); background: var(--qd-surface-2); }
-.qd-tab[aria-selected="true"] { color: var(--qd-accent); background: var(--qd-accent-soft); }
+.qd-tab[aria-selected="true"] { color: var(--qd-accent-ink); background: var(--qd-accent-soft); }
 .qd-tab:focus-visible { outline: 2px solid var(--qd-focus); outline-offset: -2px; }
 .qd-tab-icon { flex: none; width: 18px; height: 18px; }
 
@@ -82,7 +82,7 @@
 .qd-side-link svg { flex: none; width: 18px; height: 18px; }
 .qd-side-link:hover { color: var(--qd-text); background: var(--qd-surface-2); }
 .qd-side-link:focus-visible { outline: 2px solid var(--qd-focus); outline-offset: -2px; }
-.qd-side-link:first-child { padding-block: 8px; font-size: var(--qd-font-size); font-weight: 500; color: var(--qd-accent); } /* Open the dial */
+.qd-side-link:first-child { padding-block: 8px; font-size: var(--qd-font-size); font-weight: 500; color: var(--qd-accent-ink); } /* Open the dial */
 
 /* the section's name and what it is about, with its own buttons at the end (Themes: save, export, import) */
 .qd-panel-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--qd-gap) var(--qd-stack); margin-bottom: 18px; }
@@ -242,7 +242,7 @@
 .qd-theme-actions { display: flex; align-items: center; gap: 2px; margin-top: 2px; }
 .qd-theme-actions > .qd-theme-in-use + .qd-icon-btn { margin-inline-start: auto; } /* Export and Delete at the end */
 .qd-theme-actions .qd-icon-btn { width: var(--qd-control-h-sm); height: var(--qd-control-h-sm); }
-.qd-theme-in-use { display: inline-flex; align-items: center; gap: 5px; height: var(--qd-control-h-sm); font-size: var(--qd-font-size-sm); font-weight: 500; color: var(--qd-accent); }
+.qd-theme-in-use { display: inline-flex; align-items: center; gap: 5px; height: var(--qd-control-h-sm); font-size: var(--qd-font-size-sm); font-weight: 500; color: var(--qd-accent-ink); }
 .qd-theme-in-use svg { width: 14px; height: 14px; }
 .qd-badge { /* "Built-in" next to a theme's name */
 	padding: 1px 7px;
@@ -268,7 +268,7 @@
 	height: 24px;
 	font-size: var(--qd-font-size-sm);
 	font-weight: 600;
-	color: var(--qd-accent);
+	color: var(--qd-accent-ink);
 	background: var(--qd-accent-soft);
 	border-radius: 50%;
 }

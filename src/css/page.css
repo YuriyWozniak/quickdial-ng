@@ -30,7 +30,7 @@
 	place-items: center;
 	width: var(--qd-control-h);
 	height: var(--qd-control-h);
-	color: var(--qd-accent);
+	color: var(--qd-accent-ink);
 	background: var(--qd-accent-soft);
 	border-radius: var(--qd-radius-sm);
 }
@@ -296,7 +296,7 @@
 .qd-preview-drop {
 	opacity: 0;
 	font-weight: 500;
-	color: var(--qd-accent);
+	color: var(--qd-accent-ink);
 	background: color-mix(in srgb, var(--qd-accent-soft) 88%, transparent);
 	transition: opacity .15s;
 }
@@ -339,7 +339,7 @@
 	transition: color .15s, background-color .15s;
 }
 .qd-source-tab:hover { color: var(--qd-text); background: var(--qd-surface-2); }
-.qd-source-tab[aria-pressed="true"] { color: var(--qd-accent); }
+.qd-source-tab[aria-pressed="true"] { color: var(--qd-accent-ink); }
 .qd-source-tab[aria-pressed="true"]::after { /* underline */
 	content: "";
 	position: absolute;
