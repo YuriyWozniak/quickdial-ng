@@ -1,6 +1,6 @@
 // The dial page (dial.html, js/dial.js, js/grid.js) when it can't draw everything at once, and its keyboard and
 // window handling: pictures that are in storage only (after a restart), a dial that reaches the background page
-// through messages alone (mockState.messagesOnly, as in a private window), Page Up, Enter on a tile, a resized
+// through messages alone (mockState.messagesOnly, as in a private window), Page Up, Enter on a tile and its focus ring, a resized
 // window, tiles that open in a new tab, and drags that must be refused.
 // The everyday paths (pictures in memory, Page Down, the wheel, drag and drop) are in dial.js.
 //
@@ -22,6 +22,8 @@ const LARGE_PICTURE = 1000;
 // The dial's frame is 1200 pixels wide (index.html); narrowed to this, the cells get smaller
 const NARROW_FRAME = 600;
 const BOOKMARK_IDS = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'];
+// A theme accent, and how the browser writes it back: the ring around a tile reached with Tab
+const FOCUS_ACCENT = '#c2185b', FOCUS_ACCENT_RGB = 'rgb(194, 24, 91)';
 
 // Waits until the six bookmark tiles show their WebP pictures
 const picturesShown = testPage => testPage.waitFor('the pictures', () => [...frameWindow('dial').document.querySelectorAll('table.qd-grid a.is-bookmark')]
@@ -181,6 +183,20 @@ module.exports = {
 		const effectOnEnter = [await enterOnTile(false), await enterOnTile(true)];
 		await pressKey(testPage, 'keydown', 'Enter'); // no tile has the focus
 		testPage.check('Enter on a tile plays the click effect once, not while the key is held', testPage.same(effectOnEnter, [true, false]), effectOnEnter);
+		// A tile reached with Tab: the hover look, and a ring in the theme's accent (the system's selection colour without one)
+		const focusLook = () => testPage.inDial(() => {
+			const selector = rule => (rule.selectorText || '').replace(/\s*>\s*/g, '>'); // the browser writes "td > a"
+			const rules = [...dial.styleElement.sheet.cssRules];
+			const outline = rules.find(rule => selector(rule) === dial.TILE + ':focus-visible');
+			return [rules.some(rule => selector(rule) === dial.TILE_ACTIVE), outline ? outline.style.outlineColor.toLowerCase() : null];
+		});
+		const focusWithoutAccent = await focusLook();
+		await changeSettings(testPage, { accentColor: FOCUS_ACCENT });
+		await testPage.waitFor('the accent ring', expected => [...frameWindow('dial').dial.styleElement.sheet.cssRules].some(rule => rule.style && rule.style.outlineColor === expected), FOCUS_ACCENT_RGB);
+		const focusWithAccent = await focusLook();
+		await changeSettings(testPage, { accentColor: null });
+		testPage.check('a tile reached with Tab gets the hover look and an accent ring',
+			testPage.same([focusWithoutAccent, focusWithAccent], [[true, 'highlight'], [true, FOCUS_ACCENT_RGB]]), [focusWithoutAccent, focusWithAccent]);
 		const cellWidth = () => testPage.inDial(() => parseFloat(dial.layoutRules.cell.width));
 		const widthBefore = await cellWidth();
 		await testPage.inHost(width => { document.getElementById('dial').style.width = width + 'px'; }, NARROW_FRAME);
