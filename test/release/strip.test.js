@@ -1,6 +1,6 @@
 // release/strip.js: the comments it removes from the package's scripts, stylesheets and pages, and what it must
 // leave alone (strings, templates, regular expressions, addresses). Needs the release folder's packages:
-// run "npm install" in release/ first (the CI's package job runs these tests).
+// run "npm ci" in release/ first (the CI's package job runs these tests).
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

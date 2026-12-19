@@ -76,9 +76,9 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: release/package.json
+          cache-dependency-path: release/package-lock.json
       # release.js compares the signed file with the source without comments (strip.js needs espree and css-tree)
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
         working-directory: release
       - name: Download the signed file from AMO
         run: |

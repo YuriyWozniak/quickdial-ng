@@ -77,8 +77,8 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: release/package.json
-      - run: npm install --no-audit --no-fund
+          cache-dependency-path: release/package-lock.json
+      - run: npm ci --no-audit --no-fund
         working-directory: release
       # The source without update_url and without comments (strip.js), linted with the listed rules, as quickdial-ng-<version>-amo.zip,
       # and the repository at the commit as quickdial-ng-<version>-source.zip, the source code for Mozilla's reviewers
@@ -116,8 +116,8 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: release/package.json
-      - run: npm install --no-audit --no-fund
+          cache-dependency-path: release/package-lock.json
+      - run: npm ci --no-audit --no-fund
         working-directory: release
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

@@ -10,7 +10,7 @@ const TEST = path.join(ROOT, 'test');
 
 function playwright() {
 	try { return require('playwright'); }
-	catch { console.error('Playwright not found. Run "npm install" in the test folder.'); process.exit(1); }
+	catch { console.error('Playwright not found. Run "npm ci" in the test folder.'); process.exit(1); }
 }
 
 // A temporary copy of src/ that runs against the simulated API: the extension's files at the top

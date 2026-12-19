@@ -37,7 +37,7 @@ For when a workflow can't do its part (0.10.0, for one, was put on GitHub from t
 ### Requirements
 
 - Node.js 18 or later and git, with push access to the repository.
-- `npm install` in this folder: [web-ext](https://github.com/mozilla/web-ext), and the parsers `strip.js` checks its work with. An existing web-ext install can be used instead (`webExtDir` below); `strip.js` still needs this folder's packages.
+- `npm ci` in this folder (the versions in `package-lock.json`, the same the workflows use): [web-ext](https://github.com/mozilla/web-ext), and the parsers `strip.js` checks its work with. An existing web-ext install can be used instead (`webExtDir` below); `strip.js` still needs this folder's packages.
 - An AMO API key ([Manage API Keys](https://addons.mozilla.org/developers/addon/api/key/)) in a text file **outside the repository**:
   ```
   JWT_ISSUER=user:12345:678
@@ -120,7 +120,7 @@ The AMO page (summary, description, screenshots, icon) is kept in [amo-listing.m
 
 `src/` keeps its comments; the package doesn't. [`strip.js`](strip.js) removes them from the scripts, stylesheets and pages, and the lines that held nothing else. Nothing else changes: no minifying, and names, layout and the other lines stay as they are. Each of these files starts instead with one line that names the version, the licence (MPL-2.0) and the commented file at the version's tag (`https://github.com/YuriyWozniak/quickdial-ng/blob/v<version>/src/<file>`). Line numbers in the package therefore differ from `src/`.
 
-Every file it changes is checked: a script must parse to the same syntax tree (espree, the parser ESLint uses), a stylesheet to the same rules (css-tree), and a page may differ only in comments and spaces. Anything else stops the release. A page with code of its own (an inline `<script>` or `<style>`) is refused: code belongs in `.js` and `.css` files. The CI runs `test/release/strip.test.js` and, when `strip.js` changes and for a release, all integration suites on the package without comments (the `package-tests` job). To see the package's files: `node release/strip.js src <empty folder>` (after `npm install` in this folder).
+Every file it changes is checked: a script must parse to the same syntax tree (espree, the parser ESLint uses), a stylesheet to the same rules (css-tree), and a page may differ only in comments and spaces. Anything else stops the release. A page with code of its own (an inline `<script>` or `<style>`) is refused: code belongs in `.js` and `.css` files. The CI runs `test/release/strip.test.js` and, when `strip.js` changes and for a release, all integration suites on the package without comments (the `package-tests` job). To see the package's files: `node release/strip.js src <empty folder>` (after `npm ci` in this folder).
 
 Mozilla's policy asks for the original source of code that was processed before packaging, with the steps that reproduce it. So every submission, listed or unlisted, uploads the repository at the commit as its source code (`quickdial-ng-<version>-source.zip`), and the Notes to Reviewer say how to make the package from it.
 
@@ -161,7 +161,7 @@ Source code: the package is the src/ folder with its comments removed, nothing e
 no bundling, names and layout as written. Each .js, .css and .html file starts with one line that
 links to its commented original. The source code upload is the repository at the version's commit.
 To make the package from it (Node.js 18 or later):
-  cd release && npm install && node strip.js ../src ../package
+  cd release && npm ci && node strip.js ../src ../package
 ../package then holds the package's files byte for byte, except manifest.json: in the AMO package
 it is written again without browser_specific_settings.gecko.update_url (that is for the
 self-hosted GitHub builds), otherwise the same.

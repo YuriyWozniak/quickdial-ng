@@ -6,7 +6,7 @@ Like the tests, it doesn't need Firefox. It runs the extension's own pages from 
 
 ## Run
 
-Once, in the `test` folder: `npm install` (see [test/README.md](../README.md)). Then, in the `test` folder:
+Once, in the `test` folder: `npm ci` (see [test/README.md](../README.md)). Then, in the `test` folder:
 
 ```
 npm run screenshots

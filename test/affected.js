@@ -18,14 +18,14 @@ const DEFAULT_BASE = 'origin/develop';
 // Other files (the READMEs, screenshots, updates.json...) need none of these; the CI's release-notes check always runs.
 const CHECKS = {
 	// ESLint and the type check: scripts and stylesheets anywhere, and their configuration
-	lint: [/^src\//, /\.(js|mjs|cjs|css)$/, /^eslint-rules\//, /^(eslint\.config\.mjs|jsconfig\.json|package\.json)$/],
-	unit: [/^src\//, /^test\/unit\//, /^package\.json$/],
+	lint: [/^src\//, /\.(js|mjs|cjs|css)$/, /^eslint-rules\//, /^(eslint\.config\.mjs|jsconfig\.json|package(-lock)?\.json)$/],
+	unit: [/^src\//, /^test\/unit\//, /^package(-lock)?\.json$/],
 	integration: [/^src\//, /^test\/(integration|lib)\//, /^test\/(mock\.js|index\.html|run\.js|package(-lock)?\.json)$/],
 	// strip.js's tests and the unsigned package (strip.js compares every stripped file with its source)
 	package: [/^src\//, /^release\/.*\.(js|json)$/, /^test\/release\//],
 	// The integration suites again on the package without comments: only when the stripping itself changes,
 	// since the package check above already proves each stripped file is its source without the comments
-	packageTests: [/^release\/strip\.js$/, /^release\/package\.json$/],
+	packageTests: [/^release\/strip\.js$/, /^release\/package(-lock)?\.json$/],
 };
 // A change to how the checks are picked or run in the CI runs them all
 const RUN_ALL = [/^\.github\/workflows\/ci\.yml$/, /^test\/affected\.js$/];
@@ -63,7 +63,7 @@ const RUNNERS = {
 	lint: () => run('lint and types', 'npm', ['run', 'check']),
 	unit: () => run('unit tests', 'npm', ['run', 'test:unit']),
 	integration: () => run('integration tests', process.execPath, ['run.js'], { cwd: __dirname }),
-	package: () => run('strip.js tests (needs npm install in release/)', 'npm', ['run', 'test:release']),
+	package: () => run('strip.js tests (needs npm ci in release/)', 'npm', ['run', 'test:release']),
 	packageTests: () => {
 		const packageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qdng-package-'));
 		try {

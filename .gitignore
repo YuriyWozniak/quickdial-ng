@@ -5,7 +5,4 @@ release/node_modules/
 release/signed/
 release/config.local.json
 test/node_modules/
-release/package-lock.json
-test/package-lock.json
 node_modules/
-package-lock.json
