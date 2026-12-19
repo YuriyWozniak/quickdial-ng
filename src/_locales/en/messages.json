@@ -12,7 +12,7 @@
   },
 
   "dialogNewBookmarkPrompt": {
-    "message": "Enter the new bookmark url :"
+    "message": "Enter the address of the new bookmark:"
   },
 
   "menuNewFolder": {
@@ -20,7 +20,7 @@
   },
 
   "dialogNewFolderPrompt": {
-    "message": "Enter the new folder name :"
+    "message": "Enter the name of the new folder:"
   },
 
   "dialogNewBookmarkTitle": {

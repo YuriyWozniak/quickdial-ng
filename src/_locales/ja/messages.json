@@ -1,0 +1,1356 @@
+{
+  "menuAddToQuickDial": {
+    "message": "Quick Dial NG に追加"
+  },
+
+  "menuNew": {
+    "message": "新規作成"
+  },
+
+  "menuNewBookmark": {
+    "message": "ブックマーク"
+  },
+
+  "dialogNewBookmarkPrompt": {
+    "message": "新しいブックマークの URL を入力してください:"
+  },
+
+  "menuNewFolder": {
+    "message": "フォルダー"
+  },
+
+  "dialogNewFolderPrompt": {
+    "message": "新しいフォルダーの名前を入力してください:"
+  },
+
+  "dialogNewBookmarkTitle": {
+    "message": "新しいブックマーク"
+  },
+
+  "dialogNewFolderTitle": {
+    "message": "新しいフォルダー"
+  },
+
+  "menuProperties": {
+    "message": "プロパティ"
+  },
+
+  "menuRefreshItem": {
+    "message": "更新"
+  },
+
+  "menuCapturePage": {
+    "message": "新しいタブで撮影"
+  },
+
+  "menuPicture": {
+    "message": "画像"
+  },
+
+  "menuUseSiteIcon": {
+    "message": "サイトのアイコンを使用"
+  },
+
+  "menuDeleteItem": {
+    "message": "削除"
+  },
+
+  "dialogDeleteConfirmation": {
+    "message": "$1 を削除しますか？"
+  },
+
+  "menuSettings": {
+    "message": "Quick Dial NG の設定"
+  },
+
+  "menuImportQuickDial": {
+    "message": "Quick Dial からインポート…"
+  },
+
+  "menuOpenDial": {
+    "message": "Quick Dial NG を開く"
+  },
+
+  "extensionName": {
+    "message": "Quick Dial NG"
+  },
+
+  "extensionDescription": {
+    "message": "新しいタブとホームページ用のスピードダイヤル。ブックマークフォルダーの中身をタイルとして表示します。MatMoul 氏の Quick Dial から独立した、最適化済みのフォークです。"
+  },
+
+  "buttonApply": {
+    "message": "適用"
+  },
+
+  "buttonCancel": {
+    "message": "キャンセル"
+  },
+
+  "buttonOk": {
+    "message": "OK"
+  },
+
+  "buttonClose": {
+    "message": "閉じる"
+  },
+
+  "optionNone": {
+    "message": "なし"
+  },
+
+  "optionDefault": {
+    "message": "既定"
+  },
+
+  "statusUnsaved": {
+    "message": "未保存の変更があります"
+  },
+
+  "statusChangesNotApplied": {
+    "message": "未適用: $1 · Ctrl+S で適用"
+  },
+
+  "statusApplied": {
+    "message": "変更を適用しました"
+  },
+
+  "statusAppliedToDial": {
+    "message": "変更をスピードダイヤルに適用しました"
+  },
+
+  "statusNotSaved": {
+    "message": "変更を保存できませんでした。もう一度お試しください。"
+  },
+
+  "statusDiscarded": {
+    "message": "変更を破棄しました"
+  },
+
+  "dialogEnterValue": {
+    "message": "値を入力してください。"
+  },
+
+  "dialogNewBookmarkAdd": {
+    "message": "追加"
+  },
+
+  "dialogNewFolderCreate": {
+    "message": "作成"
+  },
+
+  "dialogNewFolderDefaultName": {
+    "message": "新しいフォルダー"
+  },
+
+  "dialogInvalidAddress": {
+    "message": "ウェブアドレスを入力してください (例: https://example.com)"
+  },
+
+  "tileBackTitle": {
+    "message": "戻る"
+  },
+
+  "settingsSampleTileTitle": {
+    "message": "サンプルサイト"
+  },
+
+  "themeSampleTileTitle": {
+    "message": "サンプル"
+  },
+
+  "tileStateNormal": {
+    "message": "通常"
+  },
+
+  "tileStateHover": {
+    "message": "ホバー時"
+  },
+
+  "imageDropHere": {
+    "message": "ここに画像をドロップ"
+  },
+
+  "imageDropToUse": {
+    "message": "ドロップしてこの画像を使用"
+  },
+
+  "imageChoose": {
+    "message": "画像を選択…"
+  },
+
+  "imageChooseShort": {
+    "message": "選択…"
+  },
+
+  "imageFit": {
+    "message": "合わせ方"
+  },
+
+  "fitStretch": {
+    "message": "引き伸ばす"
+  },
+
+  "fitCover": {
+    "message": "全体を覆う"
+  },
+
+  "fitContain": {
+    "message": "全体を収める"
+  },
+
+  "fitCenter": {
+    "message": "中央に配置"
+  },
+
+  "settingsVersion": {
+    "message": "バージョン $1"
+  },
+
+  "settingsTitle": {
+    "message": "設定"
+  },
+
+  "settingsTabPage": {
+    "message": "ページ"
+  },
+
+  "settingsTabGrid": {
+    "message": "グリッド"
+  },
+
+  "settingsTabTiles": {
+    "message": "タイル"
+  },
+
+  "settingsTabThemes": {
+    "message": "テーマ"
+  },
+
+  "settingsTabBackup": {
+    "message": "バックアップ"
+  },
+
+  "settingsPageIntro": {
+    "message": "スピードダイヤルの背景、言語、Quick Dial NG の開き方を設定します。"
+  },
+
+  "settingsGridIntro": {
+    "message": "1 ページあたりのタイル数、タイルの形と画像、開く場所を設定します。"
+  },
+
+  "settingsTilesIntro": {
+    "message": "タイルとタイトルの見た目を、通常時とホバー時それぞれについて設定します。"
+  },
+
+  "settingsBackupIntro": {
+    "message": "設定、タイル、テーマを 1 つのファイルに保存し、そこから復元できます。"
+  },
+
+  "settingsOpenDial": {
+    "message": "Quick Dial NG を開く"
+  },
+
+  "settingsWebsite": {
+    "message": "ウェブサイト"
+  },
+
+  "settingsSourceCode": {
+    "message": "ソースコードとリリース"
+  },
+
+  "settingsBackground": {
+    "message": "背景"
+  },
+
+  "settingsColor": {
+    "message": "色"
+  },
+
+  "settingsRemove": {
+    "message": "削除"
+  },
+
+  "settingsBackgroundDropHint": {
+    "message": "プレビューに画像をドロップすることもできます。"
+  },
+
+  "settingsGradientHint": {
+    "message": "このテーマにはグラデーションがあり、画像の背後に表示されます。"
+  },
+
+  "settingsGradientRemove": {
+    "message": "グラデーションを削除"
+  },
+
+  "settingsInterface": {
+    "message": "インターフェイス"
+  },
+
+  "settingsAccentColor": {
+    "message": "アクセントカラー"
+  },
+
+  "settingsAccentColorHint": {
+    "message": "Quick Dial NG のウィンドウやダイアログのボタン、スイッチ、タブ、フォーカス枠の色"
+  },
+
+  "settingsAccentCustom": {
+    "message": "カスタム"
+  },
+
+  "settingsBehavior": {
+    "message": "動作"
+  },
+
+  "settingsMenuShowAdd": {
+    "message": "メニュー項目「Quick Dial NG に追加」"
+  },
+
+  "settingsMenuShowAddHint": {
+    "message": "ウェブページのコンテキストメニューに表示します"
+  },
+
+  "settingsToolbarButton": {
+    "message": "ツールバーボタン"
+  },
+
+  "settingsToolbarButtonHint": {
+    "message": "Firefox のツールバーにある Quick Dial NG ボタンで開くもの。ボタンのコンテキストメニューからはどちらも開けます。"
+  },
+
+  "settingsToolbarSettings": {
+    "message": "この設定"
+  },
+
+  "settingsToolbarNewTab": {
+    "message": "新しいタブでスピードダイヤル"
+  },
+
+  "settingsToolbarCurrentTab": {
+    "message": "現在のタブでスピードダイヤル"
+  },
+
+  "settingsStartPage": {
+    "message": "スタートページ"
+  },
+
+  "settingsStartPageHint": {
+    "message": "Quick Dial NG は Firefox のホームページになっています。Firefox の起動時と「ホーム」ボタンで開きます。別のページを使うには、Firefox の設定 › ホーム を開いてください。"
+  },
+
+  "settingsLayout": {
+    "message": "レイアウト"
+  },
+
+  "settingsRowsColumns": {
+    "message": "行 × 列"
+  },
+
+  "settingsRows": {
+    "message": "行"
+  },
+
+  "settingsColumns": {
+    "message": "列"
+  },
+
+  "settingsTileShape": {
+    "message": "タイルの形"
+  },
+
+  "settingsRatioWidth": {
+    "message": "幅の比率"
+  },
+
+  "settingsRatioHeight": {
+    "message": "高さの比率"
+  },
+
+  "settingsTileShapeHint": {
+    "message": "幅 : 高さ"
+  },
+
+  "settingsTilesOnPage": {
+    "message": "1 ページに $1"
+  },
+
+  "settingsPageMargin": {
+    "message": "ページの余白"
+  },
+
+  "settingsGridLines": {
+    "message": "グリッド線"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "線を表示"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "セルの間に表示します (タイルのない場所にも)"
+  },
+
+  "gridLinesNever": {
+    "message": "表示しない"
+  },
+
+  "gridLinesAlways": {
+    "message": "常に表示"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "タイルのドラッグ中"
+  },
+
+  "settingsLineStyle": {
+    "message": "線の種類"
+  },
+
+  "lineStyleSolid": {
+    "message": "実線"
+  },
+
+  "lineStyleDashed": {
+    "message": "破線"
+  },
+
+  "lineStyleDotted": {
+    "message": "点線"
+  },
+
+  "settingsLineWidth": {
+    "message": "線の太さ"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "グリッドの外枠"
+  },
+
+  "settingsBookmarksFolder": {
+    "message": "ブックマークフォルダー"
+  },
+
+  "settingsBookmarksFolderHint": {
+    "message": "スピードダイヤルに表示するブックマークフォルダーです。名前だけを書くとブックマークメニュー内のフォルダーを指します。別の場所にある場合は <code>/toolbar/</code>、<code>/other/</code>、<code>/mobile/</code>、<code>/menu/</code> のいずれかで始めてください (例: <code>/toolbar/Quick Dial</code>)。"
+  },
+
+  "rootChangeTitle": {
+    "message": "別のブックマークフォルダーを表示しますか？"
+  },
+
+  "rootChangeMessage": {
+    "message": "スピードダイヤルに「$1」のブックマークを表示します。「$2」のタイルの画像は、自分で選んだものも含めて失われます。元のフォルダーに戻すと、新しい画像が作られます。"
+  },
+
+  "rootChangeButton": {
+    "message": "フォルダーを変更"
+  },
+
+  "settingsOpening": {
+    "message": "開き方"
+  },
+
+  "settingsOpenBookmarksIn": {
+    "message": "ブックマークを開く場所"
+  },
+
+  "settingsOpenFoldersIn": {
+    "message": "フォルダーを開く場所"
+  },
+
+  "settingsOpenSameTab": {
+    "message": "同じタブ"
+  },
+
+  "settingsOpenNewTab": {
+    "message": "新しいタブ"
+  },
+
+  "settingsFolderTiles": {
+    "message": "フォルダーのタイル"
+  },
+
+  "settingsBackNode": {
+    "message": "フォルダー内に「戻る」タイルを表示"
+  },
+
+  "settingsBackPicture": {
+    "message": "「戻る」タイルの画像"
+  },
+
+  "settingsBackPictureFit": {
+    "message": "「戻る」画像の合わせ方"
+  },
+
+  "settingsFolderPicture": {
+    "message": "フォルダーの画像"
+  },
+
+  "settingsFolderPictureFit": {
+    "message": "フォルダー画像の合わせ方"
+  },
+
+  "settingsReset": {
+    "message": "リセット"
+  },
+
+  "settingsResetHint": {
+    "message": "内蔵の画像を使用します"
+  },
+
+  "settingsGroupTile": {
+    "message": "タイル"
+  },
+
+  "settingsEffects": {
+    "message": "効果"
+  },
+
+  "settingsSameAsNormal": {
+    "message": "破線: 「通常」と同じ"
+  },
+
+  "settingsSpacing": {
+    "message": "間隔"
+  },
+
+  "settingsOpacity": {
+    "message": "不透明度"
+  },
+
+  "settingsBorderWidth": {
+    "message": "枠線の太さ"
+  },
+
+  "settingsCornerRadius": {
+    "message": "角の丸み"
+  },
+
+  "settingsBorderColor": {
+    "message": "枠線の色"
+  },
+
+  "settingsBackgroundOpacity": {
+    "message": "背景の不透明度"
+  },
+
+  "settingsGlassBlur": {
+    "message": "すりガラス"
+  },
+
+  "settingsGlassBlurHint": {
+    "message": "タイルの背後のページをぼかします"
+  },
+
+  "settingsShadow": {
+    "message": "影"
+  },
+
+  "shadowSoft": {
+    "message": "弱"
+  },
+
+  "shadowStrong": {
+    "message": "強"
+  },
+
+  "settingsHoverEffect": {
+    "message": "ホバー効果"
+  },
+
+  "hoverInstant": {
+    "message": "すぐに変化"
+  },
+
+  "hoverSmooth": {
+    "message": "なめらかに変化"
+  },
+
+  "hoverLift": {
+    "message": "なめらかに、タイルが浮き上がる"
+  },
+
+  "hoverGrow": {
+    "message": "なめらかに、タイルが大きくなる"
+  },
+
+  "settingsClickEffect": {
+    "message": "クリック効果"
+  },
+
+  "settingsClickEffectHint": {
+    "message": "サンプルのタイルをクリックするともう一度見られます"
+  },
+
+  "settingsClickToPreview": {
+    "message": "クリックしてクリック効果を確認"
+  },
+
+  "settingsReducedMotionHint": {
+    "message": "システム設定でアニメーションがオフになっているため、タイルは動きません。クリック効果は点滅またはフェードになり、なめらかなホバーも浮き上がったり大きくなったりせずにフェードします。"
+  },
+
+  "clickPress": {
+    "message": "押し込み"
+  },
+
+  "clickBounce": {
+    "message": "バウンド"
+  },
+
+  "clickRipple": {
+    "message": "波紋"
+  },
+
+  "clickFlash": {
+    "message": "フラッシュ"
+  },
+
+  "clickRing": {
+    "message": "パルスリング"
+  },
+
+  "settingsGroupTitle": {
+    "message": "タイトル"
+  },
+  "settingsTilesPartSwitchLabel": {
+    "message": "スタイルの対象"
+  },
+  "settingsTilesPartTileHint": {
+    "message": "タイル: 枠全体 — 間隔、不透明度、枠線、角、背景、ぼかし、影。"
+  },
+  "settingsTilesPartTitleHint": {
+    "message": "タイトル: タイル上のサイト名 — 表示/非表示、高さ、サイズ、区切り線、色、フォント、位置。"
+  },
+
+  "settingsShowTitle": {
+    "message": "タイトルを表示"
+  },
+
+  "settingsHeight": {
+    "message": "高さ"
+  },
+
+  "settingsFontSize": {
+    "message": "フォントサイズ"
+  },
+
+  "settingsTitleDividerWidth": {
+    "message": "区切り線の太さ"
+  },
+
+  "settingsTextColor": {
+    "message": "文字の色"
+  },
+
+  "settingsFont": {
+    "message": "フォント"
+  },
+
+  "settingsCustomFont": {
+    "message": "カスタム ($1)"
+  },
+
+  "settingsBold": {
+    "message": "太字"
+  },
+
+  "settingsPosition": {
+    "message": "位置"
+  },
+
+  "titleBelow": {
+    "message": "画像の下"
+  },
+
+  "titleOver": {
+    "message": "画像の下部に重ねる"
+  },
+
+  "settingsGroupThumbnails": {
+    "message": "サムネイル"
+  },
+
+  "settingsCaptureDelay": {
+    "message": "撮影までの待ち時間"
+  },
+
+  "settingsCaptureDelayUnit": {
+    "message": "ミリ秒 (ページの読み込み後)"
+  },
+
+  "settingsNewTilePicture": {
+    "message": "新しいタイルの画像"
+  },
+
+  "settingsNewTilePictureHint": {
+    "message": "自分で選んだ画像が置き換えられることはありません。"
+  },
+
+  "tilePicturePage": {
+    "message": "ページのスクリーンショット"
+  },
+
+  "tilePictureSiteIcon": {
+    "message": "サイトのアイコン (ない場合は文字)"
+  },
+
+  "tilePictureSiteIconOrPage": {
+    "message": "サイトのアイコン (ない場合はスクリーンショット)"
+  },
+
+  "settingsTilesYouHave": {
+    "message": "今あるタイル"
+  },
+
+  "settingsApplyTilePicture": {
+    "message": "タイルに適用…"
+  },
+
+  "settingsApplyTilePictureHint": {
+    "message": "今あるタイルの画像を、上で選んだ方法で作り直します"
+  },
+
+  "tilePictureApplyTitle": {
+    "message": "タイルに適用しますか？"
+  },
+
+  "tilePictureApplyMessage": {
+    "message": "タイルに新しい画像を設定します: $1。自分で選んだ画像と保持している画像はそのまま残ります。タイルが多いと時間がかかります。"
+  },
+
+  "tilePictureApplyButton": {
+    "message": "タイルに適用"
+  },
+
+  "tilePictureApplying": {
+    "message": "新しい画像を作成しています…"
+  },
+
+  "tilePictureApplied": {
+    "message": "新しい画像になったタイル: $1。"
+  },
+
+  "tilePictureNothing": {
+    "message": "すべてのタイルがすでにその種類の画像になっています。"
+  },
+
+  "tilePictureFailed": {
+    "message": "画像を作成できませんでした。"
+  },
+
+  "settingsDiscard": {
+    "message": "変更を破棄"
+  },
+
+  "settingsDiscardHint": {
+    "message": "スピードダイヤルが現在使っている設定に戻します"
+  },
+
+  "settingsApplyHint": {
+    "message": "変更をスピードダイヤルに適用します (Ctrl+S)"
+  },
+
+  "settingsThemesIntro": {
+    "message": "テーマはスピードダイヤルの見た目を決めます。背景色、ページの余白、タイルとタイトルのスタイル、アクセントカラーが含まれます。背景画像、行数と列数、タイルの形、タイルそのものは変わりません。<b>使用</b>を選ぶとここでテーマを試せます。<b>適用</b>でスピードダイヤルに反映されます。"
+  },
+
+  "themeSaveCurrent": {
+    "message": "現在の見た目をテーマとして保存…"
+  },
+
+  "themeSaveCurrentHint": {
+    "message": "現在の見た目を自分のテーマに追加します"
+  },
+
+  "themeExportCurrent": {
+    "message": "現在の見た目をエクスポート…"
+  },
+
+  "themeExportCurrentHint": {
+    "message": "現在の見た目を .json ファイルに保存します"
+  },
+
+  "themeImport": {
+    "message": "テーマをインポート…"
+  },
+
+  "themeImportHint": {
+    "message": ".json ファイルからテーマを追加します"
+  },
+
+  "themeBuiltIn": {
+    "message": "内蔵"
+  },
+
+  "themeInUse": {
+    "message": "使用中"
+  },
+
+  "themeUse": {
+    "message": "使用"
+  },
+
+  "themeUseHint": {
+    "message": "このテーマをここで試します。「適用」で確定します"
+  },
+
+  "themeExport": {
+    "message": "エクスポート…"
+  },
+
+  "themeExportHint": {
+    "message": "このテーマを .json ファイルに保存します"
+  },
+
+  "themeDelete": {
+    "message": "削除"
+  },
+
+  "themeDeleteHint": {
+    "message": "このテーマを一覧から削除します"
+  },
+
+  "themeShownHere": {
+    "message": "「$1」はここにだけ表示されています。「適用」でスピードダイヤルに反映され、「変更を破棄」で元の見た目に戻ります。"
+  },
+
+  "themeSuitsIcons": {
+    "message": "アイコン画像向けのテーマです。"
+  },
+
+  "themeUseSiteIcons": {
+    "message": "新しいタイルにサイトのアイコンを使う"
+  },
+
+  "themeSiteIconsChosen": {
+    "message": "適用すると、新しいタイルにはサイトのアイコンが使われます。今あるタイルの画像は、アイコンを適用しない限りそのままです。"
+  },
+
+  "themeDialogMessage": {
+    "message": "現在の設定から、背景色、ページの余白、タイルとタイトルのスタイル、アクセントカラーを取り込みます。"
+  },
+
+  "themeName": {
+    "message": "名前"
+  },
+
+  "themeNamePlaceholder": {
+    "message": "マイテーマ"
+  },
+
+  "themeDescription": {
+    "message": "説明 (任意)"
+  },
+
+  "themeDescriptionPlaceholder": {
+    "message": "どんな見た目か"
+  },
+
+  "themeNameMissing": {
+    "message": "名前を入力してください。"
+  },
+
+  "themeNameTooLong": {
+    "message": "$1 文字以内で入力してください。"
+  },
+
+  "themeNameBuiltIn": {
+    "message": "「$1」は内蔵テーマの名前です。別の名前を選んでください。"
+  },
+
+  "themeReplaceTitle": {
+    "message": "「$1」を置き換えますか？"
+  },
+
+  "themeReplaceMessage": {
+    "message": "同じ名前のテーマがすでにあります。"
+  },
+
+  "themeReplace": {
+    "message": "置き換える"
+  },
+
+  "themeSaveTitle": {
+    "message": "現在の見た目をテーマとして保存"
+  },
+
+  "themeSave": {
+    "message": "保存"
+  },
+
+  "themeSaved": {
+    "message": "「$1」をテーマに保存しました。"
+  },
+
+  "themeExportTitle": {
+    "message": "現在の見た目をテーマとしてエクスポート"
+  },
+
+  "themeExportButton": {
+    "message": "エクスポート"
+  },
+
+  "themeImported": {
+    "message": "「$1」をインポートしました。「使用」を選ぶと試せます。"
+  },
+
+  "themeImportedNameTaken": {
+    "message": "$1 (インポート)"
+  },
+
+  "themeDeleteTitle": {
+    "message": "「$1」を削除しますか？"
+  },
+
+  "themeDeleteMessage": {
+    "message": "テーマはこの一覧から削除されます。現在の設定は変わりません。"
+  },
+
+  "themeFileIsBackup": {
+    "message": "これは Quick Dial NG の完全なバックアップです。「バックアップ」タブでインポートしてください。"
+  },
+
+  "themeFileInvalid": {
+    "message": "このファイルは Quick Dial NG のテーマではありません。"
+  },
+
+  "themeFileNewer": {
+    "message": "このテーマは新しいバージョンの Quick Dial NG で作られています。インポートするには拡張機能を更新してください。"
+  },
+
+  "themeFileNoName": {
+    "message": "このテーマには名前がありません。"
+  },
+
+  "themeClassicName": {
+    "message": "クラシック"
+  },
+
+  "themeClassicDescription": {
+    "message": "Quick Dial 本来の見た目。濃いグレーのページ、細い枠線、画像の下にタイトル。"
+  },
+
+  "themeAnoriName": {
+    "message": "Anori"
+  },
+
+  "themeAnoriDescription": {
+    "message": "ブラウザー拡張機能 Anori (anori.app) に着想を得たテーマ。深い緑のページに、角を大きく丸めたすりガラスのタイル、タイトルは画像に重ねて表示。"
+  },
+
+  "themePlumName": {
+    "message": "プラム"
+  },
+
+  "themePlumDescription": {
+    "message": "濃いプラム色のページに、明るいグレーの角丸の枠線、画像の下にタイトル。サイトをグループに分けて間を空ける、大きなグリッド向け。"
+  },
+
+  "themeDesktopName": {
+    "message": "デスクトップ"
+  },
+
+  "themeDesktopDescription": {
+    "message": "夜空のような青のページや好みの壁紙に、名前付きのアイコンが並びます。パソコンのデスクトップのように、ポインターを合わせるとやわらかくハイライトされます。正方形のタイルとアイコン画像向け。"
+  },
+
+  "themeDuskName": {
+    "message": "夕暮れ"
+  },
+
+  "themeDuskDescription": {
+    "message": "夕焼け空に浮かぶ紫のガラスタイル。ホバーすると大きくなります。"
+  },
+
+  "themeRetroPcName": {
+    "message": "レトロ PC"
+  },
+
+  "themeRetroPcDescription": {
+    "message": "1990 年代後半の PC のデスクトップ。ティール色のページに、白い名前付きのアイコン、ポインターを合わせた名前は紺色でハイライト。正方形のタイルとアイコン画像向け。"
+  },
+
+  "themeRetroMonoName": {
+    "message": "レトロモノクロ"
+  },
+
+  "themeRetroMonoDescription": {
+    "message": "初期の白黒デスクトップ。細かいグレーの模様に、白いラベルと黒い名前、ポインターを合わせると反転します。正方形のタイルと白黒のアイコン画像向け。"
+  },
+
+  "backupTitle": {
+    "message": "Quick Dial NG のバックアップ"
+  },
+
+  "backupIntro": {
+    "message": "設定、タイル、画像、自分のテーマを 1 つのファイルに保存します。復元するには下の<b>ファイルからインポート…</b>を使います。"
+  },
+
+  "backupExport": {
+    "message": "バックアップをエクスポート"
+  },
+
+  "backupExportHint": {
+    "message": "設定、タイル、画像をファイルに保存します"
+  },
+
+  "backupImport": {
+    "message": "ファイルからインポート…"
+  },
+
+  "backupImportHint": {
+    "message": "元の Quick Dial のエクスポート、または Quick Dial NG のバックアップをインポートします"
+  },
+
+  "backupOriginalTitle": {
+    "message": "元の Quick Dial からインポート"
+  },
+
+  "backupOriginalIntro": {
+    "message": "タイル (グリッド上の位置もそのまま)、フォルダー、画像、グリッドとスタイルの設定を引き継ぎます。Quick Dial フォルダーにすでにあるブックマークは再利用し、ないものは作成します。"
+  },
+
+  "backupStep1": {
+    "message": "<code>about:debugging#/runtime/this-firefox</code> を開き、元の <b>Quick Dial</b> を見つけて<b>調査</b>をクリックします。"
+  },
+
+  "backupStep2": {
+    "message": "エクスポート用のコードをコピーして<b>コンソール</b>タブに貼り付けます (Firefox に求められたら、先に <code>allow pasting</code> と入力します)。<code>quickdial-export.json</code> がダウンロードフォルダーに保存されます。"
+  },
+
+  "backupStep3": {
+    "message": "そのファイルを<b>ファイルからインポート…</b>で選びます"
+  },
+
+  "backupCopySnippet": {
+    "message": "エクスポート用コードをコピー"
+  },
+
+  "backupCopied": {
+    "message": "コピーしました ✓"
+  },
+
+  "backupCopyPrompt": {
+    "message": "このコードをコピーしてください:"
+  },
+
+  "backupFileIsTheme": {
+    "message": "これはテーマです。「テーマ」タブでインポートしてください。"
+  },
+
+  "backupFileInvalid": {
+    "message": "このファイルは Quick Dial のエクスポートでも Quick Dial NG のバックアップでもありません。"
+  },
+
+  "backupImportNgTitle": {
+    "message": "この Quick Dial NG のバックアップをインポートしますか？"
+  },
+
+  "backupImportOriginalTitle": {
+    "message": "この Quick Dial のエクスポートをインポートしますか？"
+  },
+
+  "backupImportMessage": {
+    "message": "現在の設定とタイルの配置は置き換えられます。Quick Dial フォルダーのブックマークは残り、ないものは作成されます。"
+  },
+
+  "backupImportButton": {
+    "message": "インポート"
+  },
+
+  "backupImporting": {
+    "message": "インポートしています…"
+  },
+
+  "backupImportResult": {
+    "message": "$1、$2、$3 と、グリッドとスタイルの設定をインポートしました。再利用したブックマーク: $4、作成: $5。"
+  },
+
+  "backupImportFailed": {
+    "message": "インポートに失敗しました: $1"
+  },
+
+  "backupNotABackup": {
+    "message": "Quick Dial のバックアップではありません"
+  },
+
+  "backupNoBookmarksFolder": {
+    "message": "ブックマークフォルダー「$1」を開けません"
+  },
+
+  "countTilesOne": {
+    "message": "タイル $1 個"
+  },
+
+  "countTilesOther": {
+    "message": "タイル $1 個"
+  },
+
+  "countChangesOne": {
+    "message": "$1 件の変更"
+  },
+
+  "countChangesOther": {
+    "message": "$1 件の変更"
+  },
+
+  "countFoldersOne": {
+    "message": "フォルダー $1 個"
+  },
+
+  "countFoldersOther": {
+    "message": "フォルダー $1 個"
+  },
+
+  "countPicturesOne": {
+    "message": "画像 $1 枚"
+  },
+
+  "countPicturesOther": {
+    "message": "画像 $1 枚"
+  },
+
+  "propertiesPageTitle": {
+    "message": "Quick Dial NG タイルのプロパティ"
+  },
+
+  "propertiesWindowTitle": {
+    "message": "プロパティ"
+  },
+
+  "propertiesFolder": {
+    "message": "フォルダーのプロパティ"
+  },
+
+  "propertiesBookmark": {
+    "message": "ブックマークのプロパティ"
+  },
+
+  "propertiesFolderUntitled": {
+    "message": "フォルダー"
+  },
+
+  "propertiesCloseHint": {
+    "message": "閉じる (Esc)"
+  },
+
+  "propertiesOnDial": {
+    "message": "スピードダイヤル上"
+  },
+
+  "propertiesNameInFolders": {
+    "message": "$1 · フォルダー $2 内"
+  },
+
+  "propertiesKeysHint": {
+    "message": "Enter で保存、Esc でキャンセル"
+  },
+
+  "propertiesTileTitle": {
+    "message": "タイトル"
+  },
+
+  "propertiesLockTitle": {
+    "message": "タイトルを固定"
+  },
+
+  "propertiesLockTitleHint": {
+    "message": "タイトルを固定します。タイルを更新しても名前は変わりません"
+  },
+
+  "propertiesAddress": {
+    "message": "アドレス"
+  },
+
+  "propertiesPicture": {
+    "message": "画像"
+  },
+
+  "propertiesNoPicture": {
+    "message": "画像はまだありません"
+  },
+
+  "propertiesRevert": {
+    "message": "元に戻す"
+  },
+
+  "propertiesRevertHint": {
+    "message": "このウィンドウで行った画像の変更を取り消します"
+  },
+
+  "propertiesUseDefault": {
+    "message": "既定を使用"
+  },
+
+  "propertiesUseDefaultHint": {
+    "message": "既定のフォルダー画像を使用します"
+  },
+
+  "propertiesPasteHint": {
+    "message": "プレビューに画像をドロップするか、Ctrl+V で貼り付けます。"
+  },
+
+
+
+  "propertiesSourcePage": {
+    "message": "ページ"
+  },
+
+  "propertiesSourcePageHint": {
+    "message": "ページのスクリーンショット"
+  },
+
+  "propertiesSourceSiteIcon": {
+    "message": "サイトのアイコン"
+  },
+
+  "propertiesSourceSiteIconHint": {
+    "message": "サイト自身のアイコン"
+  },
+
+  "propertiesSourceIcon": {
+    "message": "アイコン"
+  },
+
+  "propertiesSourceIconHint": {
+    "message": "ダウンロードしたアイコンセットのアイコン"
+  },
+
+  "propertiesSourceFile": {
+    "message": "ファイル"
+  },
+
+  "propertiesPageHint": {
+    "message": "適用すると、この画像はページのスクリーンショットに置き換わります。"
+  },
+
+  "propertiesIconsSearching": {
+    "message": "サイトのアイコンを探しています…"
+  },
+
+  "propertiesIconsNone": {
+    "message": "このサイトにはアイコンがありません。代わりに文字を表示します。"
+  },
+
+  "propertiesIconSize": {
+    "message": "$1 px"
+  },
+
+  "propertiesIconLetter": {
+    "message": "文字"
+  },
+
+  "propertiesIconSet": {
+    "message": "アイコンセット"
+  },
+
+  "propertiesIconSetOutline": {
+    "message": "アウトライン (Tabler)"
+  },
+
+  "propertiesIconSetPixel": {
+    "message": "ピクセル (Pixelarticons)"
+  },
+
+  "propertiesIconSetRetro": {
+    "message": "レトロカラー (SerenityOS)"
+  },
+
+  "propertiesIconSearch": {
+    "message": "アイコンを検索 (英語で)"
+  },
+
+  "propertiesIconChoose": {
+    "message": "アイコンを選んでください。検索はアイコンの英語の名前や単語で探します。"
+  },
+
+  "propertiesIconsNoMatch": {
+    "message": "「$1」に一致するアイコンはありません。"
+  },
+
+  "propertiesIconColor": {
+    "message": "色"
+  },
+
+  "propertiesIconBackground": {
+    "message": "背景"
+  },
+
+  "propertiesIconBackgroundColor": {
+    "message": "背景色"
+  },
+
+  "propertiesIconSetSize": {
+    "message": "アイコン $1 個、$2 MB"
+  },
+
+  "propertiesIconSetLicense": {
+    "message": "$1 ライセンス"
+  },
+
+  "propertiesIconSetDownload": {
+    "message": "ダウンロード"
+  },
+
+  "propertiesIconSetUpdate": {
+    "message": "更新"
+  },
+
+  "propertiesIconSetRemove": {
+    "message": "削除"
+  },
+
+  "propertiesIconSetDownloading": {
+    "message": "ダウンロードしています…"
+  },
+
+  "propertiesIconSetMissing": {
+    "message": "このセットはダウンロードされていません。「ダウンロード」を選ぶと GitHub の Quick Dial NG プロジェクトから一度だけ取得し、このブラウザーに保存するので、オフラインでも使えます。"
+  },
+
+  "propertiesIconSetOld": {
+    "message": "このセットの新しいバージョンがあります。「更新」でダウンロードします。すでに選んだアイコンはそのままです。"
+  },
+
+  "propertiesIconSetFailed": {
+    "message": "セットをダウンロードできませんでした ($1)。あとでもう一度お試しください。"
+  },
+
+  "propertiesIconSetGone": {
+    "message": "このセットは、このバージョンの Quick Dial NG では利用できなくなりました。Quick Dial NG を最新バージョンに更新して、もう一度お試しください。ダウンロード済みのセットは引き続き使えます。"
+  },
+
+  "propertiesIconSetBadFile": {
+    "message": "想定と異なるファイルです"
+  },
+
+  "propertiesKeepPicture": {
+    "message": "この画像を保持"
+  },
+
+  "propertiesKeepPictureHint": {
+    "message": "更新や撮影で置き換えられません"
+  },
+
+  "propertiesTileGone": {
+    "message": "このタイルはもう存在しません"
+  },
+
+  "propertiesTileDeleted": {
+    "message": "タイルは削除されました"
+  },
+
+  "settingsLanguage": {
+    "message": "言語"
+  },
+
+  "settingsLanguageHint": {
+    "message": "スピードダイヤル、この設定、メニューに使います"
+  },
+
+  "settingsLanguageBrowser": {
+    "message": "Firefox と同じ"
+  }
+}

@@ -1,0 +1,1356 @@
+{
+  "menuAddToQuickDial": {
+    "message": "添加到 Quick Dial NG"
+  },
+
+  "menuNew": {
+    "message": "新建"
+  },
+
+  "menuNewBookmark": {
+    "message": "书签"
+  },
+
+  "dialogNewBookmarkPrompt": {
+    "message": "请输入新书签的网址："
+  },
+
+  "menuNewFolder": {
+    "message": "文件夹"
+  },
+
+  "dialogNewFolderPrompt": {
+    "message": "请输入新文件夹的名称："
+  },
+
+  "dialogNewBookmarkTitle": {
+    "message": "新建书签"
+  },
+
+  "dialogNewFolderTitle": {
+    "message": "新建文件夹"
+  },
+
+  "menuProperties": {
+    "message": "属性"
+  },
+
+  "menuRefreshItem": {
+    "message": "刷新"
+  },
+
+  "menuCapturePage": {
+    "message": "在新标签页中截图"
+  },
+
+  "menuPicture": {
+    "message": "图片"
+  },
+
+  "menuUseSiteIcon": {
+    "message": "使用网站图标"
+  },
+
+  "menuDeleteItem": {
+    "message": "删除"
+  },
+
+  "dialogDeleteConfirmation": {
+    "message": "删除 $1？"
+  },
+
+  "menuSettings": {
+    "message": "Quick Dial NG 设置"
+  },
+
+  "menuImportQuickDial": {
+    "message": "从 Quick Dial 导入…"
+  },
+
+  "menuOpenDial": {
+    "message": "打开 Quick Dial NG"
+  },
+
+  "extensionName": {
+    "message": "Quick Dial NG"
+  },
+
+  "extensionDescription": {
+    "message": "用于新标签页和主页的快速拨号，磁贴来自一个书签文件夹。MatMoul 的 Quick Dial 的独立优化分支。"
+  },
+
+  "buttonApply": {
+    "message": "应用"
+  },
+
+  "buttonCancel": {
+    "message": "取消"
+  },
+
+  "buttonOk": {
+    "message": "确定"
+  },
+
+  "buttonClose": {
+    "message": "关闭"
+  },
+
+  "optionNone": {
+    "message": "无"
+  },
+
+  "optionDefault": {
+    "message": "默认"
+  },
+
+  "statusUnsaved": {
+    "message": "有未保存的更改"
+  },
+
+  "statusChangesNotApplied": {
+    "message": "尚未应用：$1 · 按 Ctrl+S 应用"
+  },
+
+  "statusApplied": {
+    "message": "更改已应用"
+  },
+
+  "statusAppliedToDial": {
+    "message": "更改已应用到快速拨号"
+  },
+
+  "statusNotSaved": {
+    "message": "无法保存更改，请重试。"
+  },
+
+  "statusDiscarded": {
+    "message": "已放弃更改"
+  },
+
+  "dialogEnterValue": {
+    "message": "请输入一个值。"
+  },
+
+  "dialogNewBookmarkAdd": {
+    "message": "添加"
+  },
+
+  "dialogNewFolderCreate": {
+    "message": "创建"
+  },
+
+  "dialogNewFolderDefaultName": {
+    "message": "新建文件夹"
+  },
+
+  "dialogInvalidAddress": {
+    "message": "请输入网址，例如 https://example.com"
+  },
+
+  "tileBackTitle": {
+    "message": "返回"
+  },
+
+  "settingsSampleTileTitle": {
+    "message": "示例网站"
+  },
+
+  "themeSampleTileTitle": {
+    "message": "示例"
+  },
+
+  "tileStateNormal": {
+    "message": "常规"
+  },
+
+  "tileStateHover": {
+    "message": "悬停"
+  },
+
+  "imageDropHere": {
+    "message": "将图片拖放到此处"
+  },
+
+  "imageDropToUse": {
+    "message": "松开即可使用此图片"
+  },
+
+  "imageChoose": {
+    "message": "选择图片…"
+  },
+
+  "imageChooseShort": {
+    "message": "选择…"
+  },
+
+  "imageFit": {
+    "message": "适应方式"
+  },
+
+  "fitStretch": {
+    "message": "拉伸"
+  },
+
+  "fitCover": {
+    "message": "填充"
+  },
+
+  "fitContain": {
+    "message": "适应"
+  },
+
+  "fitCenter": {
+    "message": "居中"
+  },
+
+  "settingsVersion": {
+    "message": "版本 $1"
+  },
+
+  "settingsTitle": {
+    "message": "设置"
+  },
+
+  "settingsTabPage": {
+    "message": "页面"
+  },
+
+  "settingsTabGrid": {
+    "message": "网格"
+  },
+
+  "settingsTabTiles": {
+    "message": "磁贴"
+  },
+
+  "settingsTabThemes": {
+    "message": "主题"
+  },
+
+  "settingsTabBackup": {
+    "message": "备份"
+  },
+
+  "settingsPageIntro": {
+    "message": "快速拨号的背景、语言，以及 Quick Dial NG 的打开方式。"
+  },
+
+  "settingsGridIntro": {
+    "message": "每页的磁贴数量、磁贴的形状和图片，以及它们在哪里打开。"
+  },
+
+  "settingsTilesIntro": {
+    "message": "磁贴及其标题在常规状态和指针悬停时的外观。"
+  },
+
+  "settingsBackupIntro": {
+    "message": "将设置、磁贴和主题保存到一个文件，并可从该文件恢复。"
+  },
+
+  "settingsOpenDial": {
+    "message": "打开 Quick Dial NG"
+  },
+
+  "settingsWebsite": {
+    "message": "网站"
+  },
+
+  "settingsSourceCode": {
+    "message": "源代码与发行版"
+  },
+
+  "settingsBackground": {
+    "message": "背景"
+  },
+
+  "settingsColor": {
+    "message": "颜色"
+  },
+
+  "settingsRemove": {
+    "message": "移除"
+  },
+
+  "settingsBackgroundDropHint": {
+    "message": "也可以将图片拖放到预览上。"
+  },
+
+  "settingsGradientHint": {
+    "message": "主题带有渐变，显示在图片后面。"
+  },
+
+  "settingsGradientRemove": {
+    "message": "移除渐变"
+  },
+
+  "settingsInterface": {
+    "message": "界面"
+  },
+
+  "settingsAccentColor": {
+    "message": "强调色"
+  },
+
+  "settingsAccentColorHint": {
+    "message": "Quick Dial NG 的窗口和对话框中按钮、开关、标签页和焦点框的颜色"
+  },
+
+  "settingsAccentCustom": {
+    "message": "自定义"
+  },
+
+  "settingsBehavior": {
+    "message": "行为"
+  },
+
+  "settingsMenuShowAdd": {
+    "message": "“添加到 Quick Dial NG”菜单项"
+  },
+
+  "settingsMenuShowAddHint": {
+    "message": "显示在网页的右键菜单中"
+  },
+
+  "settingsToolbarButton": {
+    "message": "工具栏按钮"
+  },
+
+  "settingsToolbarButtonHint": {
+    "message": "Firefox 工具栏上的 Quick Dial NG 按钮打开什么。两项都在该按钮的右键菜单中。"
+  },
+
+  "settingsToolbarSettings": {
+    "message": "这些设置"
+  },
+
+  "settingsToolbarNewTab": {
+    "message": "在新标签页中打开快速拨号"
+  },
+
+  "settingsToolbarCurrentTab": {
+    "message": "在当前标签页中打开快速拨号"
+  },
+
+  "settingsStartPage": {
+    "message": "起始页"
+  },
+
+  "settingsStartPageHint": {
+    "message": "Quick Dial NG 是 Firefox 的主页：它会在 Firefox 启动时和点击“主页”按钮时打开。要改用其他页面，请前往 Firefox 设置 › 主页。"
+  },
+
+  "settingsLayout": {
+    "message": "布局"
+  },
+
+  "settingsRowsColumns": {
+    "message": "行 × 列"
+  },
+
+  "settingsRows": {
+    "message": "行"
+  },
+
+  "settingsColumns": {
+    "message": "列"
+  },
+
+  "settingsTileShape": {
+    "message": "磁贴形状"
+  },
+
+  "settingsRatioWidth": {
+    "message": "宽度比例"
+  },
+
+  "settingsRatioHeight": {
+    "message": "高度比例"
+  },
+
+  "settingsTileShapeHint": {
+    "message": "宽 : 高"
+  },
+
+  "settingsTilesOnPage": {
+    "message": "每页 $1"
+  },
+
+  "settingsPageMargin": {
+    "message": "页边距"
+  },
+
+  "settingsGridLines": {
+    "message": "网格线"
+  },
+
+  "settingsGridLinesShow": {
+    "message": "显示网格线"
+  },
+
+  "settingsGridLinesShowHint": {
+    "message": "显示在单元格之间，没有磁贴的位置也会显示"
+  },
+
+  "gridLinesNever": {
+    "message": "从不"
+  },
+
+  "gridLinesAlways": {
+    "message": "始终"
+  },
+
+  "gridLinesWhileDragging": {
+    "message": "拖动磁贴时"
+  },
+
+  "settingsLineStyle": {
+    "message": "线型"
+  },
+
+  "lineStyleSolid": {
+    "message": "实线"
+  },
+
+  "lineStyleDashed": {
+    "message": "虚线"
+  },
+
+  "lineStyleDotted": {
+    "message": "点线"
+  },
+
+  "settingsLineWidth": {
+    "message": "线宽"
+  },
+
+  "settingsGridLinesFrame": {
+    "message": "网格外框"
+  },
+
+  "settingsBookmarksFolder": {
+    "message": "书签文件夹"
+  },
+
+  "settingsBookmarksFolderHint": {
+    "message": "快速拨号所显示的书签文件夹。只写名称表示“书签菜单”中的文件夹；如果在其他位置，请以 <code>/toolbar/</code>、<code>/other/</code>、<code>/mobile/</code> 或 <code>/menu/</code> 开头，例如 <code>/toolbar/Quick Dial</code>。"
+  },
+
+  "rootChangeTitle": {
+    "message": "显示其他书签文件夹？"
+  },
+
+  "rootChangeMessage": {
+    "message": "快速拨号将显示“$1”中的书签。“$2”的磁贴会失去图片，包括您自己选择的图片；切换回来后，它们会获得新图片。"
+  },
+
+  "rootChangeButton": {
+    "message": "更换文件夹"
+  },
+
+  "settingsOpening": {
+    "message": "打开方式"
+  },
+
+  "settingsOpenBookmarksIn": {
+    "message": "书签打开于"
+  },
+
+  "settingsOpenFoldersIn": {
+    "message": "文件夹打开于"
+  },
+
+  "settingsOpenSameTab": {
+    "message": "同一标签页"
+  },
+
+  "settingsOpenNewTab": {
+    "message": "新标签页"
+  },
+
+  "settingsFolderTiles": {
+    "message": "文件夹磁贴"
+  },
+
+  "settingsBackNode": {
+    "message": "在文件夹内显示“返回”磁贴"
+  },
+
+  "settingsBackPicture": {
+    "message": "“返回”磁贴的图片"
+  },
+
+  "settingsBackPictureFit": {
+    "message": "“返回”图片的适应方式"
+  },
+
+  "settingsFolderPicture": {
+    "message": "文件夹图片"
+  },
+
+  "settingsFolderPictureFit": {
+    "message": "文件夹图片的适应方式"
+  },
+
+  "settingsReset": {
+    "message": "重置"
+  },
+
+  "settingsResetHint": {
+    "message": "使用内置图片"
+  },
+
+  "settingsGroupTile": {
+    "message": "磁贴"
+  },
+
+  "settingsEffects": {
+    "message": "效果"
+  },
+
+  "settingsSameAsNormal": {
+    "message": "虚线框：与“常规”相同"
+  },
+
+  "settingsSpacing": {
+    "message": "间距"
+  },
+
+  "settingsOpacity": {
+    "message": "不透明度"
+  },
+
+  "settingsBorderWidth": {
+    "message": "边框宽度"
+  },
+
+  "settingsCornerRadius": {
+    "message": "圆角半径"
+  },
+
+  "settingsBorderColor": {
+    "message": "边框颜色"
+  },
+
+  "settingsBackgroundOpacity": {
+    "message": "背景不透明度"
+  },
+
+  "settingsGlassBlur": {
+    "message": "毛玻璃"
+  },
+
+  "settingsGlassBlurHint": {
+    "message": "模糊磁贴后面的页面"
+  },
+
+  "settingsShadow": {
+    "message": "阴影"
+  },
+
+  "shadowSoft": {
+    "message": "柔和"
+  },
+
+  "shadowStrong": {
+    "message": "明显"
+  },
+
+  "settingsHoverEffect": {
+    "message": "悬停效果"
+  },
+
+  "hoverInstant": {
+    "message": "立即变化"
+  },
+
+  "hoverSmooth": {
+    "message": "平滑变化"
+  },
+
+  "hoverLift": {
+    "message": "平滑，磁贴浮起"
+  },
+
+  "hoverGrow": {
+    "message": "平滑，磁贴放大"
+  },
+
+  "settingsClickEffect": {
+    "message": "点击效果"
+  },
+
+  "settingsClickEffectHint": {
+    "message": "点击示例磁贴可再看一次"
+  },
+
+  "settingsClickToPreview": {
+    "message": "点击查看点击效果"
+  },
+
+  "settingsReducedMotionHint": {
+    "message": "系统设置中已关闭动画，因此磁贴不会移动：点击效果改为闪烁或淡出，平滑悬停只会渐变，不会浮起或放大。"
+  },
+
+  "clickPress": {
+    "message": "按下"
+  },
+
+  "clickBounce": {
+    "message": "弹跳"
+  },
+
+  "clickRipple": {
+    "message": "涟漪"
+  },
+
+  "clickFlash": {
+    "message": "闪光"
+  },
+
+  "clickRing": {
+    "message": "脉冲环"
+  },
+
+  "settingsGroupTitle": {
+    "message": "标题"
+  },
+  "settingsTilesPartSwitchLabel": {
+    "message": "样式应用于"
+  },
+  "settingsTilesPartTileHint": {
+    "message": "磁贴：整个方块——间距、不透明度、边框、圆角、背景、模糊和阴影。"
+  },
+  "settingsTilesPartTitleHint": {
+    "message": "标题：磁贴上的网站名称——是否显示，以及它的高度、字号、分隔线、颜色、字体和位置。"
+  },
+
+  "settingsShowTitle": {
+    "message": "显示标题"
+  },
+
+  "settingsHeight": {
+    "message": "高度"
+  },
+
+  "settingsFontSize": {
+    "message": "字号"
+  },
+
+  "settingsTitleDividerWidth": {
+    "message": "分隔线宽度"
+  },
+
+  "settingsTextColor": {
+    "message": "文字颜色"
+  },
+
+  "settingsFont": {
+    "message": "字体"
+  },
+
+  "settingsCustomFont": {
+    "message": "自定义（$1）"
+  },
+
+  "settingsBold": {
+    "message": "粗体"
+  },
+
+  "settingsPosition": {
+    "message": "位置"
+  },
+
+  "titleBelow": {
+    "message": "图片下方"
+  },
+
+  "titleOver": {
+    "message": "叠在图片底部"
+  },
+
+  "settingsGroupThumbnails": {
+    "message": "缩略图"
+  },
+
+  "settingsCaptureDelay": {
+    "message": "截图延迟"
+  },
+
+  "settingsCaptureDelayUnit": {
+    "message": "毫秒（页面加载完成后）"
+  },
+
+  "settingsNewTilePicture": {
+    "message": "新磁贴使用"
+  },
+
+  "settingsNewTilePictureHint": {
+    "message": "您自己选择的图片永远不会被替换。"
+  },
+
+  "tilePicturePage": {
+    "message": "页面截图"
+  },
+
+  "tilePictureSiteIcon": {
+    "message": "网站图标（没有图标时用字母）"
+  },
+
+  "tilePictureSiteIconOrPage": {
+    "message": "网站图标，没有图标时用截图"
+  },
+
+  "settingsTilesYouHave": {
+    "message": "现有磁贴"
+  },
+
+  "settingsApplyTilePicture": {
+    "message": "应用到磁贴…"
+  },
+
+  "settingsApplyTilePictureHint": {
+    "message": "按上面选择的方式为现有磁贴生成图片"
+  },
+
+  "tilePictureApplyTitle": {
+    "message": "应用到您的磁贴？"
+  },
+
+  "tilePictureApplyMessage": {
+    "message": "您的磁贴将获得新图片：$1。您自己选择的图片和已保留的图片不会改变。磁贴较多时需要一些时间。"
+  },
+
+  "tilePictureApplyButton": {
+    "message": "应用到磁贴"
+  },
+
+  "tilePictureApplying": {
+    "message": "正在生成新图片…"
+  },
+
+  "tilePictureApplied": {
+    "message": "已获得新图片的磁贴：$1。"
+  },
+
+  "tilePictureNothing": {
+    "message": "所有磁贴都已有这样的图片。"
+  },
+
+  "tilePictureFailed": {
+    "message": "无法生成图片。"
+  },
+
+  "settingsDiscard": {
+    "message": "放弃更改"
+  },
+
+  "settingsDiscardHint": {
+    "message": "恢复为快速拨号当前使用的设置"
+  },
+
+  "settingsApplyHint": {
+    "message": "将更改应用到快速拨号（Ctrl+S）"
+  },
+
+  "settingsThemesIntro": {
+    "message": "主题决定快速拨号的外观：背景颜色、页边距、磁贴和标题的样式以及强调色。您的背景图片、行数和列数、磁贴形状以及磁贴本身保持不变。选择<b>使用</b>可在此处试用主题，然后选择<b>应用</b>将其用到快速拨号上。"
+  },
+
+  "themeSaveCurrent": {
+    "message": "将当前外观保存为主题…"
+  },
+
+  "themeSaveCurrentHint": {
+    "message": "将当前外观添加到您的主题"
+  },
+
+  "themeExportCurrent": {
+    "message": "导出当前外观…"
+  },
+
+  "themeExportCurrentHint": {
+    "message": "将当前外观保存为 .json 文件"
+  },
+
+  "themeImport": {
+    "message": "导入主题…"
+  },
+
+  "themeImportHint": {
+    "message": "从 .json 文件添加主题"
+  },
+
+  "themeBuiltIn": {
+    "message": "内置"
+  },
+
+  "themeInUse": {
+    "message": "使用中"
+  },
+
+  "themeUse": {
+    "message": "使用"
+  },
+
+  "themeUseHint": {
+    "message": "在此处试用此主题；点击“应用”后保留"
+  },
+
+  "themeExport": {
+    "message": "导出…"
+  },
+
+  "themeExportHint": {
+    "message": "将此主题保存为 .json 文件"
+  },
+
+  "themeDelete": {
+    "message": "删除"
+  },
+
+  "themeDeleteHint": {
+    "message": "从列表中移除此主题"
+  },
+
+  "themeShownHere": {
+    "message": "“$1”目前只在此处显示。“应用”会将其用到快速拨号上；“放弃更改”则恢复之前的外观。"
+  },
+
+  "themeSuitsIcons": {
+    "message": "它是为图标图片设计的。"
+  },
+
+  "themeUseSiteIcons": {
+    "message": "新磁贴使用网站图标"
+  },
+
+  "themeSiteIconsChosen": {
+    "message": "应用后，新磁贴将使用网站图标。现有磁贴保留原来的图片，除非您也对它们应用图标。"
+  },
+
+  "themeDialogMessage": {
+    "message": "取自当前设置：背景颜色、页边距、磁贴和标题的样式以及强调色。"
+  },
+
+  "themeName": {
+    "message": "名称"
+  },
+
+  "themeNamePlaceholder": {
+    "message": "我的主题"
+  },
+
+  "themeDescription": {
+    "message": "描述（可选）"
+  },
+
+  "themeDescriptionPlaceholder": {
+    "message": "它看起来是什么样"
+  },
+
+  "themeNameMissing": {
+    "message": "请输入名称。"
+  },
+
+  "themeNameTooLong": {
+    "message": "名称最多 $1 个字符。"
+  },
+
+  "themeNameBuiltIn": {
+    "message": "“$1”是内置主题，请换一个名称。"
+  },
+
+  "themeReplaceTitle": {
+    "message": "替换“$1”？"
+  },
+
+  "themeReplaceMessage": {
+    "message": "您已有一个同名主题。"
+  },
+
+  "themeReplace": {
+    "message": "替换"
+  },
+
+  "themeSaveTitle": {
+    "message": "将当前外观保存为主题"
+  },
+
+  "themeSave": {
+    "message": "保存"
+  },
+
+  "themeSaved": {
+    "message": "已将“$1”保存到您的主题。"
+  },
+
+  "themeExportTitle": {
+    "message": "将当前外观导出为主题"
+  },
+
+  "themeExportButton": {
+    "message": "导出"
+  },
+
+  "themeImported": {
+    "message": "已导入“$1”。选择“使用”即可试用。"
+  },
+
+  "themeImportedNameTaken": {
+    "message": "$1（导入）"
+  },
+
+  "themeDeleteTitle": {
+    "message": "删除“$1”？"
+  },
+
+  "themeDeleteMessage": {
+    "message": "该主题将从此列表中移除。您当前的设置保持不变。"
+  },
+
+  "themeFileIsBackup": {
+    "message": "这是完整的 Quick Dial NG 备份，请在“备份”标签页中导入。"
+  },
+
+  "themeFileInvalid": {
+    "message": "此文件不是 Quick Dial NG 主题。"
+  },
+
+  "themeFileNewer": {
+    "message": "此主题由更新版本的 Quick Dial NG 创建。请更新扩展后再导入。"
+  },
+
+  "themeFileNoName": {
+    "message": "此主题没有名称。"
+  },
+
+  "themeClassicName": {
+    "message": "经典"
+  },
+
+  "themeClassicDescription": {
+    "message": "Quick Dial 原本的外观：深灰色页面、细边框、标题位于图片下方。"
+  },
+
+  "themeAnoriName": {
+    "message": "Anori"
+  },
+
+  "themeAnoriDescription": {
+    "message": "灵感来自浏览器扩展 Anori（anori.app）：深绿色页面，大圆角的毛玻璃磁贴，标题叠在图片上。"
+  },
+
+  "themePlumName": {
+    "message": "梅紫"
+  },
+
+  "themePlumDescription": {
+    "message": "深梅紫色页面，浅灰色圆角边框，标题位于图片下方。适合把网站分组、组间留有空隙的大网格。"
+  },
+
+  "themeDesktopName": {
+    "message": "桌面"
+  },
+
+  "themeDesktopDescription": {
+    "message": "图标下方带名称，放在夜蓝色页面或您的壁纸上，就像电脑桌面，指针悬停时有柔和的高亮。适合方形磁贴和图标图片。"
+  },
+
+  "themeDuskName": {
+    "message": "暮色"
+  },
+
+  "themeDuskDescription": {
+    "message": "日落天空上的紫色玻璃磁贴，悬停时放大。"
+  },
+
+  "themeRetroPcName": {
+    "message": "复古 PC"
+  },
+
+  "themeRetroPcDescription": {
+    "message": "上世纪 90 年代末的 PC 桌面：青绿色页面，图标配白色名称，指针悬停时名称以藏青色高亮。适合方形磁贴和图标图片。"
+  },
+
+  "themeRetroMonoName": {
+    "message": "复古黑白"
+  },
+
+  "themeRetroMonoDescription": {
+    "message": "早期的黑白桌面：细密的灰色底纹，白色标签上的黑色名称，指针悬停时反色。适合方形磁贴和黑白图标图片。"
+  },
+
+  "backupTitle": {
+    "message": "Quick Dial NG 备份"
+  },
+
+  "backupIntro": {
+    "message": "将设置、磁贴、图片和您的主题保存到一个文件。可用下方的<b>从文件导入…</b>恢复。"
+  },
+
+  "backupExport": {
+    "message": "导出备份"
+  },
+
+  "backupExportHint": {
+    "message": "将设置、磁贴和图片保存到文件"
+  },
+
+  "backupImport": {
+    "message": "从文件导入…"
+  },
+
+  "backupImportHint": {
+    "message": "导入原版 Quick Dial 的导出文件或 Quick Dial NG 备份"
+  },
+
+  "backupOriginalTitle": {
+    "message": "从原版 Quick Dial 导入"
+  },
+
+  "backupOriginalIntro": {
+    "message": "转移您的磁贴（保持网格中的原位置）、文件夹、图片以及网格和样式设置。Quick Dial 文件夹中已有的书签会直接沿用，缺少的会新建。"
+  },
+
+  "backupStep1": {
+    "message": "打开 <code>about:debugging#/runtime/this-firefox</code>，找到原版 <b>Quick Dial</b>，然后点击<b>检查</b>。"
+  },
+
+  "backupStep2": {
+    "message": "复制导出代码并粘贴到<b>控制台</b>标签页中（如果 Firefox 要求，请先输入 <code>allow pasting</code>）。它会把 <code>quickdial-export.json</code> 保存到“下载”文件夹。"
+  },
+
+  "backupStep3": {
+    "message": "用<b>从文件导入…</b>选择该文件"
+  },
+
+  "backupCopySnippet": {
+    "message": "复制导出代码"
+  },
+
+  "backupCopied": {
+    "message": "已复制 ✓"
+  },
+
+  "backupCopyPrompt": {
+    "message": "请复制这段代码："
+  },
+
+  "backupFileIsTheme": {
+    "message": "这是一个主题，请在“主题”标签页中导入。"
+  },
+
+  "backupFileInvalid": {
+    "message": "此文件不是 Quick Dial 导出文件，也不是 Quick Dial NG 备份。"
+  },
+
+  "backupImportNgTitle": {
+    "message": "导入此 Quick Dial NG 备份？"
+  },
+
+  "backupImportOriginalTitle": {
+    "message": "导入此 Quick Dial 导出文件？"
+  },
+
+  "backupImportMessage": {
+    "message": "您当前的设置和磁贴布局将被替换。Quick Dial 文件夹中的书签会保留，缺少的会新建。"
+  },
+
+  "backupImportButton": {
+    "message": "导入"
+  },
+
+  "backupImporting": {
+    "message": "正在导入…"
+  },
+
+  "backupImportResult": {
+    "message": "已导入 $1、$2、$3，以及网格和样式设置。沿用的书签：$4，新建：$5。"
+  },
+
+  "backupImportFailed": {
+    "message": "导入失败：$1"
+  },
+
+  "backupNotABackup": {
+    "message": "不是 Quick Dial 备份"
+  },
+
+  "backupNoBookmarksFolder": {
+    "message": "无法打开书签文件夹“$1”"
+  },
+
+  "countTilesOne": {
+    "message": "$1 个磁贴"
+  },
+
+  "countTilesOther": {
+    "message": "$1 个磁贴"
+  },
+
+  "countChangesOne": {
+    "message": "$1 处更改"
+  },
+
+  "countChangesOther": {
+    "message": "$1 处更改"
+  },
+
+  "countFoldersOne": {
+    "message": "$1 个文件夹"
+  },
+
+  "countFoldersOther": {
+    "message": "$1 个文件夹"
+  },
+
+  "countPicturesOne": {
+    "message": "$1 张图片"
+  },
+
+  "countPicturesOther": {
+    "message": "$1 张图片"
+  },
+
+  "propertiesPageTitle": {
+    "message": "Quick Dial NG 磁贴属性"
+  },
+
+  "propertiesWindowTitle": {
+    "message": "属性"
+  },
+
+  "propertiesFolder": {
+    "message": "文件夹属性"
+  },
+
+  "propertiesBookmark": {
+    "message": "书签属性"
+  },
+
+  "propertiesFolderUntitled": {
+    "message": "文件夹"
+  },
+
+  "propertiesCloseHint": {
+    "message": "关闭（Esc）"
+  },
+
+  "propertiesOnDial": {
+    "message": "在快速拨号上"
+  },
+
+  "propertiesNameInFolders": {
+    "message": "$1 · 位于文件夹 $2"
+  },
+
+  "propertiesKeysHint": {
+    "message": "Enter 保存，Esc 取消"
+  },
+
+  "propertiesTileTitle": {
+    "message": "标题"
+  },
+
+  "propertiesLockTitle": {
+    "message": "锁定标题"
+  },
+
+  "propertiesLockTitleHint": {
+    "message": "锁定标题：刷新磁贴时不会改名"
+  },
+
+  "propertiesAddress": {
+    "message": "网址"
+  },
+
+  "propertiesPicture": {
+    "message": "图片"
+  },
+
+  "propertiesNoPicture": {
+    "message": "暂无图片"
+  },
+
+  "propertiesRevert": {
+    "message": "还原"
+  },
+
+  "propertiesRevertHint": {
+    "message": "撤销在此窗口中对图片所做的更改"
+  },
+
+  "propertiesUseDefault": {
+    "message": "使用默认"
+  },
+
+  "propertiesUseDefaultHint": {
+    "message": "使用默认的文件夹图片"
+  },
+
+  "propertiesPasteHint": {
+    "message": "将图片拖放到预览上，或按 Ctrl+V 粘贴。"
+  },
+
+
+
+  "propertiesSourcePage": {
+    "message": "页面"
+  },
+
+  "propertiesSourcePageHint": {
+    "message": "页面截图"
+  },
+
+  "propertiesSourceSiteIcon": {
+    "message": "网站图标"
+  },
+
+  "propertiesSourceSiteIconHint": {
+    "message": "网站自己的图标"
+  },
+
+  "propertiesSourceIcon": {
+    "message": "图标"
+  },
+
+  "propertiesSourceIconHint": {
+    "message": "来自您下载的图标集的图标"
+  },
+
+  "propertiesSourceFile": {
+    "message": "文件"
+  },
+
+  "propertiesPageHint": {
+    "message": "应用时，页面截图将替换这张图片。"
+  },
+
+  "propertiesIconsSearching": {
+    "message": "正在查找网站的图标…"
+  },
+
+  "propertiesIconsNone": {
+    "message": "该网站没有图标：用一个字母代替。"
+  },
+
+  "propertiesIconSize": {
+    "message": "$1 px"
+  },
+
+  "propertiesIconLetter": {
+    "message": "字母"
+  },
+
+  "propertiesIconSet": {
+    "message": "图标集"
+  },
+
+  "propertiesIconSetOutline": {
+    "message": "线条（Tabler）"
+  },
+
+  "propertiesIconSetPixel": {
+    "message": "像素（Pixelarticons）"
+  },
+
+  "propertiesIconSetRetro": {
+    "message": "复古彩色（SerenityOS）"
+  },
+
+  "propertiesIconSearch": {
+    "message": "搜索图标（用英文）"
+  },
+
+  "propertiesIconChoose": {
+    "message": "请选择一个图标。搜索按图标的英文名称和关键词查找。"
+  },
+
+  "propertiesIconsNoMatch": {
+    "message": "没有与“$1”匹配的图标。"
+  },
+
+  "propertiesIconColor": {
+    "message": "颜色"
+  },
+
+  "propertiesIconBackground": {
+    "message": "背景"
+  },
+
+  "propertiesIconBackgroundColor": {
+    "message": "背景颜色"
+  },
+
+  "propertiesIconSetSize": {
+    "message": "$1 个图标，$2 MB"
+  },
+
+  "propertiesIconSetLicense": {
+    "message": "$1 许可证"
+  },
+
+  "propertiesIconSetDownload": {
+    "message": "下载"
+  },
+
+  "propertiesIconSetUpdate": {
+    "message": "更新"
+  },
+
+  "propertiesIconSetRemove": {
+    "message": "移除"
+  },
+
+  "propertiesIconSetDownloading": {
+    "message": "正在下载…"
+  },
+
+  "propertiesIconSetMissing": {
+    "message": "此图标集尚未下载。“下载”会从 GitHub 上的 Quick Dial NG 项目获取一次，并保存在此浏览器中，因此离线也能使用。"
+  },
+
+  "propertiesIconSetOld": {
+    "message": "此图标集有更新的版本。“更新”会下载它；您已选择的图标保持不变。"
+  },
+
+  "propertiesIconSetFailed": {
+    "message": "无法下载图标集（$1）。请稍后重试。"
+  },
+
+  "propertiesIconSetGone": {
+    "message": "此图标集已不再适用于这个版本的 Quick Dial NG。请将 Quick Dial NG 更新到最新版本后重试。已下载的图标集仍可继续使用。"
+  },
+
+  "propertiesIconSetBadFile": {
+    "message": "文件与预期不符"
+  },
+
+  "propertiesKeepPicture": {
+    "message": "保留这张图片"
+  },
+
+  "propertiesKeepPictureHint": {
+    "message": "刷新和截图不会替换它"
+  },
+
+  "propertiesTileGone": {
+    "message": "此磁贴已不存在"
+  },
+
+  "propertiesTileDeleted": {
+    "message": "磁贴已被删除"
+  },
+
+  "settingsLanguage": {
+    "message": "语言"
+  },
+
+  "settingsLanguageHint": {
+    "message": "用于快速拨号、这些设置和菜单"
+  },
+
+  "settingsLanguageBrowser": {
+    "message": "与 Firefox 相同"
+  }
+}

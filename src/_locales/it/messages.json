@@ -124,7 +124,7 @@
   },
 
   "statusDiscarded": {
-    "message": "Modifiche annullate"
+    "message": "Modifiche scartate"
   },
 
   "dialogEnterValue": {
@@ -733,7 +733,7 @@
   },
 
   "tilePictureNothing": {
-    "message": "Ogni riquadro ha già un’immagine così."
+    "message": "Tutti i riquadri hanno già un’immagine di questo tipo."
   },
 
   "tilePictureFailed": {
@@ -741,7 +741,7 @@
   },
 
   "settingsDiscard": {
-    "message": "Annulla modifiche"
+    "message": "Scarta modifiche"
   },
 
   "settingsDiscardHint": {
@@ -813,7 +813,7 @@
   },
 
   "themeShownHere": {
-    "message": "“$1” è visibile solo qui. “Applica” lo attiva nell’accesso rapido; “Annulla modifiche” torna all’aspetto precedente."
+    "message": "“$1” è visibile solo qui. “Applica” lo attiva nell’accesso rapido; “Scarta modifiche” torna all’aspetto precedente."
   },
 
   "themeSuitsIcons": {
