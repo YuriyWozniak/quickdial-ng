@@ -49,6 +49,28 @@ test('texts: Firefox\'s language until another one is chosen, then that one', ()
 	assert.deepEqual([Common.text('settingsVersion', '1.2'), Common.language()], ['Version 1.2', 'en']);
 });
 
+test('languageTag: each language file names its own language, untranslated', () => {
+	for (const folder of fs.readdirSync(LOCALES)) assert.equal(messagesFile(folder).languageTag.message, folder.replace('_', '-'), folder);
+});
+
+// Firefox picks the texts of the language file closest to its own, and English when none is: the pages take the
+// language and the direction from those texts, not from Firefox (whose @@bidi_dir is 'rtl' in Arabic even then)
+test('texts: Firefox\'s choice is the language and direction of the texts it picked, not Firefox\'s own', () => {
+	const firefoxIn = (uiLanguage, picked) => {
+		const sandbox = load('js/common.js');
+		const texts = messagesOf(picked), rtl = /^(ar|he)/.test(uiLanguage);
+		sandbox.browser.i18n = {
+			getUILanguage: () => uiLanguage,
+			getMessage: key => key === '@@bidi_dir' ? (rtl ? 'rtl' : 'ltr') : (texts[key] || '')
+		};
+		return [sandbox.QDCommon.language(), sandbox.QDCommon.direction()];
+	};
+	assert.deepEqual(firefoxIn('ar', 'en'), ['en', 'ltr'], 'Firefox in Arabic: English texts, left to right');
+	assert.deepEqual(firefoxIn('nl', 'en'), ['en', 'ltr'], 'Firefox in Dutch: English texts');
+	assert.deepEqual(firefoxIn('he', 'he_IL'), ['he-IL', 'rtl'], 'Firefox in Hebrew: the Hebrew texts, right to left');
+	assert.deepEqual(firefoxIn('pt-PT', 'pt_BR'), ['pt-BR', 'ltr'], 'Firefox in Portuguese: the Brazilian texts');
+});
+
 test('texts: a language that isn\'t one of LANGUAGES, or has no texts, is Firefox\'s', () => {
 	const Common = load('js/common.js').QDCommon;
 	for (const chosen of [{ language: 'xx', messages: { settingsVersion: 'X $1' } }, { language: 'toString', messages: {} }, { language: 'uk' }, 'uk']) {

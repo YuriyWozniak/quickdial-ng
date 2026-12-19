@@ -99,6 +99,7 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 - Chinese (Simplified) and Japanese: every text is translated, and 简体中文 and 日本語 are in Settings › Page › Language.
 - Needs Firefox 153 or later, the current Extended Support Release (ESR 140 reached its end of life in September). In an older Firefox, 0.10.1 stays installed.
 - The add-on's home page in Firefox's Add-ons Manager is the website, qdng.srv.if.ua.
+- In a Firefox whose language has no translation here, the pages are marked as the English they show, and laid out left to right: Firefox in Arabic or Persian showed the English texts right to left.
 - Translations reviewed again in the other languages: Serbian names a browser tab as Firefox does (језичак), Ukrainian, Russian and Polish use one word for the mouse pointer, and Discard changes no longer reads like Cancel in Ukrainian and Italian.
 ```
 

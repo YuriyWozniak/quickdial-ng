@@ -38,7 +38,6 @@ window.fireEvent = fireEvent;
 // browser.i18n: the English texts (_locales/en/messages.json, read once), $1..$9 filled in as Firefox does
 let englishMessages = null;
 function getMessage(key, substitutions) {
-	if (key === '@@bidi_dir') return 'ltr';
 	if (!englishMessages) {
 		const request = new XMLHttpRequest();
 		request.open('GET', '/_locales/en/messages.json', false);
