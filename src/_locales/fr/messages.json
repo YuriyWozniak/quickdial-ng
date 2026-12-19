@@ -733,7 +733,7 @@
   },
 
   "tilePictureNothing": {
-    "message": "Chaque vignette a déjà une telle image."
+    "message": "Toutes les vignettes ont déjà une image de ce type."
   },
 
   "tilePictureFailed": {

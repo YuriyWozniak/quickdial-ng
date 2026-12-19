@@ -164,7 +164,7 @@
   },
 
   "tileStateHover": {
-    "message": "Pod kursorem"
+    "message": "Pod wskaźnikiem"
   },
 
   "imageDropHere": {
@@ -817,7 +817,7 @@
   },
 
   "themeSuitsIcons": {
-    "message": "Jest stworzony dla obrazów ikon."
+    "message": "Powstał z myślą o obrazach-ikonach."
   },
 
   "themeUseSiteIcons": {
@@ -953,7 +953,7 @@
   },
 
   "themeDesktopDescription": {
-    "message": "Ikony z nazwami pod spodem na granatowym tle lub Twojej tapecie — jak na pulpicie komputera, z delikatnym podświetleniem pod kursorem. Do kwadratowych kafelków i obrazów-ikon."
+    "message": "Ikony z nazwami pod spodem na granatowym tle lub Twojej tapecie — jak na pulpicie komputera, z delikatnym podświetleniem pod wskaźnikiem. Do kwadratowych kafelków i obrazów-ikon."
   },
 
   "themeDuskName": {
@@ -961,7 +961,7 @@
   },
 
   "themeDuskDescription": {
-    "message": "Fioletowe szklane kafelki na tle nieba o zachodzie słońca; kafelek pod kursorem się powiększa."
+    "message": "Fioletowe szklane kafelki na tle nieba o zachodzie słońca; kafelek pod wskaźnikiem się powiększa."
   },
 
   "themeRetroPcName": {
@@ -969,7 +969,7 @@
   },
 
   "themeRetroPcDescription": {
-    "message": "Pulpit komputera z końca lat 90.: morskie tło, ikony z białymi nazwami, granatowe podświetlenie nazwy pod kursorem. Do kwadratowych kafelków i obrazów-ikon."
+    "message": "Pulpit komputera z końca lat 90.: morskie tło, ikony z białymi nazwami, granatowe podświetlenie nazwy pod wskaźnikiem. Do kwadratowych kafelków i obrazów-ikon."
   },
 
   "themeRetroMonoName": {
@@ -977,7 +977,7 @@
   },
 
   "themeRetroMonoDescription": {
-    "message": "Wczesny czarno-biały pulpit: drobny szary wzór, czarne nazwy na białych etykietach, odwracane pod kursorem. Do kwadratowych kafelków i czarno-białych ikon."
+    "message": "Wczesny czarno-biały pulpit: drobny szary wzór, czarne nazwy na białych etykietach, odwracane pod wskaźnikiem. Do kwadratowych kafelków i czarno-białych ikon."
   },
 
   "backupTitle": {
@@ -1355,7 +1355,7 @@
   },
 
   "propertiesIconSetBadFile": {
-    "message": "plik nie jest tym oczekiwanym"
+    "message": "plik jest inny niż oczekiwano"
   },
 
   "propertiesKeepPicture": {

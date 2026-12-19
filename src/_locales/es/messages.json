@@ -32,7 +32,7 @@
   },
 
   "menuCapturePage": {
-    "message": "Capturar en una nueva pestaña"
+    "message": "Capturar en una pestaña nueva"
   },
 
   "menuPicture": {
@@ -821,7 +821,7 @@
   },
 
   "themeUseSiteIcons": {
-    "message": "Usar iconos del sitio para los mosaicos nuevos"
+    "message": "Usar los iconos de los sitios para los mosaicos nuevos"
   },
 
   "themeSiteIconsChosen": {

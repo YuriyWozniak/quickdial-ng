@@ -32,7 +32,7 @@
   },
 
   "menuCapturePage": {
-    "message": "Сними у новој картици"
+    "message": "Сними у новом језичку"
   },
 
   "menuPicture": {
@@ -76,7 +76,7 @@
   },
 
   "extensionDescription": {
-    "message": "Брзо бирање на новој картици и почетној страници: плочице из фасцикле обележивача. Независан, оптимизован форк Quick Dial-а аутора MatMoul."
+    "message": "Брзо бирање на новом језичку и почетној страници: плочице из фасцикле обележивача. Независан, оптимизован форк Quick Dial-а аутора MatMoul."
   },
 
   "buttonApply": {
@@ -292,7 +292,7 @@
   },
 
   "settingsAccentColorHint": {
-    "message": "Боја дугмади, прекидача, картица и оквира фокуса у Quick Dial NG-у"
+    "message": "Боја дугмади, прекидача, језичака и оквира фокуса у Quick Dial NG-у"
   },
 
   "settingsAccentCustom": {
@@ -324,11 +324,11 @@
   },
 
   "settingsToolbarNewTab": {
-    "message": "Брзо бирање у новој картици"
+    "message": "Брзо бирање у новом језичку"
   },
 
   "settingsToolbarCurrentTab": {
-    "message": "Брзо бирање у тренутној картици"
+    "message": "Брзо бирање у тренутном језичку"
   },
 
   "settingsStartPage": {
@@ -460,11 +460,11 @@
   },
 
   "settingsOpenSameTab": {
-    "message": "Истој картици"
+    "message": "Истом језичку"
   },
 
   "settingsOpenNewTab": {
-    "message": "Новој картици"
+    "message": "Новом језичку"
   },
 
   "settingsFolderTiles": {
@@ -492,7 +492,7 @@
   },
 
   "settingsReset": {
-    "message": "Врати"
+    "message": "Врати подразумевано"
   },
 
   "settingsResetHint": {
@@ -909,7 +909,7 @@
   },
 
   "themeFileIsBackup": {
-    "message": "Ово је потпуна резервна копија Quick Dial NG-а. Вратите је на картици „Резервна копија“."
+    "message": "Ово је потпуна резервна копија Quick Dial NG-а. Вратите је на језичку „Резервна копија“."
   },
 
   "themeFileInvalid": {
@@ -1017,7 +1017,7 @@
   },
 
   "backupStep2": {
-    "message": "Копирајте код за извоз и налепите га на картици <b>Console</b> (ако Firefox затражи, прво укуцајте <code>allow pasting</code>). Код чува датотеку <code>quickdial-export.json</code> у фасцикли Преузимања."
+    "message": "Копирајте код за извоз и налепите га на језичку <b>Console</b> (ако Firefox затражи, прво укуцајте <code>allow pasting</code>). Код чува датотеку <code>quickdial-export.json</code> у фасцикли Преузимања."
   },
 
   "backupStep3": {
@@ -1037,7 +1037,7 @@
   },
 
   "backupFileIsTheme": {
-    "message": "Ово је тема. Увезите је на картици „Теме“."
+    "message": "Ово је тема. Увезите је на језичку „Теме“."
   },
 
   "backupFileInvalid": {
@@ -1189,7 +1189,7 @@
   },
 
   "propertiesRevert": {
-    "message": "Врати"
+    "message": "Поништи"
   },
 
   "propertiesRevertHint": {
