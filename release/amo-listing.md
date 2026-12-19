@@ -57,7 +57,7 @@ It asks for a few, and here is what each one is for.
 - Menus. The right-click menus on the dial and on the toolbar button.
 - Storage. Settings, themes and pictures have to live somewhere.
 
-Works in Firefox 140 or later, on the desktop only. It speaks 12 languages, Ukrainian, Croatian, German and Polish among them, and follows Firefox's language unless you pick another in Settings.
+Works in Firefox 153 or later, on the desktop only. It speaks 12 languages, Ukrainian, Croatian, German and Polish among them, and follows Firefox's language unless you pick another in Settings.
 
 I make this alone. It's open source (MPL 2.0). If something is broken or missing, tell me on [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). I read everything.
 ```
@@ -97,6 +97,8 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 
 ```
 - Chinese (Simplified) and Japanese: every text is translated, and 简体中文 and 日本語 are in Settings › Page › Language.
+- Needs Firefox 153 or later, the current Extended Support Release (ESR 140 reached its end of life in September). In an older Firefox, 0.10.1 stays installed.
+- The add-on's home page in Firefox's Add-ons Manager is the website, qdng.srv.if.ua.
 - Translations reviewed again in the other languages: Serbian names a browser tab as Firefox does (језичак), Ukrainian, Russian and Polish use one word for the mouse pointer, and Discard changes no longer reads like Cancel in Ukrainian and Italian.
 ```
 

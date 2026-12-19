@@ -59,7 +59,7 @@ Each version's changes are on the [Releases](https://github.com/YuriyWozniak/qui
 
 ## Install
 
-Quick Dial NG needs Firefox 140 or later on the desktop. Firefox for Android doesn't let extensions replace the new tab or home page, so it isn't offered there.
+Quick Dial NG needs Firefox 153 or later on the desktop (153 is the current Extended Support Release). Firefox for Android doesn't let extensions replace the new tab or home page, so it isn't offered there.
 
 **From addons.mozilla.org (recommended):** open [Quick Dial NG on Firefox Add-ons](https://addons.mozilla.org/firefox/addon/quick-dial-ng/) and click **Add to Firefox**. Firefox keeps it up to date from there.
 

@@ -43,7 +43,7 @@ Veja para que serve cada uma.
 - Menus. Para as opções do menu de contexto da página e do botão da barra de ferramentas.
 - Armazenamento. É onde ficam as configurações, os temas e as imagens.
 
-É necessário o Firefox 140 ou mais recente, só no computador. A interface está disponível em 12 idiomas, entre eles ucraniano, croata, alemão e polonês. Ela acompanha o idioma do Firefox, mas você pode escolher outro nas configurações.
+É necessário o Firefox 153 ou mais recente, só no computador. A interface está disponível em 12 idiomas, entre eles ucraniano, croata, alemão e polonês. Ela acompanha o idioma do Firefox, mas você pode escolher outro nas configurações.
 
 Desenvolvo a extensão sozinho e o código é aberto (MPL 2.0). Se algo não funcionar ou se sentir falta de alguma coisa, escreva para mim no [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). Leio todas as mensagens.
 ```

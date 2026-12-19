@@ -43,7 +43,7 @@ Oto do czego służą poszczególne uprawnienia.
 - Menu. Polecenia w menu kontekstowym strony i przycisku na pasku narzędzi.
 - Pamięć. Tu zapisywane są ustawienia, motywy i obrazy.
 
-Wymagany jest Firefox 140 lub nowszy, tylko na komputerze. Interfejs przetłumaczono na 12 języków, w tym ukraiński, chorwacki, niemiecki i polski. Domyślnie używany jest język Firefoksa, ale w ustawieniach możesz wybrać inny.
+Wymagany jest Firefox 153 lub nowszy, tylko na komputerze. Interfejs przetłumaczono na 12 języków, w tym ukraiński, chorwacki, niemiecki i polski. Domyślnie używany jest język Firefoksa, ale w ustawieniach możesz wybrać inny.
 
 Rozwijam to rozszerzenie sam, a jego kod jest otwarty (MPL 2.0). Jeśli coś nie działa albo czegoś ci brakuje, napisz na [GitHubie](https://github.com/YuriyWozniak/quickdial-ng/issues). Czytam wszystkie zgłoszenia.
 ```

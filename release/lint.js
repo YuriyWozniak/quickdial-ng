@@ -7,10 +7,9 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-// Quick Dial NG is for Firefox on the desktop only, so the manifest has no gecko_android. The linter then takes
-// the desktop minimum version (140) for Firefox for Android too, and warns that data_collection_permissions needs
-// 142 there. Android isn't offered at all (each version on AMO is desktop only), so the warning doesn't apply.
-const ALLOWED_WARNINGS = new Set(['KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION']);
+// None at the moment. (Up to Firefox 140 as the minimum, the linter warned that data_collection_permissions needs
+// 142 on Android, KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION; the minimum is 153 now.)
+const ALLOWED_WARNINGS = new Set([]);
 const SELF_HOSTED = '--self-hosted';
 const LINT_OUTPUT_LIMIT = 64 << 20; // bytes of web-ext's JSON report
 
