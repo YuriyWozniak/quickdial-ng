@@ -388,7 +388,7 @@
   },
 
   "settingsGridLinesShow": {
-    "message": "Linien zeigen"
+    "message": "Linien anzeigen"
   },
 
   "settingsGridLinesShowHint": {
@@ -436,7 +436,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "Der Lesezeichenordner, den die Schnellwahl anzeigt. Ein Name allein meint einen Ordner im Lesezeichen-Menü; für einen anderen Ort beginnen Sie mit <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> oder <code>/menu/</code>, etwa <code>/toolbar/Quick Dial</code>."
+    "message": "Der Lesezeichenordner, den die Schnellwahl anzeigt. Ein Name allein bezeichnet einen Ordner im Lesezeichen-Menü; für einen anderen Ort beginnen Sie mit <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> oder <code>/menu/</code>, etwa <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {
@@ -592,7 +592,7 @@
   },
 
   "settingsReducedMotionHint": {
-    "message": "In Ihren Systemeinstellungen sind Animationen ausgeschaltet, deshalb bewegen sich die Kacheln nicht: Klick-Effekte blitzen stattdessen auf oder verblassen, und sanftes Hovern ändert nur die Farben – ohne Anheben oder Vergrößern."
+    "message": "In Ihren Systemeinstellungen sind Animationen ausgeschaltet, deshalb bewegen sich die Kacheln nicht: Klick-Effekte blitzen stattdessen auf oder verblassen, und der sanfte Hover-Effekt ändert nur die Farben – ohne Anheben oder Vergrößern."
   },
 
   "clickPress": {
@@ -713,7 +713,7 @@
   },
 
   "settingsApplyTilePictureHint": {
-    "message": "Den vorhandenen Kacheln Bilder geben, die wie oben gewählt erstellt werden"
+    "message": "Für die vorhandenen Kacheln neue Bilder auf die oben gewählte Art erstellen"
   },
 
   "tilePictureApplyTitle": {
@@ -797,7 +797,7 @@
   },
 
   "themeUseHint": {
-    "message": "Theme hier ausprobieren; „Übernehmen“ behält es"
+    "message": "Theme hier ausprobieren; mit „Übernehmen“ bleibt es erhalten"
   },
 
   "themeExport": {
@@ -1227,7 +1227,7 @@
   },
 
   "propertiesSourceIconHint": {
-    "message": "Ein Symbol aus einem Symbolsatz, den Sie herunterladen"
+    "message": "Ein Symbol aus einem Symbolsatz zum Herunterladen"
   },
 
   "propertiesSourceFile": {
@@ -1243,7 +1243,7 @@
   },
 
   "propertiesIconsNone": {
-    "message": "Die Website hat kein Symbol: Ein Buchstabe steht dafür."
+    "message": "Die Website hat kein Symbol: Stattdessen wird ein Buchstabe angezeigt."
   },
 
   "propertiesIconSize": {
@@ -1275,7 +1275,7 @@
   },
 
   "propertiesIconChoose": {
-    "message": "Wählen Sie ein Symbol. Die Suche findet Symbole über ihre englischen Namen und Begriffe."
+    "message": "Wählen Sie ein Symbol. Die Suche findet Symbole anhand ihrer englischen Namen und Stichwörter."
   },
 
   "propertiesIconsNoMatch": {
@@ -1319,7 +1319,7 @@
   },
 
   "propertiesIconSetMissing": {
-    "message": "Dieser Satz ist nicht heruntergeladen. „Herunterladen“ holt ihn einmal vom Projekt Quick Dial NG auf GitHub und behält ihn in diesem Browser, sodass er auch offline funktioniert."
+    "message": "Dieser Satz ist nicht heruntergeladen. „Herunterladen“ holt ihn einmal vom Projekt Quick Dial NG auf GitHub und speichert ihn in diesem Browser, sodass er auch offline funktioniert."
   },
 
   "propertiesIconSetOld": {
@@ -1363,6 +1363,6 @@
   },
 
   "settingsLanguageBrowser": {
-    "message": "Wie Firefox"
+    "message": "Wie in Firefox"
   }
 }

@@ -172,7 +172,7 @@
   },
 
   "imageDropHere": {
-    "message": "יש לשחרר תמונה כאן"
+    "message": "אפשר לגרור תמונה לכאן"
   },
 
   "imageDropToUse": {
@@ -340,7 +340,7 @@
   },
 
   "settingsStartPageHint": {
-    "message": "Quick Dial NG הוא עכשיו דף הבית של Firefox: הוא נפתח עם הפעלת הדפדפן ובלחיצה על כפתור הבית. לבחירת דף אחר יש לעבור אל הגדרות Firefox › בית."
+    "message": "Quick Dial NG הוא עכשיו דף הבית של Firefox: הוא נפתח עם הפעלת הדפדפן ובלחיצה על כפתור דף הבית. לבחירת דף אחר יש לעבור אל הגדרות Firefox › בית."
   },
 
   "settingsLayout": {
@@ -396,7 +396,7 @@
   },
 
   "gridLinesNever": {
-    "message": "אף פעם"
+    "message": "לעולם לא"
   },
 
   "gridLinesAlways": {
@@ -456,19 +456,19 @@
   },
 
   "settingsOpenBookmarksIn": {
-    "message": "פתיחת סימניות ב"
+    "message": "היכן לפתוח סימניות"
   },
 
   "settingsOpenFoldersIn": {
-    "message": "פתיחת תיקיות ב"
+    "message": "היכן לפתוח תיקיות"
   },
 
   "settingsOpenSameTab": {
-    "message": "אותה לשונית"
+    "message": "באותה לשונית"
   },
 
   "settingsOpenNewTab": {
-    "message": "לשונית חדשה"
+    "message": "בלשונית חדשה"
   },
 
   "settingsFolderTiles": {
@@ -544,7 +544,7 @@
   },
 
   "settingsGlassBlurHint": {
-    "message": "מטשטש את הרקע שמתחת לאריח"
+    "message": "טשטוש הרקע שמתחת לאריח"
   },
 
   "settingsShadow": {
@@ -713,7 +713,7 @@
   },
 
   "settingsApplyTilePictureHint": {
-    "message": "לתת לאריחים הקיימים תמונות שנוצרות בדרך שנבחרה למעלה"
+    "message": "יצירת תמונות חדשות לאריחים הקיימים בדרך שנבחרה למעלה"
   },
 
   "tilePictureApplyTitle": {
@@ -721,7 +721,7 @@
   },
 
   "tilePictureApplyMessage": {
-    "message": "האריחים שלך יקבלו תמונות חדשות: $1. תמונות שבחרת בעצמך ותמונות נעולות יישארו כמו שהן. עם אריחים רבים זה לוקח זמן."
+    "message": "האריחים שלך יקבלו תמונות חדשות: $1. תמונות שבחרת בעצמך ותמונות נעולות יישארו כמו שהן. כשיש אריחים רבים, זה עלול לקחת זמן."
   },
 
   "tilePictureApplyButton": {
@@ -729,7 +729,7 @@
   },
 
   "tilePictureApplying": {
-    "message": "יוצר את התמונות החדשות…"
+    "message": "מתבצעת יצירת התמונות החדשות…"
   },
 
   "tilePictureApplied": {
@@ -989,7 +989,7 @@
   },
 
   "backupIntro": {
-    "message": "שומר את ההגדרות, האריחים, התמונות וערכות הנושא שלך בקובץ אחד. לשחזור יש להשתמש ב<b>ייבוא מקובץ…</b> שלמטה."
+    "message": "שמירת ההגדרות, האריחים, התמונות וערכות הנושא שלך בקובץ אחד. לשחזור יש להשתמש ב<b>ייבוא מקובץ…</b> שלמטה."
   },
 
   "backupExport": {
@@ -1013,7 +1013,7 @@
   },
 
   "backupOriginalIntro": {
-    "message": "מעביר את האריחים (באותם מקומות ברשת), התיקיות, התמונות והגדרות הרשת והסגנון. סימניות שכבר נמצאות בתיקיית Quick Dial שלך ינוצלו, והחסרות ייווצרו."
+    "message": "העברת האריחים (באותם מקומות ברשת), התיקיות, התמונות והגדרות הרשת והסגנון. סימניות שכבר נמצאות בתיקיית Quick Dial שלך ינוצלו, והחסרות ייווצרו."
   },
 
   "backupStep1": {
@@ -1255,7 +1255,7 @@
   },
 
   "propertiesIconsSearching": {
-    "message": "מחפש את הסמלים של האתר…"
+    "message": "מתבצע חיפוש סמלי האתר…"
   },
 
   "propertiesIconsNone": {
@@ -1291,7 +1291,7 @@
   },
 
   "propertiesIconChoose": {
-    "message": "יש לבחור סמל. החיפוש מוצא סמלים לפי השמות והמילים שלהם באנגלית."
+    "message": "יש לבחור סמל. החיפוש מוצא סמלים לפי השמות ומילות המפתח שלהם באנגלית."
   },
 
   "propertiesIconsNoMatch": {
@@ -1379,6 +1379,6 @@
   },
 
   "settingsLanguageBrowser": {
-    "message": "כמו Firefox"
+    "message": "כמו ב־Firefox"
   }
 }

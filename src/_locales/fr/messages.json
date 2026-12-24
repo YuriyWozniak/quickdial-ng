@@ -244,11 +244,11 @@
   },
 
   "settingsTilesIntro": {
-    "message": "L’apparence des vignettes et de leurs titres, normalement et sous le pointeur."
+    "message": "L’apparence des vignettes et de leurs titres, au repos et au survol."
   },
 
   "settingsBackupIntro": {
-    "message": "Enregistrez vos paramètres, vignettes et thèmes dans un fichier, et restaurez-les depuis celui-ci."
+    "message": "Enregistrez vos paramètres, vignettes et thèmes dans un seul fichier, puis restaurez-les à partir de ce fichier."
   },
 
   "settingsOpenDial": {
@@ -713,7 +713,7 @@
   },
 
   "settingsApplyTilePictureHint": {
-    "message": "Donner aux vignettes existantes des images faites comme choisi ci-dessus"
+    "message": "Créer de nouvelles images pour les vignettes existantes, selon le choix ci-dessus"
   },
 
   "tilePictureApplyTitle": {
@@ -1243,7 +1243,7 @@
   },
 
   "propertiesSourceIconHint": {
-    "message": "Une icône d’un jeu que vous téléchargez"
+    "message": "Une icône d’un jeu à télécharger"
   },
 
   "propertiesSourceFile": {
@@ -1291,7 +1291,7 @@
   },
 
   "propertiesIconChoose": {
-    "message": "Choisissez une icône. La recherche trouve les icônes par leurs noms et mots anglais."
+    "message": "Choisissez une icône. La recherche porte sur les noms et mots-clés anglais des icônes."
   },
 
   "propertiesIconsNoMatch": {
@@ -1379,6 +1379,6 @@
   },
 
   "settingsLanguageBrowser": {
-    "message": "Comme Firefox"
+    "message": "Celle de Firefox"
   }
 }

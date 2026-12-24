@@ -168,7 +168,7 @@
   },
 
   "tileStateHover": {
-    "message": "Sob o ponteiro"
+    "message": "Ao passar o mouse"
   },
 
   "imageDropHere": {
@@ -244,7 +244,7 @@
   },
 
   "settingsTilesIntro": {
-    "message": "Como os blocos e seus títulos aparecem, normalmente e sob o ponteiro."
+    "message": "Como os blocos e seus títulos aparecem, no estado normal e ao passar o mouse."
   },
 
   "settingsBackupIntro": {
@@ -340,7 +340,7 @@
   },
 
   "settingsStartPageHint": {
-    "message": "O Quick Dial NG agora é a página inicial do Firefox: ele abre quando o navegador inicia e com o botão Início. Para escolher outra página, vá em Configurações do Firefox › Início."
+    "message": "O Quick Dial NG agora é a página inicial do Firefox: ele abre quando o navegador inicia e com o botão Página inicial. Para escolher outra página, vá em Configurações do Firefox › Início."
   },
 
   "settingsLayout": {
@@ -436,7 +436,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "A pasta de favoritos exibida na discagem rápida. Só um nome indica uma pasta no menu de favoritos; para outro lugar, comece com <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> ou <code>/menu/</code>, como em <code>/toolbar/Quick Dial</code>."
+    "message": "A pasta de favoritos exibida na discagem rápida. Só o nome indica uma pasta no menu de favoritos; para outro lugar, comece com <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> ou <code>/menu/</code>, como em <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {
@@ -713,7 +713,7 @@
   },
 
   "settingsApplyTilePictureHint": {
-    "message": "Dar aos blocos existentes imagens feitas do jeito escolhido acima"
+    "message": "Criar novas imagens para os blocos existentes, do jeito escolhido acima"
   },
 
   "tilePictureApplyTitle": {
@@ -1243,7 +1243,7 @@
   },
 
   "propertiesSourceIconHint": {
-    "message": "Um ícone de um conjunto que você baixa"
+    "message": "Um ícone de um conjunto para baixar"
   },
 
   "propertiesSourceFile": {
@@ -1291,7 +1291,7 @@
   },
 
   "propertiesIconChoose": {
-    "message": "Escolha um ícone. A busca encontra os ícones pelos nomes e palavras em inglês."
+    "message": "Escolha um ícone. A busca encontra os ícones pelo nome e pelas palavras-chave em inglês."
   },
 
   "propertiesIconsNoMatch": {

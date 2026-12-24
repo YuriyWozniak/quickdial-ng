@@ -292,7 +292,7 @@
   },
 
   "settingsAccentColor": {
-    "message": "Colore di risalto"
+    "message": "Colore d’accento"
   },
 
   "settingsAccentColorHint": {
@@ -693,7 +693,7 @@
   },
 
   "tilePicturePage": {
-    "message": "Una cattura della pagina"
+    "message": "Uno screenshot della pagina"
   },
 
   "tilePictureSiteIcon": {
@@ -701,7 +701,7 @@
   },
 
   "tilePictureSiteIconOrPage": {
-    "message": "L’icona del sito, o una cattura se non ne ha"
+    "message": "L’icona del sito, o uno screenshot se non ne ha"
   },
 
   "settingsTilesYouHave": {
@@ -713,7 +713,7 @@
   },
 
   "settingsApplyTilePictureHint": {
-    "message": "Dare ai riquadri esistenti immagini fatte nel modo scelto sopra"
+    "message": "Crea nuove immagini per i riquadri esistenti, nel modo scelto sopra"
   },
 
   "tilePictureApplyTitle": {
@@ -757,7 +757,7 @@
   },
 
   "settingsThemesIntro": {
-    "message": "Un tema definisce l’aspetto dell’accesso rapido: colore di sfondo, margine della pagina, stile di riquadri e titoli, colore di risalto. L’immagine di sfondo, il numero di righe e colonne, la forma dei riquadri e i riquadri stessi non cambiano. Scegli <b>Usa</b> per provare un tema qui, poi <b>Applica</b> per attivarlo nell’accesso rapido."
+    "message": "Un tema definisce l’aspetto dell’accesso rapido: colore di sfondo, margine della pagina, stile di riquadri e titoli, colore d’accento. L’immagine di sfondo, il numero di righe e colonne, la forma dei riquadri e i riquadri stessi non cambiano. Scegli <b>Usa</b> per provare un tema qui, poi <b>Applica</b> per attivarlo nell’accesso rapido."
   },
 
   "themeSaveCurrent": {
@@ -833,7 +833,7 @@
   },
 
   "themeDialogMessage": {
-    "message": "Prende dalle impostazioni attuali il colore di sfondo, il margine della pagina, lo stile di riquadri e titoli e il colore di risalto."
+    "message": "Prende dalle impostazioni attuali il colore di sfondo, il margine della pagina, lo stile di riquadri e titoli e il colore d’accento."
   },
 
   "themeName": {
@@ -1227,7 +1227,7 @@
   },
 
   "propertiesSourcePageHint": {
-    "message": "Una cattura della pagina"
+    "message": "Uno screenshot della pagina"
   },
 
   "propertiesSourceSiteIcon": {
@@ -1243,7 +1243,7 @@
   },
 
   "propertiesSourceIconHint": {
-    "message": "Un’icona di un set che scarichi"
+    "message": "Un’icona da un set scaricabile"
   },
 
   "propertiesSourceFile": {
@@ -1251,7 +1251,7 @@
   },
 
   "propertiesPageHint": {
-    "message": "Applicando, una cattura della pagina sostituisce questa immagine."
+    "message": "Quando applichi, uno screenshot della pagina sostituisce questa immagine."
   },
 
   "propertiesIconsSearching": {
@@ -1291,7 +1291,7 @@
   },
 
   "propertiesIconChoose": {
-    "message": "Scegli un’icona. La ricerca trova le icone dai loro nomi e parole in inglese."
+    "message": "Scegli un’icona. La ricerca trova le icone in base al nome e alle parole chiave in inglese."
   },
 
   "propertiesIconsNoMatch": {
@@ -1379,6 +1379,6 @@
   },
 
   "settingsLanguageBrowser": {
-    "message": "Come Firefox"
+    "message": "La stessa di Firefox"
   }
 }

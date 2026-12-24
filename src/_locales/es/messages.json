@@ -244,7 +244,7 @@
   },
 
   "settingsTilesIntro": {
-    "message": "Cómo se ven los mosaicos y sus títulos, normalmente y bajo el puntero."
+    "message": "Cómo se ven los mosaicos y sus títulos, en estado normal y al pasar el ratón."
   },
 
   "settingsBackupIntro": {
@@ -713,7 +713,7 @@
   },
 
   "settingsApplyTilePictureHint": {
-    "message": "Dar a los mosaicos que ya tienes imágenes hechas de la forma elegida arriba"
+    "message": "Crear imágenes nuevas para los mosaicos que ya tienes, de la forma elegida arriba"
   },
 
   "tilePictureApplyTitle": {
@@ -721,7 +721,7 @@
   },
 
   "tilePictureApplyMessage": {
-    "message": "Tus mosaicos reciben imágenes nuevas: $1. Las imágenes que elegiste tú y las conservadas se quedan como están. Con muchos mosaicos tarda un rato."
+    "message": "Tus mosaicos reciben imágenes nuevas: $1. Las imágenes que elegiste tú y las conservadas se quedan como están. Si hay muchos mosaicos, tardará un rato."
   },
 
   "tilePictureApplyButton": {
@@ -1243,7 +1243,7 @@
   },
 
   "propertiesSourceIconHint": {
-    "message": "Un icono de un conjunto que descargas"
+    "message": "Un icono de un conjunto descargable"
   },
 
   "propertiesSourceFile": {
@@ -1291,7 +1291,7 @@
   },
 
   "propertiesIconChoose": {
-    "message": "Elige un icono. La búsqueda encuentra los iconos por sus nombres y palabras en inglés."
+    "message": "Elige un icono. La búsqueda encuentra los iconos por su nombre y sus palabras clave en inglés."
   },
 
   "propertiesIconsNoMatch": {

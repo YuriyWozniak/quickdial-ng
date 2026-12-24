@@ -244,7 +244,7 @@
   },
 
   "settingsTilesIntro": {
-    "message": "Jak wyglądają kafelki i ich tytuły, zwykle i pod wskaźnikiem."
+    "message": "Jak wyglądają kafelki i ich tytuły: w zwykłym stanie i pod wskaźnikiem."
   },
 
   "settingsBackupIntro": {
@@ -512,7 +512,7 @@
   },
 
   "settingsSameAsNormal": {
-    "message": "Przerywane: jak Zwykły"
+    "message": "Linia przerywana: jak w stanie Zwykły"
   },
 
   "settingsSpacing": {
@@ -713,7 +713,7 @@
   },
 
   "settingsApplyTilePictureHint": {
-    "message": "Nadaj obecnym kafelkom obrazy tworzone w sposób wybrany powyżej"
+    "message": "Utwórz dla obecnych kafelków nowe obrazy w sposób wybrany powyżej"
   },
 
   "tilePictureApplyTitle": {
@@ -721,7 +721,7 @@
   },
 
   "tilePictureApplyMessage": {
-    "message": "Twoje kafelki dostaną nowe obrazy: $1. Obrazy wybrane przez Ciebie i zachowane pozostaną bez zmian. Przy wielu kafelkach trwa to chwilę."
+    "message": "Twoje kafelki dostaną nowe obrazy: $1. Obrazy wybrane przez Ciebie i zachowane pozostaną bez zmian. Przy wielu kafelkach może to chwilę potrwać."
   },
 
   "tilePictureApplyButton": {
@@ -817,7 +817,7 @@
   },
 
   "themeShownHere": {
-    "message": "„$1” jest widoczny tylko tutaj. „Zastosuj” włączy go na panelu, a „Odrzuć zmiany” przywróci poprzedni wygląd."
+    "message": "Motyw „$1” jest widoczny tylko tutaj. „Zastosuj” włączy go na panelu, a „Odrzuć zmiany” przywróci poprzedni wygląd."
   },
 
   "themeSuitsIcons": {
@@ -1259,7 +1259,7 @@
   },
 
   "propertiesSourceIconHint": {
-    "message": "Ikona z zestawu, który pobierasz"
+    "message": "Ikona z zestawu do pobrania"
   },
 
   "propertiesSourceFile": {
@@ -1307,7 +1307,7 @@
   },
 
   "propertiesIconChoose": {
-    "message": "Wybierz ikonę. Wyszukiwanie znajduje ikony po ich angielskich nazwach i słowach."
+    "message": "Wybierz ikonę. Szukać można po angielskich nazwach i słowach kluczowych."
   },
 
   "propertiesIconsNoMatch": {
@@ -1351,11 +1351,11 @@
   },
 
   "propertiesIconSetMissing": {
-    "message": "Ten zestaw nie jest pobrany. „Pobierz” pobiera go raz z projektu Quick Dial NG na GitHubie i przechowuje w tej przeglądarce, więc działa też offline."
+    "message": "Ten zestaw nie jest pobrany. Przycisk „Pobierz” pobierze go raz z projektu Quick Dial NG na GitHubie i zapisze w tej przeglądarce, więc będzie działać także offline."
   },
 
   "propertiesIconSetOld": {
-    "message": "Dostępna jest nowsza wersja tego zestawu. „Zaktualizuj” ją pobiera; już wybrane ikony pozostają bez zmian."
+    "message": "Dostępna jest nowsza wersja tego zestawu. Przycisk „Zaktualizuj” ją pobierze; wybrane już ikony pozostaną bez zmian."
   },
 
   "propertiesIconSetFailed": {
