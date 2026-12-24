@@ -80,6 +80,7 @@ app.Backup._attachBookmarks = async function(gridNode, folder, idMap, stats){
 			continue;
 		}
 		stats.folders++;
+		app.GridNodes.setOwnGrid(child, child.grid); // Within the limits, whatever the file holds
 		if(!child.children) child.children = [];
 		await app.Backup._attachBookmarks(child, match, idMap, stats);
 	}
@@ -120,6 +121,7 @@ app.Backup.import = async function(data){ // Accepts a quickdial-ng backup or an
 	const settings = app.Backup._mergeDefaults(app.Settings.defaults(), imported);
 	app.Settings.resolvePictures(settings, null); // Backups carry the pictures inline; a stored-picture mark without one becomes the default
 	const node = app.Backup._clean(data.node);
+	delete node.grid; // Only folder tiles have a grid of their own: the dial's first page has that of Settings
 	const stats = { tiles: 0, folders: 0, matched: 0, created: 0, images: 0 };
 	const idMap = {};
 	app.Bookmarks.removeListener(); // No bookmark events while the tree is rebuilt

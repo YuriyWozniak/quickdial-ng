@@ -24,7 +24,7 @@ There are more in [screenshots/website](screenshots/website/). The sites in the 
 
 ## What you get
 
-- **A grid you arrange yourself.** Tiles stay in the cells you put them in, gaps included, so you can group sites in the corners or leave room for a wallpaper. Bookmark folders are tiles too and open in place. Grid lines can mark the cells, always or only while you drag a tile.
+- **A grid you arrange yourself.** Tiles stay in the cells you put them in, gaps included, so you can group sites in the corners or leave room for a wallpaper. Bookmark folders are tiles too and open in place, each with rows and columns of its own if you like. Grid lines can mark the cells, always or only while you drag a tile.
 - **A picture for every tile.** A screenshot of the page, the site's own icon, a letter tile, an icon from an icon set, or any image you drop in. Site icons are fetched from the site itself and never from a favicon service, so no other server learns what is on your dial.
 - **Themes.** Seven are built in: Classic, Anori, Plum, Dusk, Desktop, Retro PC and Retro Mono. A theme changes colors and tile styles and leaves your wallpaper, grid and tiles alone. You can save your own look as a theme and share it as a `.json` file.
 - **Settings in its own tab.** Every change shows in a live preview before you apply it. Ctrl+S applies, and the page follows Firefox's light or dark mode.

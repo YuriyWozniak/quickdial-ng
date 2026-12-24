@@ -187,6 +187,30 @@ test('setNodeIndex refuses, changing nothing, a tile not in the folder and a cel
 	assert.deepEqual(cellIds(folder), ['-', '-', 'b', '-', '-', '-', '-', '-', 'a']);
 });
 
+test('a folder\'s own rows and columns: set, kept by a sync and by other changes, removed with null; a bookmark has none', async () => {
+	const sandbox = await setup([bookmark('a'), bookmarkFolder('f', 'F', [bookmark('c')])]);
+	await sync(sandbox);
+	const GridNodes = sandbox.app.GridNodes, folder = GridNodes.getNodeById('f'), ownGrid = { rows: 8, columns: 12 };
+	await GridNodes.updateNode(folder, { grid: { rows: 8, columns: 12 } });
+	await GridNodes.updateNode(folder, { imageMode: 1 });
+	await sync(sandbox);
+	assert.deepEqual(plain(GridNodes.getNodeById('f').grid), ownGrid);
+	assert.equal(GridNodes.getNodeById('f').imageMode, 1);
+	await GridNodes.updateNode(folder, { grid: null });
+	assert.equal('grid' in folder, false, 'back to those of the settings');
+	await GridNodes.updateNode(GridNodes.getNodeById('a'), { grid: ownGrid });
+	assert.equal('grid' in GridNodes.getNodeById('a'), false);
+});
+
+test('setNodeIndex: in a folder with its own grid, the last cell follows its own rows and columns', () => {
+	const sandbox = loadBackground();
+	sandbox.app.settings = sandbox.app.Settings.defaults();
+	sandbox.app.settings.grid.rows = sandbox.app.settings.grid.columns = 2;
+	const GridNodes = sandbox.app.GridNodes, folder = { grid: { rows: 1, columns: 6 }, children: [{ id: 'a', type: NodeType.bookmark }] };
+	assert.equal(GridNodes.setNodeIndex(folder, 'a', 7), false, 'past the page after the folder: 1 cell + 6 - 1');
+	assert.equal(GridNodes.setNodeIndex(folder, 'a', 6), true, 'a cell the 2 x 2 grid of the settings would not have');
+});
+
 test('new bookmarks and folders go into the first gap, else at the end; the event of our own change is not heard', async () => {
 	const sandbox = await setup([bookmark('a')]);
 	await sync(sandbox);

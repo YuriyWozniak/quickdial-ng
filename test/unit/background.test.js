@@ -66,6 +66,18 @@ test('QDCommon: the tile shape, with the default shape where a value is missing'
 	assert.equal(QDCommon.tileRatio({ ratioX: 0, ratioY: '' }), DEFAULT_RATIO, 'empty or zero: the default');
 });
 
+test('QDCommon: a folder\'s own rows and columns, else those of the settings; own ones are whole and within their limits', () => {
+	const { QDCommon } = load('js/common.js'), settingsGrid = { rows: 4, columns: 5, margin: 10 };
+	assert.deepEqual(plain(QDCommon.gridSize(settingsGrid, { grid: { rows: 8, columns: 12 } })), { rows: 8, columns: 12 });
+	assert.deepEqual(plain(QDCommon.gridSize(settingsGrid, {})), { rows: 4, columns: 5 }, 'a folder without its own');
+	assert.deepEqual(plain(QDCommon.gridSize(settingsGrid, undefined)), { rows: 4, columns: 5 }, 'a folder not known yet');
+	const cleaned = size => plain(QDCommon.cleanGridSize(size));
+	assert.deepEqual(cleaned({ rows: '3', columns: '4', other: 1 }), { rows: 3, columns: 4 }, 'form values work too; nothing else is kept');
+	assert.deepEqual(cleaned({ rows: 0, columns: 9999 }), { rows: 1, columns: QDCommon.NUMBER_LIMITS['grid.columns'].max });
+	assert.deepEqual(cleaned({ rows: 2.6, columns: 3 }), { rows: 3, columns: 3 });
+	for (const none of [null, undefined, 'x', 7, {}, { rows: 3 }, { rows: 3, columns: '' }, { rows: 'a', columns: 2 }, { rows: NaN, columns: 2 }]) assert.equal(cleaned(none), null);
+});
+
 // Theme accents: Firefox blue and the Windows 98 theme's navy read as text as they are; a pale yellow, a light green
 // and Anori's green (just under the needed contrast on its soft background) don't
 const READABLE_ACCENTS = ['#0061e0', '#000080'], PALE_ACCENTS = ['#ffd400', '#8bc34a', '#00794a'];
@@ -178,7 +190,7 @@ test('Backup._attachBookmarks links tiles by id, then address or folder name, an
 		{ id: 'old2', type: NodeType.bookmark, url: 'https://two.example/' }, // matched by address
 		{ id: 'k1', type: NodeType.bookmark, url: 'https://one.example/' }, // matched by id
 		{ type: NodeType.empty }, null, { type: NodeType.bookmark }, // gaps (a bookmark without address is unusable)
-		{ id: 'oldf', type: NodeType.folder, title: 'Work', children: [{ id: 'x', type: NodeType.bookmark, url: 'https://inner.example/' }] },
+		{ id: 'oldf', type: NodeType.folder, title: 'Work', grid: { rows: 9999, columns: 12 }, children: [{ id: 'x', type: NodeType.bookmark, url: 'https://inner.example/' }] },
 		{ id: 'old9', type: NodeType.bookmark, title: 'Nine', url: 'https://nine.example/' },
 		{ type: NodeType.empty }] };
 	const idMap = {}, stats = { tiles: 0, folders: 0, matched: 0, created: 0 };
@@ -187,6 +199,7 @@ test('Backup._attachBookmarks links tiles by id, then address or folder name, an
 	assert.deepEqual(cellIds.slice(0, 6), ['k2', 'k1', '-', '-', '-', 'kf']);
 	assert.equal(imported.children.length, 7, 'the gap at the end is trimmed');
 	assert.deepEqual(plain(stats), { tiles: 4, folders: 1, matched: 3, created: 2 });
+	assert.deepEqual(plain(imported.children[5].grid), { rows: sandbox.QDCommon.NUMBER_LIMITS['grid.rows'].max, columns: 12 }, 'a folder keeps its own grid, within the limits');
 	assert.equal(idMap.old2, 'k2');
 	assert.equal(idMap.oldf, 'kf');
 	assert.equal(idMap.old9, cellIds[6]);

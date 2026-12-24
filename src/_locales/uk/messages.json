@@ -1200,6 +1200,14 @@
     "message": "Адреса"
   },
 
+  "propertiesOwnGrid": {
+    "message": "Власна сітка"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "Лише для цієї теки; інакше діють рядки й стовпці з налаштувань"
+  },
+
   "propertiesPicture": {
     "message": "Зображення"
   },

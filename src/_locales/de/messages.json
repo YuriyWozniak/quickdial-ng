@@ -1168,6 +1168,14 @@
     "message": "Adresse"
   },
 
+  "propertiesOwnGrid": {
+    "message": "Eigenes Raster"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "Nur für diesen Ordner; sonst gelten die Zeilen und Spalten aus den Einstellungen"
+  },
+
   "propertiesPicture": {
     "message": "Bild"
   },

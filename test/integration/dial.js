@@ -9,7 +9,8 @@
 //   2. the folder "Folder" (f1, holding Site 7) opened by its link: a new colour (then #123456 again), Back opened alone
 //      and from the dial, with and without the Back tile
 //   3. pages: the grid set to 1 row of 3 cells (7 tiles: 3 pages at the top, 1 in the folder), Page Down, the wheel
-//      (one page per gesture), then 1 cell in the folder
+//      (one page per gesture), then 1 cell in the folder,
+//      which then gets a grid of its own (2 rows of 3) and loses it again
 //   4. drag and drop: the grid set to 2 rows of 4; tiles swapped at the top and in the folder
 //   5. grid lines on that grid: inner lines, the frame, "While dragging", and none again
 // Drags are synthetic drag events: Playwright's mouse drag doesn't reach into the frame.
@@ -205,6 +206,23 @@ module.exports = {
 		await testPage.waitFor('the 1-cell grid', () => frameWindow('dial').document.querySelectorAll('table.qd-grid td').length === 1);
 		const oneCellFolder = await currentPage();
 		testPage.check('a grid of one cell shows a folder\'s tiles, without Back', testPage.same(oneCellFolder, [1, 1, 'Site 7']), oneCellFolder);
+
+		// ----- a folder's own rows and columns -----
+		const setOwnGrid = grid => testPage.inHost(size => backgroundPage().app.Messages._updateNode({ id: 'f1', value: { grid: size } }), grid);
+		await setOwnGrid({ rows: 2, columns: 3 });
+		await testPage.waitFor('the folder\'s own grid', () => frameWindow('dial').document.querySelectorAll('table.qd-grid td').length === 6);
+		const ownGridShown = { page: await currentPage(), rows: await testPage.inDial(() => dial.grid.rows.length) };
+		await testPage.loadDial('?path=%2FFolder');
+		const ownGridReopened = { page: await currentPage(), rows: await testPage.inDial(() => dial.grid.rows.length) };
+		testPage.check('a folder with its own grid is drawn with it, at once in an open page and when opened; Back is there again', testPage.same(ownGridShown, { page: [1, 1, 'Back', 'Site 7', '-', '-', '-', '-'], rows: 2 })
+			&& testPage.same(ownGridReopened, ownGridShown), [ownGridShown, ownGridReopened]);
+		await testPage.loadDial();
+		const topPage = await currentPage();
+		testPage.check('the first page keeps the grid of the settings', testPage.same(topPage, [1, 7, 'Site 1']), topPage);
+		await testPage.loadDial('?path=%2FFolder');
+		await setOwnGrid(null);
+		await testPage.waitFor('the grid of the settings', () => frameWindow('dial').document.querySelectorAll('table.qd-grid td').length === 1);
+		testPage.check('without its own grid the folder has that of the settings again', testPage.same(await currentPage(), oneCellFolder), await currentPage());
 
 		// ----- drag and drop: tiles swap places -----
 		const folderTileIds = () => testPage.inHost(() => backgroundPage().app.node.children[6].children.map(tile => tile.id || '-'));

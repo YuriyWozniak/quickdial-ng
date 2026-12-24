@@ -7,6 +7,7 @@
 var dial = {
 	page: 1, // shown page of the folder, 1-based
 	maxPage: 1,
+	size: { rows: 0, columns: 0 }, // of the grid drawn (QDCommon.gridSize): the folder's own, or the settings'
 	LOADING_ICON: 'url(/img/loading.svg)' // Spinner on a tile while its picture is made
 };
 
@@ -141,7 +142,7 @@ dial.applyAccent = function(){
 // ----- The grid: a table of rows x columns cells, each holding one tile (an <a> with a picture and a title) -----
 dial.initGrid = function(){
 	const oldGrid = dial.grid;
-	const { rows, columns } = app.settings.grid;
+	const { rows, columns } = dial.size = QDCommon.gridSize(app.settings.grid, app.node);
 	dial.grid = document.createElement('table');
 	dial.grid.className = 'qd-grid';
 	dial.grid.getLink = index => dial.grid.rows[Math.floor(index / columns)].cells[index % columns].firstChild;
@@ -163,16 +164,20 @@ dial.initGrid = function(){
 	if(oldGrid) oldGrid.remove();
 	return dial.grid;
 };
+// The grid follows the folder shown (app.node), which may have rows and columns of its own: built again when they differ
+dial.fitGridToFolder = function(){
+	const { rows, columns } = QDCommon.gridSize(app.settings.grid, app.node);
+	if(rows != dial.size.rows || columns != dial.size.columns) dial.initGrid();
+};
 dial.cellIndex = function(target){ // cell number on this page of the cell an element is in; -1 outside the grid
 	const cell = dial.grid && target && target.closest ? target.closest('td') : null;
 	return cell && dial.grid.contains(cell) ? +cell.dataset.index : -1;
 };
 // Back takes the first cell of a folder's pages: not in a grid of one cell, which would leave no cell for the tiles
-dial.isBackShown = () => !!app.settings.grid.backNode && app.path != '/' && app.settings.grid.rows * app.settings.grid.columns > 1;
+dial.isBackShown = () => !!app.settings.grid.backNode && app.path != '/' && dial.size.rows * dial.size.columns > 1;
 dial.isBackCell = cellIndex => cellIndex == 0 && dial.isBackShown();
 dial.nodeIndex = function(cellIndex){ // position in the folder of the tile shown at cellIndex
-	const g = app.settings.grid;
-	return (dial.page - 1) * g.rows * g.columns + cellIndex - (dial.isBackShown() ? dial.page : 0);
+	return (dial.page - 1) * dial.size.rows * dial.size.columns + cellIndex - (dial.isBackShown() ? dial.page : 0);
 };
 dial.updateGridLayout = function(){ // Cell and tile sizes for this window (normal and hover)
 	const g = app.settings.grid, c = g.cells, rules = dial.layoutRules;
@@ -183,8 +188,8 @@ dial.updateGridLayout = function(){ // Cell and tile sizes for this window (norm
 	const px = v => v + 'px';
 	const layout = (suffix, cell, tile, panel) => { // suffix: '' or 'Hover'
 		const margin = c['margin' + suffix], border = c['borderSize' + suffix], titleBorder = titleBelow ? c['titleBorderSize' + suffix] : 0;
-		let cellWidth = (parentWidth - 2 * g.margin) / g.columns;
-		let cellHeight = (parentHeight - 2 * g.margin) / g.rows;
+		let cellWidth = (parentWidth - 2 * g.margin) / dial.size.columns;
+		let cellHeight = (parentHeight - 2 * g.margin) / dial.size.rows;
 		if(cellWidth * ratio <= cellHeight) cellHeight = cellWidth * ratio;
 		else cellWidth = cellHeight / ratio;
 		const linkWidth = cellWidth - 2 * (margin + 1) - 2 * border;
@@ -204,8 +209,8 @@ dial.updateGridLayout = function(){ // Cell and tile sizes for this window (norm
 //   pending: [{ link, node }] whose pictures are stored apart and not in memory yet (js/dial.js loads them, then showImages)
 //   missing: links of bookmarks with no picture at all, shown loading (js/dial.js has their pictures made)
 dial.populateGrid = function(){
-	const NodeType = QDCommon.NodeType, g = app.settings.grid, unfinished = { pending: [], missing: [] };
-	const cellCount = g.rows * g.columns, backShown = dial.isBackShown(), cellsPerPage = cellCount - (backShown ? 1 : 0);
+	const NodeType = QDCommon.NodeType, unfinished = { pending: [], missing: [] };
+	const cellCount = dial.size.rows * dial.size.columns, backShown = dial.isBackShown(), cellsPerPage = cellCount - (backShown ? 1 : 0);
 	let linkIndex = 0;
 	if(backShown) dial._showBack(dial.grid.getLink(linkIndex++));
 	const children = app.node.children;

@@ -1200,6 +1200,14 @@
     "message": "Adres"
   },
 
+  "propertiesOwnGrid": {
+    "message": "Własna siatka"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "Tylko dla tego folderu; w przeciwnym razie obowiązują wiersze i kolumny z ustawień"
+  },
+
   "propertiesPicture": {
     "message": "Obraz"
   },

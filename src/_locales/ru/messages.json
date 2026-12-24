@@ -1200,6 +1200,14 @@
     "message": "Адрес"
   },
 
+  "propertiesOwnGrid": {
+    "message": "Своя сетка"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "Только для этой папки; иначе действуют строки и столбцы из настроек"
+  },
+
   "propertiesPicture": {
     "message": "Изображение"
   },

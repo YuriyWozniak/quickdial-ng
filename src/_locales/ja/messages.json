@@ -1168,6 +1168,14 @@
     "message": "アドレス"
   },
 
+  "propertiesOwnGrid": {
+    "message": "専用のグリッド"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "このフォルダーだけに適用します。オフのときは設定の行数と列数を使います"
+  },
+
   "propertiesPicture": {
     "message": "画像"
   },

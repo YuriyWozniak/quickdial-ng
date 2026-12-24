@@ -1184,6 +1184,14 @@
     "message": "Endereço"
   },
 
+  "propertiesOwnGrid": {
+    "message": "Grade própria"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "Só para esta pasta; caso contrário, valem as linhas e colunas das configurações"
+  },
+
   "propertiesPicture": {
     "message": "Imagem"
   },
