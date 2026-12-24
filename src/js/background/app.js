@@ -19,7 +19,10 @@
 // eslint-disable-next-line no-var -- a window property: shared by the background scripts; the dial page and the tests read it too
 var app = {};
 app.SYNC_DELAY = 500; // ms after start before the tiles are checked against the bookmarks: the first dial is drawn first
-app.ready = new Promise(resolve => { app._setReady = resolve; }); // Resolves once settings and nodes are loaded; dial pages wait on it
+// Resolves once settings and nodes are loaded: a dial page opened before that waits on it. From then on isReady is
+// set, and a dial page draws at once.
+app.isReady = false;
+app.ready = new Promise(resolve => { app._setReady = resolve; }).then(() => { app.isReady = true; });
 
 app.init = function(){
 	app.Settings.init().then(() => app.Language.apply()).then(() => {

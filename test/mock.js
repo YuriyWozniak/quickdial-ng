@@ -129,10 +129,12 @@ window.makeBrowser = function (frameWindow, role) {
 			setTimeout(() => { if (!answered) resolve(undefined); }, MESSAGE_ANSWER_TIMEOUT);
 		});
 	};
+	// The background page's window as the other pages get it: at once (extension) or as a promise (runtime)
+	const backgroundWindow = () => mockState.messagesOnly ? null : (mockState.frames.filter(frame => frame.role === 'bg').pop() || {}).win || null;
 	const runtime = {
 		onMessage: mockEvent('rt.onMessage.' + role, role),
 		sendMessage,
-		getBackgroundPage: () => Promise.resolve(mockState.messagesOnly ? null : (mockState.frames.filter(frame => frame.role === 'bg').pop() || {}).win),
+		getBackgroundPage: () => Promise.resolve(backgroundWindow()),
 		getURL: extensionPath => extensionPath,
 		getManifest: () => ({ version: '0.0.0' }) };
 
@@ -146,6 +148,7 @@ window.makeBrowser = function (frameWindow, role) {
 		onClicked: mockEvent('cm.onClicked', role) };
 
 	return { storage, bookmarks, runtime, tabs, contextMenus,
+		extension: { getBackgroundPage: backgroundWindow },
 		browserAction: { onClicked: mockEvent('ba.onClicked', role) },
 		i18n: { getMessage, getUILanguage: () => 'en' } };
 };

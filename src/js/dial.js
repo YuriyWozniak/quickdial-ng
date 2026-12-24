@@ -19,8 +19,8 @@ app.path = app.pathOf(window.location); // The folder shown
 
 // The page's colour until the settings come is dialbg.js's (from ?bg=); the body's own background is the settings'
 document.addEventListener('DOMContentLoaded', () => {
-	app.init();
 	dial.init();
+	app.init();
 	setTimeout(() => { // Safety net for when the background page could not be reached and no broadcast arrived
 		if(!app.settings && !app._waitingForBackground) app.init();
 	}, app.RETRY_DELAY);
@@ -47,6 +47,7 @@ document.addEventListener('drop', e => { app._onDrop(e); });
 document.addEventListener('dragend', () => { app._onDragEnd(); });
 
 app.init = function(){
+	if(app.drawAtOnce()) return;
 	app._waitingForBackground = true;
 	app.getSettings().then(settings => {
 		app._waitingForBackground = false;
@@ -59,6 +60,19 @@ app.init = function(){
 // ----- The background page -----
 // The dial reads from it directly when it runs in the same process (app.bg, its `app`), instead of copying the
 // settings, the tiles and their pictures through messages (QDClient).
+
+// Draws from the background page without waiting for anything, when it is within reach and has loaded: the tiles and
+// their pictures are then in the page's first paint. False when there is something to wait for (a private window,
+// which only gets messages, or a browser that is still starting); app.init then asks and waits.
+app.drawAtOnce = function(){
+	const page = browser.extension.getBackgroundPage();
+	if(!page || !page.app || !page.app.isReady) return false;
+	app.bg = page.app;
+	app.Settings._changed(app.bg.settings);
+	app.GridNodes._changed(app.bg.GridNodes.getNode(app.bg.node, app.path.slice(1)));
+	app.listen();
+	return true;
+};
 // Never rejects: no settings resolves with null.
 app.getSettings = function(){
 	return browser.runtime.getBackgroundPage().then(page => {

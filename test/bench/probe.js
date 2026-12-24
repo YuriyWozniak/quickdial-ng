@@ -1,5 +1,5 @@
 // Quick Dial NG benchmark: new tab side, right after js/dial.js and shared.js (build.js puts them there). Notes when
-// the settings are applied, the grid is drawn, all tile pictures are set and decoded and the page has painted, then
+// the settings are applied, the grid is drawn, all tile pictures are set, painted and decoded, then
 // sends early.js's and its own times to seed.js. Times are ms since the tab's navigation started.
 // It follows the page with a MutationObserver and never polls: a busy timer here would hold up the page it measures.
 (function () {
@@ -10,6 +10,7 @@
 	const PICTURE_URL = /url\("?(data:[^")]+)/;
 	const PAINTED_AFTER_FRAMES = 2; // the frame after the next one: the drawn grid is on screen
 	const OBSERVED = { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] };
+	const LARGEST_PAINT = 'largest-contentful-paint'; // Firefox's entries for the largest thing painted so far
 	// The dial's functions whose first call is noted: [owner, function name, mark]
 	const TIMED_CALLS = [[() => window.app && window.app.Settings, '_changed', 'settingsApplied'], [() => window.dial, 'populateGrid', 'gridPopulated']];
 
@@ -24,6 +25,17 @@
 		const original = owner[name];
 		owner[name] = function () { const result = original.apply(this, arguments); markOnce(key); return result; };
 	}
+
+	// When Firefox paints the first tile picture, which is a frame or two after it is set. A picture is the largest
+	// thing on the page, so Firefox reports it; the entries before it are texts, which have no address.
+	const picturePainted = new Promise(resolve => {
+		new PerformanceObserver(list => {
+			const picture = list.getEntries().find(entry => entry.url);
+			if (!picture) return;
+			marks.picturePainted = +picture.startTime.toFixed(shared.TIME_DIGITS);
+			resolve();
+		}).observe({ type: LARGEST_PAINT, buffered: true });
+	});
 
 	const getTilePanels = () => [...document.querySelectorAll(TILE_SELECTOR)].map(tile => tile.firstElementChild).filter(Boolean);
 	const hasPicture = panel => panel.style.backgroundImage.indexOf(PICTURE_PREFIX) >= 0;
@@ -53,7 +65,7 @@
 	function reportAfterPaint() {
 		afterFrames(PAINTED_AFTER_FRAMES, () => {
 			markOnce('painted');
-			waitForDecoding().then(report);
+			waitForDecoding().then(() => expectedPictures ? picturePainted : null).then(report);
 		});
 	}
 	// When the pictures are decoded at the latest. Asked only after the paint: decoding copies of them earlier would

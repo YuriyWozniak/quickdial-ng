@@ -70,6 +70,8 @@ module.exports = {
 		testPage.check('a changed picture (refresh, capture) shows up', pictureSizeBefore > LARGE_PICTURE && pictureSizeAfter > 0, [pictureSizeBefore, pictureSizeAfter]);
 		const pageTitle = await testPage.inDial(() => document.title);
 		testPage.check('the page title is the folder\'s', pageTitle === 'Quick Dial', pageTitle);
+		const waitedToDraw = await testPage.inDial(() => '_waitingForBackground' in app);
+		testPage.check('the background page had loaded: the dial drew at once, without asking and waiting for it', !waitedToDraw, waitedToDraw);
 
 		// ----- settings it shows already (at browser start, settingsChanged comes after the first drawing): not built again -----
 		await testPage.inDial(() => {
@@ -93,7 +95,11 @@ module.exports = {
 		testPage.check('a changed colour is remembered', changedColor === '#123456', changedColor);
 		const newSettingsBuilds = await testPage.waitFor('the grid built for the new settings', () => frameWindow('dial').qdGridBuilds);
 		testPage.check('new settings: the grid is built again, once', newSettingsBuilds === 1, newSettingsBuilds);
-		await testPage.inHost(() => { backgroundPage().app.ready = new Promise(resolve => { window.releaseBackgroundPage = resolve; }); }); // the background page is still loading
+		await testPage.inHost(() => { // the background page is still loading
+			const app = backgroundPage().app;
+			app.isReady = false;
+			app.ready = new Promise(resolve => { window.releaseBackgroundPage = () => { app.isReady = true; resolve(); }; });
+		});
 		await testPage.inHost(() => loadFrame('dial', 'dial.html'));
 		await sleep(PAST_SAFETY_NET); // past the dial's safety net, which must not start a second load
 		const whileLoading = await testPage.inHost(() => {
