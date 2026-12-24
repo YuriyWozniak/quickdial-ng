@@ -1184,6 +1184,14 @@
     "message": "Адреса"
   },
 
+  "propertiesOwnGrid": {
+    "message": "Сопствена мрежа"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "Само за ову фасциклу; иначе важе редови и колоне из подешавања"
+  },
+
   "propertiesPicture": {
     "message": "Слика"
   },

@@ -201,6 +201,31 @@ var QDCommon = Object.freeze({
 		return (+grid.ratioY || QDCommon.TILE_RATIO_Y) / (+grid.ratioX || QDCommon.TILE_RATIO_X);
 	},
 	/**
+	 * The rows and columns a folder's pages have: its own (set in its Properties), or those of Settings.
+	 * @param {{ rows: number, columns: number }} grid settings.grid
+	 * @param {{ grid?: { rows: number, columns: number } }} [folder] the folder's node; none: not known yet
+	 * @returns {{ rows: number, columns: number }}
+	 */
+	gridSize(grid, folder){
+		const { rows, columns } = folder && folder.grid || grid;
+		return { rows, columns };
+	},
+	/**
+	 * A folder's own rows and columns, whole and within the limits of the Settings page's, or null when there are none
+	 * (messages and backups may hold anything).
+	 * @param {any} size
+	 * @returns {{ rows: number, columns: number }|null}
+	 */
+	cleanGridSize(size){
+		const limited = key => {
+			const value = size ? size[key] : null;
+			const number = typeof value == 'string' && value.trim() !== '' ? +value : value; // a form field's text counts
+			return typeof number == 'number' && isFinite(number) ? QDCommon.withinLimits(number, QDCommon.NUMBER_LIMITS['grid.' + key]) : null;
+		};
+		const rows = limited('rows'), columns = limited('columns');
+		return rows && columns ? { rows, columns } : null;
+	},
+	/**
 	 * Whether a value is one of QDCommon.TilePicture (stored settings and messages may hold anything).
 	 * @param {any} value
 	 * @returns {boolean}

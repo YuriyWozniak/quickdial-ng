@@ -93,6 +93,12 @@ The seven main pictures from [`screenshots/`](../screenshots/), in this order (t
 
 The "Release notes" field of each version on AMO; the same text goes to the GitHub release (`--notes`). Newest first.
 
+### Next version
+
+```
+- A folder can have a grid of its own: right-click it, choose Properties, turn on Own grid and set its rows and columns. A folder with a few tiles can show them large, and one with many can fit them on one page. Other folders and the first page keep the rows and columns from Settings › Grid.
+```
+
 ### 0.11.0
 
 ```

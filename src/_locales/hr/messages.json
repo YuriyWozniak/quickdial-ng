@@ -1187,6 +1187,14 @@
     "message": "Adresa"
   },
 
+  "propertiesOwnGrid": {
+    "message": "Vlastita mreža"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "Samo za ovu mapu; inače vrijede redovi i stupci iz postavki"
+  },
+
   "propertiesPicture": {
     "message": "Slika"
   },

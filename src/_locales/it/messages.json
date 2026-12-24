@@ -1184,6 +1184,14 @@
     "message": "Indirizzo"
   },
 
+  "propertiesOwnGrid": {
+    "message": "Griglia dedicata"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "Solo per questa cartella; altrimenti valgono le righe e le colonne delle impostazioni"
+  },
+
   "propertiesPicture": {
     "message": "Immagine"
   },

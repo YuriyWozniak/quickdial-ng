@@ -1184,6 +1184,14 @@
     "message": "Adresse"
   },
 
+  "propertiesOwnGrid": {
+    "message": "Grille propre au dossier"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "Pour ce dossier seulement ; sinon, les lignes et colonnes des paramètres s’appliquent"
+  },
+
   "propertiesPicture": {
     "message": "Image"
   },

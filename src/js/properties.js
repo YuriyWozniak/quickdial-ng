@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', event => {
 app.init = function(){
 	document.addEventListener('keydown', e => {
 		if(e.key == 'Escape') QDUI.closePopup();
-		else if(e.key == 'Enter' && (e.target === Title || e.target === Url)){ e.preventDefault(); BtnOk.onclick(); }
+		else if(e.key == 'Enter' && ([Title, Url, GridRows, GridColumns].includes(e.target))){ e.preventDefault(); BtnOk.onclick(); }
 	});
 	app.changes = QDUI.trackChanges(BtnApply, Status, null, () => QDCommon.text('statusUnsaved') + ' · ' + QDCommon.text('propertiesKeysHint'));
 	QDClient.getSettings().then(settings => {
@@ -97,6 +97,7 @@ app.initNode = function(node, folders){
 		TitleLockBox.hidden = true;
 		ImageLockRow.hidden = true;
 		UrlRow.hidden = true;
+		app.showOwnGrid(node);
 	} else {
 		let host = '';
 		try { host = new URL(node.url).host; } catch(e) {}
@@ -117,6 +118,27 @@ app.initNode = function(node, folders){
 	setTimeout(() => { Title.focus(); Title.select(); }, 0);
 };
 
+// A folder's own rows and columns, or none (the switch off): the fields then hold those of Settings, to start from
+app.showOwnGrid = function(node){
+	for(const [element, path] of [[GridRows, 'grid.rows'], [GridColumns, 'grid.columns']]) Object.assign(element, QDCommon.NUMBER_LIMITS[path]);
+	const { rows, columns } = QDCommon.gridSize(app.settings.grid, node);
+	GridRows.value = rows;
+	GridColumns.value = columns;
+	OwnGrid.checked = !!node.grid;
+	OwnGridSize.hidden = !node.grid;
+	OwnGridRow.hidden = false;
+};
+// What the folder gets: its own rows and columns, shown as they are saved (within their limits; Settings' for an empty
+// field), or null for those of Settings
+app.readOwnGrid = function(){
+	if(!OwnGrid.checked) return null;
+	const { rows, columns } = app.settings.grid;
+	const size = QDCommon.cleanGridSize({ rows: GridRows.value || rows, columns: GridColumns.value || columns });
+	GridRows.value = size.rows;
+	GridColumns.value = size.columns;
+	return size;
+};
+
 app.save = function(onSaved){ // Apply and OK; onSaved() runs once the tile has the change
 	if(!app.node || app.deleted) return;
 	const isFolder = app.node.type == QDCommon.NodeType.folder;
@@ -129,7 +151,8 @@ app.save = function(onSaved){ // Apply and OK; onSaved() runs once the tile has 
 	if(!isFolder) Url.value = url; // The address as it is saved
 	const image = QDCommon.fromCssUrl(picture); // Stored as a plain data URL: the dial adds url("...") itself
 	const value = isFolder
-		? { title: Title.value, image: image, imageMode: +(ImageMode.value), imageSource: picture ? source : QDCommon.ImageSource.page }
+		? { title: Title.value, image: image, imageMode: +(ImageMode.value), imageSource: picture ? source : QDCommon.ImageSource.page,
+			grid: app.readOwnGrid() }
 		: { title: Title.value, titleLocked: TitleLocked.checked, imageLocked: ImageLocked.checked, url: url, image: image, imageMode: +(ImageMode.value),
 			imageSource: source, capturePage: capturesPage };
 	QDClient.updateNode(app.node.id, value).then(found => {
@@ -266,6 +289,10 @@ app.initButtons = function(){
 	TilePreview.addEventListener('mouseenter', () => { app.paintPreview(true); });
 	TilePreview.addEventListener('mouseleave', () => { app.paintPreview(false); });
 
+	OwnGrid.onchange = function(){
+		OwnGridSize.hidden = !OwnGrid.checked;
+		QDUI.fitPopup();
+	};
 	ImageMode.onchange = function(){ app.showImage(); };
 	ImageReset.onclick = function(){ // Back to the picture the tile had when this window opened
 		app.usePictureAlone(app.originalPicture(), app.originalSource());

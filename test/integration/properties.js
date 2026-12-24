@@ -11,7 +11,7 @@
 //   b5: at a local page with an SVG icon: its letter tile chosen (Site icon), then Page (Capture page stood in for)
 //   b6: a picture through the File source; then an icon (test sets in place of the real ones): nothing downloaded until
 //       Download, the search, an outline icon, the retro set, a download refused, OK; reopened, Remove (the tile keeps its icon)
-//   f1: a folder's form; renamed "Work", its picture back to the folder icon
+//   f1: a folder's form; renamed "Work", its picture back to the folder icon; a grid of its own, then none again
 //   b3: its bookmark deleted while the window is open, then opened again while gone
 //   b4: taken out of the tree without the window being told, then OK
 // Related: the updateNode message the popup sends is tested on its own in messages.js.
@@ -88,10 +88,10 @@ module.exports = {
 
 		// ----- a bookmark: the form, Apply -----
 		let popup = await openProperties(testPage, 'b1');
-		const bookmarkForm = await inPopup(testPage, () => ({ header: HeaderTitle.textContent, sub: HeaderSubtitle.textContent, title: Title.value, url: Url.value, urlShown: !UrlRow.hidden,
+		const bookmarkForm = await inPopup(testPage, () => ({ header: HeaderTitle.textContent, sub: HeaderSubtitle.textContent, title: Title.value, url: Url.value, urlShown: !UrlRow.hidden, ownGridShown: !OwnGridRow.hidden,
 			locks: [TitleLocked.checked, ImageLocked.checked], mode: ImageMode.value, picture: ImagePreview.style.backgroundImage.slice(0, 16), apply: BtnApply.disabled, focused: document.activeElement.id }));
 		testPage.check('a bookmark\'s Properties: header, address, its picture, nothing to apply', bookmarkForm.header === 'Bookmark properties' && bookmarkForm.sub === 'site1.example'
-			&& bookmarkForm.title === 'site1.example' && bookmarkForm.url === 'https://site1.example/' && bookmarkForm.urlShown && testPage.same(bookmarkForm.locks, [false, false])
+			&& bookmarkForm.title === 'site1.example' && bookmarkForm.url === 'https://site1.example/' && bookmarkForm.urlShown && !bookmarkForm.ownGridShown && testPage.same(bookmarkForm.locks, [false, false])
 			&& bookmarkForm.mode === ImageFit.inherit && bookmarkForm.picture === 'url("data:image/' && bookmarkForm.apply && bookmarkForm.focused === 'Title', bookmarkForm);
 		await popup.locator('#Title').fill('My site');
 		await popup.locator('#TitleLocked').check({ force: true });
@@ -355,6 +355,38 @@ module.exports = {
 		const folderBookmarkTitle = await testPage.inHost(() => dialFolderBookmarks().find(bookmark => bookmark.id === 'f1').title);
 		testPage.check('"Use default" shows the folder icon; OK renames the folder and drops its picture', defaultPicture.picture.includes('folder.svg') && defaultPicture.disabled
 			&& folder.title === 'Work' && !folder.image && folderBookmarkTitle === 'Work', [defaultPicture, folder, folderBookmarkTitle]);
+
+		// ----- a folder's own rows and columns -----
+		const gridForm = () => inPopup(testPage, () => ({ shown: !OwnGridRow.hidden, own: OwnGrid.checked, sizeShown: !OwnGridSize.hidden, size: [GridRows.value, GridColumns.value] }));
+		popup = await openProperties(testPage, 'f1');
+		const settingsGrid = await gridForm();
+		await popup.locator('#OwnGrid').check({ force: true });
+		const switchedOn = await gridForm();
+		testPage.check('Own grid is off at first; turned on, its rows and columns start as those of Settings', testPage.same(settingsGrid, { shown: true, own: false, sizeShown: false, size: ['4', '5'] })
+			&& testPage.same(switchedOn, { shown: true, own: true, sizeShown: true, size: ['4', '5'] }), [settingsGrid, switchedOn]);
+		await popup.locator('#GridRows').fill('999');
+		await popup.locator('#GridColumns').fill('');
+		await popup.locator('#BtnApply').click();
+		await testPage.idle();
+		const limitedGrid = { form: (await gridForm()).size, saved: (await nodeById(testPage, 'f1')).grid };
+		testPage.check('Apply keeps rows and columns within their limits (Settings\' for an empty field) and shows what is saved',
+			testPage.same(limitedGrid, { form: ['50', '5'], saved: { rows: 50, columns: 5 } }), limitedGrid);
+		await popup.locator('#GridRows').fill('3');
+		await popup.locator('#GridColumns').fill('8');
+		await popup.locator('#GridColumns').press('Enter');
+		await popupClosed(testPage);
+		await testPage.idle();
+		const ownGridStored = await testPage.inHost(() => mockState.storage.node.children.find(tile => tile.id === 'f1').grid);
+		popup = await openProperties(testPage, 'f1');
+		const reopenedGrid = await gridForm();
+		testPage.check('Enter saves them, and Properties shows them again', testPage.same(ownGridStored, { rows: 3, columns: 8 })
+			&& testPage.same(reopenedGrid, { shown: true, own: true, sizeShown: true, size: ['3', '8'] }), [ownGridStored, reopenedGrid]);
+		await popup.locator('#OwnGrid').uncheck({ force: true });
+		await popup.locator('#BtnOk').click();
+		await popupClosed(testPage);
+		await testPage.idle();
+		const gridRemoved = await nodeById(testPage, 'f1');
+		testPage.check('turned off, the folder has the grid of Settings again', !('grid' in gridRemoved) && gridRemoved.title === 'Work', gridRemoved);
 		popup = await openProperties(testPage, 'b7');
 		const inFolder = await inPopup(testPage, () => HeaderSubtitle.textContent);
 		testPage.check('a tile in a folder: the header names the folder it is in', inFolder === 'site7.example · in Work', inFolder);

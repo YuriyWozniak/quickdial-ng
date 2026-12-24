@@ -1184,6 +1184,14 @@
     "message": "Dirección"
   },
 
+  "propertiesOwnGrid": {
+    "message": "Cuadrícula propia"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "Solo para esta carpeta; si no, se usan las filas y columnas de los ajustes"
+  },
+
   "propertiesPicture": {
     "message": "Imagen"
   },

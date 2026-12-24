@@ -1184,6 +1184,14 @@
     "message": "כתובת"
   },
 
+  "propertiesOwnGrid": {
+    "message": "רשת נפרדת"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "רק לתיקייה הזאת; אחרת חלות השורות והעמודות מההגדרות"
+  },
+
   "propertiesPicture": {
     "message": "תמונה"
   },

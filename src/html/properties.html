@@ -77,6 +77,22 @@
 					</div>
 				</div>
 
+				<!-- folders only: rows and columns of their own -->
+				<div id="OwnGridRow" hidden>
+					<div class="qd-setting">
+						<label class="qd-setting-text" for="OwnGrid"><span data-i18n="propertiesOwnGrid"></span><small data-i18n="propertiesOwnGridHint"></small></label>
+						<input id="OwnGrid" type="checkbox" class="qd-switch">
+					</div>
+					<div class="qd-setting" id="OwnGridSize">
+						<label class="qd-setting-text" for="GridRows" data-i18n="settingsRowsColumns"></label>
+						<div class="qd-inline">
+							<span class="qd-number"><input id="GridRows" type="number" data-i18n-aria-label="settingsRows"></span>
+							<span class="qd-sep">×</span>
+							<span class="qd-number"><input id="GridColumns" type="number" data-i18n-aria-label="settingsColumns"></span>
+						</div>
+					</div>
+				</div>
+
 				<div class="qd-source" id="SourceRow">
 					<h2 id="SourceLabel" data-i18n="propertiesPicture"></h2>
 					<div class="qd-source-tabs" role="group" aria-labelledby="SourceLabel">

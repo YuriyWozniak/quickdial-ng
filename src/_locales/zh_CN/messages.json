@@ -1168,6 +1168,14 @@
     "message": "网址"
   },
 
+  "propertiesOwnGrid": {
+    "message": "单独的网格"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "仅用于此文件夹；关闭时使用设置中的行数和列数"
+  },
+
   "propertiesPicture": {
     "message": "图片"
   },

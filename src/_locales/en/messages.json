@@ -1168,6 +1168,14 @@
     "message": "Address"
   },
 
+  "propertiesOwnGrid": {
+    "message": "Own grid"
+  },
+
+  "propertiesOwnGridHint": {
+    "message": "For this folder only; otherwise the rows and columns from Settings"
+  },
+
   "propertiesPicture": {
     "message": "Picture"
   },
