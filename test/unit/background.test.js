@@ -78,6 +78,12 @@ test('QDCommon: a folder\'s own rows and columns, else those of the settings; ow
 	for (const none of [null, undefined, 'x', 7, {}, { rows: 3 }, { rows: 3, columns: '' }, { rows: 'a', columns: 2 }, { rows: NaN, columns: 2 }]) assert.equal(cleaned(none), null);
 });
 
+test('QDCommon.toNumber: a number, or text that is one; null for anything else', () => {
+	const { QDCommon } = load('js/common.js');
+	assert.deepEqual([7, 0, '7', ' 2.5 ', '-3'].map(QDCommon.toNumber), [7, 0, 7, 2.5, -3]);
+	for (const none of ['', ' ', 'a', '7px', NaN, Infinity, null, undefined, true, [], {}]) assert.equal(QDCommon.toNumber(none), null);
+});
+
 // Theme accents: Firefox blue and the Windows 98 theme's navy read as text as they are; a pale yellow, a light green
 // and Anori's green (just under the needed contrast on its soft background) don't
 const READABLE_ACCENTS = ['#0061e0', '#000080'], PALE_ACCENTS = ['#ffd400', '#8bc34a', '#00794a'];

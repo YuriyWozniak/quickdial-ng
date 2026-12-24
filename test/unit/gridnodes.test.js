@@ -191,7 +191,7 @@ test('a folder\'s own rows and columns: set, kept by a sync and by other changes
 	const sandbox = await setup([bookmark('a'), bookmarkFolder('f', 'F', [bookmark('c')])]);
 	await sync(sandbox);
 	const GridNodes = sandbox.app.GridNodes, folder = GridNodes.getNodeById('f'), ownGrid = { rows: 8, columns: 12 };
-	await GridNodes.updateNode(folder, { grid: { rows: 8, columns: 12 } });
+	await GridNodes.updateNode(folder, { grid: ownGrid });
 	await GridNodes.updateNode(folder, { imageMode: 1 });
 	await sync(sandbox);
 	assert.deepEqual(plain(GridNodes.getNodeById('f').grid), ownGrid);

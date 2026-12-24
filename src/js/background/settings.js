@@ -206,8 +206,8 @@ app.Settings.limitValues = function(settings){
 	for(const path in QDCommon.NUMBER_LIMITS){
 		const value = QDCommon.getPath(settings, path);
 		if(value === undefined) continue; // Missing: a backup's settings get the default after this (Backup.import)
-		const number = typeof value == 'string' && value.trim() !== '' ? +value : value; // Text that is a number counts, as in a theme
-		if(typeof number == 'number' && isFinite(number)) QDCommon.setPath(settings, path, QDCommon.withinLimits(number, QDCommon.NUMBER_LIMITS[path]));
+		const number = QDCommon.toNumber(value); // Text that is a number counts, as in a theme
+		if(number !== null) QDCommon.setPath(settings, path, QDCommon.withinLimits(number, QDCommon.NUMBER_LIMITS[path]));
 		else QDCommon.setPath(settings, path, QDCommon.getPath(defaults || (defaults = app.Settings.defaults()), path));
 	}
 	QDThemes.apply(settings, QDThemes.extract(settings));

@@ -9,7 +9,7 @@ var app = {};
 // Times of this page
 const DOWNLOAD_URL_LIFETIME = 1000; // ms a downloaded file's object URL is kept
 
-document.addEventListener('DOMContentLoaded', event => {
+document.addEventListener('DOMContentLoaded', () => {
 	app.init();
 });
 

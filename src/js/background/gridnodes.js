@@ -10,7 +10,7 @@
  * @property {string} [image] '1': picture stored (see images.js), '0': none could be made
  * @property {number} [imageMode] how the picture fills the tile (dial.applyImageMode); none: the default
  * @property {number} [imageSource] where the picture comes from (QDCommon.ImageSource); none: a screenshot of the page
- * @property {{ rows: number, columns: number }} [grid] a folder's own rows and columns (QDCommon.gridSize); none: those of Settings
+ * @property {GridSize} [grid] a folder's own rows and columns (QDCommon.gridSize); none: those of Settings
  * @property {boolean} [titleLocked] Refresh and Capture keep the title
  * @property {boolean} [imageLocked] ...and the picture
  */
@@ -158,7 +158,7 @@ app.GridNodes.getNodeWithParents = function(id){
  * @property {string|null} [image] data URL or url(...) of a picture, '0' or none (see Images.setNodeImage)
  * @property {number} [imageMode] QDCommon.ImageMode.inherit: back to the default
  * @property {number} [imageSource] where the picture comes from (QDCommon.ImageSource), set with the picture
- * @property {{ rows: number, columns: number }|null} [grid] folders only: rows and columns of its own; null: those of Settings
+ * @property {GridSize|null} [grid] folders only: rows and columns of its own; null: those of Settings
  * @property {boolean} [capturePage] take a screenshot of the page once saved (Page chosen as the picture's source)
  * @property {boolean} [titleLocked]
  * @property {boolean} [imageLocked]
@@ -184,19 +184,12 @@ app.GridNodes.updateNode = async function(gridNode, value, onAddressTaken){
 	} else if(gridNode.imageLocked != true){
 		await setPicture();
 	}
-	app.GridNodes._setLayout(gridNode, value);
+	if(value.imageMode != null) app.GridNodes._setImageMode(gridNode, value.imageMode);
+	if(value.grid !== undefined) app.GridNodes.setOwnGrid(gridNode, value.grid);
 	app.GridNodes.save();
 	const url = gridNode.type == NodeType.bookmark && value.url ? QDCommon.toAddress(value.url) : null;
 	if(!url || url == gridNode.url || !await app.GridNodes._moveTo(gridNode, url, onAddressTaken)) await app.Bookmarks.update(gridNode.id, { title: gridNode.title });
 	if(value.capturePage && gridNode.type == NodeType.bookmark) await app.TilePictures.capturePage(gridNode);
-};
-// How the tile's picture fills it, and a folder's own rows and columns (updateNode)
-app.GridNodes._setLayout = function(gridNode, value){
-	if(value.imageMode || value.imageMode == 0){
-		if(value.imageMode == QDCommon.ImageMode.inherit) delete gridNode.imageMode;
-		else gridNode.imageMode = value.imageMode;
-	}
-	if(value.grid !== undefined && gridNode.type == QDCommon.NodeType.folder) app.GridNodes.setOwnGrid(gridNode, value.grid);
 };
 // A tile's new address (updateNode): resolves with false when Firefox refused it, else once the tile has its title and
 // picture from there.
@@ -209,16 +202,21 @@ app.GridNodes._moveTo = async function(gridNode, url, onAddressTaken){
 	await refreshed;
 	return true;
 };
-/** Gives a folder rows and columns of its own (within their limits), or, for anything that is none, those of Settings.
- * @param {GridNode} gridNode @param {any} size */
-app.GridNodes.setOwnGrid = function(gridNode, size){
-	const grid = QDCommon.cleanGridSize(size);
-	if(grid) gridNode.grid = grid;
-	else delete gridNode.grid;
+// What a tile keeps only when it differs from the default, which is not stored:
+app.GridNodes._setImageMode = function(gridNode, mode){ // how its picture fills it; the default is "Default" (inherit)
+	if(mode == QDCommon.ImageMode.inherit) delete gridNode.imageMode;
+	else gridNode.imageMode = mode;
 };
-app.GridNodes._setImageSource = function(gridNode, source){ // A screenshot of the page is the default: not stored
+app.GridNodes._setImageSource = function(gridNode, source){ // where its picture comes from; the default is a screenshot of the page
 	if(source == QDCommon.ImageSource.page) delete gridNode.imageSource;
 	else gridNode.imageSource = source;
+};
+/** ...and a folder's own rows and columns, within their limits. The default is those of Settings: anything that is no
+ * size (null) brings them back. A bookmark never has any. @param {GridNode} gridNode @param {any} size */
+app.GridNodes.setOwnGrid = function(gridNode, size){
+	const grid = gridNode.type == QDCommon.NodeType.folder ? QDCommon.cleanGridSize(size) : null;
+	if(grid) gridNode.grid = grid;
+	else delete gridNode.grid;
 };
 /** Drag and drop: the tile `id` swaps cells with the one at newIndex (a gap, or a cell past the end, on the dial's last
  * page). The tile is found by id, so a sync meanwhile can't make it swap another one. Answers false, changing nothing,
@@ -231,9 +229,7 @@ app.GridNodes.setNodeIndex = function(gridNode, id, newIndex){
 	const cellsPerPage = rows * columns || 1; // A page more than the folder fills, at most
 	if(index < 0 || !Number.isInteger(newIndex) || newIndex < 0 || newIndex >= children.length + cellsPerPage) return false;
 	while(newIndex >= children.length) children.push({ type: QDCommon.NodeType.empty });
-	const node1 = children[index];
-	children[index] = children[newIndex];
-	children[newIndex] = node1;
+	[children[index], children[newIndex]] = [children[newIndex], children[index]];
 	app.GridNodes._trimEmpty(gridNode);
 	app.GridNodes.save();
 	return true;

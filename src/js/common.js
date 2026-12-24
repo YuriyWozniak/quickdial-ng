@@ -1,6 +1,8 @@
 // Quick Dial NG — values and helpers shared by the background page and the extension pages (QDCommon),
 // and the pages' message client (QDClient). Loaded before the other scripts of each page (see manifest.json
 // and the html files). Helpers that need a page's own DOM (dialogs, tabs, forms) live in js/ui.js instead.
+/** Rows and columns: those of Settings (settings.grid), or a folder's own (its node's grid).
+ * @typedef {{ rows: number, columns: number }} GridSize */
 /* exported QDCommon */
 // eslint-disable-next-line no-var -- a global shared by the page's other scripts
 var QDCommon = Object.freeze({
@@ -99,7 +101,8 @@ var QDCommon = Object.freeze({
 	TILE_RATIO_Y: 3,
 	// Limits of the number settings that are not part of a theme (a theme's are the RULES in themes.js):
 	// { settings path: { min, max, step } }, each optional. The Settings page gives its fields these limits, and stored
-	// settings are brought within them (app.Settings.limitValues), both with withinLimits.
+	// settings are brought within them (app.Settings.limitValues), both with withinLimits. A folder's own rows and
+	// columns have the limits of the settings' (cleanGridSize).
 	NUMBER_LIMITS: {
 		'grid.rows': { min: 1, max: 50 },
 		'grid.columns': { min: 1, max: 50 },
@@ -202,9 +205,9 @@ var QDCommon = Object.freeze({
 	},
 	/**
 	 * The rows and columns a folder's pages have: its own (set in its Properties), or those of Settings.
-	 * @param {{ rows: number, columns: number }} grid settings.grid
-	 * @param {{ grid?: { rows: number, columns: number } }} [folder] the folder's node; none: not known yet
-	 * @returns {{ rows: number, columns: number }}
+	 * @param {GridSize} grid settings.grid
+	 * @param {{ grid?: GridSize }} [folder] the folder's node; none: not known yet
+	 * @returns {GridSize}
 	 */
 	gridSize(grid, folder){
 		const { rows, columns } = folder && folder.grid || grid;
@@ -214,13 +217,12 @@ var QDCommon = Object.freeze({
 	 * A folder's own rows and columns, whole and within the limits of the Settings page's, or null when there are none
 	 * (messages and backups may hold anything).
 	 * @param {any} size
-	 * @returns {{ rows: number, columns: number }|null}
+	 * @returns {GridSize|null}
 	 */
 	cleanGridSize(size){
 		const limited = key => {
-			const value = size ? size[key] : null;
-			const number = typeof value == 'string' && value.trim() !== '' ? +value : value; // a form field's text counts
-			return typeof number == 'number' && isFinite(number) ? QDCommon.withinLimits(number, QDCommon.NUMBER_LIMITS['grid.' + key]) : null;
+			const number = QDCommon.toNumber(size && size[key]);
+			return number === null ? null : QDCommon.withinLimits(number, QDCommon.NUMBER_LIMITS['grid.' + key]);
 		};
 		const rows = limited('rows'), columns = limited('columns');
 		return rows && columns ? { rows, columns } : null;
@@ -278,6 +280,16 @@ var QDCommon = Object.freeze({
 		const keys = path.split('.'), last = keys.pop();
 		if(keys.concat(last).some(key => key == '__proto__' || key == 'constructor' || key == 'prototype')) return;
 		keys.reduce((level, key) => level[key] && typeof level[key] == 'object' ? level[key] : (level[key] = {}), object)[last] = value;
+	},
+	/**
+	 * A value as a number: a number, or text that is one (a form field's, or one stored that way); null for anything
+	 * else. Stored settings, themes, backups and messages may hold anything.
+	 * @param {any} value
+	 * @returns {number|null}
+	 */
+	toNumber(value){
+		const number = typeof value == 'string' && value.trim() !== '' ? +value : value;
+		return typeof number == 'number' && isFinite(number) ? number : null;
 	},
 	// A number kept within limits ({ min, max, step }, each optional, as NUMBER_LIMITS or a number field gives them),
 	// and whole when there is no step
