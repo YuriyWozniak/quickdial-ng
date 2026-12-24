@@ -44,6 +44,7 @@ What each new tab reports (ms since the tab's page started loading, except `open
 | `settingsApplied`, `gridPopulated` | The dial applies the settings and fills the grid. |
 | `imagesSet`, `imagesDecoded` | Every tile picture is set, then decoded. |
 | `painted` | Two frames after that: the drawn grid is on screen. |
+| `picturePainted` | Firefox paints the first tile picture (its largest contentful paint). Equal to `firstContentfulPaint` when the pictures are in the page's first paint. |
 | `firstContentfulPaint` | Firefox's own paint timing. |
 | `timedOut` | Set when not every picture showed up within 5 s (a broken build). |
 
