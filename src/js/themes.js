@@ -127,9 +127,8 @@ var QDThemes = (function(){
 	const FONT = /^[\w\s,"'-]{1,200}$/;
 	const GRADIENT = /^\s*(repeating-)?(linear|radial|conic)-gradient\(/i;
 	function cleanNumber(range, value, fallback){ // a number in its range ([min, max, step]), rounded to its step; text that is a number counts
-		const [min, max, step] = range;
-		const number = typeof value == 'string' && value.trim() !== '' ? +value : value;
-		if(typeof number != 'number' || !isFinite(number)) return fallback;
+		const [min, max, step] = range, number = QDCommon.toNumber(value);
+		if(number === null) return fallback;
 		return +(Math.round(Math.min(max, Math.max(min, number)) / step) * step).toFixed(2);
 	}
 	const GRADIENT_MAX_LENGTH = 2000, NOT_IN_A_GRADIENT = /url\s*\(|[;{}<>\\]/i; // no url() (no outside requests), nothing that could end the CSS declaration

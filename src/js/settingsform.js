@@ -117,10 +117,7 @@ app.Form.readNumber = function(element, fallback){
 // The fields of number settings that are not part of a theme get their limits from QDCommon.NUMBER_LIMITS (a theme's
 // fields declare theirs in the page)
 app.Form.setNumberLimits = function(){
-	for(const field of app.Form.FIELDS){
-		const limits = QDCommon.NUMBER_LIMITS[field.path], element = document.getElementById(field.id);
-		if(limits) for(const key of ['min', 'max', 'step']) if(limits[key] != null) element[key] = limits[key];
-	}
+	for(const field of app.Form.FIELDS) Object.assign(document.getElementById(field.id), QDCommon.NUMBER_LIMITS[field.path]);
 };
 
 // A copy of settings without the pictures

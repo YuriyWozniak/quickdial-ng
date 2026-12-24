@@ -8,7 +8,7 @@ let source = QDCommon.ImageSource.page; // Where it comes from (QDCommon.ImageSo
 let capturesPage = false; // Page chosen for a tile whose picture isn't a screenshot: the page is captured once saved
 let iconSearch = null; // { url, found }: the last search for the site's icons, kept so choosing Site icon again doesn't download them again
 
-document.addEventListener('DOMContentLoaded', event => {
+document.addEventListener('DOMContentLoaded', () => {
 	QDUI.localize();
 	app.init();
 });
@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', event => {
 app.init = function(){
 	document.addEventListener('keydown', e => {
 		if(e.key == 'Escape') QDUI.closePopup();
-		else if(e.key == 'Enter' && ([Title, Url, GridRows, GridColumns].includes(e.target))){ e.preventDefault(); BtnOk.onclick(); }
+		else if(e.key == 'Enter' && [Title, Url, GridRows, GridColumns].includes(e.target)){ e.preventDefault(); BtnOk.onclick(); }
 	});
 	app.changes = QDUI.trackChanges(BtnApply, Status, null, () => QDCommon.text('statusUnsaved') + ' · ' + QDCommon.text('propertiesKeysHint'));
 	QDClient.getSettings().then(settings => {
@@ -87,7 +87,7 @@ app.initNode = function(node, folders){
 	const isFolder = node.type == QDCommon.NodeType.folder;
 	Title.value = node.title;
 	TileTitle.textContent = node.title;
-	ImageMode.value = (node.imageMode || node.imageMode == 0) ? node.imageMode : QDCommon.ImageMode.inherit;
+	ImageMode.value = node.imageMode ?? QDCommon.ImageMode.inherit;
 	IconBookmark.toggleAttribute('hidden', isFolder); // SVG elements have no .hidden property
 	IconFolder.toggleAttribute('hidden', !isFolder);
 	HeaderTitle.textContent = QDCommon.text(isFolder ? 'propertiesFolder' : 'propertiesBookmark');
@@ -150,11 +150,9 @@ app.save = function(onSaved){ // Apply and OK; onSaved() runs once the tile has 
 	}
 	if(!isFolder) Url.value = url; // The address as it is saved
 	const image = QDCommon.fromCssUrl(picture); // Stored as a plain data URL: the dial adds url("...") itself
-	const value = isFolder
-		? { title: Title.value, image: image, imageMode: +(ImageMode.value), imageSource: picture ? source : QDCommon.ImageSource.page,
-			grid: app.readOwnGrid() }
-		: { title: Title.value, titleLocked: TitleLocked.checked, imageLocked: ImageLocked.checked, url: url, image: image, imageMode: +(ImageMode.value),
-			imageSource: source, capturePage: capturesPage };
+	const value = { title: Title.value, image, imageMode: +ImageMode.value };
+	if(isFolder) Object.assign(value, { imageSource: picture ? source : QDCommon.ImageSource.page, grid: app.readOwnGrid() });
+	else Object.assign(value, { titleLocked: TitleLocked.checked, imageLocked: ImageLocked.checked, url, imageSource: source, capturePage: capturesPage });
 	QDClient.updateNode(app.node.id, value).then(found => {
 		if(found === false){ app.showDeleted(); return; }
 		app.changes.markSaved();

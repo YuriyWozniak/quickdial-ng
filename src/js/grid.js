@@ -162,7 +162,6 @@ dial.initGrid = function(){
 	document.body.appendChild(dial.grid);
 	dial.updateGridLayout();
 	if(oldGrid) oldGrid.remove();
-	return dial.grid;
 };
 // The grid follows the folder shown (app.node), which may have rows and columns of its own: built again when they differ
 dial.fitGridToFolder = function(){
@@ -173,25 +172,25 @@ dial.cellIndex = function(target){ // cell number on this page of the cell an el
 	const cell = dial.grid && target && target.closest ? target.closest('td') : null;
 	return cell && dial.grid.contains(cell) ? +cell.dataset.index : -1;
 };
+dial.cellCount = () => dial.size.rows * dial.size.columns; // the cells of a page, Back's included
 // Back takes the first cell of a folder's pages: not in a grid of one cell, which would leave no cell for the tiles
-dial.isBackShown = () => !!app.settings.grid.backNode && app.path != '/' && dial.size.rows * dial.size.columns > 1;
+dial.isBackShown = () => !!app.settings.grid.backNode && app.path != '/' && dial.cellCount() > 1;
 dial.isBackCell = cellIndex => cellIndex == 0 && dial.isBackShown();
 dial.nodeIndex = function(cellIndex){ // position in the folder of the tile shown at cellIndex
-	return (dial.page - 1) * dial.size.rows * dial.size.columns + cellIndex - (dial.isBackShown() ? dial.page : 0);
+	return (dial.page - 1) * dial.cellCount() + cellIndex - (dial.isBackShown() ? dial.page : 0);
 };
 dial.updateGridLayout = function(){ // Cell and tile sizes for this window (normal and hover)
-	const g = app.settings.grid, c = g.cells, rules = dial.layoutRules;
+	const g = app.settings.grid, c = g.cells, rules = dial.layoutRules, parent = dial.grid.parentElement;
 	const titleBelow = c.titlePosition != QDThemes.TitlePosition.over; // a title over the picture takes no room of its own
 	const ratio = QDCommon.tileRatio(g); // height : width of a cell
-	const parentWidth = dial.grid.parentElement.offsetWidth;
-	const parentHeight = dial.grid.parentElement.offsetHeight;
+	// The largest cells of that shape the window has room for, by its width or by its height
+	let cellWidth = (parent.offsetWidth - 2 * g.margin) / dial.size.columns;
+	let cellHeight = (parent.offsetHeight - 2 * g.margin) / dial.size.rows;
+	if(cellWidth * ratio <= cellHeight) cellHeight = cellWidth * ratio;
+	else cellWidth = cellHeight / ratio;
 	const px = v => v + 'px';
 	const layout = (suffix, cell, tile, panel) => { // suffix: '' or 'Hover'
 		const margin = c['margin' + suffix], border = c['borderSize' + suffix], titleBorder = titleBelow ? c['titleBorderSize' + suffix] : 0;
-		let cellWidth = (parentWidth - 2 * g.margin) / dial.size.columns;
-		let cellHeight = (parentHeight - 2 * g.margin) / dial.size.rows;
-		if(cellWidth * ratio <= cellHeight) cellHeight = cellWidth * ratio;
-		else cellWidth = cellHeight / ratio;
 		const linkWidth = cellWidth - 2 * (margin + 1) - 2 * border;
 		const linkHeight = cellHeight - 2 * (margin + 1) - 2 * border - titleBorder;
 		cell.width = px(cellWidth);
@@ -210,7 +209,7 @@ dial.updateGridLayout = function(){ // Cell and tile sizes for this window (norm
 //   missing: links of bookmarks with no picture at all, shown loading (js/dial.js has their pictures made)
 dial.populateGrid = function(){
 	const NodeType = QDCommon.NodeType, unfinished = { pending: [], missing: [] };
-	const cellCount = dial.size.rows * dial.size.columns, backShown = dial.isBackShown(), cellsPerPage = cellCount - (backShown ? 1 : 0);
+	const cellCount = dial.cellCount(), backShown = dial.isBackShown(), cellsPerPage = cellCount - (backShown ? 1 : 0);
 	let linkIndex = 0;
 	if(backShown) dial._showBack(dial.grid.getLink(linkIndex++));
 	const children = app.node.children;
@@ -283,13 +282,11 @@ dial._showBookmark = function(link, node, unfinished){
 // A cell before it shows `node` (none: an empty cell or Back): no click handler, opening in this tab, the node's
 // picture mode, and no picture left from the tile it showed before
 dial._resetTile = function(link, node, className){
-	const ImageMode = QDCommon.ImageMode;
 	link.gridNode = node;
 	link.className = className;
 	link.onclick = null;
 	dial._openIn(link, QDCommon.OpenIn.thisTab);
-	const mode = node && (node.imageMode || node.imageMode == 0) ? node.imageMode : ImageMode.inherit;
-	QDCommon.applyImageMode(mode, link.firstChild.style);
+	QDCommon.applyImageMode((node && node.imageMode) ?? QDCommon.ImageMode.inherit, link.firstChild.style);
 	if(!node){
 		dial._setPicture(link, null, null);
 		link.firstChild.style.backgroundImage = '';
