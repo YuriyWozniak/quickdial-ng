@@ -320,7 +320,7 @@
   },
 
   "settingsToolbarButtonHint": {
-    "message": "Firefox 工具栏上的 Quick Dial NG 按钮打开什么。两项都在该按钮的右键菜单中。"
+    "message": "点击 Firefox 工具栏上的 Quick Dial NG 按钮时打开什么。该按钮的右键菜单中两项都有。"
   },
 
   "settingsToolbarSettings": {
@@ -456,11 +456,11 @@
   },
 
   "settingsOpenBookmarksIn": {
-    "message": "书签打开于"
+    "message": "书签打开位置"
   },
 
   "settingsOpenFoldersIn": {
-    "message": "文件夹打开于"
+    "message": "文件夹打开位置"
   },
 
   "settingsOpenSameTab": {
@@ -901,7 +901,7 @@
   },
 
   "themeImportedNameTaken": {
-    "message": "$1（导入）"
+    "message": "$1（已导入）"
   },
 
   "themeDeleteTitle": {

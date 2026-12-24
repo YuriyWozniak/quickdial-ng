@@ -244,7 +244,7 @@
   },
 
   "settingsTilesIntro": {
-    "message": "Izgled pločica i njihovih naslova, obično i pod pokazivačem."
+    "message": "Izgled pločica i njihovih naslova, u običnom stanju i pod pokazivačem."
   },
 
   "settingsBackupIntro": {
@@ -392,7 +392,7 @@
   },
 
   "settingsGridLinesShowHint": {
-    "message": "Između ćelija, i gdje nema pločice"
+    "message": "Između ćelija, i ondje gdje nema pločice"
   },
 
   "gridLinesNever": {
@@ -436,7 +436,7 @@
   },
 
   "settingsBookmarksFolderHint": {
-    "message": "Mapa sa zabilješkama koju prikazuje brzo biranje. Samo ime znači mapu u izborniku zabilješki; za drugo mjesto počni s <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> ili <code>/menu/</code>, npr. <code>/toolbar/Quick Dial</code>."
+    "message": "Mapa sa zabilješkama koju prikazuje brzo biranje. Sam naziv označava mapu u izborniku zabilješki; za drugo mjesto počni s <code>/toolbar/</code>, <code>/other/</code>, <code>/mobile/</code> ili <code>/menu/</code>, npr. <code>/toolbar/Quick Dial</code>."
   },
 
   "rootChangeTitle": {
@@ -1292,7 +1292,7 @@
   },
 
   "propertiesIconChoose": {
-    "message": "Odaberi ikonu. Pretraga pronalazi ikone prema njihovim engleskim nazivima i riječima."
+    "message": "Odaberi ikonu. Pretraga pronalazi ikone prema engleskim nazivima i ključnim riječima."
   },
 
   "propertiesIconsNoMatch": {
@@ -1380,6 +1380,6 @@
   },
 
   "settingsLanguageBrowser": {
-    "message": "Kao Firefox"
+    "message": "Kao u Firefoxu"
   }
 }

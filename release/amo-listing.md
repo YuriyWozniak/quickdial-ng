@@ -97,6 +97,7 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 
 ```
 - A folder can have a grid of its own: right-click it, choose Properties, turn on Own grid and set its rows and columns. A folder with a few tiles can show them large, and one with many can fit them on one page. Other folders and the first page keep the rows and columns from Settings › Grid.
+- More natural wording in every language: hints and messages in Settings and Properties were reworded the way a native speaker would put them, and a few labels were corrected.
 ```
 
 ### 0.11.0

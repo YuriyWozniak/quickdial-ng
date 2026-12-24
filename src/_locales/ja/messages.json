@@ -196,11 +196,11 @@
   },
 
   "fitCover": {
-    "message": "全体を覆う"
+    "message": "枠いっぱいに表示"
   },
 
   "fitContain": {
-    "message": "全体を収める"
+    "message": "全体を表示"
   },
 
   "fitCenter": {
@@ -320,7 +320,7 @@
   },
 
   "settingsToolbarButtonHint": {
-    "message": "Firefox のツールバーにある Quick Dial NG ボタンで開くもの。ボタンのコンテキストメニューからはどちらも開けます。"
+    "message": "Firefox のツールバーにある Quick Dial NG ボタンで何を開くかを選びます。ボタンのコンテキストメニューからはどちらも開けます。"
   },
 
   "settingsToolbarSettings": {
@@ -328,11 +328,11 @@
   },
 
   "settingsToolbarNewTab": {
-    "message": "新しいタブでスピードダイヤル"
+    "message": "スピードダイヤル (新しいタブ)"
   },
 
   "settingsToolbarCurrentTab": {
-    "message": "現在のタブでスピードダイヤル"
+    "message": "スピードダイヤル (現在のタブ)"
   },
 
   "settingsStartPage": {
@@ -901,7 +901,7 @@
   },
 
   "themeImportedNameTaken": {
-    "message": "$1 (インポート)"
+    "message": "$1 (インポート済み)"
   },
 
   "themeDeleteTitle": {
@@ -1275,7 +1275,7 @@
   },
 
   "propertiesIconChoose": {
-    "message": "アイコンを選んでください。検索はアイコンの英語の名前や単語で探します。"
+    "message": "アイコンを選んでください。英語の名前やキーワードで検索できます。"
   },
 
   "propertiesIconsNoMatch": {
