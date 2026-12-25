@@ -14,6 +14,7 @@
     "css-what": "^8.1.0",
     "multimatch": {
       "minimatch": "^11.0.19"
-    }
+    },
+    "parse5": "^8.1.1"
   }
 }
