@@ -1,0 +1,45 @@
+// The Chrome build (release/build-chrome.js): what it takes from src/ and what chrome/ replaces.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const { build } = require('../../release/build-chrome.js');
+
+const ROOT = path.join(__dirname, '..', '..');
+const DESCRIPTION_MAX = 132; // the Chrome Web Store's limit
+const FIREFOX_STEPS = /^backupStep\d$/; // for Firefox's debugging page: not shown in Chrome
+const readJson = (...file) => JSON.parse(fs.readFileSync(path.join(...file), 'utf8'));
+const markup = message => (message.match(/<\/?\w+>/g) || []).filter(tag => tag !== '</code>').join('');
+
+test('the Chrome build', async suite => {
+	const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qdng-build-')), outDir = path.join(workDir, 'extension');
+	suite.after(() => fs.rmSync(workDir, { recursive: true, force: true }));
+	build(outDir);
+	const source = readJson(ROOT, 'src', 'manifest.json'), manifest = readJson(outDir, 'manifest.json');
+
+	await suite.test('is Manifest V3 with the version of src/, and names only files it has', () => {
+		assert.deepEqual([manifest.manifest_version, manifest.version], [3, source.version]);
+		assert.ok(!('browser_specific_settings' in manifest) && !('browser_action' in manifest));
+		const worker = fs.readFileSync(path.join(outDir, manifest.background.service_worker), 'utf8');
+		const scripts = [...worker.matchAll(/'\/(js\/[^']+)'/g)].map(match => match[1]);
+		assert.ok(source.background.scripts.every(script => scripts.includes(script)), 'every background script of Firefox');
+		const files = [...scripts, ...Object.values(manifest.icons), ...Object.values(manifest.action.default_icon), manifest.options_ui.page, manifest.chrome_url_overrides.newtab];
+		assert.deepEqual(files.filter(file => !fs.existsSync(path.join(outDir, file))), []);
+	});
+	await suite.test('speaks of Chrome in every language', () => {
+		const texts = readJson(ROOT, 'chrome', 'texts.json');
+		assert.deepEqual(Object.keys(texts).sort(), fs.readdirSync(path.join(ROOT, 'src', '_locales')).sort());
+		for (const [language, changes] of Object.entries(texts)) {
+			assert.deepEqual(Object.keys(changes), Object.keys(texts.en), language);
+			for (const key in changes) assert.equal(markup(changes[key]), markup(texts.en[key]), `${language}: ${key} markup`);
+			const messages = readJson(outDir, '_locales', language, 'messages.json');
+			assert.ok(messages.extensionDescription.message.length <= DESCRIPTION_MAX, `${language}: description`);
+			assert.deepEqual(Object.keys(messages).filter(key => /Firefox/.test(messages[key].message) && !FIREFOX_STEPS.test(key)), [], `${language}: Firefox`);
+		}
+	});
+	await suite.test('refuses a folder with something else in it', () => {
+		fs.writeFileSync(path.join(workDir, 'notes.txt'), '');
+		assert.throws(() => build(workDir), /not empty/);
+		build(outDir); // over an earlier build
+	});
+});

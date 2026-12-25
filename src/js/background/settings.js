@@ -316,12 +316,7 @@ app.Settings._serialize = function(){ // Settings and node tree only: no picture
 };
 app.Settings.rememberBackground = function(){ // Keep the background colour where dial pages can read it before settings load (see dialbg.js)
 	if(app.Settings._loadFailed) return; // The defaults in use are not the user's colour
-	try {
-		const color = app.settings && app.settings.backgroundColor;
-		const key = app.Settings.DIAL_COLOR_KEY;
-		if(!color) localStorage.removeItem(key);
-		else if(localStorage.getItem(key) != color) localStorage.setItem(key, color);
-	} catch(e){}
+	app.keepForPages(app.Settings.DIAL_COLOR_KEY, app.settings && app.settings.backgroundColor || null);
 };
 app.Settings._saveWaiting = []; // { resolve, reject } of the callers of the save to come
 // Save settings: batched (every call within SAVE_DELAY ms is one write), and skipped when nothing changed. The promise

@@ -19,7 +19,7 @@ const DEFAULT_BASE = 'origin/develop';
 const CHECKS = {
 	// ESLint and the type check: scripts and stylesheets anywhere, and their configuration
 	lint: [/^src\//, /\.(js|mjs|cjs|css)$/, /^eslint-rules\//, /^(eslint\.config\.mjs|jsconfig\.json|package(-lock)?\.json)$/],
-	unit: [/^src\//, /^test\/unit\//, /^package(-lock)?\.json$/],
+	unit: [/^(src|chrome)\//, /^release\/build-chrome\.js$/, /^test\/unit\//, /^package(-lock)?\.json$/],
 	integration: [/^src\//, /^test\/(integration|lib)\//, /^test\/(mock\.js|index\.html|run\.js|package(-lock)?\.json)$/],
 	// strip.js's tests and the unsigned package (strip.js compares every stripped file with its source)
 	package: [/^src\//, /^release\/.*\.(js|json)$/, /^test\/release\//],

@@ -192,9 +192,9 @@ app.TilePictures._refreshFromSite = async function(gridNode, isNewIcon, found){
 	if(!app.TilePictures._keepsPicture(gridNode)){
 		if(gridNode.imageSource == ImageSource.siteIcon){
 			if(found.icons.length) picture = found.icons[0].picture;
-			else if(isNewIcon || gridNode.image != '1') picture = app.SiteIcons.letter(gridNode.url, gridNode.title);
+			else if(isNewIcon || gridNode.image != '1') picture = await app.SiteIcons.letter(gridNode.url, gridNode.title);
 		} else if(gridNode.imageSource == ImageSource.letter){
-			picture = app.SiteIcons.letter(gridNode.url, gridNode.title);
+			picture = await app.SiteIcons.letter(gridNode.url, gridNode.title);
 		}
 		if(picture && !await app.Images.setNodeImage(gridNode, picture)) picture = null; // Refused by storage: as it was
 	}

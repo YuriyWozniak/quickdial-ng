@@ -1,0 +1,100 @@
+{
+	"en": {
+		"extensionDescription": "Speed dial for the new tab, with tiles from a bookmarks folder. Independent, optimized fork of Quick Dial by MatMoul.",
+		"settingsToolbarButtonHint": "What the Quick Dial NG button on the Chrome toolbar opens. Its right-click menu has both.",
+		"settingsStartPageHint": "Quick Dial NG opens in every new tab. To see it when Chrome starts too, go to Chrome Settings › On startup and choose “Open the new tab page”.",
+		"settingsLanguageBrowser": "Same as Chrome",
+		"settingsBookmarksFolderHint": "The bookmarks folder shown on the dial. A name alone means a folder in Other bookmarks; for another place, start with <code>/toolbar/</code> or <code>/mobile/</code>, as in <code>/toolbar/Quick Dial</code>."
+	},
+	"de": {
+		"extensionDescription": "Schnellwahl für neue Tabs, mit Kacheln aus einem Lesezeichenordner. Unabhängiger, optimierter Fork von MatMouls Quick Dial.",
+		"settingsToolbarButtonHint": "Was die Quick-Dial-NG-Schaltfläche in der Chrome-Symbolleiste öffnet. Im Kontextmenü der Schaltfläche finden Sie beides.",
+		"settingsStartPageHint": "Quick Dial NG öffnet sich in jedem neuen Tab. Damit es auch beim Start von Chrome erscheint, wählen Sie unter Chrome-Einstellungen › Beim Start die Option „Seite ‚Neuer Tab‘ öffnen“.",
+		"settingsLanguageBrowser": "Wie in Chrome",
+		"settingsBookmarksFolderHint": "Der Lesezeichenordner, den die Schnellwahl anzeigt. Ein Name allein bezeichnet einen Ordner unter „Weitere Lesezeichen“; für einen anderen Ort beginnen Sie mit <code>/toolbar/</code> oder <code>/mobile/</code>, etwa <code>/toolbar/Quick Dial</code>."
+	},
+	"es": {
+		"extensionDescription": "Marcación rápida en la pestaña nueva, con mosaicos de una carpeta de marcadores. Fork independiente del Quick Dial de MatMoul.",
+		"settingsToolbarButtonHint": "Qué abre el botón de Quick Dial NG en la barra de herramientas de Chrome. Su menú contextual ofrece las dos opciones.",
+		"settingsStartPageHint": "Quick Dial NG se abre en cada pestaña nueva. Para verlo también al iniciar Chrome, ve a Configuración de Chrome › Al iniciar y elige «Abrir la página Nueva pestaña».",
+		"settingsLanguageBrowser": "Igual que Chrome",
+		"settingsBookmarksFolderHint": "La carpeta de marcadores que se muestra en la marcación rápida. Un nombre sin más indica una carpeta de «Otros marcadores»; para otro lugar, empieza por <code>/toolbar/</code> o <code>/mobile/</code>, como en <code>/toolbar/Quick Dial</code>."
+	},
+	"fr": {
+		"extensionDescription": "Accès rapide sur les nouveaux onglets, avec des vignettes tirées d’un dossier de favoris. Fork indépendant du Quick Dial de MatMoul.",
+		"settingsToolbarButtonHint": "Ce qui s’ouvre avec le bouton Quick Dial NG de la barre d’outils de Chrome. Son menu contextuel propose les deux.",
+		"settingsStartPageHint": "Quick Dial NG s’ouvre dans chaque nouvel onglet. Pour le voir aussi au lancement de Chrome, ouvrez Paramètres de Chrome › Au démarrage et choisissez « Ouvrir la page \"Nouvel onglet\" ».",
+		"settingsLanguageBrowser": "Celle de Chrome",
+		"settingsBookmarksFolderHint": "Le dossier de favoris que montre l’accès rapide. Un nom seul désigne un dossier d’« Autres favoris » ; pour un autre emplacement, commencez par <code>/toolbar/</code> ou <code>/mobile/</code>, comme dans <code>/toolbar/Quick Dial</code>."
+	},
+	"he_IL": {
+		"extensionDescription": "חיוג מהיר בכרטיסייה חדשה, עם אריחים מתיקיית סימניות. פורק עצמאי ומשופר של Quick Dial מאת MatMoul.",
+		"settingsToolbarButtonHint": "מה נפתח בלחיצה על כפתור Quick Dial NG בסרגל הכלים של Chrome. שתי האפשרויות זמינות בתפריט ההקשר של הכפתור.",
+		"settingsStartPageHint": "Quick Dial NG נפתח בכל כרטיסייה חדשה. כדי לראות אותו גם עם הפעלת Chrome, יש לעבור אל הגדרות Chrome › כשפותחים את הדפדפן ולבחור \"פתיחת הדף 'כרטיסייה חדשה'\".",
+		"settingsLanguageBrowser": "כמו ב־Chrome",
+		"settingsBookmarksFolderHint": "תיקיית הסימניות שמוצגת בחיוג המהיר. שם בלבד מציין תיקייה ב\"סימניות אחרות\"; למיקום אחר יש להתחיל ב־<code>/toolbar/</code> או <code>/mobile/</code>, למשל <code>/toolbar/Quick Dial</code>."
+	},
+	"hr": {
+		"extensionDescription": "Brzo biranje na novoj kartici: pločice iz mape s oznakama. Neovisan, optimiziran fork Quick Diala autora MatMoul.",
+		"settingsToolbarButtonHint": "Što otvara gumb Quick Dial NG na alatnoj traci Chromea. U kontekstnom izborniku gumba dostupno je oboje.",
+		"settingsStartPageHint": "Quick Dial NG otvara se u svakoj novoj kartici. Ako ga želiš vidjeti i pri pokretanju Chromea, otvori Postavke Chromea › Prilikom pokretanja i odaberi „Otvorite stranicu nove kartice”.",
+		"settingsLanguageBrowser": "Kao u Chromeu",
+		"settingsBookmarksFolderHint": "Mapa s oznakama koju prikazuje brzo biranje. Sam naziv označava mapu u „Druge oznake”; za drugo mjesto počni s <code>/toolbar/</code> ili <code>/mobile/</code>, npr. <code>/toolbar/Quick Dial</code>."
+	},
+	"it": {
+		"extensionDescription": "Accesso rapido nella nuova scheda, con riquadri da una cartella di preferiti. Fork indipendente del Quick Dial di MatMoul.",
+		"settingsToolbarButtonHint": "Cosa apre il pulsante di Quick Dial NG nella barra degli strumenti di Chrome. Dal suo menu contestuale puoi aprire entrambi.",
+		"settingsStartPageHint": "Quick Dial NG si apre in ogni nuova scheda. Per vederlo anche all’avvio di Chrome, vai in Impostazioni di Chrome › All’avvio e scegli «Apri la pagina Nuova scheda».",
+		"settingsLanguageBrowser": "La stessa di Chrome",
+		"settingsBookmarksFolderHint": "La cartella dei preferiti mostrata nell’accesso rapido. Un nome da solo indica una cartella in «Altri preferiti»; per un altro posto, inizia con <code>/toolbar/</code> o <code>/mobile/</code>, come in <code>/toolbar/Quick Dial</code>."
+	},
+	"ja": {
+		"extensionDescription": "新しいタブ用のスピードダイヤル。ブックマークフォルダーの中身をタイルとして表示します。MatMoul 氏の Quick Dial から独立した、最適化済みのフォークです。",
+		"settingsToolbarButtonHint": "Chrome のツールバーにある Quick Dial NG ボタンで何を開くかを選びます。ボタンのコンテキストメニューからはどちらも開けます。",
+		"settingsStartPageHint": "Quick Dial NG は新しいタブを開くたびに表示されます。Chrome の起動時にも表示するには、Chrome の設定 › 起動時 で「新しいタブページを開く」を選んでください。",
+		"settingsLanguageBrowser": "Chrome と同じ",
+		"settingsBookmarksFolderHint": "スピードダイヤルに表示するブックマークフォルダーです。名前だけを書くと「その他のブックマーク」内のフォルダーを指します。別の場所にある場合は <code>/toolbar/</code> か <code>/mobile/</code> で始めてください (例: <code>/toolbar/Quick Dial</code>)。"
+	},
+	"pl": {
+		"extensionDescription": "Szybkie wybieranie na nowej karcie: kafelki z wybranego folderu zakładek. Niezależny fork Quick Dial autorstwa MatMoula.",
+		"settingsToolbarButtonHint": "Co otwiera przycisk Quick Dial NG na pasku narzędzi Chrome. Obie opcje są w jego menu kontekstowym.",
+		"settingsStartPageHint": "Quick Dial NG otwiera się na każdej nowej karcie. Aby widzieć go też po uruchomieniu Chrome, przejdź do Ustawienia Chrome › Po uruchomieniu i wybierz „Otwórz stronę nowej karty”.",
+		"settingsLanguageBrowser": "Jak w Chrome",
+		"settingsBookmarksFolderHint": "Folder zakładek, który pokazuje panel. Sama nazwa oznacza folder w „Inne zakładki”; aby wskazać inne miejsce, zacznij od <code>/toolbar/</code> lub <code>/mobile/</code>, np. <code>/toolbar/Quick Dial</code>."
+	},
+	"pt_BR": {
+		"extensionDescription": "Discagem rápida na nova guia, com blocos tirados de uma pasta de favoritos. Fork independente do Quick Dial de MatMoul.",
+		"settingsToolbarButtonHint": "O que abre ao clicar no botão do Quick Dial NG na barra de ferramentas do Chrome. O menu de contexto do botão oferece as duas opções.",
+		"settingsStartPageHint": "O Quick Dial NG abre em cada nova guia. Para vê-lo também quando o Chrome inicia, vá em Configurações do Chrome › Inicialização e escolha “Abrir a página Nova guia”.",
+		"settingsLanguageBrowser": "Igual ao Chrome",
+		"settingsBookmarksFolderHint": "A pasta de favoritos exibida na discagem rápida. Só o nome indica uma pasta em “Outros favoritos”; para outro lugar, comece com <code>/toolbar/</code> ou <code>/mobile/</code>, como em <code>/toolbar/Quick Dial</code>."
+	},
+	"ru": {
+		"extensionDescription": "Экспресс-панель на новой вкладке: плитки из вашей папки закладок. Независимый оптимизированный форк Quick Dial от MatMoul.",
+		"settingsToolbarButtonHint": "Что открывает кнопка Quick Dial NG на панели инструментов Chrome. В её контекстном меню есть оба варианта.",
+		"settingsStartPageHint": "Quick Dial NG открывается на каждой новой вкладке. Чтобы видеть его и при запуске Chrome, откройте Настройки Chrome › Запуск Chrome и выберите «Открывать страницу новой вкладки».",
+		"settingsLanguageBrowser": "Как в Chrome",
+		"settingsBookmarksFolderHint": "Папка закладок, которую показывает экспресс-панель. Одно только имя означает папку в «Других закладках»; для другого места начните с <code>/toolbar/</code> или <code>/mobile/</code>, например <code>/toolbar/Quick Dial</code>."
+	},
+	"sr": {
+		"extensionDescription": "Брзо бирање на новој картици: плочице из фасцикле обележивача. Независан, оптимизован форк Quick Dial-а аутора MatMoul.",
+		"settingsToolbarButtonHint": "Шта отвара дугме Quick Dial NG на траци алатки Chrome-а. У његовом контекстном менију су обе могућности.",
+		"settingsStartPageHint": "Quick Dial NG се отвара на свакој новој картици. Да бисте га видели и при покретању Chrome-а, идите у Подешавања Chrome-а › При покретању и изаберите „Отвори страницу нове картице“.",
+		"settingsLanguageBrowser": "Као у Chrome-у",
+		"settingsBookmarksFolderHint": "Фасцикла обележивача коју приказује брзо бирање. Само име означава фасциклу у „Остали обележивачи“; за друго место почните са <code>/toolbar/</code> или <code>/mobile/</code>, нпр. <code>/toolbar/Quick Dial</code>."
+	},
+	"uk": {
+		"extensionDescription": "Візуальні закладки на новій вкладці: плитки з вашої папки закладок. Незалежний оптимізований форк Quick Dial від MatMoul.",
+		"settingsToolbarButtonHint": "Що відкриває кнопка Quick Dial NG на панелі інструментів Chrome. У її контекстному меню є обидва варіанти.",
+		"settingsStartPageHint": "Quick Dial NG відкривається на кожній новій вкладці. Щоб бачити його й під час запуску Chrome, відкрийте Налаштування Chrome › Після запуску та виберіть «Відкривати сторінку нової вкладки».",
+		"settingsLanguageBrowser": "Як у Chrome",
+		"settingsBookmarksFolderHint": "Папка, з якої беруться візуальні закладки. Сама лише назва означає папку в «Інших закладках»; для іншого місця почніть з <code>/toolbar/</code> або <code>/mobile/</code>, наприклад <code>/toolbar/Quick Dial</code>."
+	},
+	"zh_CN": {
+		"extensionDescription": "用于新标签页的快速拨号，磁贴来自一个书签文件夹。MatMoul 的 Quick Dial 的独立优化分支。",
+		"settingsToolbarButtonHint": "点击 Chrome 工具栏上的 Quick Dial NG 按钮时打开什么。该按钮的右键菜单中两项都有。",
+		"settingsStartPageHint": "Quick Dial NG 会在每个新标签页中打开。如果想在 Chrome 启动时也看到它，请前往 Chrome 设置 › 起始页面，选择“打开‘新标签页’页面”。",
+		"settingsLanguageBrowser": "与 Chrome 相同",
+		"settingsBookmarksFolderHint": "快速拨号所显示的书签文件夹。只写名称表示“其他书签”中的文件夹；如果在其他位置，请以 <code>/toolbar/</code> 或 <code>/mobile/</code> 开头，例如 <code>/toolbar/Quick Dial</code>。"
+	}
+}

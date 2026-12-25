@@ -24,12 +24,24 @@ app.SYNC_DELAY = 500; // ms after start before the tiles are checked against the
 app.isReady = false;
 app.ready = new Promise(resolve => { app._setReady = resolve; }).then(() => { app.isReady = true; });
 
+// What the pages read before they can ask for anything (the dial's colour, the texts of the chosen language): kept in
+// localStorage under `key`; null removes it. Resolves once the pages can read it.
+app.keepForPages = function(key, value){
+	try {
+		if(value === null) localStorage.removeItem(key);
+		else if(localStorage.getItem(key) !== value) localStorage.setItem(key, value);
+	} catch(e){}
+	return Promise.resolve();
+};
+// Pages that were open before the background page (a browser start with tabs restored) ask again now
+app.announceStart = function(cmd){ app.Messages.broadcast(cmd); };
+
 app.init = function(){
 	app.Settings.init().then(() => app.Language.apply()).then(() => {
 		app.Settings.rememberBackground();
 		app._setReady();
 		app.Messages.init();
-		app.Messages.broadcast(app.Messages.Commands.settingsChanged);
+		app.announceStart(app.Messages.Commands.settingsChanged);
 		browser.browserAction.onClicked.addListener(tab => {
 			switch(app.settings.toolbarAction){
 				case 'settings': app.openSettings(); break;
@@ -37,7 +49,7 @@ app.init = function(){
 				default: browser.tabs.create({});
 			}
 		});
-		app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded);
+		app.announceStart(app.Messages.Commands.gridNodesLoaded);
 		app.ContextMenus.initMenu();
 		setTimeout(() => {
 			app.GridNodes.sync(app.node, app.settings.grid.root).then(() => app.Bookmarks.initListener());

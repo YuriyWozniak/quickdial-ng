@@ -1,0 +1,41 @@
+# Quick Dial NG for Chrome
+
+What the Chrome version has of its own. Everything else is `src/`, the same code Firefox runs. It is a trial: it is not in the Chrome Web Store, and the releases don't include it.
+
+## Build and install
+
+```
+node release/build-chrome.js <output folder>
+```
+
+In Chrome (148 or later): `chrome://extensions`, turn on **Developer mode**, **Load unpacked**, choose the output folder. After a new build into the same folder, press the reload button on the extension's card. Keep the folder where it is: Chrome ties the settings and tile pictures to its path.
+
+## What is where
+
+| File | What it does |
+|---|---|
+| `manifest.json` | The keys that replace those of `src/manifest.json` (`null` takes one out); the version stays in `src/` |
+| `texts.json` | The texts that speak of Firefox, reworded for Chrome in every language |
+| `js/api.js` | The service worker's first script: `browser` as the background scripts know it from Firefox (events held until the settings are loaded, bookmark types, menu items with `onclick`) |
+| `js/background.js` | The parts of `app` that work differently in Chrome: the offscreen document, the top bookmarks folders, tile pictures |
+| `js/offscreen.js`, `html/offscreen.html` | The hidden page that draws pictures and reads web pages for the service worker, which has no page of its own. It closes after 30 seconds without work |
+| `js/browserlinks.js` | On the dial: tiles that open `chrome://` pages |
+| `js/settingschrome.js` | On Settings: takes out what only Firefox can do |
+| `../release/build-chrome.js` | Puts it all together |
+
+## What differs from Firefox
+
+- Refresh can't draw a page (`drawWindow` is Firefox's own). New tiles get the site's icon, Capture page takes a real picture, and Refresh then keeps that picture and updates the title.
+- The dial can't be the home page. It opens in new tabs, and at the start when Chrome is set to open the new tab page.
+- It doesn't show in incognito windows, and Chrome puts its own footer under it (right-click it to hide it).
+- There is no Bookmarks Menu: the dial's folder is in Other bookmarks.
+
+## Test
+
+```
+cd test
+npm ci
+node chrome/smoke.js
+```
+
+It runs the build in Playwright's Chromium (`npx playwright install chromium`), or in the one `CHROME_BIN` names. Google Chrome itself doesn't load an extension from the command line; Chrome for Testing does. The CI doesn't run it yet.

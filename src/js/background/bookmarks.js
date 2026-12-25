@@ -75,7 +75,8 @@ app.Bookmarks.update = function(id, changes){
 // shows works as well. { name: bookmark id }
 app.Bookmarks.TOP_FOLDERS = { menu: 'menu________', toolbar: 'toolbar_____', other: 'unfiled_____', mobile: 'mobile______' };
 app.Bookmarks.ROOT_ID = 'root________';
-app.Bookmarks._topFolderId = async function(name){ // The id of the top folder a path names, or null
+// The id of the top folder a path names, or null. rest: the path below it (for a browser with more than one top folder of a kind)
+app.Bookmarks._topFolderId = async function(name, rest){
 	const fixed = name.toLowerCase();
 	if(Object.hasOwn(app.Bookmarks.TOP_FOLDERS, fixed)) return app.Bookmarks.TOP_FOLDERS[fixed];
 	const top = (await browser.bookmarks.getChildren(app.Bookmarks.ROOT_ID)).find(folder => folder.title == name);
@@ -120,12 +121,12 @@ app.Bookmarks._find = async function(rootPath){
 	const absolute = rootPath.startsWith('/');
 	let path = absolute ? rootPath.slice(1) : rootPath;
 	try {
-		let id = absolute ? app.Bookmarks.ROOT_ID : app.Bookmarks.TOP_FOLDERS.menu;
+		let id = absolute ? app.Bookmarks.ROOT_ID : await app.Bookmarks._topFolderId('menu', path);
 		if(absolute && path.length){ // Nothing can be made beside the top folders: the first name must be one of them
 			const name = path.split('/')[0];
-			id = await app.Bookmarks._topFolderId(name);
-			if(!id) return null;
 			path = path.slice(name.length + 1);
+			id = await app.Bookmarks._topFolderId(name, path);
+			if(!id) return null;
 		}
 		let created = null; // The last folder made on the way: the folders under it are new too
 		while(path.length){

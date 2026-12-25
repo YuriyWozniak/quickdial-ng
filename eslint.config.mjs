@@ -30,7 +30,7 @@ const CODE_STYLE_RULES = {
 };
 
 export default [
-	{ files: ['src/**/*.js', 'test/**/*.js', 'release/**/*.js', 'eslint-rules/*.mjs', 'eslint.config.mjs'] },
+	{ files: ['src/**/*.js', 'chrome/**/*.js', 'test/**/*.js', 'release/**/*.js', 'eslint-rules/*.mjs', 'eslint.config.mjs'] },
 	{ ignores: ['node_modules/**', 'web-ext-artifacts/**', 'test/node_modules/**', 'release/node_modules/**', 'release/signed/**'] },
 	{ files: ['**/*.js', '**/*.mjs'], ...js.configs.recommended },
 	// The project's own rules (eslint-rules/), for every script and stylesheet; each block below turns on those it needs
@@ -57,7 +57,7 @@ export default [
 		}
 	},
 	{
-		files: ['src/**/*.js'],
+		files: ['src/**/*.js', 'chrome/js/*.js'],
 		languageOptions: {
 			ecmaVersion: 2024,
 			sourceType: 'script',
@@ -89,6 +89,9 @@ export default [
 			complexity: ['error', 16]
 		}
 	},
+	// Chrome's own scripts (chrome/js): the service worker's, the offscreen document's, and one for the Settings page
+	{ files: ['chrome/js/background.js'], languageOptions: { globals: { app: 'readonly' } } },
+	{ files: ['chrome/js/settingschrome.js'], languageOptions: { globals: idsOf('./src/html/settings.html') } },
 	// The scripts that define those globals (with `var` and an /* exported */ comment, so they are window properties)
 	{ files: ['src/js/common.js'], languageOptions: { globals: { QDCommon: 'off', QDClient: 'off' } } },
 	{ files: ['src/js/themes.js'], languageOptions: { globals: { QDThemes: 'off', QDTileLook: 'off', QDThemeList: 'off' } } },
@@ -140,6 +143,13 @@ export default [
 	{ files: ['test/screenshots/make-screenshots.js'], languageOptions: { globals: { setBrowser: 'readonly' } } },
 	// The Firefox smoke test hands functions to the extension's pages, where they run (firefox.run)
 	{ files: ['test/firefox/*.js'], languageOptions: { globals: { ...globals.browser, ...globals.webextensions, app: 'readonly', QDCommon: 'readonly' } } },
+	// ...and so does the one for the Chrome build (chrome.run, page.evaluate)
+	{
+		files: ['test/chrome/*.js'],
+		languageOptions: {
+			globals: { ...globals.browser, ...globals.webextensions, app: 'readonly', QDCommon: 'readonly', QDClient: 'readonly', ...idsOf('./src/html/settings.html') }
+		}
+	},
 	{ files: ['test/mock.js'], languageOptions: { sourceType: 'script', globals: { ...globals.browser, mockState: 'writable' } } },
 	// Benchmarks (test/bench): the Node tools may leave a catch empty where a failure only means "not yet" or "already gone"
 	{ files: ['test/bench/*.js'], rules: { 'no-empty': ['error', { allowEmptyCatch: true }] } },
