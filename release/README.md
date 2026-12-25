@@ -36,9 +36,9 @@ For when a workflow can't do its part (0.10.0, for one, was put on GitHub from t
 
 ### Requirements
 
-- Node.js 18 or later and git, with push access to the repository (for the tag).
+- Node.js 20.19 or later and git, with push access to the repository (for the tag).
 - `npm ci` in this folder (the versions in `package-lock.json`, the same the workflows use): [web-ext](https://github.com/mozilla/web-ext), and the parsers `strip.js` checks its work with. An existing web-ext install can be used instead (`webExtDir` below); `strip.js` still needs this folder's packages.
-  `package.json` overrides two packages deep inside web-ext, for security fixes that its own dependencies don't allow yet: `css-what` 8.1 (cheerio-select asks for 6) and `minimatch` 11 under `multimatch` (which asks for 10). Remove an override once `npm ls` shows web-ext's own dependencies reaching a fixed version, then check `npm audit`.
+  `package.json` overrides three packages deep inside web-ext, for security fixes that its own dependencies don't allow yet: `css-what` 8.1 (cheerio-select asks for 6), `minimatch` 11 under `multimatch` (which asks for 10) and `parse5` 8.1 (cheerio asks for 7). `domutils` can't be overridden the same way: version 4 no longer has functions that cheerio-select 2.1 calls, and the linter stops with an error. It has to wait for a cheerio release that uses it. Remove an override once `npm ls` shows web-ext's own dependencies reaching a fixed version, then check `npm audit`.
 - For `amo.js` only: an AMO API key ([Manage API Keys](https://addons.mozilla.org/developers/addon/api/key/)) in a text file **outside the repository**:
   ```
   JWT_ISSUER=user:12345:678
@@ -159,7 +159,7 @@ No third-party code. No data is collected or sent.
 Source code: the package is the src/ folder with its comments removed, nothing else: no minifying,
 no bundling, names and layout as written. Each .js, .css and .html file starts with one line that
 links to its commented original. The source code upload is the repository at the version's commit.
-To make the package from it (Node.js 18 or later):
+To make the package from it (Node.js 20.19 or later):
   cd release && npm ci && node strip.js ../src ../package
 ../package then holds the package's files byte for byte, except manifest.json: in the AMO package
 it is written again without browser_specific_settings.gecko.update_url (that is for the
