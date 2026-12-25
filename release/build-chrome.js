@@ -1,22 +1,27 @@
 #!/usr/bin/env node
 // Builds the extension for Chrome: src/ with what chrome/ replaces and adds. See ../chrome/README.md.
 //
-//   node release/build-chrome.js <output folder>     the folder is emptied first when it holds an earlier build
+//   node release/build-chrome.js <output folder> [--zip <file.zip>]
+//
+// The folder is emptied first when it holds an earlier build. --zip also packs it for the Chrome Web Store (with web-ext:
+// run npm ci in release/ once).
 'use strict';
 const fs = require('fs'), path = require('path');
+const { spawnSync } = require('child_process');
+const { webExtBin } = require('./lint.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src'), CHROME = path.join(ROOT, 'chrome');
 const MANIFEST = 'manifest.json', MAIN_SCRIPT = 'js/background/main.js';
 const FIREFOX_ONLY = ['img/icon-light.svg', 'img/icon-dark.svg']; // the toolbar icons of theme_icons
-// Chrome's name for a language folder that is not the one Firefox and QDCommon.LANGUAGES use: the folder is there twice,
-// under the first name for Chrome itself and under the second for the Language setting
+// Chrome's names for the language folders that Firefox and QDCommon.LANGUAGES name otherwise (app.Language.folder)
 const CHROME_LOCALES = { he: 'he_IL' };
 // Scripts that chrome/js adds to a page, before the page's own script named first
 const PAGE_SCRIPTS = {
 	'dial.html': { before: 'js/dial.js', scripts: ['js/browserlinks.js', 'js/startpages.js', 'js/welcome.js'] },
 	'html/settings.html': { before: 'js/settings.js', scripts: ['js/startpages.js', 'js/settingschrome.js'] }
 };
+const ZIP_FLAG = '--zip';
 const CHROME_ONLY_TEXT = /^chrome[A-Z]/; // the keys of chrome/texts.json that src/ doesn't have
 
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -48,7 +53,7 @@ function applyTexts(outDir) {
 		fs.writeFileSync(file, JSON.stringify(messages, null, '\t') + '\n');
 	}
 	for (const [chromeName, folder] of Object.entries(CHROME_LOCALES))
-		fs.cpSync(path.join(outDir, '_locales', folder), path.join(outDir, '_locales', chromeName), { recursive: true });
+		fs.renameSync(path.join(outDir, '_locales', folder), path.join(outDir, '_locales', chromeName));
 }
 
 function addPageScripts(outDir) {
@@ -73,10 +78,23 @@ function build(outDir) {
 	addPageScripts(outDir);
 }
 
+// The package to upload to the store: the build with its manifest at the top of the zip
+function pack(buildDir, zipPath) {
+	const result = spawnSync(process.execPath, [webExtBin(__dirname), 'build', '--source-dir', buildDir,
+		'--artifacts-dir', path.dirname(zipPath), '--filename', path.basename(zipPath), '--overwrite-dest'], { stdio: ['ignore', 'ignore', 'inherit'] });
+	if (result.status !== 0) throw new Error(`web-ext build failed (exit ${result.status})`);
+}
+
 module.exports = { build };
 if (require.main === module) {
-	const [outDir] = process.argv.slice(2);
-	if (!outDir) { console.error('Usage: node release/build-chrome.js <output folder>'); process.exit(2); }
-	build(path.resolve(outDir));
-	console.log('Chrome build: ' + path.resolve(outDir));
+	const args = process.argv.slice(2), zipAt = args.indexOf(ZIP_FLAG);
+	const [, zipPath] = zipAt < 0 ? [] : args.splice(zipAt, 2);
+	if (args.length != 1 || (zipAt >= 0 && !zipPath)) { console.error(`Usage: node release/build-chrome.js <output folder> [${ZIP_FLAG} <file.zip>]`); process.exit(2); }
+	const outDir = path.resolve(args[0]);
+	build(outDir);
+	console.log('Chrome build: ' + outDir);
+	if (zipPath) {
+		pack(outDir, path.resolve(zipPath));
+		console.log('Store package: ' + path.resolve(zipPath));
+	}
 }

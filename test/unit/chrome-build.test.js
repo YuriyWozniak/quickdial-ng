@@ -32,9 +32,20 @@ test('the Chrome build', async suite => {
 		for (const [language, changes] of Object.entries(texts)) {
 			assert.deepEqual(Object.keys(changes), Object.keys(texts.en), language);
 			for (const key in changes) assert.equal(markup(changes[key]), markup(texts.en[key]), `${language}: ${key} markup`);
-			const messages = readJson(outDir, '_locales', language, 'messages.json');
+			const messages = readJson(outDir, '_locales', language === 'he_IL' ? 'he' : language, 'messages.json');
 			assert.ok(messages.extensionDescription.message.length <= DESCRIPTION_MAX, `${language}: description`);
 			assert.deepEqual(Object.keys(messages).filter(key => /Firefox/.test(messages[key].message) && !FIREFOX_STEPS.test(key)), [], `${language}: Firefox`);
+		}
+	});
+	await suite.test('has the store description in every language, with the same paragraphs, lists and links', () => {
+		const folder = path.join(ROOT, 'chrome', 'store-listing'), languages = fs.readdirSync(path.join(outDir, '_locales')).sort();
+		assert.deepEqual(fs.readdirSync(folder).sort(), languages.map(language => language + '.txt'));
+		const shape = text => text.split('\n').map(line => [line && (line.startsWith('- ') ? 'item' : 'text'), ...(line.match(/https:\/\/[^\s)]+/g) || [])]);
+		const english = shape(fs.readFileSync(path.join(folder, 'en.txt'), 'utf8'));
+		for (const language of languages) {
+			const text = fs.readFileSync(path.join(folder, language + '.txt'), 'utf8');
+			assert.deepEqual(shape(text), english, language);
+			assert.ok(!/\*\*|\]\(/.test(text), `${language}: Markdown, which the store shows as it is`);
 		}
 	});
 	await suite.test('refuses a folder with something else in it', () => {

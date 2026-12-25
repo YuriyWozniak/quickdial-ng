@@ -1,0 +1,44 @@
+Neuer Tab auf, und Ihre Lieblingsseiten sind schon da, auf Kacheln, die Sie so anordnen, wie es Ihnen passt. Jede Kachel ist ein ganz normales Chrome-Lesezeichen, eine zweite Liste müssen Sie also nicht pflegen.
+
+Was Sie bekommen
+
+- Ein Raster mit so vielen Zeilen und Spalten, wie Sie möchten, und mit leeren Feldern, wo Sie Abstand brauchen
+- Ein Bild auf jeder Kachel, ob Vorschaubild der Website (so, wie Sie sie sehen, auch angemeldet), Website-Symbol oder eigenes Bild
+- Drei Symbolsätze mit freier Lizenz, die nur auf Wunsch heruntergeladen werden
+- Ordner als Kacheln, auf Wunsch mit eigenen Zeilen und Spalten
+- Sieben Themes und Ihr eigenes Hintergrundbild hinter den Kacheln
+- Helle und dunkle Ansicht, passend zu Chrome
+- Alles in einer Datei, als Sicherung oder für einen anderen Computer
+
+So funktioniert es
+
+Alle Kacheln liegen in einem ganz normalen Lesezeichenordner namens „Quick Dial“ unter „Weitere Lesezeichen“. Jedes Lesezeichen darin wird zu einer Kachel, jeder Unterordner ebenfalls. Wenn Chrome Ihre Lesezeichen synchronisiert, haben Sie die Kacheln auch auf Ihren übrigen Computern, nur die Bilder bleiben auf dem Gerät, auf dem sie erstellt wurden. Die Lesezeichenverwaltung brauchen Sie nicht, denn Kacheln lassen sich direkt auf der Seite hinzufügen, bearbeiten, verschieben und löschen.
+
+Aussehen
+
+Anpassen lässt sich fast alles, von der Zahl der Zeilen und Spalten über Kachelform, Abstände und Titel bis zum Hintergrund. Auf Wunsch sehen Sie auch Rasterlinien, entweder dauerhaft oder nur beim Verschieben einer Kachel. Keine Lust, lange an den Einstellungen zu feilen? Dann nehmen Sie ein fertiges Theme. „Klassisch“ erinnert an das ursprüngliche Quick Dial, „Anori“ und „Abenddämmerung“ setzen auf Glasoptik, und „Pflaume“ eignet sich für ein großes Raster mit gruppierten Websites. Mit „Desktop“, „Retro-PC“ und „Retro Mono“ sieht die Seite aus wie ein Desktop voller Symbole. Ihre eigene Gestaltung können Sie als Theme speichern oder als .json-Datei exportieren und weitergeben.
+
+Datenschutz
+
+Sie brauchen kein Konto, und es gibt weder Cloud noch Werbung noch externe Favicon-Dienste. Die Erweiterung sammelt und überträgt keine Daten, Einstellungen und Bilder bleiben in Ihrem Chrome-Profil. Für den Umzug auf einen anderen Rechner speichert „Sicherung exportieren“ alles in einer einzigen Datei.
+
+Wie es dazu kam
+
+Angefangen hat Quick Dial NG in Firefox, als Fork von MatMouls Quick Dial (https://addons.mozilla.org/firefox/addon/quick-dial/). Je mehr Kacheln ich hatte, desto länger brauchte der Browser zum Starten, also habe ich die Bilder anders gespeichert. Dabei hätte ich es belassen können, aber dann kam eins zum anderen. Inzwischen gibt es Themes, Website-Symbole und sogar eine Ansicht im Stil eines Computer-Desktops. Jetzt läuft das Ganze auch in Chrome, und eine Sicherung aus Firefox lässt sich hier ebenfalls öffnen.
+
+Gut zu wissen
+
+Chrome zeigt Ihre Kacheln in neuen Tabs. Sollen sie auch beim Start von Chrome oder über die Startseiten-Schaltfläche erscheinen, wählen Sie dafür in den Chrome-Einstellungen die Seite „Neuer Tab“. Die passenden Schaltflächen finden Sie in den Einstellungen der Erweiterung unter „Seite“.
+
+Berechtigungen
+
+Hier steht, wofür die einzelnen Berechtigungen gebraucht werden.
+
+- Lesezeichen. Aus ihnen entstehen die Kacheln.
+- Zugriff auf alle Websites. Damit werden Vorschaubilder aufgenommen sowie Titel und Symbole der Websites abgerufen. Symbolsätze kommen von der GitHub-Seite dieses Projekts, und zwar nur, wenn Sie einen herunterladen.
+- Menüs. Für die Einträge im Kontextmenü der Seite und der Symbolleisten-Schaltfläche.
+- Speicher. Hier liegen Einstellungen, Themes und Bilder.
+
+Voraussetzung ist Chrome 148 oder neuer auf dem Desktop. Die Oberfläche ist in 14 Sprachen verfügbar, darunter Ukrainisch, Kroatisch, Deutsch und Polnisch. Sie richtet sich nach der Sprache von Chrome, in den Einstellungen können Sie aber auch eine andere wählen.
+
+Ich entwickle die Erweiterung allein, der Quellcode ist offen (MPL 2.0). Wenn etwas nicht funktioniert oder Ihnen etwas fehlt, schreiben Sie mir auf GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Ich lese jede Nachricht. Und wenn Ihnen die Erweiterung gefällt, hilft eine kurze Bewertung auf dieser Seite anderen, sie zu finden.

@@ -49,6 +49,8 @@ app.keepForPages = async function(key, value){
 };
 // A page's messages wait until the worker is ready (js/api.js), however often it starts: there is no page to tell
 app.announceStart = function(){};
+// Hebrew is he_IL in Firefox and in the settings; Chrome knows only he (release/build-chrome.js renames the folder)
+app.Language.folder = language => language == 'he_IL' ? 'he' : language;
 
 // ---------- bookmarks ----------
 // Chrome's top folders by the names a path can start with. It has no Bookmarks Menu: "Other bookmarks" takes its place,

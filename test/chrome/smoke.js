@@ -248,7 +248,7 @@ async function checkLinks(chrome) {
 	const page = await chrome.openDial();
 	const link = await waitFor('the tile', () => page.$(`a[href="${address}"]`));
 	await link.click();
-	await waitFor('Chrome\'s page', () => page.url() === address);
+	await waitFor('the browser\'s page', () => /^(chrome|edge):\/\/version\/$/.test(page.url())); // Edge gives it its own name
 	check('a tile opens one of Chrome\'s own pages', true);
 	await page.close();
 }

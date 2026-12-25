@@ -1,0 +1,44 @@
+Otvoriš novu karticu, a omiljene stranice već su tu, na pločicama koje slažeš kako ti odgovara. Svaka je pločica obična oznaka u Chromeu, pa ne moraš održavati još jedan popis.
+
+Što dobivaš
+
+- Mrežu s onoliko redova i stupaca koliko želiš i praznim poljima gdje ti treba razmak
+- Sliku na svakoj pločici, bilo da je to snimka stranice kakvu je ti vidiš (i kad si prijavljen), njezina ikona ili tvoja slika
+- Tri skupa ikona s otvorenom licencom, koji se preuzimaju samo ako ih zatražiš
+- Mape na samoj stranici, po želji s vlastitim redovima i stupcima
+- Sedam tema i tvoju pozadinu iza pločica
+- Svijetli i tamni izgled, kao u Chromeu
+- Sve postavke u jednoj datoteci, za sigurnosnu kopiju ili drugo računalo
+
+Kako radi
+
+Sve su pločice u običnoj mapi s oznakama koja se zove „Quick Dial”, među drugim oznakama. Dodaš li u nju oznaku, pojavi se nova pločica, a i svaka podmapa dobije svoju. Ako Chrome sinkronizira tvoje oznake, pločice ćeš imati i na drugim računalima, samo slike ostaju na računalu na kojem su nastale. Upravitelj oznaka ti ne treba jer pločice dodaješ, uređuješ, premještaš i brišeš izravno na stranici.
+
+Izgled
+
+Prilagoditi se može gotovo sve, od broja redova i stupaca do oblika pločica, razmaka, naslova i pozadine. Možeš uključiti i linije mreže, koje se vide stalno ili samo dok premještaš pločicu. Ne da ti se namještati? Odaberi gotovu temu. Klasična podsjeća na izvorni Quick Dial, Anori i Sumrak imaju pločice poput stakla, a Šljiva je zgodna za veliku mrežu u kojoj su stranice podijeljene u skupine. Uz teme Radna površina, Retro PC i Retro mono stranica izgleda kao radna površina s ikonama. Vlastiti izgled možeš spremiti kao novu temu ili ga izvesti u .json datoteku i podijeliti s drugima.
+
+Privatnost
+
+Nema registracije, oblaka, oglasa ni vanjskih servisa za ikone. Dodatak ne prikuplja i nikamo ne šalje tvoje podatke, a postavke i slike ostaju u tvom profilu Chromea. Želiš li ih prenijeti na drugo računalo, odaberi „Izvezi sigurnosnu kopiju” i sve će biti spremljeno u jednu datoteku.
+
+Zašto sam ga napravio
+
+Quick Dial NG nastao je u Firefoxu, kao fork Quick Diala autora MatMoul (https://addons.mozilla.org/firefox/addon/quick-dial/). Što sam imao više pločica, preglednik se sporije pokretao, pa sam promijenio način spremanja slika. Mogao sam tu i stati, ali sam se zanio, pa su stigle i teme, ikone stranica, čak i izgled radne površine računala. Sada radi i u Chromeu, a ovdje možeš otvoriti i sigurnosnu kopiju iz Firefoxa.
+
+Dobro je znati
+
+Chrome prikazuje pločice na novim karticama. Želiš li ih vidjeti i kad pokreneš Chrome ili klikneš gumb početne stranice, u postavkama Chromea za to odaberi stranicu nove kartice. Gumbi koji te tamo vode nalaze se u postavkama dodatka, pod „Stranica”.
+
+Dozvole
+
+Evo čemu služi svaka od njih.
+
+- Oznake. Od njih nastaju pločice.
+- Pristup svim web-stranicama. Potreban je za snimanje stranica te dohvaćanje njihovih naslova i ikona. Skupovi ikona preuzimaju se sa stranice ovog projekta na GitHubu, i to samo kad ih odabereš.
+- Izbornici. Stavke u izborniku koji se otvara desnim klikom na stranici i na gumbu alatne trake.
+- Pohrana. Ovdje se spremaju postavke, teme i slike.
+
+Potreban je Chrome 148 ili noviji, samo na računalu. Sučelje je prevedeno na 14 jezika, među kojima su ukrajinski, hrvatski, njemački i poljski. Jezik je isti kao u Chromeu, a drugi možeš odabrati u postavkama.
+
+Dodatak razvijam sâm, a kôd je otvoren (MPL 2.0). Ako nešto ne radi ili ti nešto nedostaje, javi se na GitHubu (https://github.com/YuriyWozniak/quickdial-ng/issues). Pročitam svaku poruku. A ako ti se dodatak sviđa, kratka recenzija na ovoj stranici pomaže drugima da ga pronađu.

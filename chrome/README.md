@@ -1,12 +1,14 @@
 # Quick Dial NG for Chrome
 
-What the Chrome version has of its own. Everything else is `src/`, the same code Firefox runs. It is a trial: it is not in the Chrome Web Store, and the releases don't include it.
+What the Chrome version has of its own. Everything else is `src/`, the same code Firefox runs. It is not in the Chrome Web Store yet, and the releases don't include it. What the store will ask for is ready in [`store-listing.md`](store-listing.md).
 
 ## Build and install
 
 ```
-node release/build-chrome.js <output folder>
+node release/build-chrome.js <output folder> [--zip <file.zip>]
 ```
+
+`--zip` also makes the package for the store (run `npm ci` in `release/` once before).
 
 In Chrome (148 or later): `chrome://extensions`, turn on **Developer mode**, **Load unpacked**, choose the output folder. After a new build into the same folder, press the reload button on the extension's card. Keep the folder where it is: Chrome ties the settings and tile pictures to its path.
 
@@ -24,6 +26,7 @@ In Chrome (148 or later): `chrome://extensions`, turn on **Developer mode**, **L
 | `js/welcome.js` | On the dial: a welcome while it has no tiles |
 | `js/settingschrome.js` | On Settings: takes out what only Firefox can do, and adds the buttons of `js/startpages.js` |
 | `js/startpages.js` | The buttons that open Chrome's settings for its start and its Home button |
+| `store-listing.md`, `store-listing/` | The texts of the store page, in every language, and the answers its dashboard asks for |
 | `../release/build-chrome.js` | Puts it all together |
 
 ## What differs from Firefox
@@ -31,6 +34,7 @@ In Chrome (148 or later): `chrome://extensions`, turn on **Developer mode**, **L
 - Refresh can't draw a page (`drawWindow` is Firefox's own). New tiles get the site's icon, Capture page takes a real picture, and Refresh then keeps that picture and updates the title.
 - An extension can't set the start page or the home page. The dial opens in new tabs, and also at the start and with the Home button once the user chooses the new tab page for them in Chrome's settings.
 - It doesn't show in incognito windows, and Chrome puts its own footer under it (right-click it to hide it).
+- A backup over 64 MB can't be exported or imported: Chrome carries no larger message between the extension's parts. That is about a thousand tiles with large pictures.
 - There is no Bookmarks Menu: the dial's folder is in Other bookmarks.
 
 ## Test
@@ -41,4 +45,4 @@ npm ci
 node chrome/smoke.js
 ```
 
-It runs the build in Playwright's Chromium (`npx playwright install chromium`), or in the one `CHROME_BIN` names. Google Chrome itself doesn't load an extension from the command line; Chrome for Testing does. The CI doesn't run it yet.
+It runs the build in Playwright's Chromium (`npx playwright install chromium`), or in the one `CHROME_BIN` names. Google Chrome itself doesn't load an extension from the command line; Chrome for Testing and Microsoft Edge do. The CI doesn't run it yet.

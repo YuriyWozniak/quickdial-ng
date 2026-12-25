@@ -146,9 +146,9 @@ export default [
 	{ files: ['test/firefox/*.js'], languageOptions: { globals: { ...globals.browser, ...globals.webextensions, app: 'readonly', QDCommon: 'readonly' } } },
 	// ...and so does the one for the Chrome build (chrome.run, page.evaluate)
 	{
-		files: ['test/chrome/*.js'],
+		files: ['test/chrome/*.js', 'test/screenshots/chrome-store.js'],
 		languageOptions: {
-			globals: { ...globals.browser, ...globals.webextensions, app: 'readonly', QDCommon: 'readonly', QDClient: 'readonly', ...idsOf('./src/html/settings.html') }
+			globals: { ...globals.browser, ...globals.webextensions, app: 'readonly', QDCommon: 'readonly', QDClient: 'readonly', QDThemes: 'readonly', ...idsOf('./src/html/settings.html') }
 		}
 	},
 	{ files: ['test/mock.js'], languageOptions: { sourceType: 'script', globals: { ...globals.browser, mockState: 'writable' } } },

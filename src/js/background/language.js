@@ -6,6 +6,7 @@
 // where every page reads them before it draws (QDCommon.useLanguage).
 app.Language = {};
 app.Language._loaded = null; // { language, messages } read in this session; null: Firefox's language
+app.Language.folder = language => language; // Its folder in _locales (Chrome's name for one differs, see chrome/js/background.js)
 app.Language._request = 0; // The latest apply: an older one that finishes later is ignored
 
 // Makes the texts follow settings.language: here, in the copy for the pages, and so in the menus built next.
@@ -20,7 +21,7 @@ app.Language.apply = function(){
 	}
 	if(app.Language._loaded && app.Language._loaded.language == language) return Promise.resolve();
 	return Promise.resolve()
-		.then(() => fetch(browser.runtime.getURL('_locales/' + language + '/messages.json')))
+		.then(() => fetch(browser.runtime.getURL('_locales/' + app.Language.folder(language) + '/messages.json')))
 		.then(response => response.json())
 		.then(file => {
 			const messages = {};
