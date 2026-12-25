@@ -465,7 +465,9 @@ async function main() {
 	else console.log('Done:', OUT);
 }
 
-main().catch(e => { console.error(e); process.exitCode = 1; }).finally(async () => {
+if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1; }).finally(async () => {
 	if (server) await server.close();
 	fs.rmSync(extensionCopy, { recursive: true, force: true });
 });
+else fs.rmSync(extensionCopy, { recursive: true, force: true });
+module.exports = { LAYOUTS, BUILTIN_STYLES, BACKGROUND_COVER, ImageMode, buildTree, renderPictures }; // for chrome-store.js

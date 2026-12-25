@@ -1,0 +1,44 @@
+Otwierasz nową kartę, a ulubione witryny już tam są, na kafelkach ułożonych tak, jak lubisz. Każdy kafelek to zwykła zakładka Chrome, więc nie musisz pilnować osobnej listy.
+
+Co dostajesz
+
+- Siatkę z dowolną liczbą wierszy i kolumn oraz pustymi polami tam, gdzie chcesz zostawić odstęp
+- Obrazek na każdym kafelku, czy to zrzut strony takiej, jaką widzisz (także po zalogowaniu), ikona witryny, czy własny obrazek
+- Trzy zestawy ikon na otwartej licencji, pobierane tylko na twoje życzenie
+- Foldery na samej stronie, a jeśli chcesz, każdy z własną liczbą wierszy i kolumn
+- Siedem motywów i twoją tapetę za kafelkami
+- Jasny i ciemny wygląd, tak jak w Chrome
+- Całą konfigurację w jednym pliku, jako kopię zapasową albo na inny komputer
+
+Jak to działa
+
+Wszystkie kafelki znajdują się w zwykłym folderze zakładek o nazwie „Quick Dial”, w „Innych zakładkach”. Każda dodana do niego zakładka staje się kafelkiem, podobnie jak każdy podfolder. Jeśli Chrome synchronizuje twoje zakładki, kafelki masz też na innych komputerach, tylko obrazy zostają na tym komputerze, na którym powstały. Nie trzeba otwierać menedżera zakładek, bo kafelki dodasz, zmienisz, przesuniesz i usuniesz bezpośrednio na stronie.
+
+Wygląd
+
+Dostosować można prawie wszystko, od liczby wierszy i kolumn po kształt kafelków, odstępy, tytuły i tło. Możesz też włączyć linie siatki, widoczne stale albo tylko podczas przesuwania kafelka. Nie chce ci się niczego ustawiać? Wybierz gotowy motyw. Klasyczny przypomina oryginalny Quick Dial, Anori i Zmierzch mają efekt szkła, a Śliwka sprawdza się przy dużej siatce, na której witryny są podzielone na grupy. Z motywami Pulpit, Retro PC i Retro Mono strona wygląda jak pulpit z ikonami. Własny wygląd możesz zapisać jako nowy motyw albo wyeksportować do pliku .json i komuś przekazać.
+
+Prywatność
+
+Nie trzeba zakładać konta, nie ma chmury, reklam ani zewnętrznych serwisów z ikonami. Rozszerzenie nie zbiera ani nie wysyła żadnych danych, a ustawienia i obrazy zostają w twoim profilu Chrome. Aby przenieść je na inny komputer, wybierz „Eksportuj kopię zapasową”, a wszystko zapisze się w jednym pliku.
+
+Dlaczego to zrobiłem
+
+Quick Dial NG powstał w Firefoksie, jako fork Quick Dial autorstwa MatMoula (https://addons.mozilla.org/firefox/addon/quick-dial/). Im więcej miałem kafelków, tym dłużej uruchamiała się przeglądarka, więc zmieniłem sposób zapisywania obrazów. Mogłem na tym poprzestać, ale się wciągnąłem. Tak pojawiły się motywy, ikony witryn, a nawet wygląd przypominający pulpit komputera. Teraz działa też w Chrome, a kopię zapasową z Firefoksa można tu otworzyć.
+
+Warto wiedzieć
+
+Chrome pokazuje kafelki w nowych kartach. Jeśli chcesz je widzieć także po uruchomieniu Chrome albo po kliknięciu przycisku strony głównej, wybierz tam stronę nowej karty w ustawieniach Chrome. Przyciski, które tam prowadzą, są w ustawieniach rozszerzenia, w sekcji „Strona”.
+
+Uprawnienia
+
+Oto do czego służą poszczególne uprawnienia.
+
+- Zakładki. To z nich powstają kafelki.
+- Dostęp do wszystkich witryn. Pozwala robić zrzuty stron oraz pobierać ich tytuły i ikony. Zestawy ikon pochodzą ze strony tego projektu w serwisie GitHub i są pobierane tylko wtedy, gdy je wybierzesz.
+- Menu. Polecenia w menu kontekstowym strony i przycisku na pasku narzędzi.
+- Pamięć. Tu zapisywane są ustawienia, motywy i obrazy.
+
+Wymagany jest Chrome 148 lub nowszy, tylko na komputerze. Interfejs przetłumaczono na 14 języków, w tym ukraiński, chorwacki, niemiecki i polski. Domyślnie używany jest język Chrome, ale w ustawieniach możesz wybrać inny.
+
+Rozwijam to rozszerzenie sam, a jego kod jest otwarty (MPL 2.0). Jeśli coś nie działa albo czegoś ci brakuje, napisz na GitHubie (https://github.com/YuriyWozniak/quickdial-ng/issues). Czytam wszystkie zgłoszenia. A jeśli rozszerzenie ci się podoba, krótka recenzja na tej stronie pomoże innym je znaleźć.

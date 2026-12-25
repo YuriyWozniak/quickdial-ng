@@ -1,0 +1,44 @@
+Abres una pestaña nueva y ahí están tus sitios favoritos, en mosaicos que colocas a tu gusto. Cada mosaico es un marcador normal de Chrome, así que no tienes que mantener otra lista aparte.
+
+Qué incluye
+
+- Una cuadrícula con las filas y columnas que quieras, y celdas vacías donde prefieras dejar espacio
+- Una imagen en cada mosaico, ya sea una captura del sitio tal como lo ves (incluso con la sesión iniciada), su icono o una imagen tuya
+- Tres conjuntos de iconos con licencia libre, que solo se descargan si tú lo pides
+- Carpetas en la propia página, con sus propias filas y columnas si quieres
+- Siete temas, y tu fondo de pantalla detrás de los mosaicos
+- Aspecto claro y oscuro, según Chrome
+- Toda tu configuración en un solo archivo, como copia de seguridad o para otro ordenador
+
+Cómo funciona
+
+Todos los mosaicos están en una carpeta de marcadores normal y corriente llamada «Quick Dial», dentro de «Otros marcadores». Cada marcador que guardas en ella se convierte en un mosaico, y cada subcarpeta también. Si Chrome sincroniza tus marcadores, también tendrás los mosaicos en tus otros ordenadores. Lo único que no se sincroniza son las imágenes, que se quedan en el equipo donde se crearon. No hace falta abrir el gestor de marcadores, porque puedes añadir, editar, mover y eliminar mosaicos desde la propia página.
+
+Aspecto
+
+Se puede personalizar casi todo, desde el número de filas y columnas hasta la forma de los mosaicos, los márgenes, los títulos y el fondo. También puedes mostrar las líneas de la cuadrícula, siempre o solo mientras mueves un mosaico. ¿No te apetece ajustar nada? Elige uno de los temas incluidos. Clásico recuerda al Quick Dial original, Anori y Atardecer tienen efecto de cristal, y Ciruela va muy bien para una cuadrícula grande con los sitios agrupados. Con Escritorio, PC retro y Retro mono, la página parece un escritorio lleno de iconos. Si das con un diseño que te gusta, guárdalo como tema propio o expórtalo a un archivo .json para compartirlo.
+
+Privacidad
+
+No hay que crear ninguna cuenta, y no hay nube, anuncios ni servicios externos de iconos. La extensión no recopila ni envía datos, y tanto los ajustes como las imágenes se quedan en tu perfil de Chrome. Para llevártelos a otro ordenador, elige «Exportar copia de seguridad» y se guardará todo en un solo archivo.
+
+Por qué la hice
+
+Quick Dial NG empezó en Firefox, como fork del Quick Dial de MatMoul (https://addons.mozilla.org/firefox/addon/quick-dial/). Cuantos más mosaicos añadía, más tardaba el navegador en arrancar, así que cambié la forma de guardar las imágenes. Podría haberlo dejado ahí, pero me fui animando. Así llegaron los temas, los iconos de los sitios y hasta un diseño que imita el escritorio del ordenador. Ahora también funciona en Chrome, y una copia de seguridad hecha en Firefox se puede abrir aquí.
+
+Ten en cuenta
+
+Chrome muestra tus mosaicos en las pestañas nuevas. Si quieres verlos también al iniciar Chrome o con el botón de página principal, elige para ello la página Nueva pestaña en la configuración de Chrome. En los ajustes de la extensión, en «Página», hay botones que te llevan hasta allí.
+
+Permisos
+
+Esto es para lo que sirve cada uno.
+
+- Marcadores. Son los que forman los mosaicos.
+- Acceso a todos los sitios web. Permite hacer las capturas y obtener el título y el icono de cada sitio. Los conjuntos de iconos proceden de la página del proyecto en GitHub, y solo si los descargas.
+- Menús. Para las opciones del menú contextual de la página y del botón de la barra de herramientas.
+- Almacenamiento. Aquí se guardan los ajustes, los temas y las imágenes.
+
+Necesitas Chrome 148 o una versión posterior, solo en ordenador. La interfaz está traducida a 14 idiomas, entre ellos el ucraniano, el croata, el alemán y el polaco. Se muestra en el idioma de Chrome, aunque puedes elegir otro en los ajustes.
+
+Desarrollo la extensión yo solo y el código es abierto (MPL 2.0). Si algo no funciona o echas algo en falta, escríbeme en GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Leo todos los mensajes. Y si te gusta, una breve reseña en esta página ayuda a que otros la encuentren.

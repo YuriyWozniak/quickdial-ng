@@ -1,0 +1,44 @@
+Você abre uma nova guia e seus sites preferidos já estão lá, em blocos organizados do seu jeito. Cada bloco é um favorito comum do Chrome, então não há outra lista para manter.
+
+O que você encontra
+
+- Uma grade com quantas linhas e colunas quiser, e células vazias onde preferir deixar espaço
+- Uma imagem em cada bloco, seja uma captura do site como você o vê (mesmo com o login feito), o ícone dele ou uma imagem sua
+- Três conjuntos de ícones com licença livre, baixados só se você quiser
+- Pastas na própria página, com linhas e colunas próprias se você quiser
+- Sete temas, e o seu papel de parede atrás dos blocos
+- Visual claro e escuro, conforme o Chrome
+- Toda a sua configuração em um único arquivo, como backup ou para outro computador
+
+Como funciona
+
+Todos os blocos ficam em uma pasta de favoritos comum, chamada “Quick Dial”, em “Outros favoritos”. Cada favorito que você coloca nela vira um bloco, e cada subpasta também. Se o Chrome sincroniza seus favoritos, os blocos aparecem também nos seus outros computadores. Só as imagens ficam no computador em que foram criadas. Você nem precisa abrir o gerenciador de favoritos, porque dá para adicionar, editar, mover e excluir blocos na própria página.
+
+Aparência
+
+Dá para personalizar quase tudo, do número de linhas e colunas ao formato dos blocos, às margens, aos títulos e ao fundo. Você também pode exibir as linhas da grade, sempre ou só enquanto move um bloco. Não quer ficar ajustando nada? Escolha um tema pronto. Clássico lembra o Quick Dial original, Anori e Crepúsculo têm efeito de vidro, e Ameixa é ótimo para uma grade grande com os sites agrupados. Com Área de trabalho, PC retrô e Retrô mono, a página fica parecendo uma área de trabalho cheia de ícones. Gostou do resultado dos seus ajustes? Salve como um novo tema ou exporte em um arquivo .json para compartilhar.
+
+Privacidade
+
+Não é preciso criar conta, e não há nuvem, anúncios nem serviços externos de ícones. A extensão não coleta nem envia dados, e suas configurações e imagens ficam no seu perfil do Chrome. Para levar tudo para outro computador, escolha “Exportar backup” e salve em um único arquivo.
+
+Por que criei
+
+O Quick Dial NG começou no Firefox, como fork do Quick Dial do MatMoul (https://addons.mozilla.org/firefox/addon/quick-dial/). Quanto mais blocos eu adicionava, mais o navegador demorava para abrir, então mudei a forma de salvar as imagens. Eu podia ter parado por aí, mas tomei gosto pela coisa. Vieram então os temas, os ícones dos sites e até um visual que imita a área de trabalho do computador. Agora ele funciona também no Chrome, e um backup feito no Firefox pode ser aberto aqui.
+
+Bom saber
+
+O Chrome mostra seus blocos nas novas guias. Para vê-los também quando o Chrome inicia ou ao clicar no botão Página inicial, escolha para isso a página Nova guia nas configurações do Chrome. Nas configurações da extensão, em “Página”, há botões que levam você até lá.
+
+Permissões
+
+Veja para que serve cada uma.
+
+- Favoritos. São eles que formam os blocos.
+- Acesso a todos os sites. Permite fazer as capturas e obter o título e o ícone dos sites. Os conjuntos de ícones vêm da página do projeto no GitHub, e só quando você decide baixá-los.
+- Menus. Para as opções do menu de contexto da página e do botão da barra de ferramentas.
+- Armazenamento. É onde ficam as configurações, os temas e as imagens.
+
+É necessário o Chrome 148 ou mais recente, só no computador. A interface está disponível em 14 idiomas, entre eles ucraniano, croata, alemão e polonês. Ela acompanha o idioma do Chrome, mas você pode escolher outro nas configurações.
+
+Desenvolvo a extensão sozinho e o código é aberto (MPL 2.0). Se algo não funcionar ou se sentir falta de alguma coisa, escreva para mim no GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Leio todas as mensagens. E, se gostar, uma avaliação curta nesta página ajuda outras pessoas a encontrar a extensão.

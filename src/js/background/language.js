@@ -6,6 +6,7 @@
 // where every page reads them before it draws (QDCommon.useLanguage).
 app.Language = {};
 app.Language._loaded = null; // { language, messages } read in this session; null: Firefox's language
+app.Language.folder = language => language; // Its folder in _locales (Chrome's name for one differs, see chrome/js/background.js)
 app.Language._request = 0; // The latest apply: an older one that finishes later is ignored
 
 // Makes the texts follow settings.language: here, in the copy for the pages, and so in the menus built next.
@@ -16,27 +17,23 @@ app.Language.apply = function(){
 	if(!app.Settings.holdsUserData()) return Promise.resolve(); // The defaults in use are not the user's: keep the copy the pages have
 	const language = app.settings && app.settings.language;
 	if(!language || !Object.hasOwn(QDCommon.LANGUAGES, language)){
-		app.Language._use(null);
-		return Promise.resolve();
+		return app.Language._use(null);
 	}
 	if(app.Language._loaded && app.Language._loaded.language == language) return Promise.resolve();
 	return Promise.resolve()
-		.then(() => fetch(browser.runtime.getURL('_locales/' + language + '/messages.json')))
+		.then(() => fetch(browser.runtime.getURL('_locales/' + app.Language.folder(language) + '/messages.json')))
 		.then(response => response.json())
 		.then(file => {
 			const messages = {};
 			for(const key in file) messages[key] = file[key].message;
-			if(request == app.Language._request) app.Language._use({ language, messages });
+			return request == app.Language._request ? app.Language._use({ language, messages }) : undefined;
 		}, e => {
 			console.error('Quick Dial NG: the texts in ' + language + ' could not be read; Firefox\'s language is used', e);
-			if(request == app.Language._request) app.Language._use(null);
+			return request == app.Language._request ? app.Language._use(null) : undefined;
 		});
 };
-app.Language._use = function(chosen){
+app.Language._use = function(chosen){ // Resolves once the pages can read the texts too
 	app.Language._loaded = chosen;
 	QDCommon.useLanguage(chosen);
-	try {
-		if(chosen) localStorage.setItem(QDCommon.LANGUAGE_KEY, JSON.stringify(chosen));
-		else localStorage.removeItem(QDCommon.LANGUAGE_KEY);
-	} catch(e){}
+	return app.keepForPages(QDCommon.LANGUAGE_KEY, chosen && JSON.stringify(chosen));
 };

@@ -1,0 +1,44 @@
+Open a new tab and your favourite sites are right there, on tiles you arrange the way you like. Every tile is an ordinary Chrome bookmark, so there is no separate list of sites to look after.
+
+What you get
+
+- A grid with as many rows and columns as you want, and empty cells wherever you want a gap
+- A picture on every tile, a screenshot of the site the way you see it (signed in and all), its icon, or any picture of your own
+- Three open icon sets, downloaded only if you ask
+- Folders on the dial, each with rows and columns of its own if you like
+- Seven themes, and your own wallpaper behind the tiles
+- Light and dark mode, the same as Chrome
+- Your whole setup in one file, for a backup or another computer
+
+How it works
+
+There is one bookmarks folder called "Quick Dial", in Other bookmarks. Whatever you put in it shows up as a tile. A subfolder becomes a folder tile. These are ordinary bookmarks, so if Chrome syncs your bookmarks, your tiles are on your other computers too (only the pictures stay where they were made). And yes, you can add, edit, drag and delete tiles right on the page, no need to open the bookmarks manager.
+
+Looks
+
+Almost everything can be changed. Rows and columns, tile shape, margins, titles, the background. Grid lines too, if you want to see the cells, all the time or just while you drag a tile. If that sounds like work, pick a theme and be done. Classic looks like the original Quick Dial. Anori and Dusk have glass tiles. Plum is for a big grid with sites in groups. Desktop, Retro PC and Retro Mono make the dial look like a computer desktop with icons. Made a look you like? Save it as your own theme, or export it to a .json file and give it to somebody.
+
+What it doesn't do
+
+No account. No cloud. No ads, no favicon services. Nothing is collected and nothing is sent anywhere, your settings and pictures stay in your Chrome profile. If you need them on another PC, "Export backup" puts everything in one file.
+
+Why I made it
+
+Quick Dial NG began in Firefox, as a fork of Quick Dial by MatMoul (https://addons.mozilla.org/firefox/addon/quick-dial/). My dial had grown and the browser began to start slower, so I redid how the pictures are stored. I should have stopped there. I didn't, so now there are themes, site icons and a dial that can pretend to be a computer desktop. And now it works in Chrome too. A backup made in Firefox opens here as well.
+
+One thing to know
+
+Chrome shows the dial in new tabs. To see it when Chrome starts too, or behind the Home button, choose the new tab page for them in Chrome's settings. The buttons in the dial's own Settings, under Page, take you there.
+
+Permissions
+
+It asks for a few, and here is what each one is for.
+
+- Bookmarks. The tiles are bookmarks.
+- Access to all websites. Needed to take a site's picture, read its title and fetch its icon. Icon sets come from this project's GitHub releases, and only when you download one.
+- Menus. The right-click menus on the dial and on the toolbar button.
+- Storage. Settings, themes and pictures have to live somewhere.
+
+Works in Chrome 148 or later, on the desktop only. It speaks 14 languages, Ukrainian, Croatian, German and Polish among them, and follows Chrome's language unless you pick another in Settings.
+
+I make this alone. It's open source (MPL 2.0). If something is broken or missing, tell me on GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). I read everything. And if you like it, a short review here helps other people find it.

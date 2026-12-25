@@ -428,8 +428,9 @@ QDCommon.useLanguage(); // the language chosen in Settings, before the page draw
 // eslint-disable-next-line no-var -- a global shared by the page's other scripts
 var QDClient = (function(){
 	const Commands = QDCommon.Commands;
+	// async: Chrome throws at once for a message it won't carry (over 64 MB, a huge backup), which is a rejection here too
 	/** @param {number} cmd @param {object} [fields] */
-	const send = (cmd, fields) => browser.runtime.sendMessage(Object.assign({ cmd }, fields));
+	const send = async (cmd, fields) => browser.runtime.sendMessage(Object.assign({ cmd }, fields));
 	const noIcons = () => ({ title: null, icons: [], letter: null }); // findSiteIcons when the background page can't answer
 	return Object.freeze({
 		send,

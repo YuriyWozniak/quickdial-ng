@@ -1,0 +1,44 @@
+Apri una nuova scheda e i tuoi siti preferiti sono già lì, su riquadri che disponi come preferisci. Ogni riquadro è un normale preferito di Chrome, quindi non c’è un altro elenco da tenere in ordine.
+
+Cosa trovi
+
+- Una griglia con tutte le righe e le colonne che vuoi, e celle vuote dove preferisci lasciare spazio
+- Un’immagine su ogni riquadro, che sia l’anteprima del sito come lo vedi tu (anche dopo l’accesso), la sua icona o un’immagine tua
+- Tre set di icone con licenza libera, scaricati solo su tua richiesta
+- Cartelle direttamente nella pagina, con righe e colonne proprie se vuoi
+- Sette temi, e il tuo sfondo dietro i riquadri
+- Aspetto chiaro e scuro, come Chrome
+- Tutta la configurazione in un unico file, come backup o per un altro computer
+
+Come funziona
+
+Tutti i riquadri si trovano in una normale cartella di preferiti chiamata “Quick Dial”, in “Altri preferiti”. Ogni preferito che ci metti diventa un riquadro, e lo stesso vale per le sottocartelle. Se Chrome sincronizza i tuoi preferiti, ritrovi i riquadri anche sugli altri computer. Solo le immagini restano sul computer in cui sono state create. Non serve aprire il gestore dei preferiti, perché puoi aggiungere, modificare, spostare ed eliminare i riquadri direttamente dalla pagina.
+
+Aspetto
+
+Si può personalizzare quasi tutto, dal numero di righe e colonne alla forma dei riquadri, ai margini, ai titoli e allo sfondo. Puoi anche mostrare le linee della griglia, sempre oppure solo mentre sposti un riquadro. Non hai voglia di regolare tutto a mano? Scegli un tema già pronto. Classico ricorda il Quick Dial originale, Anori e Crepuscolo hanno un effetto vetro, mentre Prugna è adatto a una griglia grande con i siti raggruppati. Con Desktop, PC retrò e Retrò mono la pagina sembra un desktop pieno di icone. Se trovi una combinazione che ti piace, salvala come tema personale o esportala in un file .json da condividere.
+
+Privacy
+
+Nessun account da creare, niente cloud, pubblicità o servizi esterni per le icone. L’estensione non raccoglie né invia dati, e sia le impostazioni sia le immagini restano nel tuo profilo di Chrome. Per portarle su un altro computer scegli “Esporta backup”, che salva tutto in un unico file.
+
+Perché l’ho creata
+
+Quick Dial NG è nato in Firefox, come fork del Quick Dial di MatMoul (https://addons.mozilla.org/firefox/addon/quick-dial/). Più riquadri aggiungevo, più il browser ci metteva ad avviarsi, così ho cambiato il modo in cui vengono salvate le immagini. Potevo anche fermarmi lì, ma ci ho preso gusto. Così sono arrivati i temi, le icone dei siti e perfino un aspetto che ricorda il desktop del computer. Ora funziona anche in Chrome, e qui puoi aprire anche un backup fatto in Firefox.
+
+Buono a sapersi
+
+Chrome mostra i tuoi riquadri nelle nuove schede. Per vederli anche all’avvio di Chrome o con il pulsante Home, scegli la pagina Nuova scheda nelle impostazioni di Chrome. Nelle impostazioni dell’estensione, in “Pagina”, trovi i pulsanti che ti portano lì.
+
+Permessi
+
+Ecco a cosa serve ciascuno.
+
+- Preferiti. Sono loro a formare i riquadri.
+- Accesso a tutti i siti web. Serve per creare le anteprime e per recuperare titolo e icona dei siti. I set di icone provengono dalla pagina GitHub del progetto, e solo se decidi di scaricarli.
+- Menu. Per le voci del menu contestuale della pagina e del pulsante nella barra degli strumenti.
+- Archiviazione. Qui vengono salvati impostazioni, temi e immagini.
+
+Serve Chrome 148 o versioni successive, solo su computer. L’interfaccia è tradotta in 14 lingue, tra cui ucraino, croato, tedesco e polacco. Di solito segue la lingua di Chrome, ma nelle impostazioni puoi sceglierne un’altra.
+
+Sviluppo l’estensione da solo e il codice è aperto (MPL 2.0). Se qualcosa non funziona o senti la mancanza di qualcosa, scrivimi su GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Leggo tutti i messaggi. E se ti piace, una breve recensione in questa pagina aiuta altre persone a trovarla.

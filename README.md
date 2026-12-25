@@ -87,7 +87,7 @@ Each imported tile is matched to a bookmark in the Quick Dial folder, first by b
 
 ## Permissions and privacy
 
-Quick Dial NG collects no data and sends nothing anywhere. Everything stays in your Firefox profile: settings and pictures in the extension's storage, tiles in your bookmarks.
+Quick Dial NG collects no data and sends nothing anywhere. Everything stays in your Firefox profile: settings and pictures in the extension's storage, tiles in your bookmarks. The details are in [PRIVACY.md](PRIVACY.md).
 
 | Permission | Why |
 |---|---|

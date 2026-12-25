@@ -10,6 +10,7 @@ A release goes to addons.mozilla.org (AMO), where Mozilla reviews and signs it, 
 | [`notes.js`](notes.js) | A version's release notes from `amo-listing.md`; `--check` is the CI's release-notes check |
 | [`lint.js`](lint.js) | `web-ext lint` on a package: any error or warning stops it |
 | [`strip.js`](strip.js) | Takes the comments out of the package ([Comments in the package](#comments-in-the-package)) |
+| [`build-chrome.js`](build-chrome.js) | Builds the version for Chrome and its store package ([chrome/README.md](../chrome/README.md)); no release uses it yet |
 | [`amo.js`](amo.js) | Keeps the AMO page up to date ([The listing](#the-listing-on-addonsmozillaorg)) |
 | [`make-icon-sets.js`](make-icon-sets.js) | Makes the icon picker's downloadable sets ([Icon sets](#icon-sets)) |
 | [`make-amo-icon.js`](make-amo-icon.js) | Makes `amo-icon.png` from `amo-icon.svg`, the website's logo (the extension's monochrome icon fades into AMO's dark theme) |

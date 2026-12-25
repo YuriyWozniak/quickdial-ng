@@ -63,7 +63,7 @@ app.init = function(){
 
 // Draws from the background page without waiting for anything, when it is within reach and has loaded: the tiles and
 // their pictures are then in the page's first paint. False when there is something to wait for (a private window,
-// which only gets messages, or a browser that is still starting); app.init then asks and waits.
+// which only gets messages, a browser that is still starting, or Chrome, which has no such page); app.init then asks and waits.
 app.drawAtOnce = function(){
 	const page = browser.extension.getBackgroundPage();
 	if(!page || !page.app || !page.app.isReady) return false;
@@ -75,7 +75,7 @@ app.drawAtOnce = function(){
 };
 // Never rejects: no settings resolves with null.
 app.getSettings = function(){
-	return browser.runtime.getBackgroundPage().then(page => {
+	return browser.runtime.getBackgroundPage().catch(() => null).then(page => { // Chrome rejects: it has no such page
 		app.bg = (page && page.app) ? page.app : null;
 		if(!app.bg) return QDClient.getSettings();
 		return Promise.resolve(app.bg.ready).then(() => app.bg.settings); // At browser start the background page may still be loading its settings
@@ -134,7 +134,7 @@ app.GridNodes = {};
 app.GridNodes._changed = function(node){
 	if(!node || !app.settings) return; // The folder is gone (deleted, or renamed in the Library), or there are no settings to draw it with
 	app.node = node;
-	dial.titleElement.innerText = app.node.title;
+	dial.titleElement.innerText = app.node.title || QDCommon.text('extensionName'); // No title yet: the folder is still to be made
 	dial.fitGridToFolder();
 	app.draw();
 };
@@ -188,9 +188,12 @@ app._onMouseDown = function(e){ // the tile the tile menu acts on; the click eff
 	app._selectedLink = link;
 	if((e.button == 0 || e.button == 1) && app.settings) dial.showClick(link, e.clientX, e.clientY);
 };
-app._dragData = function(e){ // what _onDragStart set, if it came from this folder
+// What _onDragStart set, if it came from this folder. While a tile is still over the page, Chrome keeps the event's own
+// data back until the drop: this page's copy (_dragged) stands in for it.
+app._dragged = null;
+app._dragData = function(e){
 	try {
-		const data = JSON.parse(e.dataTransfer.getData('text'));
+		const data = JSON.parse(e.dataTransfer.getData('text') || app._dragged);
 		return data && app.node && data.parentId == app.node.id ? data : null;
 	} catch(err){
 		return null;
@@ -203,10 +206,12 @@ app._onDragStart = function(e){
 		e.preventDefault();
 		return;
 	}
-	e.dataTransfer.setData('text/plain', JSON.stringify({ parentId: app.node.id, id: e.target.gridNode.id, index: dial.nodeIndex(cellIndex) }));
+	app._dragged = JSON.stringify({ parentId: app.node.id, id: e.target.gridNode.id, index: dial.nodeIndex(cellIndex) });
+	e.dataTransfer.setData('text/plain', app._dragged);
 	dial.showDragging(true);
 };
 app._onDragEnd = function(){ // dropped, or the drag cancelled (Escape, released outside the page)
+	app._dragged = null;
 	dial.showDragging(false);
 };
 app._onDragOver = function(e){

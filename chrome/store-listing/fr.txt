@@ -1,0 +1,44 @@
+Ouvrez un nouvel onglet et vos sites préférés sont là, sur des vignettes que vous disposez comme vous voulez. Chaque vignette est un simple favori de Chrome, vous n’avez donc pas d’autre liste à tenir à jour.
+
+Ce que vous obtenez
+
+- Une grille avec autant de lignes et de colonnes que vous voulez, et des cases vides là où vous voulez de l’espace
+- Une image sur chaque vignette, que ce soit une capture du site tel que vous le voyez (même connecté à votre compte), son icône ou une image à vous
+- Trois jeux d’icônes sous licence libre, téléchargés uniquement à votre demande
+- Des dossiers sur la page, avec leurs propres lignes et colonnes si vous le souhaitez
+- Sept thèmes, et votre fond d’écran derrière les vignettes
+- Un affichage clair ou sombre, comme Chrome
+- Toute votre configuration dans un seul fichier, pour une sauvegarde ou un autre ordinateur
+
+Fonctionnement
+
+Toutes les vignettes se trouvent dans un dossier de favoris ordinaire nommé « Quick Dial », dans « Autres favoris ». Chaque favori que vous y ajoutez devient une vignette, et chaque sous-dossier aussi. Si Chrome synchronise vos favoris, vous retrouvez aussi vos vignettes sur vos autres ordinateurs. Seules les images restent sur l’ordinateur où elles ont été créées. Inutile de passer par le gestionnaire de favoris, car tout se fait sur la page, de l’ajout à la suppression des vignettes.
+
+Apparence
+
+Presque tout est personnalisable, du nombre de lignes et de colonnes à la forme des vignettes, en passant par les marges, les titres et l’arrière-plan. Vous pouvez aussi afficher les lignes de la grille, en permanence ou seulement quand vous déplacez une vignette. Pas envie de tout régler ? Prenez un thème prêt à l’emploi. Classique rappelle le Quick Dial d’origine, Anori et Crépuscule jouent sur l’effet de verre, et Prune convient bien à une grande grille où les sites sont regroupés. Avec Bureau, PC rétro et Rétro mono, la page ressemble à un bureau couvert d’icônes. Vos réglages peuvent être enregistrés comme nouveau thème ou exportés dans un fichier .json à partager.
+
+Vie privée
+
+Pas de compte à créer, pas de cloud, pas de publicité, pas de service de favicons externe. L’extension ne collecte et n’envoie aucune donnée, et vos paramètres comme vos images restent dans votre profil Chrome. Pour les retrouver sur un autre ordinateur, choisissez « Exporter une sauvegarde », qui réunit le tout dans un seul fichier.
+
+Pourquoi je l’ai créée
+
+Quick Dial NG a commencé dans Firefox, comme fork du Quick Dial de MatMoul (https://addons.mozilla.org/firefox/addon/quick-dial/). Plus j’ajoutais de vignettes, plus le navigateur mettait de temps à démarrer, alors j’ai revu l’enregistrement des images. J’aurais pu en rester là, mais je me suis pris au jeu. Sont venus ensuite les thèmes, les icônes de sites et même une présentation façon bureau d’ordinateur. L’extension existe maintenant aussi pour Chrome, et une sauvegarde faite dans Firefox s’ouvre ici.
+
+Bon à savoir
+
+Chrome affiche vos vignettes dans les nouveaux onglets. Pour les voir aussi au lancement de Chrome ou avec le bouton Accueil, choisissez la page « Nouvel onglet » dans les paramètres de Chrome. Des boutons vous y mènent depuis les paramètres de l’extension, dans « Page ».
+
+Autorisations
+
+Voici à quoi sert chacune d’elles.
+
+- Favoris. Ce sont eux qui forment les vignettes.
+- Accès à tous les sites web. Nécessaire pour réaliser les captures et récupérer le titre et l’icône des sites. Les jeux d’icônes proviennent de la page GitHub du projet, et uniquement si vous les téléchargez.
+- Menus. Pour les menus contextuels de la page et du bouton de la barre d’outils.
+- Stockage. Pour conserver les paramètres, les thèmes et les images.
+
+L’extension nécessite Chrome 148 ou une version ultérieure, sur ordinateur uniquement. L’interface est traduite en 14 langues, dont l’ukrainien, le croate, l’allemand et le polonais. Elle s’affiche dans la langue de Chrome, mais vous pouvez en choisir une autre dans les paramètres.
+
+Je développe cette extension seul et son code est ouvert (MPL 2.0). Si quelque chose ne marche pas ou vous manque, écrivez-moi sur GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Je lis tous les messages. Et si elle vous plaît, un petit avis sur cette page aide d’autres personnes à la trouver.

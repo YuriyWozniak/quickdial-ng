@@ -104,7 +104,7 @@ app.Messages.handlers = (function(){
 		// Settings: the dial pages show each tile's new picture as soon as it is made. Answers the number of tiles.
 		[Commands.applyTilePicture]: request => app.TilePictures.applyToTiles(Number(request.kind), Messages.tilesChanged),
 		// Properties: the site's icons to choose from, and a letter tile
-		[Commands.findSiteIcons]: request => app.SiteIcons.find(request.url).then(found => Object.assign(found, { letter: app.SiteIcons.letter(request.url, request.title) })),
+		[Commands.findSiteIcons]: async request => Object.assign(await app.SiteIcons.find(request.url), { letter: await app.SiteIcons.letter(request.url, request.title) }),
 		// Properties: the icon picker's sets, and one of their icons as a tile picture
 		[Commands.drawIcon]: request => app.SiteIcons.drawIcon(request.icon),
 		[Commands.iconSets]: () => app.IconSets.list(),
