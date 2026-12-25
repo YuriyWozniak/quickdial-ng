@@ -168,7 +168,7 @@
   },
 
   "tileStateHover": {
-    "message": "Pod wskaźnikiem"
+    "message": "Pod kursorem"
   },
 
   "imageDropHere": {
@@ -244,7 +244,7 @@
   },
 
   "settingsTilesIntro": {
-    "message": "Jak wyglądają kafelki i ich tytuły: w zwykłym stanie i pod wskaźnikiem."
+    "message": "Jak wyglądają kafelki i ich tytuły: w zwykłym stanie i pod kursorem."
   },
 
   "settingsBackupIntro": {
@@ -957,7 +957,7 @@
   },
 
   "themeDesktopDescription": {
-    "message": "Ikony z nazwami pod spodem na granatowym tle lub Twojej tapecie — jak na pulpicie komputera, z delikatnym podświetleniem pod wskaźnikiem. Do kwadratowych kafelków i obrazów-ikon."
+    "message": "Ikony z nazwami pod spodem na granatowym tle lub Twojej tapecie — jak na pulpicie komputera, z delikatnym podświetleniem pod kursorem. Do kwadratowych kafelków i obrazów-ikon."
   },
 
   "themeDuskName": {
@@ -965,7 +965,7 @@
   },
 
   "themeDuskDescription": {
-    "message": "Fioletowe szklane kafelki na tle nieba o zachodzie słońca; kafelek pod wskaźnikiem się powiększa."
+    "message": "Fioletowe szklane kafelki na tle nieba o zachodzie słońca; kafelek pod kursorem się powiększa."
   },
 
   "themeRetroPcName": {
@@ -973,7 +973,7 @@
   },
 
   "themeRetroPcDescription": {
-    "message": "Pulpit komputera z końca lat 90.: morskie tło, ikony z białymi nazwami, granatowe podświetlenie nazwy pod wskaźnikiem. Do kwadratowych kafelków i obrazów-ikon."
+    "message": "Pulpit komputera z końca lat 90.: morskie tło, ikony z białymi nazwami, granatowe podświetlenie nazwy pod kursorem. Do kwadratowych kafelków i obrazów-ikon."
   },
 
   "themeRetroMonoName": {
@@ -981,7 +981,7 @@
   },
 
   "themeRetroMonoDescription": {
-    "message": "Wczesny czarno-biały pulpit: drobny szary wzór, czarne nazwy na białych etykietach, odwracane pod wskaźnikiem. Do kwadratowych kafelków i czarno-białych ikon."
+    "message": "Wczesny czarno-biały pulpit: drobny szary wzór, czarne nazwy na białych etykietach, odwracane pod kursorem. Do kwadratowych kafelków i czarno-białych ikon."
   },
 
   "backupTitle": {
