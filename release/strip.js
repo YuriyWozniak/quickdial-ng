@@ -188,7 +188,7 @@ function stripFile(name, data, version) {
 		if (!type.same(text, stripped)) throw new Error('removing the comments changed the code');
 		return Buffer.from(type.withNotice(stripped, notice(version, name), text.includes('\r\n') ? '\r\n' : '\n'), 'utf8');
 	} catch (error) {
-		throw new Error(`${name}: ${error.message}`);
+		throw new Error(`${name}: ${error.message}`, { cause: error });
 	}
 }
 

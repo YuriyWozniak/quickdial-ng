@@ -146,7 +146,7 @@ class TestPage {
 	/** Waits until condition(arg), run in the host page, returns something truthy, and returns it. */
 	async waitFor(what, condition, arg, timeout = WAIT_TIMEOUT) {
 		try { return await (await this.page.waitForFunction(condition, arg, { timeout, polling: 25 })).jsonValue(); }
-		catch (e) { throw new Error('timed out waiting for ' + what + (e.message.includes('Timeout') ? '' : ': ' + e.message.split('\n')[0])); }
+		catch (e) { throw new Error('timed out waiting for ' + what + (e.message.includes('Timeout') ? '' : ': ' + e.message.split('\n')[0]), { cause: e }); }
 	}
 	/** The frame of an extension page ('bg' or 'dial'), and functions run in it. */
 	async frame(role = 'dial') { return (await this.page.$('#' + role)).contentFrame(); }
