@@ -106,6 +106,12 @@ These pictures, in this order (the first one is the main picture of the listing)
 
 The "Release notes" field of each version on AMO; the same text goes to the GitHub release (`--notes`). Newest first.
 
+### Next version
+
+```
+- Everyday words in Ukrainian, Russian and Polish. In Ukrainian a folder is «папка» and not «тека», a click is «клік» and not «клацання», a background is «фон» and not «тло», and the pointer is «курсор». In Russian a click is «клик» and not «щелчок». Russian and Polish also call the pointer a cursor.
+```
+
 ### 0.12.0
 
 ```
