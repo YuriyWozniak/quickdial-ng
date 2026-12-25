@@ -1,6 +1,6 @@
 # addons.mozilla.org listing
 
-The texts of Quick Dial NG's page on addons.mozilla.org (AMO), kept here so the listing and the GitHub documentation stay the same. When a feature changes, update this file together with the [README](../README.md), then bring the AMO page up to date with [`amo.js`](amo.js): `node release/amo.js info` shows what differs, `listing` updates the summary and description, `captions` the screenshots' captions, `previews <png>...` replaces screenshots (each in the place of the one with the same caption), `previews-set` makes them exactly the table below, in its order (for a new set), and `icon` replaces the icon. The release notes reach AMO with each version through the Release workflow.
+The texts of Quick Dial NG's page on addons.mozilla.org (AMO), kept here so the listing and the GitHub documentation stay the same. When a feature changes, update this file together with the [README](../README.md), then bring the AMO page up to date with [`amo.js`](amo.js): `node release/amo.js info` shows what differs, `listing` updates the name, summary, description and tags, `captions` the screenshots' captions, `previews <png>...` replaces screenshots (each in the place of the one with the same caption), `previews-set` makes them exactly the table below, in its order (for a new set), and `icon` replaces the icon. The release notes reach AMO with each version through the Release workflow.
 
 This file is the English text. The summary, the description and the captions are translated in [`amo-listing/`](amo-listing/), one file per language, named by the language's code on AMO; AMO shows the English text in a language that has none. They are written the way somebody would describe their own add-on in that language, not sentence by sentence after the English: each paragraph says the same, in its own words. Change them together with the English: `node release/amo.js check` (the CI runs it too) compares the paragraphs, lists, links and captions, though not what they say. Names of buttons, menus and themes are the ones in `src/_locales`. The release notes are in English only.
 
@@ -8,32 +8,38 @@ The description uses AMO's limited Markdown: `**bold**`, `_italic_`, `[links](ht
 
 ## Name
 
+The name on AMO only, the same in every language (at most 50 characters). In Firefox and everywhere else the extension is Quick Dial NG, as in its manifest. "Speed Dial" is there for AMO's search, where most speed dials have the words in their name.
+
 ```
-Quick Dial NG
+Quick Dial NG – Speed Dial
 ```
 
 ## Summary
 
-At most 250 characters (now 211).
+At most 250 characters (now 222).
 
 ```
-A speed dial for the new tab, built from your own bookmarks. Screenshots, site icons or your own pictures, folders, themes. I made it for myself because I wanted Quick Dial to start faster. Nothing is collected.
+Speed dial for your new tab page, made from your own bookmarks. Put screenshots, site icons or your own pictures on the tiles, sort them into folders, pick a theme and a wallpaper. No account, no ads, nothing is collected.
 ```
 
 ## Description
 
 ```markdown
-This is the new tab page I use every day. A grid of tiles, nothing more, and every tile is one of my bookmarks.
+Open a new tab and your favourite sites are right there, on tiles you arrange the way you like. Every tile is an ordinary Firefox bookmark, so there is no separate list of sites to look after.
 
-Before it I used [Quick Dial](https://addons.mozilla.org/firefox/addon/quick-dial/) by MatMoul, and I liked it. Then my dial grew and Firefox began to start slower. That was enough to fork it and redo how the pictures are stored. On my own profile 10.5 MB of pictures went down to about 1.5 MB, and Firefox starts faster. I should have stopped there. I didn't, so now there are themes, site icons and a dial that can pretend to be a computer desktop.
+**What you get**
+
+- A grid with as many rows and columns as you want, and empty cells wherever you want a gap
+- A picture on every tile, a screenshot of the site the way you see it (signed in and all), its icon, or any picture of your own
+- Three open icon sets, downloaded only if you ask
+- Folders on the dial, each with rows and columns of its own if you like
+- Seven themes, and your own wallpaper behind the tiles
+- Light and dark mode, the same as Firefox
+- Your whole setup in one file, for a backup or another computer
 
 **How it works**
 
 There is one bookmarks folder called "Quick Dial". Whatever you put in it shows up as a tile. A subfolder becomes a folder tile. These are ordinary bookmarks, so Firefox Sync takes them to your other computers by itself (only the pictures stay where they were made). And yes, you can add, edit, drag and delete tiles right on the page, no need to open the bookmarks manager.
-
-**Pictures**
-
-A tile can show a screenshot of the site the way you see it, signed in and all. Don't like screenshots? Use the site's own icon. A site without an icon gets a letter. There are also three open icon sets, downloaded only if you ask. Or just paste, drop or upload any picture you have.
 
 **Looks**
 
@@ -42,6 +48,10 @@ Almost everything can be changed. Rows and columns, tile shape, margins, titles,
 **What it doesn't do**
 
 No account. No cloud. No ads, no favicon services. Nothing is collected and nothing is sent anywhere, your settings and pictures stay in your Firefox profile. If you need them on another PC, "Export backup" puts everything in one file. Coming from Quick Dial? Right-click the page, choose "Import from Quick Dial…", and your tiles arrive as they were.
+
+**Why I made it**
+
+Before this I used [Quick Dial](https://addons.mozilla.org/firefox/addon/quick-dial/) by MatMoul, and I liked it. Then my dial grew and Firefox began to start slower. That was enough to fork it and redo how the pictures are stored. On my own profile 10.5 MB of pictures went down to about 1.5 MB, and Firefox starts faster. I should have stopped there. I didn't, so now there are themes, site icons and a dial that can pretend to be a computer desktop.
 
 **One thing to know**
 
@@ -59,7 +69,7 @@ It asks for a few, and here is what each one is for.
 
 Works in Firefox 153 or later, on the desktop only. It speaks 14 languages, Ukrainian, Croatian, German and Polish among them, and follows Firefox's language unless you pick another in Settings.
 
-I make this alone. It's open source (MPL 2.0). If something is broken or missing, tell me on [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). I read everything.
+I make this alone. It's open source (MPL 2.0). If something is broken or missing, tell me on [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). I read everything. And if you like it, a short review here helps other people find it.
 ```
 
 ## Categories and details
@@ -67,6 +77,7 @@ I make this alone. It's open source (MPL 2.0). If something is broken or missing
 | Field | Value |
 |---|---|
 | Categories | Tabs, Bookmarks |
+| Tags | dark mode, privacy |
 | Homepage | `https://qdng.srv.if.ua`, set in English only: the other languages show the same |
 | Support site | `https://github.com/YuriyWozniak/quickdial-ng/issues` |
 | Support email | Set on AMO |
@@ -77,17 +88,19 @@ I make this alone. It's open source (MPL 2.0). If something is broken or missing
 
 ## Screenshots
 
-The seven main pictures from [`screenshots/`](../screenshots/), in this order (the first one is the main picture of the listing). The [`screenshots/website/`](../screenshots/website/) ones are for the website only. When a screenshot is added or renamed, add its caption here.
+These pictures, in this order (the first one is the main picture of the listing). Most are made for AMO, in [`screenshots/amo/`](../screenshots/amo/): a smaller window, so that the texts of the Settings page are larger. The others also belong to the README or the website. When a screenshot is added or renamed, add its caption here.
 
 | # | File | Caption |
 |---|---|---|
-| 1 | [`dial-desktop.png`](../screenshots/dial-desktop.png) | Your dial as a desktop: icons with their names on your wallpaper, in columns at the edges, with folders. |
-| 2 | [`dial-zones.png`](../screenshots/dial-zones.png) | A large grid with your sites grouped in its corners and room between the groups. |
-| 3 | [`dial-categories.png`](../screenshots/dial-categories.png) | Sorted by category: each group keeps its favourites as tiles and the rest in folders. |
-| 4 | [`dial-folder.png`](../screenshots/dial-folder.png) | A folder opened on the dial, with the Back tile. |
-| 5 | [`dial-anori.png`](../screenshots/dial-anori.png) | The usual speed dial in the built-in Anori theme: glass tiles and titles over the pictures. |
-| 6 | [`settings.png`](../screenshots/settings.png) | Settings › Themes: preview a theme, apply it, or save, export and import your own. Settings follow Firefox's light or dark mode. |
-| 7 | [`properties.png`](../screenshots/properties.png) | Bookmark properties: the tile as the dial shows it, with its picture from the page, the site's icon, an icon set or your own image. |
+| 1 | [`dial-dusk.png`](../screenshots/amo/dial-dusk.png) | Your favourite sites on every new tab, here in the built-in Dusk theme with a wallpaper. |
+| 2 | [`dial-desktop.png`](../screenshots/dial-desktop.png) | Your dial as a desktop: icons with their names on your wallpaper, in columns at the edges, with folders. |
+| 3 | [`settings-themes.png`](../screenshots/amo/settings-themes.png) | Settings › Themes: preview a theme, apply it, or save, export and import your own. Settings follow Firefox's light or dark mode. |
+| 4 | [`settings-tiles.png`](../screenshots/amo/settings-tiles.png) | Settings › Tiles: borders, corners, glass blur, shadow and hover effects, with a live preview. |
+| 5 | [`dial-groups.png`](../screenshots/amo/dial-groups.png) | Leave cells empty to keep your sites in groups, with folders for the rest. |
+| 6 | [`settings-grid.png`](../screenshots/amo/settings-grid.png) | Settings › Grid: rows and columns, tile shape, page margin, and lines between the cells. |
+| 7 | [`properties-icons.png`](../screenshots/amo/properties-icons.png) | Bookmark properties: the tile as the dial shows it, with its picture from the page, the site's icon, an icon set or your own image. |
+| 8 | [`settings-page.png`](../screenshots/amo/settings-page.png) | Settings › Page: your background picture, the accent colour and the language. |
+| 9 | [`dial-retro-pc.png`](../screenshots/website/dial-retro-pc.png) | The built-in Retro PC theme: a late-1990s computer desktop in your new tab. |
 
 ## Release notes
 

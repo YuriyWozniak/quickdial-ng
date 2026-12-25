@@ -113,7 +113,7 @@ Versions 0.3.4 to 0.4.0 were signed as *unlisted* add-ons and installed from Git
 
 ## The listing on addons.mozilla.org
 
-The AMO page (summary, description, screenshots, icon) is kept in [amo-listing.md](amo-listing.md), with its translations in [amo-listing/](amo-listing/), and brought up to date with [`amo.js`](amo.js), which uses the same API key, from `AMO_JWT_ISSUER`/`AMO_JWT_SECRET` or the key file above. The commands are listed at the top of `amo-listing.md`; `node release/amo.js info` shows what differs. The release notes reach AMO with each version.
+The AMO page (name, summary, description, tags, screenshots, icon) is kept in [amo-listing.md](amo-listing.md), with its translations in [amo-listing/](amo-listing/), and brought up to date with [`amo.js`](amo.js), which uses the same API key, from `AMO_JWT_ISSUER`/`AMO_JWT_SECRET` or the key file above. The commands are listed at the top of `amo-listing.md`; `node release/amo.js info` shows what differs. The release notes reach AMO with each version.
 
 ## Comments in the package
 
