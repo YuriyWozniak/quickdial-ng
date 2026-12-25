@@ -134,7 +134,7 @@ app.GridNodes = {};
 app.GridNodes._changed = function(node){
 	if(!node || !app.settings) return; // The folder is gone (deleted, or renamed in the Library), or there are no settings to draw it with
 	app.node = node;
-	dial.titleElement.innerText = app.node.title;
+	dial.titleElement.innerText = app.node.title || QDCommon.text('extensionName'); // No title yet: the folder is still to be made
 	dial.fitGridToFolder();
 	app.draw();
 };

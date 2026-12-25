@@ -52,7 +52,11 @@ app.init = function(){
 		app.announceStart(app.Messages.Commands.gridNodesLoaded);
 		app.ContextMenus.initMenu();
 		setTimeout(() => {
-			app.GridNodes.sync(app.node, app.settings.grid.root).then(() => app.Bookmarks.initListener());
+			const isFirstStart = !app.node.id; // A dial open already shows no folder yet: it is told once there is one
+			app.GridNodes.sync(app.node, app.settings.grid.root).then(() => {
+				app.Bookmarks.initListener();
+				if(isFirstStart) app.Messages.tilesChanged();
+			});
 		}, app.SYNC_DELAY);
 		// The start page is Firefox's home page, set to dial.html by chrome_settings_overrides in manifest.json
 	});

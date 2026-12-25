@@ -103,6 +103,8 @@ async function checkBookmarks(chrome, site) {
 	const newTab = await chrome.open('chrome://newtab');
 	await newTab.waitForSelector('table.qd-grid', { state: 'attached' });
 	check('a new tab is the dial', newTab.url() === chrome.base + 'dial.html', newTab.url());
+	await newTab.waitForSelector('.qd-dialog');
+	check('an empty dial has a title and a welcome', await newTab.title() === 'Quick Dial' && await newTab.locator('.qd-dialog button').count() === 4, await newTab.title());
 	const folder = await waitFor('the dial\'s bookmarks folder', async () => (await chrome.run(() => browser.bookmarks.search({ title: 'Quick Dial' })))[0]);
 	const [parent] = await chrome.run(id => browser.bookmarks.get(id), folder.parentId);
 	check('its folder is made in Other bookmarks', parent.folderType === 'other', parent);
@@ -111,6 +113,7 @@ async function checkBookmarks(chrome, site) {
 	await chrome.run(({ parentId, url }) => browser.bookmarks.create({ parentId, title: 'added', url }), { parentId: folder.id, url: site + '/added' });
 	await waitFor('the new bookmark on the dial', async () => (await titlesOn(newTab)).length === 1);
 	check('a bookmark made while the worker is stopped comes to an open dial', true);
+	check('the welcome goes with the first tile', await newTab.locator('.qd-dialog').count() === 0);
 
 	await chrome.send({ cmd: Commands.createBookmark, path: '/', url: site + '/second', title: 'second' });
 	await chrome.send({ cmd: Commands.createFolder, path: '/', name: 'Work' });

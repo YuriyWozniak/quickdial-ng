@@ -12,8 +12,12 @@ const FIREFOX_ONLY = ['img/icon-light.svg', 'img/icon-dark.svg']; // the toolbar
 // Chrome's name for a language folder that is not the one Firefox and QDCommon.LANGUAGES use: the folder is there twice,
 // under the first name for Chrome itself and under the second for the Language setting
 const CHROME_LOCALES = { he: 'he_IL' };
-// Scripts that chrome/js adds to a page: { page: [the script, the page's own script it goes before] }
-const PAGE_SCRIPTS = { 'dial.html': ['js/browserlinks.js', 'js/dial.js'], 'html/settings.html': ['js/settingschrome.js', 'js/settings.js'] };
+// Scripts that chrome/js adds to a page, before the page's own script named first
+const PAGE_SCRIPTS = {
+	'dial.html': { before: 'js/dial.js', scripts: ['js/browserlinks.js', 'js/startpages.js', 'js/welcome.js'] },
+	'html/settings.html': { before: 'js/settings.js', scripts: ['js/startpages.js', 'js/settingschrome.js'] }
+};
+const CHROME_ONLY_TEXT = /^chrome[A-Z]/; // the keys of chrome/texts.json that src/ doesn't have
 
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
@@ -37,7 +41,7 @@ function applyTexts(outDir) {
 	for (const [language, changes] of Object.entries(texts)) {
 		const file = path.join(outDir, '_locales', language, 'messages.json'), messages = readJson(file);
 		for (const [key, message] of Object.entries(changes)) {
-			if (!messages[key]) throw new Error(`chrome/texts.json: ${language} has no text ${key}`);
+			if (!messages[key] && !CHROME_ONLY_TEXT.test(key)) throw new Error(`chrome/texts.json: ${language} has no text ${key}`);
 			messages[key] = { message };
 		}
 		messages.menuImportQuickDial = { message: messages.settingsTabBackup.message + '…' };
@@ -48,11 +52,11 @@ function applyTexts(outDir) {
 }
 
 function addPageScripts(outDir) {
-	for (const [page, [script, before]] of Object.entries(PAGE_SCRIPTS)) {
+	for (const [page, { before, scripts }] of Object.entries(PAGE_SCRIPTS)) {
 		const file = path.join(outDir, page), html = fs.readFileSync(file, 'utf8');
 		const tag = new RegExp(`<script type="text/javascript" src="/?${before}"></script>`);
 		if (!tag.test(html)) throw new Error(`${page}: no script ${before}`);
-		fs.writeFileSync(file, html.replace(tag, found => `<script type="text/javascript" src="/${script}"></script>${found}`));
+		fs.writeFileSync(file, html.replace(tag, found => scripts.map(script => `<script type="text/javascript" src="/${script}"></script>`).join('') + found));
 	}
 }
 

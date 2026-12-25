@@ -89,9 +89,10 @@ export default [
 			complexity: ['error', 16]
 		}
 	},
-	// Chrome's own scripts (chrome/js): the service worker's, the offscreen document's, and one for the Settings page
+	// Chrome's own scripts (chrome/js): the service worker's, the offscreen document's, and those of the pages
 	{ files: ['chrome/js/background.js'], languageOptions: { globals: { app: 'readonly' } } },
-	{ files: ['chrome/js/settingschrome.js'], languageOptions: { globals: idsOf('./src/html/settings.html') } },
+	{ files: ['chrome/js/settingschrome.js'], languageOptions: { globals: { ...idsOf('./src/html/settings.html'), QDStartPages: 'readonly' } } },
+	{ files: ['chrome/js/welcome.js'], languageOptions: { globals: { app: 'readonly', QDStartPages: 'readonly' } } },
 	// The scripts that define those globals (with `var` and an /* exported */ comment, so they are window properties)
 	{ files: ['src/js/common.js'], languageOptions: { globals: { QDCommon: 'off', QDClient: 'off' } } },
 	{ files: ['src/js/themes.js'], languageOptions: { globals: { QDThemes: 'off', QDTileLook: 'off', QDThemeList: 'off' } } },

@@ -15,19 +15,21 @@ In Chrome (148 or later): `chrome://extensions`, turn on **Developer mode**, **L
 | File | What it does |
 |---|---|
 | `manifest.json` | The keys that replace those of `src/manifest.json` (`null` takes one out); the version stays in `src/` |
-| `texts.json` | The texts that speak of Firefox, reworded for Chrome in every language |
+| `texts.json` | The texts that speak of Firefox, reworded for Chrome in every language, and Chrome's own (`chrome...`) |
 | `img/icon-*.png` | The logo, from `release/amo-icon.svg`: Chrome takes no SVG icons and has no pair for light and dark toolbars |
 | `js/api.js` | The service worker's first script: `browser` as the background scripts know it from Firefox (events held until the settings are loaded, bookmark types, menu items with `onclick`) |
 | `js/background.js` | The parts of `app` that work differently in Chrome: the offscreen document, the top bookmarks folders, tile pictures |
 | `js/offscreen.js`, `html/offscreen.html` | The hidden page that draws pictures and reads web pages for the service worker, which has no page of its own. It closes after 30 seconds without work |
 | `js/browserlinks.js` | On the dial: tiles that open `chrome://` pages |
-| `js/settingschrome.js` | On Settings: takes out what only Firefox can do |
+| `js/welcome.js` | On the dial: a welcome while it has no tiles |
+| `js/settingschrome.js` | On Settings: takes out what only Firefox can do, and adds the buttons of `js/startpages.js` |
+| `js/startpages.js` | The buttons that open Chrome's settings for its start and its Home button |
 | `../release/build-chrome.js` | Puts it all together |
 
 ## What differs from Firefox
 
 - Refresh can't draw a page (`drawWindow` is Firefox's own). New tiles get the site's icon, Capture page takes a real picture, and Refresh then keeps that picture and updates the title.
-- The dial can't be the home page. It opens in new tabs, and at the start when Chrome is set to open the new tab page.
+- An extension can't set the start page or the home page. The dial opens in new tabs, and also at the start and with the Home button once the user chooses the new tab page for them in Chrome's settings.
 - It doesn't show in incognito windows, and Chrome puts its own footer under it (right-click it to hide it).
 - There is no Bookmarks Menu: the dial's folder is in Other bookmarks.
 
