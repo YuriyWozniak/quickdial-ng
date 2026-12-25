@@ -16,6 +16,7 @@ In Chrome (148 or later): `chrome://extensions`, turn on **Developer mode**, **L
 |---|---|
 | `manifest.json` | The keys that replace those of `src/manifest.json` (`null` takes one out); the version stays in `src/` |
 | `texts.json` | The texts that speak of Firefox, reworded for Chrome in every language |
+| `img/icon-*.png` | The logo, from `release/amo-icon.svg`: Chrome takes no SVG icons and has no pair for light and dark toolbars |
 | `js/api.js` | The service worker's first script: `browser` as the background scripts know it from Firefox (events held until the settings are loaded, bookmark types, menu items with `onclick`) |
 | `js/background.js` | The parts of `app` that work differently in Chrome: the offscreen document, the top bookmarks folders, tile pictures |
 | `js/offscreen.js`, `html/offscreen.html` | The hidden page that draws pictures and reads web pages for the service worker, which has no page of its own. It closes after 30 seconds without work |
