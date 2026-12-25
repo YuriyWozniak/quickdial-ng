@@ -3,23 +3,27 @@
 ## Summary
 
 ```
-Twoje zakładki jako kafelki na każdej nowej karcie, ze zrzutami stron, ikonami lub własnymi obrazkami, folderami i motywami. Zrobiłem to dla siebie, bo chciałem, żeby Quick Dial uruchamiał się szybciej. Nie zbiera żadnych danych.
+Szybkie wybieranie na każdej nowej karcie, z twoich zakładek. Kafelki ze zrzutami stron, ikonami witryn lub własnymi obrazkami, foldery, motywy i twoja tapeta. Bez konta, bez reklam i bez zbierania danych.
 ```
 
 ## Description
 
 ```markdown
-Tę stronę nowej karty zrobiłem dla siebie i korzystam z niej codziennie. To zwykła siatka kafelków, a pod każdym kryje się jedna z moich zakładek.
+Otwierasz nową kartę, a ulubione witryny już tam są, na kafelkach ułożonych tak, jak lubisz. Każdy kafelek to zwykła zakładka Firefoksa, więc nie musisz pilnować osobnej listy.
 
-Wcześniej miałem [Quick Dial](https://addons.mozilla.org/firefox/addon/quick-dial/) autorstwa MatMoula i byłem z niego zadowolony. Im więcej jednak przybywało kafelków, tym dłużej uruchamiał się Firefox. W końcu zrobiłem forka i zmieniłem sposób zapisywania obrazów. W moim profilu zajmowały 10,5 MB, a teraz około 1,5 MB, i Firefox startuje szybciej. Mogłem na tym poprzestać, ale się wciągnąłem. Tak pojawiły się motywy, ikony witryn, a nawet wygląd przypominający pulpit komputera.
+**Co dostajesz**
+
+- Siatkę z dowolną liczbą wierszy i kolumn oraz pustymi polami tam, gdzie chcesz zostawić odstęp
+- Obrazek na każdym kafelku, czy to zrzut strony takiej, jaką widzisz (także po zalogowaniu), ikona witryny, czy własny obrazek
+- Trzy zestawy ikon na otwartej licencji, pobierane tylko na twoje życzenie
+- Foldery na samej stronie, a jeśli chcesz, każdy z własną liczbą wierszy i kolumn
+- Siedem motywów i twoją tapetę za kafelkami
+- Jasny i ciemny wygląd, tak jak w Firefoksie
+- Całą konfigurację w jednym pliku, jako kopię zapasową albo na inny komputer
 
 **Jak to działa**
 
 Wszystkie kafelki znajdują się w zwykłym folderze zakładek o nazwie „Quick Dial”. Każda dodana do niego zakładka staje się kafelkiem, podobnie jak każdy podfolder. Firefox Sync synchronizuje je z innymi komputerami tak samo jak resztę zakładek, tylko obrazy zostają na tym komputerze, na którym powstały. Nie trzeba otwierać menedżera zakładek, bo kafelki dodasz, zmienisz, przesuniesz i usuniesz bezpośrednio na stronie.
-
-**Obrazy**
-
-Kafelek może pokazywać zrzut strony dokładnie takiej, jaką widzisz, także po zalogowaniu. Jeśli zrzuty ci nie odpowiadają, wybierz ikonę witryny, a gdy witryna jej nie ma, zastąpi ją litera. Do dyspozycji są też trzy zestawy ikon na otwartej licencji, pobierane tylko na twoje życzenie. Możesz również wkleić, przeciągnąć lub wczytać dowolny własny obrazek.
 
 **Wygląd**
 
@@ -28,6 +32,10 @@ Dostosować można prawie wszystko, od liczby wierszy i kolumn po kształt kafel
 **Prywatność**
 
 Nie trzeba zakładać konta, nie ma chmury, reklam ani zewnętrznych serwisów z ikonami. Rozszerzenie nie zbiera ani nie wysyła żadnych danych, a ustawienia i obrazy zostają w twoim profilu Firefoksa. Aby przenieść je na inny komputer, wybierz „Eksportuj kopię zapasową”, a wszystko zapisze się w jednym pliku. Jeśli przechodzisz z Quick Dial, kliknij stronę prawym przyciskiem myszy i wybierz „Importuj z Quick Dial…”. Kafelki zostaną przeniesione bez zmian.
+
+**Dlaczego to zrobiłem**
+
+Wcześniej miałem [Quick Dial](https://addons.mozilla.org/firefox/addon/quick-dial/) autorstwa MatMoula i byłem z niego zadowolony. Im więcej jednak przybywało kafelków, tym dłużej uruchamiał się Firefox. W końcu zrobiłem forka i zmieniłem sposób zapisywania obrazów. W moim profilu zajmowały 10,5 MB, a teraz około 1,5 MB, i Firefox startuje szybciej. Mogłem na tym poprzestać, ale się wciągnąłem. Tak pojawiły się motywy, ikony witryn, a nawet wygląd przypominający pulpit komputera.
 
 **Warto wiedzieć**
 
@@ -45,17 +53,19 @@ Oto do czego służą poszczególne uprawnienia.
 
 Wymagany jest Firefox 153 lub nowszy, tylko na komputerze. Interfejs przetłumaczono na 14 języków, w tym ukraiński, chorwacki, niemiecki i polski. Domyślnie używany jest język Firefoksa, ale w ustawieniach możesz wybrać inny.
 
-Rozwijam to rozszerzenie sam, a jego kod jest otwarty (MPL 2.0). Jeśli coś nie działa albo czegoś ci brakuje, napisz na [GitHubie](https://github.com/YuriyWozniak/quickdial-ng/issues). Czytam wszystkie zgłoszenia.
+Rozwijam to rozszerzenie sam, a jego kod jest otwarty (MPL 2.0). Jeśli coś nie działa albo czegoś ci brakuje, napisz na [GitHubie](https://github.com/YuriyWozniak/quickdial-ng/issues). Czytam wszystkie zgłoszenia. A jeśli rozszerzenie ci się podoba, krótka recenzja na tej stronie pomoże innym je znaleźć.
 ```
 
 ## Screenshots
 
 | File | Caption |
 |---|---|
+| `dial-dusk.png` | Ulubione witryny na każdej nowej karcie, tutaj we wbudowanym motywie Zmierzch z tapetą. |
 | `dial-desktop.png` | Strona jak pulpit: podpisane ikony i foldery na twojej tapecie, ułożone wzdłuż krawędzi. |
-| `dial-zones.png` | Duża siatka z witrynami podzielonymi na grupy w rogach. |
-| `dial-categories.png` | Witryny według kategorii: ulubione zawsze pod ręką, reszta w folderach. |
-| `dial-folder.png` | Otwarty folder. Kafelek Wstecz prowadzi poziom wyżej. |
-| `dial-anori.png` | Zwykłe kafelki we wbudowanym motywie Anori: efekt szkła i tytuły na obrazach. |
-| `settings.png` | Ustawienia › Motywy: obejrzyj i zastosuj gotowy motyw albo zapisz, wyeksportuj lub zaimportuj własny. Wygląd jasny lub ciemny, tak jak w Firefoksie. |
-| `properties.png` | Właściwości zakładki z podglądem kafelka. Obrazem może być zrzut strony, ikona witryny, ikona z zestawu lub własny obrazek. |
+| `settings-themes.png` | Ustawienia › Motywy: obejrzyj i zastosuj gotowy motyw albo zapisz, wyeksportuj lub zaimportuj własny. Wygląd jasny lub ciemny, tak jak w Firefoksie. |
+| `settings-tiles.png` | Ustawienia › Kafelki: obramowania, narożniki, efekt szkła, cień i efekty po najechaniu myszą, z podglądem na żywo. |
+| `dial-groups.png` | Zostaw puste pola, a witryny będą ułożone w grupy, reszta trafi do folderów. |
+| `settings-grid.png` | Ustawienia › Siatka: wiersze i kolumny, kształt kafelków, margines strony i linie między polami. |
+| `properties-icons.png` | Właściwości zakładki z podglądem kafelka. Obrazem może być zrzut strony, ikona witryny, ikona z zestawu lub własny obrazek. |
+| `settings-page.png` | Ustawienia › Strona: obraz tła, kolor akcentu i język. |
+| `dial-retro-pc.png` | Wbudowany motyw Retro PC: pulpit z końca lat 90. na twojej nowej karcie. |

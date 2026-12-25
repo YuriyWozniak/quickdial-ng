@@ -12,7 +12,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const SCRIPT = 'node release/amo.js';
 const USAGE = `Usage: ${SCRIPT} info                  the listing, its screenshots and the latest versions; what differs
        ${SCRIPT} check                 whether every translation has all the texts; needs no API key (the CI runs it)
-       ${SCRIPT} listing               summary and description from amo-listing.md, in every language
+       ${SCRIPT} listing               name, summary, description and tags from amo-listing.md, in every language
        ${SCRIPT} captions              the captions of the screenshots on AMO, in every language
        ${SCRIPT} icon                  release/amo-icon.png
        ${SCRIPT} previews [<png>...]   replace screenshots with these files (default: all in amo-listing.md),
@@ -69,7 +69,9 @@ const SUMMARY_HEADING = '## Summary', DESCRIPTION_HEADING = '## Description';
 const CODE_BLOCK = /```[a-z]*\n([\s\S]*?)\n```/; // the first one after a heading
 const SCREENSHOT_ROW = /^\| \d+ \| \[`([^`]+)`\]\(([^)]+)\) \| (.+?) \|$/gm; // | 1 | [`file.png`](path) | caption |
 const TRANSLATED_CAPTION_ROW = /^\| `([^`]+)` \| (.+?) \|$/gm; // | `file.png` | caption |
-const SUMMARY_MAX_LENGTH = 250; // AMO's limit
+const NAME_BLOCK = /^## Name\n[\s\S]*?```\n(.+)\n```/m; // the name on AMO, the same in every language
+const TAGS_ROW = /^\| Tags \| (.+?) \|$/m; // | Tags | dark mode, privacy |
+const NAME_MAX_LENGTH = 50, SUMMARY_MAX_LENGTH = 250; // AMO's limits
 
 // ---------- checking a translation against the English text ----------
 const LINE_KINDS = [['blank', /^$/], ['title', /^\*\*.+\*\*$/], ['list item', /^- /]]; // anything else is a paragraph
@@ -178,6 +180,14 @@ function blocks(heading) {
 	}
 	return out;
 }
+// A text that only the English file has: the name or the tags
+function englishText(pattern, what) {
+	const found = listings()[LOCALE].match(pattern);
+	if (!found) fail(`no ${what} in ${path.basename(LISTING_FILE)}`);
+	return found[1];
+}
+const listingNames = () => Object.fromEntries(Object.keys(listings()).map(language => [language, englishText(NAME_BLOCK, 'name')]));
+const listingTags = () => englishText(TAGS_ROW, 'tags').split(', ').sort();
 // Screenshot file name -> its path and its caption in every language, from the tables of the listing files
 function screenshots() {
 	const out = {}, { [LOCALE]: english, ...translations } = listings();
@@ -193,9 +203,11 @@ function screenshots() {
 // What each line of a description is (title, paragraph, list item, blank), and the addresses it links to
 const lineKinds = text => text.split('\n').map(line => (LINE_KINDS.find(([, pattern]) => pattern.test(line)) || ['paragraph'])[0]);
 const linkAddresses = text => [...text.matchAll(LINK_ADDRESS)].map(match => match[1]).join(' ');
-// What is wrong with the texts: a summary too long for AMO, or a translation that lacks something the English has
+// What is wrong with the texts: a name or summary too long for AMO, or a translation that lacks something the English has
 function listingProblems() {
 	const problems = [], descriptions = blocks(DESCRIPTION_HEADING), english = descriptions[LOCALE];
+	const name = englishText(NAME_BLOCK, 'name');
+	if (name.length > NAME_MAX_LENGTH) problems.push(`the name has ${name.length} characters, AMO takes ${NAME_MAX_LENGTH}`);
 	for (const [language, text] of Object.entries(blocks(SUMMARY_HEADING)))
 		if (text.length > SUMMARY_MAX_LENGTH) problems.push(`${language}: the summary has ${text.length} characters, AMO takes ${SUMMARY_MAX_LENGTH}`);
 	const englishKinds = lineKinds(english);
@@ -237,6 +249,8 @@ const commands = {
 		const addon = await api('GET', ADDON + '/');
 		const known = Object.values(screenshots());
 		console.log({ id: addon.id, status: addon.status, current: addon.current_version && addon.current_version.version, icon: addon.icon_url });
+		printDifferences('name', addon.name, listingNames());
+		console.log('tags:', difference([...addon.tags].sort().join(', '), listingTags().join(', ')));
 		printDifferences('summary', addon.summary, blocks(SUMMARY_HEADING));
 		printDifferences('description', addon.description, blocks(DESCRIPTION_HEADING), plainText);
 		for (const preview of addon.previews) {
@@ -253,7 +267,7 @@ const commands = {
 	},
 	async listing() {
 		checkListing();
-		const result = await api('PATCH', ADDON + '/', { summary: blocks(SUMMARY_HEADING), description: blocks(DESCRIPTION_HEADING) });
+		const result = await api('PATCH', ADDON + '/', { name: listingNames(), tags: listingTags(), summary: blocks(SUMMARY_HEADING), description: blocks(DESCRIPTION_HEADING) });
 		for (const language of Object.keys(listings()))
 			console.log(`${language}: summary ${(result.summary[language] || '').length} characters, description ${(result.description[language] || '').length}`);
 	},

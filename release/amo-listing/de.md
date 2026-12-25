@@ -3,23 +3,27 @@
 ## Summary
 
 ```
-Ihre Lesezeichen als Kacheln in jedem neuen Tab, mit Vorschaubildern, Website-Symbolen oder eigenen Bildern, dazu Ordner und Themes. Für mich selbst entwickelt, weil Quick Dial schneller starten sollte. Sammelt keinerlei Daten.
+Ihre Lesezeichen als Schnellwahl in jedem neuen Tab. Kacheln mit Vorschaubildern, Website-Symbolen oder eigenen Bildern, dazu Ordner, Themes und Ihr eigenes Hintergrundbild. Kein Konto, keine Werbung, keine Datensammlung.
 ```
 
 ## Description
 
 ```markdown
-Diese Seite für neue Tabs habe ich für mich selbst entwickelt und nutze sie jeden Tag. Sie zeigt einfach ein Raster aus Kacheln, und hinter jeder steckt eines meiner Lesezeichen.
+Neuer Tab auf, und Ihre Lieblingsseiten sind schon da, auf Kacheln, die Sie so anordnen, wie es Ihnen passt. Jede Kachel ist ein ganz normales Firefox-Lesezeichen, eine zweite Liste müssen Sie also nicht pflegen.
 
-Früher hatte ich [Quick Dial](https://addons.mozilla.org/firefox/addon/quick-dial/) von MatMoul installiert und war damit zufrieden. Je mehr Kacheln dazukamen, desto länger brauchte Firefox allerdings zum Starten. Also habe ich einen Fork angelegt und die Bilder anders gespeichert. In meinem Profil belegen sie statt 10,5 MB nur noch rund 1,5 MB, und Firefox startet schneller. Dabei hätte ich es belassen können, aber dann kam eins zum anderen. Inzwischen gibt es Themes, Website-Symbole und sogar eine Ansicht im Stil eines Computer-Desktops.
+**Was Sie bekommen**
+
+- Ein Raster mit so vielen Zeilen und Spalten, wie Sie möchten, und mit leeren Feldern, wo Sie Abstand brauchen
+- Ein Bild auf jeder Kachel, ob Vorschaubild der Website (so, wie Sie sie sehen, auch angemeldet), Website-Symbol oder eigenes Bild
+- Drei Symbolsätze mit freier Lizenz, die nur auf Wunsch heruntergeladen werden
+- Ordner als Kacheln, auf Wunsch mit eigenen Zeilen und Spalten
+- Sieben Themes und Ihr eigenes Hintergrundbild hinter den Kacheln
+- Helle und dunkle Ansicht, passend zu Firefox
+- Alles in einer Datei, als Sicherung oder für einen anderen Computer
 
 **So funktioniert es**
 
 Alle Kacheln liegen in einem ganz normalen Lesezeichenordner namens „Quick Dial“. Jedes Lesezeichen darin wird zu einer Kachel, jeder Unterordner ebenfalls. Firefox Sync überträgt sie wie alle anderen Lesezeichen auf Ihre übrigen Computer, nur die Bilder bleiben auf dem Gerät, auf dem sie erstellt wurden. Die Lesezeichenverwaltung brauchen Sie nicht, denn Kacheln lassen sich direkt auf der Seite hinzufügen, bearbeiten, verschieben und löschen.
-
-**Bilder**
-
-Eine Kachel kann ein Vorschaubild der Website zeigen, und zwar genau so, wie Sie sie sehen, auch wenn Sie angemeldet sind. Wem das nicht gefällt, der nimmt das Symbol der Website. Fehlt es, erscheint stattdessen ein Buchstabe. Außerdem gibt es drei Symbolsätze mit freier Lizenz, die nur auf Wunsch heruntergeladen werden. Und natürlich können Sie auch jedes eigene Bild einfügen, per Drag-and-drop ablegen oder hochladen.
 
 **Aussehen**
 
@@ -28,6 +32,10 @@ Anpassen lässt sich fast alles, von der Zahl der Zeilen und Spalten über Kache
 **Datenschutz**
 
 Sie brauchen kein Konto, und es gibt weder Cloud noch Werbung noch externe Favicon-Dienste. Die Erweiterung sammelt und überträgt keine Daten, Einstellungen und Bilder bleiben in Ihrem Firefox-Profil. Für den Umzug auf einen anderen Rechner speichert „Sicherung exportieren“ alles in einer einzigen Datei. Wenn Sie von Quick Dial wechseln, klicken Sie mit der rechten Maustaste auf die Seite und wählen „Aus Quick Dial importieren…“. Ihre Kacheln werden unverändert übernommen.
+
+**Wie es dazu kam**
+
+Früher hatte ich [Quick Dial](https://addons.mozilla.org/firefox/addon/quick-dial/) von MatMoul installiert und war damit zufrieden. Je mehr Kacheln dazukamen, desto länger brauchte Firefox allerdings zum Starten. Also habe ich einen Fork angelegt und die Bilder anders gespeichert. In meinem Profil belegen sie statt 10,5 MB nur noch rund 1,5 MB, und Firefox startet schneller. Dabei hätte ich es belassen können, aber dann kam eins zum anderen. Inzwischen gibt es Themes, Website-Symbole und sogar eine Ansicht im Stil eines Computer-Desktops.
 
 **Gut zu wissen**
 
@@ -45,17 +53,19 @@ Hier steht, wofür die einzelnen Berechtigungen gebraucht werden.
 
 Voraussetzung ist Firefox 153 oder neuer auf dem Desktop. Die Oberfläche ist in 14 Sprachen verfügbar, darunter Ukrainisch, Kroatisch, Deutsch und Polnisch. Sie richtet sich nach der Sprache von Firefox, in den Einstellungen können Sie aber auch eine andere wählen.
 
-Ich entwickle die Erweiterung allein, der Quellcode ist offen (MPL 2.0). Wenn etwas nicht funktioniert oder Ihnen etwas fehlt, schreiben Sie mir auf [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). Ich lese jede Nachricht.
+Ich entwickle die Erweiterung allein, der Quellcode ist offen (MPL 2.0). Wenn etwas nicht funktioniert oder Ihnen etwas fehlt, schreiben Sie mir auf [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). Ich lese jede Nachricht. Und wenn Ihnen die Erweiterung gefällt, hilft eine kurze Bewertung auf dieser Seite anderen, sie zu finden.
 ```
 
 ## Screenshots
 
 | File | Caption |
 |---|---|
+| `dial-dusk.png` | Ihre Lieblingsseiten in jedem neuen Tab, hier im mitgelieferten Theme Abenddämmerung mit Hintergrundbild. |
 | `dial-desktop.png` | Im Stil eines Desktops: beschriftete Symbole und Ordner auf Ihrem Hintergrundbild, an den Rändern angeordnet. |
-| `dial-zones.png` | Ein großes Raster, in dem die Websites in Gruppen in den Ecken liegen. |
-| `dial-categories.png` | Websites nach Kategorien: Favoriten immer griffbereit, der Rest in Ordnern. |
-| `dial-folder.png` | Ein geöffneter Ordner. Die Kachel „Zurück“ führt eine Ebene nach oben. |
-| `dial-anori.png` | Die gewohnten Kacheln im mitgelieferten Theme Anori: Glasoptik und Titel auf den Bildern. |
-| `settings.png` | Einstellungen › Themes: fertige Themes ansehen und anwenden oder eigene speichern, exportieren und importieren. Hell oder dunkel, passend zu Firefox. |
-| `properties.png` | Lesezeicheneigenschaften mit Vorschau der Kachel. Als Bild eignen sich ein Vorschaubild der Seite, das Website-Symbol, ein Symbol aus einem Symbolsatz oder ein eigenes Bild. |
+| `settings-themes.png` | Einstellungen › Themes: fertige Themes ansehen und anwenden oder eigene speichern, exportieren und importieren. Hell oder dunkel, passend zu Firefox. |
+| `settings-tiles.png` | Einstellungen › Kacheln: Rahmen, Ecken, Glasoptik, Schatten und Hover-Effekte mit Live-Vorschau. |
+| `dial-groups.png` | Mit leeren Feldern bleiben Ihre Websites in Gruppen sortiert, der Rest liegt in Ordnern. |
+| `settings-grid.png` | Einstellungen › Raster: Zeilen und Spalten, Kachelform, Seitenrand und Linien zwischen den Feldern. |
+| `properties-icons.png` | Lesezeicheneigenschaften mit Vorschau der Kachel. Als Bild eignen sich ein Vorschaubild der Seite, das Website-Symbol, ein Symbol aus einem Symbolsatz oder ein eigenes Bild. |
+| `settings-page.png` | Einstellungen › Seite: Hintergrundbild, Akzentfarbe und Sprache. |
+| `dial-retro-pc.png` | Das mitgelieferte Theme Retro-PC: ein Computer-Desktop der späten 90er in Ihrem neuen Tab. |

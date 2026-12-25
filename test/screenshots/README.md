@@ -1,8 +1,8 @@
 # Screenshots
 
-Makes the pictures in the repository's [`screenshots/`](../../screenshots/) folder: the main set, which the main README and addons.mozilla.org show, and more views for the website ([qdng.srv.if.ua](https://qdng.srv.if.ua)) in its `website/` subfolder.
+Makes the pictures in the repository's [`screenshots/`](../../screenshots/) folder: the main set, which the main README shows, the pictures made for addons.mozilla.org in its `amo/` subfolder, and more views for the website ([qdng.srv.if.ua](https://qdng.srv.if.ua)) in `website/`.
 
-Like the tests, it doesn't need Firefox. It runs the extension's own pages from `src/` in Chromium (Playwright), against the simulated Firefox API of the test harness ([`../mock.js`](../mock.js)), so the screenshots always show the current code. The pages are drawn inside a browser window (tabs and toolbar, like Firefox on Windows, without its logo), so they look the way people see them.
+Like the tests, it doesn't need Firefox. It downloads one file, the outline icon set from this project's GitHub releases, for the picture of the icon picker. It runs the extension's own pages from `src/` in Chromium (Playwright), against the simulated Firefox API of the test harness ([`../mock.js`](../mock.js)), so the screenshots always show the current code. The pages are drawn inside a browser window (tabs and toolbar, like Firefox on Windows, without its logo), so they look the way people see them.
 
 ## Run
 
@@ -12,13 +12,13 @@ Once, in the `test` folder: `npm ci` (see [test/README.md](../README.md)). Then,
 npm run screenshots
 ```
 
-or `node screenshots/make-screenshots.js --out <folder>` to write somewhere else. It overwrites the PNG files in the output folder and its `website` subfolder, prints each file name as it saves it, and ends with `Done` (exit code 0), or with the page errors it saw (exit code 1). A run takes about two minutes.
+or `node screenshots/make-screenshots.js --out <folder>` to write somewhere else. It overwrites the PNG files in the output folder and its `amo` and `website` subfolders, prints each file name as it saves it, and ends with `Done` (exit code 0), or with the page errors it saw (exit code 1). A run takes about two minutes.
 
 ## What it makes
 
-All pictures are 2560×1600: a 1600×1000 window at 1.6 device pixels per CSS pixel, so text stays sharp when the website or AMO scales them down. The light and dark ones come from the browser's colour scheme, as in Firefox.
+All pictures are 2560×1600, so text stays sharp when the website or AMO scales them down: a 1600×1000 window at 1.6 device pixels per CSS pixel, and for the AMO set a 1280×800 window at 2, where everything is a quarter larger. The light and dark ones come from the browser's colour scheme, as in Firefox.
 
-Main set (`screenshots/`), in the order AMO shows them (see [release/amo-listing.md](../../release/amo-listing.md#screenshots)):
+Main set (`screenshots/`):
 
 | File | Shows |
 |---|---|
@@ -29,6 +29,17 @@ Main set (`screenshots/`), in the order AMO shows them (see [release/amo-listing
 | `dial-anori.png` | The usual speed dial: light sites in the built-in Anori theme, one tile lifted on hover |
 | `settings.png` | Settings › Themes, light on the left and dark on the right, with all the built-in themes and one of the user's own, Desktop (day) |
 | `properties.png` | Bookmark properties over the zoned dial, dark |
+
+AMO set (`screenshots/amo/`). AMO shows these with `dial-desktop.png` and `website/dial-retro-pc.png`; the order and the captions are in [release/amo-listing.md](../../release/amo-listing.md#screenshots):
+
+| File | Shows |
+|---|---|
+| `dial-dusk.png` | The usual speed dial in the built-in Dusk theme over a sunset picture, one tile grown on hover |
+| `dial-groups.png` | The light sites in groups of a 5×8 grid, with folders and empty cells between the groups |
+| `settings-themes.png` | Settings › Themes, light on the left and dark on the right, Dusk in use |
+| `settings-tiles.png`, `settings-page.png` | Settings › Tiles and Page of the Dusk dial |
+| `settings-grid.png` | Settings › Grid of the grouped dial, dark, with grid lines on |
+| `properties-icons.png` | Bookmark properties over the desktop icons, with an icon of the outline set chosen |
 
 Website set (`screenshots/website/`):
 
@@ -56,7 +67,7 @@ The website's build (`images.js` in the website folder) makes its WebP files fro
 
 | File | Purpose |
 |---|---|
-| `make-screenshots.js` | The script: the temporary extension copy and server, picture rendering, `OWN_THEMES`, `LAYOUTS`, the sample dial and the scenes in `main()`, main set first. |
+| `make-screenshots.js` | The script: the temporary extension copy and server, picture rendering, `OWN_THEMES`, `LAYOUTS`, the sample dial and the scenes: `makeAmoSet()` for AMO, the others in `main()`, main set first. |
 | `sites.js` | The light invented sites of the usual speed dial (mail, news, video, code, weather, maps, shop, wiki, calendar, music, photos, recipes) and the sunset picture. `photo()` draws a pastel landscape that stands in for a photo. |
 | `dark-sites.js` | The sites of the zoned dials, the kinds people keep on a large dial (mail, drive, translator, photos, video, music, passwords, cloud files, server and router panels, add-on hub, code host, private mail, AI chat), and the server dashboards of the "Servers" folder. |
 | `icons.js` | App-style icons drawn for the desktop scenes, and the night and day wallpapers. |

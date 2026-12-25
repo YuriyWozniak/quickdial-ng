@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Makes the screenshots of Quick Dial NG (see README.md in this folder): the main set for the README and
-// addons.mozilla.org, and more views for the website (qdng.srv.if.ua) in a subfolder.
+// Makes the screenshots of Quick Dial NG (see README.md in this folder): the main set for the README, and in
+// subfolders the pictures made for addons.mozilla.org and more views for the website (qdng.srv.if.ua).
 //
 // It runs the real extension pages from src/ in Chromium against the simulated Firefox API of the test
 // harness (../mock.js), inside a drawn browser window (browser-frame.js). It fills the dial with invented
@@ -8,9 +8,9 @@
 // the pictures. Nothing touches a real Firefox profile.
 //
 // Usage, from the test folder:  node screenshots/make-screenshots.js [--out <folder>]
-// Default output: the screenshots folder at the top of the repository, and its website subfolder.
+// Default output: the screenshots folder at the top of the repository, and its amo and website subfolders.
 'use strict';
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { ROOT, SRC, prepare, serve, launch } = require('../lib/harness');
 const { SITES, WALLPAPER } = require('./sites.js');
 const { DARK_SITES } = require('./dark-sites.js');
@@ -21,9 +21,10 @@ const { load, plain: copyOf } = require('../unit/load');
 
 const args = process.argv.slice(2);
 const OUT = path.resolve(args.includes('--out') ? args[args.indexOf('--out') + 1] : path.join(ROOT, 'screenshots'));
-const WEBSITE_OUT = path.join(OUT, 'website');
-const WINDOW = { width: 1600, height: 1000 };   // the browser window, in CSS pixels
-const SCALE = 1.6;                              // device pixels per CSS pixel: the pictures are 2560×1600
+const WEBSITE_OUT = path.join(OUT, 'website'), AMO_OUT = path.join(OUT, 'amo');
+// The browser window in CSS pixels, and device pixels per CSS pixel: every picture is 2560×1600
+const WINDOW = { width: 1600, height: 1000, scale: 1.6 };
+const CLOSE_WINDOW = { width: 1280, height: 800, scale: 2 }; // the AMO set: everything a quarter larger
 const CAPTURE = { width: 1280, height: 960 };   // page size of the tile pictures (4:3, like the tiles)
 const ICON_CAPTURE = { width: 256, height: 256 };
 const WALLPAPER_SIZE = { width: 2560, height: 1600 };
@@ -31,12 +32,13 @@ const DUSK_SIZE = { width: 1920, height: 1200 };
 const VERSION = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8')).version;
 const NodeType = { empty: 0, folder: 1, bookmark: 2 }; // as QDCommon.NodeType
 const ImageMode = { stretch: 0, cover: 1, fit: 2 };    // as QDCommon.applyImageMode
+const GRID_LINES = { show: 1, style: 1, color: '#ffffff', width: 1, opacity: .5, frame: true }; // settings.grid.lines: always, dashed
 const BACKGROUND_COVER = 1;                            // settings.backgroundMode: the picture covers the page
 const SPLIT_TOP = 56, SPLIT_BOTTOM = 44;        // where the light and dark halves of settings.png meet at the top and bottom edge, in % of the width
 const SETTINGS_URL = 'moz-extension://7c1e9a52-4b0d-4f3e-9a61-2d8b5f0c3e17/html/settings.html';
 const EXTENSION_NAME = 'Quick Dial NG';
 // Waits, in ms, for pages to draw; the background page is waited for with waitForBackgroundIdle()
-const DIAL_WAIT = 1800, SETTINGS_WAIT = 1300, HOVER_WAIT = 500, SHOT_WAIT = 500, CLICK_WAIT = 300;
+const DIAL_WAIT = 1800, SETTINGS_WAIT = 1300, HOVER_WAIT = 500, SHOT_WAIT = 500, CLICK_WAIT = 300, ICONS_WAIT = 2500;
 // How long the background page may take to settle (ms): after a settings change, and after loading a whole layout
 const SETTLE_TIMEOUT = 20000, LOAD_TIMEOUT = 30000;
 // JPEG quality of the tile pictures and of the wallpapers
@@ -61,7 +63,7 @@ const extensionCopy = prepare({ prefix: 'qdng-shots-', pageScript: `
 	const frameSize = /frame\.style\.width = '1200px';\s*frame\.style\.height = '700px';/;
 	if (!frameSize.test(index) || !index.includes('<body>')) throw new Error('test/index.html changed: frame size or body not found');
 	fs.writeFileSync(path.join(extensionCopy, 'index.html'), index.replace(frameSize,
-		`frame.style.width = '${WINDOW.width}px'; frame.style.height = role === 'bg' ? '0' : '${WINDOW.height - FRAME_HEIGHT}px'; frame.style.border = '0'; frame.style.display = 'block';`)
+		`frame.style.width = window.innerWidth + 'px'; frame.style.height = role === 'bg' ? '0' : window.innerHeight - ${FRAME_HEIGHT} + 'px'; frame.style.border = '0'; frame.style.display = 'block';`)
 		.replace('<body>', '<body style="margin:0;overflow:hidden">' + frameHtml()));
 }
 let server;
@@ -122,6 +124,16 @@ const LAYOUTS = {
 LAYOUTS.categoryIcons = { ...LAYOUTS.categories, rows: 8, columns: 14, ratioX: 1, ratioY: 1,
 	cells: LAYOUTS.categories.cells.map(c => c.children ? c : iconTile(Object.keys(DARK_SITES).find(k => DARK_SITES[k].title === c.title), c.at))
 		.map(c => ({ ...c, at: [c.at[0], c.at[1] > LAYOUTS.categories.columns / 2 ? c.at[1] + 2 : c.at[1]] })) };
+
+// The light sites in groups of a middle-sized grid, with folders for the rest and empty cells between the groups
+const placed = (title, at) => ({ ...lightSite(title), at });
+LAYOUTS.groups = { rows: 5, columns: 8, ratioX: 4, ratioY: 3, cells: [
+	placed('Inbox', [1, 1]), placed('Calendar', [1, 2]), placed('Repo', [1, 3]), folder('Work', [1, 4], [plain('Timesheet', 'timesheet')]),
+	placed('Morning Post', [1, 7]), placed('Weather', [1, 8]),
+	placed('Photos', [3, 1]), placed('Tunes', [3, 2]), placed('Streamly', [3, 3]), folder('Watch later', [3, 4], [plain('Kayak build', 'kayak')]),
+	placed('Market', [3, 7]), placed('Simple Recipes', [3, 8]),
+	placed('Lighthouse – Wiki', [5, 1]), placed('Atlas Maps', [5, 2]), folder('Travel', [5, 3], [plain('Ferries', 'ferries')]),
+	site('server', [5, 7]), folder('Servers', [5, 8], SERVER_FOLDER)] };
 
 // The desktop with the retro icons, in colour and in black and white; titles: changed with the icons (key -> title)
 const withIcons = (layout, set, titles = {}) => ({ ...layout, cells: layout.cells.map(cell => {
@@ -199,10 +211,10 @@ async function renderPictures(browser) {
 /**
  * Opens a window in the colour scheme ('light' or 'dark'), fills the Quick Dial folder with the layout
  * and applies a theme. look: { theme (a THEMES key, or 'anori' / 'classic'), wallpaper (a pictures key) }.
- * Returns helpers for the window.
+ * size: WINDOW or CLOSE_WINDOW. Returns helpers for the window.
  */
-async function openDial(browser, port, scheme, layout, look, pictures, errors) {
-	const context = await browser.newContext({ viewport: WINDOW, deviceScaleFactor: SCALE, colorScheme: scheme });
+async function openDial(browser, port, scheme, layout, look, pictures, errors, { width, height, scale } = WINDOW) {
+	const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: scheme });
 	const page = await context.newPage();
 	page.on('pageerror', error => errors.push(String(error)));
 	page.on('console', message => { if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) errors.push(message.text()); });
@@ -276,6 +288,12 @@ async function openDial(browser, port, scheme, layout, look, pictures, errors) {
 			await dialWindow.browser([{ title: 'New Tab', icon: 'qd' }, { title: (await frame.title()) || EXTENSION_NAME + ' Settings', icon: 'qd', active: true }], SETTINGS_URL, EXTENSION_NAME);
 			return frame;
 		},
+		/** Opens Properties of the tile with this title and returns the popup's frame. */
+		openProperties: async (dial, title) => {
+			await dial.evaluate(wanted => app.editProperties([...document.querySelectorAll('.qd-grid a')].find(link => link.gridNode && link.gridNode.title === wanted)), title);
+			await wait(SETTINGS_WAIT);
+			return page.frames().find(frame => frame.url().includes('properties.html'));
+		},
 		/** Moves the mouse over the tile with this title (hover state), or away when no title is given. */
 		hover: async (dial, title) => {
 			if (!title) return page.mouse.move(2, 2);
@@ -297,9 +315,10 @@ async function openDial(browser, port, scheme, layout, look, pictures, errors) {
 
 // Two pictures of the same size as one: the left part of `left` and the right part of `right`, split on a slant (SPLIT_TOP to SPLIT_BOTTOM)
 async function combine(browser, left, right, file) {
-	const page = await browser.newPage({ viewport: WINDOW, deviceScaleFactor: SCALE });
+	const { width, height, scale } = WINDOW;
+	const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
 	const img = (buffer, clip) => `<img src="data:image/png;base64,${buffer.toString('base64')}" style="position:absolute;inset:0;width:100%;height:100%;${clip}">`;
-	await page.setContent(`<body style="margin:0;position:relative;width:${WINDOW.width}px;height:${WINDOW.height}px;overflow:hidden">${img(left, '')}
+	await page.setContent(`<body style="margin:0;position:relative;width:${width}px;height:${height}px;overflow:hidden">${img(left, '')}
 		${img(right, `clip-path:polygon(${SPLIT_TOP}% 0,100% 0,100% 100%,${SPLIT_BOTTOM}% 100%)`)}
 		<svg style="position:absolute;inset:0" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${SPLIT_TOP}" y1="0" x2="${SPLIT_BOTTOM}" y2="100" stroke="#8f8f9d" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></body>`);
 	await page.waitForLoadState('load');
@@ -313,9 +332,54 @@ const TABS = {
 	music: { title: 'Rainy day piano – Tunes', icon: '#8a5cc2' }, wiki: { title: 'Lighthouse – Wiki Notes', icon: '#8a94a6' }
 };
 
-// ---------- the screenshots ----------
+// ---------- the screenshots made for addons.mozilla.org ----------
+// The outline icon set, downloaded from its release as Properties does, and served by the test server: a page can't
+// read it from GitHub. The temporary copy of the extension then downloads it from there.
+async function serveOutlineSet(port) {
+	const catalogFile = path.join(extensionCopy, 'iconsets.json'), catalog = JSON.parse(fs.readFileSync(catalogFile, 'utf8'));
+	const outline = catalog.sets.outline, file = 'outline-icons.json';
+	const answer = await fetch(outline.url);
+	if (!answer.ok) throw new Error(`the outline icon set: HTTP ${answer.status}`);
+	const bytes = Buffer.from(await answer.arrayBuffer());
+	if (crypto.createHash('sha256').update(bytes).digest('hex') !== outline.sha256) throw new Error("the outline icon set isn't the one in src/iconsets.json");
+	fs.writeFileSync(path.join(extensionCopy, file), bytes);
+	outline.url = `http://127.0.0.1:${port}/${file}`;
+	fs.writeFileSync(catalogFile, JSON.stringify(catalog));
+}
+// openClose: opens a dial in a CLOSE_WINDOW, with a colour scheme, a layout and a look
+async function makeAmoSet(browser, port, openClose) {
+	const sunset = { theme: 'dusk', wallpaper: 'dusk' };
+	// The usual speed dial in Dusk, then the same dial's Settings
+	let dialWindow = await openClose('light', 'speedDial', sunset);
+	let dial = await dialWindow.dial([TABS.mail]); await dialWindow.hover(dial, 'Photos'); await dialWindow.shot('dial-dusk', AMO_OUT);
+	for (const [name, section] of [['settings-tiles', 'Tiles'], ['settings-page', 'Page']]) {
+		await dialWindow.openSettings(section); await dialWindow.hover(); await dialWindow.shot(name, AMO_OUT);
+	}
+	await dialWindow.openSettings('Themes'); await dialWindow.hover();
+	const lightThemes = await dialWindow.capture(); await dialWindow.context.close();
+	dialWindow = await openClose('dark', 'speedDial', sunset);
+	await dialWindow.openSettings('Themes'); await dialWindow.hover();
+	await combine(browser, lightThemes, await dialWindow.capture(), path.join(AMO_OUT, 'settings-themes.png')); await dialWindow.context.close();
+
+	// Sites in groups, then Settings › Grid with the lines between the cells on
+	dialWindow = await openClose('dark', 'groups', sunset);
+	dial = await dialWindow.dial([TABS.mail]); await dialWindow.hover(dial, 'Streamly'); await dialWindow.shot('dial-groups', AMO_OUT);
+	await dialWindow.settings((settings, Themes, lines) => { settings.grid.lines = lines; }, GRID_LINES);
+	await dialWindow.openSettings('Grid'); await dialWindow.hover(); await dialWindow.shot('settings-grid', AMO_OUT); await dialWindow.context.close();
+
+	// Properties with an icon of the outline set chosen
+	await serveOutlineSet(port);
+	dialWindow = await openClose('dark', 'desktop', { theme: 'desktop', wallpaper: 'night' });
+	const popup = await dialWindow.openProperties(await dialWindow.dial([TABS.mail]), 'Photos');
+	await popup.click('#SourceIconOption'); await popup.click('#IconSetDownload'); await wait(ICONS_WAIT);
+	await popup.fill('#IconSearch', 'photo'); await wait(DIAL_WAIT);
+	await popup.click('#IconGrid button[title="aperture"]'); await wait(CLICK_WAIT); await dialWindow.shot('properties-icons', AMO_OUT);
+	await dialWindow.context.close();
+}
+
+// ---------- all the screenshots ----------
 async function main() {
-	fs.mkdirSync(WEBSITE_OUT, { recursive: true });
+	for (const folderPath of [WEBSITE_OUT, AMO_OUT]) fs.mkdirSync(folderPath, { recursive: true });
 	server = await serve(extensionCopy);
 	const port = server.port;
 	const browser = await launch(port);
@@ -324,7 +388,7 @@ async function main() {
 	const open = (scheme, layout, look) => openDial(browser, port, scheme, LAYOUTS[layout], look, pictures, errors);
 	let dialWindow, dial;
 
-	// ===== Main set: README and addons.mozilla.org =====
+	// ===== Main set: README =====
 	// 1. Desktop icons on a wallpaper
 	dialWindow = await open('dark', 'desktop', { theme: 'desktop', wallpaper: 'night' });
 	dial = await dialWindow.dial([TABS.mail, TABS.repo]); await dialWindow.hover(dial, 'Photos'); await dialWindow.shot('dial-desktop');
@@ -333,8 +397,7 @@ async function main() {
 	// 2. Zones: groups in the corners of a large grid, the look of a real dial
 	dialWindow = await open('dark', 'zones', { theme: 'plum' });
 	dial = await dialWindow.dial([TABS.mail]); await dialWindow.hover(dial, 'Photos'); await dialWindow.shot('dial-zones');
-	await dial.evaluate(() => app.editProperties([...document.querySelectorAll('.qd-grid a')].find(link => link.gridNode && link.gridNode.title === 'Photos')));
-	await wait(SETTINGS_WAIT); await dialWindow.shot('properties');                                                  // 7. Properties, dark
+	await dialWindow.openProperties(dial, 'Photos'); await dialWindow.shot('properties'); // 7. Properties, dark
 	await dialWindow.context.close();
 
 	// 3. Categories with folders, then 4. one folder opened
@@ -358,6 +421,9 @@ async function main() {
 		return shot;
 	};
 	await combine(browser, await themesShot('light'), await themesShot('dark'), path.join(OUT, 'settings.png'));
+
+	// ===== Pictures made for addons.mozilla.org =====
+	await makeAmoSet(browser, port, (scheme, layout, look) => openDial(browser, port, scheme, LAYOUTS[layout], look, pictures, errors, CLOSE_WINDOW));
 
 	// ===== Website set: more themes and views =====
 	for (const [name, scheme, layout, look, hovered] of [
@@ -385,8 +451,7 @@ async function main() {
 			await settings.click('#TabPageButton'); await wait(CLICK_WAIT); await dialWindow.shot('settings-page', WEBSITE_OUT);
 			await settings.click('#TabGridButton'); await wait(CLICK_WAIT); await dialWindow.shot('settings-grid', WEBSITE_OUT);
 			dial = await dialWindow.dial();
-			await dial.evaluate(() => app.editProperties([...document.querySelectorAll('.qd-grid a')].find(link => link.gridNode && link.gridNode.title === 'Photos')));
-			await wait(SETTINGS_WAIT); await dialWindow.shot('properties', WEBSITE_OUT);
+			await dialWindow.openProperties(dial, 'Photos'); await dialWindow.shot('properties', WEBSITE_OUT);
 			// Glass: Tiles in Dusk over its sunset picture, with the blur, background opacity and shadow it sets
 			// (the mouse moves away first: it is still where the Grid button was, which would show that button hovered)
 			await dialWindow.look({ theme: 'dusk', wallpaper: 'dusk' });
