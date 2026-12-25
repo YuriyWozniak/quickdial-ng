@@ -106,6 +106,12 @@ These pictures, in this order (the first one is the main picture of the listing)
 
 The "Release notes" field of each version on AMO; the same text goes to the GitHub release (`--notes`). Newest first.
 
+### Next version
+
+```
+- Ukrainian: the note at the top of the Page settings says «фон» as well.
+```
+
 ### 0.12.1
 
 ```
