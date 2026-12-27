@@ -32,6 +32,7 @@
       "js/background/platform.js",
       "js/background/messages.js",
       "js/background/settings.js",
+      "js/background/store.js",
       "js/background/language.js",
       "js/background/images.js",
       "js/background/backup.js",

@@ -21,8 +21,8 @@ How the code of Quick Dial NG is written and named. `npm run check` ([ESLint](es
 | Variables and properties | camelCase | `cellsPerPage`, `backIcon`, `dial.titleElement` |
 | True/false values | say what is true | `isFolder`, `hasLegacySwitch`, `titleBelow`, `rootChanged` |
 | Constants | UPPER_SNAKE | `LOADING_ICON`, `TOOLBAR_ACTIONS`, `LEGACY_ICONS`, `FIELDS` |
-| Internal to a part | leading `_` | `app.Settings._serialize`, `app._selectedLink` |
-| Kept on a node only while the extension runs | leading `__` (never saved: `Settings._serialize` drops them) | `node.__isLoading` |
+| Internal to a part | leading `_` | `app.Store._serialize`, `app._selectedLink` |
+| Kept on a node only while the extension runs | leading `__` (never saved: `Store._serialize` drops them) | `node.__isLoading` |
 | Our properties on DOM elements | camelCase, `_` when internal | `link.gridNode`, `link._imageId` |
 | Files | lowercase, named after the part they hold | `js/background/gridnodes.js` holds `app.GridNodes` |
 

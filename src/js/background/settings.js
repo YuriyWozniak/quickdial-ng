@@ -1,6 +1,5 @@
-// Quick Dial NG — background page: stored settings and node tree, their upgrades from older
-// versions, and the user's own themes. Storage keys: version, settings, node, themes, the pictures picked in
-// Settings (picture_*, see Settings.PICTURES); tile pictures: images.js.
+// Quick Dial NG — background page: the settings. Their defaults, the steps that bring older ones up to date (and the
+// original Quick Dial's data), and new ones from the Settings page. Reading and writing them is app.Store's (store.js).
 app.Settings = {};
 
 app.Settings.DATA_VERSION = QDCommon.DATA_VERSION; // Of the stored data and of backups
@@ -37,78 +36,10 @@ app.Settings.defaults = function(){ // Default settings of a new install: layout
 	}, QDThemes.CLASSIC);
 };
 
-app.Settings.LOAD_RETRIES = 2; // More attempts when the stored data can't be read, LOAD_RETRY_DELAY ms apart
-app.Settings.LOAD_RETRY_DELAY = 1000;
-
-// Loads settings and nodes. The promise always resolves, so the dial pages waiting on app.ready never hang:
-// when the stored data can't be read even after a few attempts, the defaults are used, and nothing is saved
-// automatically (that would replace the user's data) until the user saves settings or imports a backup.
-app.Settings.init = function(){
-	return app.Settings._load(app.Settings.LOAD_RETRIES);
-};
-app.Settings._load = function(retries){ // Promise: resolves once app.settings and app.node are set
-	return app.Settings._read().catch(e => {
-		if(retries > 0){
-			return new Promise(resolve => setTimeout(resolve, app.Settings.LOAD_RETRY_DELAY)).then(() => app.Settings._load(retries - 1));
-		}
-		console.error('Quick Dial NG: the stored settings could not be loaded; the defaults are used and not saved', e);
-		app.Settings._loadFailed = true;
-		app.use(app.Settings.defaults(), { children: [] });
-	});
-};
-app.Settings._read = function(){
-	const pictureKeys = Object.keys(app.Settings.PICTURES); // Read with the settings: the dial needs them for its first paint
-	// Tile pictures are stored under their own keys and loaded on demand (see app.Images)
-	return browser.storage.local.get(['version', QDCommon.WRITTEN_BY, 'settings', 'node', 'themes'].concat(pictureKeys)).then(data => {
-		app.Themes.list = QDThemes.cleanList(data.themes);
-		delete data.themes;
-		const stored = {};
-		for(const key of pictureKeys){
-			if(key in data) stored[key] = data[key];
-			delete data[key];
-		}
-		const isNewProfile = Object.keys(data).length == 0 || !data.settings;
-		if(isNewProfile) data = { version: app.Settings.DATA_VERSION, settings: app.Settings.defaults(), node: { children: [] } };
-		app.Settings._upgrade(data);
-		const isCompleted = app.Settings._complete(data);
-		app.use(data.settings, data.node);
-		const { resolved, missing } = app.Settings.resolvePictures(app.settings, stored);
-		app.Settings._savedPictures = {}; // What storage holds, so the next save writes or removes only what differs
-		for(const key in stored) app.Settings._savedPictures[key] = resolved.includes(key) ? stored[key] : null;
-		const inline = app.Settings._pictures(app.settings);
-		let migrated = Object.keys(inline).some(key => !resolved.includes(key)) // Pictures still inside the stored settings (before 0.5.1) move to their own keys,
-			|| Object.keys(stored).some(key => !resolved.includes(key)) // a stored picture nothing points at is removed,
-			|| missing.length > 0 // the default replaces a picture that is gone,
-			|| isCompleted; // and so is data that lacked its tile tree, or that another version wrote
-		if(missing.length) console.warn('Quick Dial NG: pictures missing from storage, the defaults are used: ' + missing.join(', '));
-		if(app.Settings.migrate(app.settings)) migrated = true; // Style settings added in later versions start at their Classic values too (limitValues)
-		const isOriginalData = data.version == app.Settings.ORIGINAL_VERSION;
-		if(isOriginalData || isNewProfile){ // Stored in the current layout before the load is done
-			// The original Quick Dial's data: its pictures first move out of the tile tree into their own keys (WebP)
-			const picturesMoved = !isOriginalData ? Promise.resolve() : app.Images.extractFromTree(app.node)
-				.catch(e => console.error('Quick Dial NG: moving the pictures out of the tile tree failed', e));
-			return picturesMoved.then(() => app.Settings.save().catch(() => {})); // A failed save is not a failed load: it is logged, and tried again on the next save
-		}
-		app.Settings._lastSaved = app.Settings._serialize();
-		if(migrated){ app.Settings._lastSaved = null; app.Settings.save(); } // Store the migrated data once
-	});
-};
-
-// What stored data can lack beside its settings (Settings.migrate), put right; true when it is to be stored again.
-// The tile tree (a profile damaged, or written by something else): the dial starts with an empty one, which the sync
-// then fills from the bookmarks folder, instead of failing at its first use. And this version of Quick Dial NG as the
-// one that wrote it (QDCommon.WRITTEN_BY).
-app.Settings._complete = function(data){
-	const isAnotherVersions = data[QDCommon.WRITTEN_BY] != app.Settings.writtenBy();
-	if(data.node && Array.isArray(data.node.children)) return isAnotherVersions;
-	data.node = { children: [] };
-	return true;
-};
-
 // Brings data stored by the original Quick Dial (versions 3 and 4: { version, settings, node }) up to the last of its
-// versions, in place. It only changes `data`: Settings._read then moves the pictures out of the tile tree and saves.
+// versions, in place. It only changes `data`: Store._read then moves the pictures out of the tile tree and saves.
 // (Versions 1 and 2 kept the settings as separate storage keys, which _read doesn't ask for: such a profile starts as a new one.)
-app.Settings._upgrade = function(data){
+app.Settings.upgrade = function(data){
 	if(data.version == 3){
 		data.version = app.Settings.ORIGINAL_VERSION;
 		const s = data.settings, cells = s.grid.cells;
@@ -236,7 +167,7 @@ app.Settings.cleanPicture = function(value, fallback){
 app.Settings.cleanPictures = function(settings){
 	if(!settings || !settings.grid) return false;
 	let changed = false, defaults = null;
-	for(const path of Object.values(app.Settings.PICTURES)){
+	for(const path of app.Settings.PICTURE_PATHS){
 		const value = QDCommon.getPath(settings, path);
 		if(value === undefined) continue; // Missing: as in limitValues
 		const fallback = QDCommon.getPath(defaults || (defaults = app.Settings.defaults()), path);
@@ -247,7 +178,7 @@ app.Settings.cleanPictures = function(settings){
 };
 
 // Brings settings written by an earlier Quick Dial NG, or by the original Quick Dial, up to date, in place: the stored
-// settings at every start (Settings._read) and the settings of a backup being imported (Backup.import), so both
+// settings at every start (Store._read) and the settings of a backup being imported (Backup.import), so both
 // always get the same steps. Each step returns true when it changed something; so does migrate.
 app.Settings.MIGRATIONS = [app.Settings.dropObsolete, app.Settings.migrateToolbar, app.Settings.migrateIcons, app.Settings.cleanPictures, app.Settings.addMissing,
 	app.Settings.limitValues];
@@ -255,138 +186,26 @@ app.Settings.migrate = function(settings){
 	return app.Settings.MIGRATIONS.map(step => step(settings)).includes(true);
 };
 
-// Whether app.settings and app.node are the user's: false after a failed load, until the user saves settings or
-// imports a backup (the defaults are in use then, and nothing is saved over what is stored)
-app.Settings.holdsUserData = () => !app.Settings._loadFailed;
-// app.settings and app.node are the user's now (new settings, an imported backup): saved even after a failed load
-app.Settings.useUserData = function(){ delete app.Settings._loadFailed; };
-// The other way, when the data that was to replace the defaults could not be stored (a failed import): what is stored stays
-app.Settings.keepStoredData = function(){ app.Settings._loadFailed = true; };
 app.Settings.update = function(settings){ // Save new settings: the user's own. Promise: see save
 	app.use(settings);
 	app.Settings.addMissing(settings);
-	app.Settings.useUserData();
-	return app.Settings.save();
+	app.Store.useUserData();
+	return app.Store.save();
 };
-// Pictures the user picks in Settings (the background, the Back and folder icons) are data URLs of up to
-// several megabytes. In app.settings they stay CSS values like the built-in ones, so the pages use them as
-// before; in storage each has its own key and the stored settings hold STORED_PICTURE in its place. Saving
-// a tile change then writes a few kilobytes, not the pictures again. { storage key: path in the settings }:
-// picture_background, picture_backIcon, picture_folderIcon (QDCommon.PICTURE_PATHS)
-app.Settings.PICTURES = Object.fromEntries(Object.entries(QDCommon.PICTURE_PATHS).map(([name, path]) => [QDCommon.settingsPictureKey(name), path]));
-app.Settings.PICTURE_KEYS = new Set(Object.values(app.Settings.PICTURES).map(path => path.split('.').pop())); // their keys in the settings: backIcon...
-app.Settings.STORED_PICTURE = QDCommon.KEPT_PICTURE;
-app.Settings._savedPictures = {}; // { storage key: value } as stored, to write only the pictures that changed
+// The pictures the user picks in Settings (the background, the Back and folder icons): where they are in the settings,
+// and their keys there (backIcon...). How they are stored: Store.PICTURES.
+app.Settings.PICTURE_PATHS = Object.values(QDCommon.PICTURE_PATHS);
+app.Settings.PICTURE_KEYS = new Set(app.Settings.PICTURE_PATHS.map(path => path.split('.').pop()));
 app.Settings.isPicture = value => typeof value == 'string' && value.includes('data:'); // The user's own picture, not a built-in one
-app.Settings._pictures = function(settings){ // { storage key: data URL } of the user's own pictures in `settings`
-	const result = {};
-	for(const key in app.Settings.PICTURES){
-		const value = QDCommon.getPath(settings, app.Settings.PICTURES[key]);
-		if(app.Settings.isPicture(value)) result[key] = value;
-	}
-	return result;
-};
-// Puts the stored pictures (`stored`: { storage key: data URL }) back in place of STORED_PICTURE. A picture
-// that is missing falls back to the default (no background, the built-in icons). Returns { resolved, missing }:
-// the keys of the pictures put back and of those replaced by the default.
-app.Settings.resolvePictures = function(settings, stored){
-	const resolved = [], missing = [];
-	let defaults = null;
-	for(const key in app.Settings.PICTURES){
-		const path = app.Settings.PICTURES[key];
-		if(QDCommon.getPath(settings, path) != app.Settings.STORED_PICTURE) continue;
-		if(stored && app.Settings.isPicture(stored[key])){
-			QDCommon.setPath(settings, path, stored[key]);
-			resolved.push(key);
-		} else {
-			if(!defaults) defaults = app.Settings.defaults();
-			QDCommon.setPath(settings, path, QDCommon.getPath(defaults, path));
-			missing.push(key);
-		}
-	}
-	return { resolved, missing };
-};
 // New settings from the Settings page carry QDCommon.KEPT_PICTURE for each picture the page did not change: the
 // picture in use goes back in its place. Returns settings.
 app.Settings.useKeptPictures = function(settings){
-	for(const key in app.Settings.PICTURES){
-		const path = app.Settings.PICTURES[key];
+	for(const path of app.Settings.PICTURE_PATHS){
 		if(QDCommon.getPath(settings, path) === QDCommon.KEPT_PICTURE) QDCommon.setPath(settings, path, QDCommon.getPath(app.settings, path));
 	}
 	return settings;
 };
-app.Settings._serialize = function(){ // Settings and node tree only: no pictures (STORED_PICTURE in their place), no transient "__" fields
-	let settings = app.settings;
-	const pictures = app.Settings._pictures(settings);
-	if(Object.keys(pictures).length){ // A copy of the levels that hold them; app.settings keeps its pictures
-		settings = Object.assign({}, settings);
-		if(settings.grid) settings.grid = Object.assign({}, settings.grid);
-		for(const key in pictures) QDCommon.setPath(settings, app.Settings.PICTURES[key], app.Settings.STORED_PICTURE);
-	}
-	const data = { version: app.Settings.DATA_VERSION, [QDCommon.WRITTEN_BY]: app.Settings.writtenBy(), settings, node: app.node };
-	return JSON.stringify(data, (key, value) => key.startsWith('__') ? undefined : value);
-};
-// Stored with the data (QDCommon.WRITTEN_BY): the version of Quick Dial NG that wrote it. The dial reads the stored data
-// itself only when this version did, so settings of an older one have been through Settings.migrate.
-app.Settings.writtenBy = () => browser.runtime.getManifest().version;
 app.Settings.rememberBackground = function(){ // Keep the background colour where dial pages can read it before settings load (see dialbg.js)
-	if(app.Settings._loadFailed) return; // The defaults in use are not the user's colour
+	if(!app.Store.holdsUserData()) return; // The defaults in use are not the user's colour
 	app.Platform.keepForPages(app.Settings.DIAL_COLOR_KEY, app.settings && app.settings.backgroundColor || null);
-};
-app.Settings._saveWaiting = []; // { resolve, reject } of the callers of the save to come
-// Save settings: batched (every call within SAVE_DELAY ms is one write), and skipped when nothing changed. The promise
-// resolves once saved, and rejects when it could not be; the change is then written on the next save. Callers that
-// don't wait on it need not handle the rejection: the failure is logged.
-app.Settings.SAVE_DELAY = 100;
-app.Settings.save = function(){
-	if(!app.settings) return Promise.resolve();
-	app.Settings.rememberBackground(); // Every settings change (settings page, import, migration) passes through here
-	const promise = new Promise((resolve, reject) => app.Settings._saveWaiting.push({ resolve, reject }));
-	promise.catch(() => {});
-	if(!app.Settings._saveTimer) app.Settings._saveTimer = setTimeout(app.Settings._write, app.Settings.SAVE_DELAY);
-	return promise;
-};
-app.Settings._write = function(){ // The batched save: writes what changed since the last one, then answers the waiting callers
-	delete app.Settings._saveTimer;
-	const waiting = app.Settings._saveWaiting;
-	app.Settings._saveWaiting = [];
-	const done = error => { for(const caller of waiting) if(error) caller.reject(error); else caller.resolve(); };
-	if(app.Settings._loadFailed){ // Keep what is stored (see Settings.init)
-		done(new Error('The stored settings could not be loaded, so nothing is saved over them.'));
-		return;
-	}
-	const json = app.Settings._serialize();
-	const pictures = app.Settings._pictures(app.settings), saved = app.Settings._savedPictures;
-	const changed = {}, removed = [];
-	for(const key in app.Settings.PICTURES){
-		if(key in pictures){ if(pictures[key] !== saved[key]) changed[key] = pictures[key]; }
-		else if(key in saved) removed.push(key);
-	}
-	if(json == app.Settings._lastSaved && !Object.keys(changed).length && !removed.length){
-		done();
-		return;
-	}
-	// The pictures are written together with the settings that point at them; one no longer used is removed after
-	const data = Object.assign(json == app.Settings._lastSaved ? {} : JSON.parse(json), changed);
-	(Object.keys(data).length ? browser.storage.local.set(data) : Promise.resolve()).then(() => removed.length ? browser.storage.local.remove(removed) : undefined).then(() => {
-		app.Settings._lastSaved = json;
-		app.Settings._savedPictures = pictures;
-		done();
-	}, e => {
-		console.error('Quick Dial NG: saving the settings failed', e);
-		done(e || new Error('Saving the settings failed'));
-	});
-};
-
-app.Themes = { list: [] }; // The user's own themes ({ name, description, style }); built-in ones live in themes.js
-/** Stores the user's own themes (cleaned) and uses them. Rejects when storage refuses them: the list in use stays the
- * one stored, and the Settings page says the change was not saved. @param {object[]} list @returns {Promise<object[]>} */
-app.Themes.save = function(list){
-	const before = app.Themes.list, saved = QDThemes.cleanList(list);
-	app.Themes.list = saved;
-	return (saved.length ? browser.storage.local.set({ themes: saved }) : browser.storage.local.remove('themes')).then(() => saved, e => {
-		console.error('Quick Dial NG: saving the themes failed', e);
-		if(app.Themes.list === saved) app.Themes.list = before; // Not saved again meanwhile
-		throw e;
-	});
 };

@@ -120,7 +120,7 @@ app.listen = function(){
 // Where the background page is out of reach (Chrome, whose worker is stopped most of the time and takes about 50 ms to
 // start; a private window), the first drawing reads storage.local itself: one read in place of three messages, and
 // Chrome's worker is not started for it. Only the first: settings and tiles are stored a moment after they change
-// (Settings.SAVE_DELAY in the background page), so from the first notice of a change on, the background page is
+// (Store.SAVE_DELAY in the background page), so from the first notice of a change on, the background page is
 // asked. For the same reason the background page is asked before it is told to make a picture (app.Stored.recheck).
 // Tile pictures are stored before their tile says it has one, and are always read here.
 app.Stored = {

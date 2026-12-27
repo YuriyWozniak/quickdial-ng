@@ -158,8 +158,8 @@ app.GridNodes._syncChildren = function(gridNode, bookmarkItems, moved){
 	}
 	app.GridNodes._trimEmpty(gridNode); // A gap left before a bookmark gone from the end is at the end now
 };
-app.GridNodes.save = function(){ // The tree is saved with the settings (see Settings.save)
-	return app.Settings.save();
+app.GridNodes.save = function(){ // The tree is saved with the settings (see Store.save)
+	return app.Store.save();
 };
 
 /** The folder node at a path like "Work/Tools/" below gridNode: only folders count, not a bookmark of the same name

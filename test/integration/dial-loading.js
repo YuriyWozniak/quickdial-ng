@@ -155,7 +155,7 @@ module.exports = {
 			await picturesShown(testPage);
 			return askedSince(testPage);
 		};
-		await testPage.inHost(() => { mockState.messagesOnly = true; return backgroundPage().app.Settings.save(); }); // stored: the tiles as the steps above left them
+		await testPage.inHost(() => { mockState.messagesOnly = true; return backgroundPage().app.Store.save(); }); // stored: the tiles as the steps above left them
 		const firstAsked = await dialAsked();
 		const fromStorage = await testPage.inDial(() => ({ direct: !!app.bg, title: document.title, tiles: [...document.querySelectorAll('table.qd-grid a:not(.is-empty)')].map(link => link.lastChild.innerText) }));
 		testPage.check('out of the background page\'s reach the dial reads its tiles and their pictures from storage, and asks the background page nothing', !fromStorage.direct
@@ -186,10 +186,10 @@ module.exports = {
 		await testPage.inHost(title => { mockState.storage.node.children[0].image = '1'; backgroundPage().app.node.children[1].title = title; }, LATE_TITLE);
 		const askedBeforeWrite = await dialAsked();
 		const titleBeforeWrite = await testPage.inDial(() => document.querySelectorAll('table.qd-grid a')[1].lastChild.innerText);
-		await testPage.inHost(() => backgroundPage().app.Settings.save());
+		await testPage.inHost(() => backgroundPage().app.Store.save());
 		await testPage.waitFor('the late title', title => frameWindow('dial').document.querySelectorAll('table.qd-grid a')[1].lastChild.innerText === title, LATE_TITLE);
 		testPage.check('a change stored only after the dial has read reaches it when it is stored', titleBeforeWrite === 'Site 2' && askedBeforeWrite.length === 0, { titleBeforeWrite, askedBeforeWrite });
-		await testPage.inHost(() => { backgroundPage().app.node.children[1].title = 'Site 2'; mockState.messagesOnly = false; return backgroundPage().app.Settings.save(); });
+		await testPage.inHost(() => { backgroundPage().app.node.children[1].title = 'Site 2'; mockState.messagesOnly = false; return backgroundPage().app.Store.save(); });
 
 		// ----- keyboard and window -----
 		await testPage.loadDial();

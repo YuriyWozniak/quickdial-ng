@@ -9,7 +9,7 @@ const EMPTY_CELL = { type: NodeType.empty };
 // A background page with settings loaded and a "Quick Dial" folder holding the given bookmarks
 async function setup(bookmarks = []) {
 	const sandbox = loadBackground();
-	await sandbox.app.Settings.init();
+	await sandbox.app.Store.load();
 	sandbox.browser.bookmarks.find('menu________').children.push({ id: 'qd', type: 'folder', title: 'Quick Dial', children: bookmarks });
 	return sandbox;
 }
