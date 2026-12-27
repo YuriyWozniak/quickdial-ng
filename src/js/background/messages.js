@@ -8,9 +8,6 @@ app.Messages.Commands = QDCommon.Commands;
 app.Messages.broadcast = function(cmd){ // Notify open Quick Dial pages; having none open is normal
 	browser.runtime.sendMessage({ cmd }).catch(() => {});
 };
-app.Messages.tilesChanged = function(){ // The pages show the tiles again
-	app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded);
-};
 
 // The folder of the dial at a path the pages send ("/", "/Work/"), or null when it is gone (renamed or deleted meanwhile)
 app.Messages.folderAt = function(path){
@@ -32,7 +29,7 @@ app.Messages._onTile = action => request => {
 	return tile ? action(tile, request) : null;
 };
 // A change that takes a while (a new bookmark, a tile's picture): the pages show the tiles again once it is done. Answers true.
-app.Messages._thenTilesChanged = promise => Promise.resolve(promise).then(() => { app.Messages.tilesChanged(); return true; });
+app.Messages._thenTilesChanged = promise => Promise.resolve(promise).then(() => { app.tilesChanged(); return true; });
 
 // New settings from the Settings page, with a mark for each picture it left as it is (Settings.useKeptPictures).
 // Answers true once they are stored, and rejects when they could not be (they are in use all the same); the pages,
@@ -42,13 +39,13 @@ app.Messages._setSettings = function(settings){
 	const rootChanged = app.settings.grid.root != settings.grid.root;
 	const stored = app.Settings.update(settings);
 	app.Language.apply().then(() => { // The pages and the menus get the texts of a new language with the change
-		app.Messages.broadcast(app.Messages.Commands.settingsChanged);
+		app.settingsChanged();
 		if(rootChanged){
 			app.Images.removeTree(app.node);
 			app.node = { children: [] };
-			app.GridNodes.sync(app.node, app.settings.grid.root).then(app.Messages.tilesChanged);
+			app.GridNodes.sync(app.node, app.settings.grid.root).then(app.tilesChanged);
 		} else {
-			app.Messages.tilesChanged();
+			app.tilesChanged();
 		}
 		app.ContextMenus.updateMenu();
 	});
@@ -59,8 +56,8 @@ app.Messages._updateNode = function(request){
 	const gridNode = app.GridNodes.getNodeById(request.id);
 	if(!gridNode) return false;
 	// Again once a new address is taken (the tile loading), and once it has its title and picture
-	app.Messages._thenTilesChanged(app.GridNodes.updateNode(gridNode, request.value, app.Messages.tilesChanged));
-	app.Messages.tilesChanged();
+	app.Messages._thenTilesChanged(app.GridNodes.updateNode(gridNode, request.value, app.tilesChanged));
+	app.tilesChanged();
 	return true;
 };
 
@@ -86,14 +83,14 @@ app.Messages.handlers = (function(){
 		[Commands.updateNode]: request => Messages._updateNode(request),
 		[Commands.setNodeIndex]: inFolder((folder, request) => { // Answers false when the tile or the cell is not there
 			const moved = app.GridNodes.setNodeIndex(folder, request.id, request.newIndex);
-			if(moved) Messages.tilesChanged();
+			if(moved) app.tilesChanged();
 			return moved;
 		}),
 		[Commands.createBookmark]: inFolder((folder, request) => thenTilesChanged(app.GridNodes.createBookmark(folder, request.url, request.title))),
 		[Commands.createFolder]: inFolder((folder, request) => thenTilesChanged(app.GridNodes.createFolder(folder, request.name))),
 		[Commands.deleteNode]: inFolder((folder, request) => { // Answers false when the tile is not in the folder
 			const deleted = app.GridNodes.deleteNode(folder, request.id);
-			if(deleted) Messages.tilesChanged();
+			if(deleted) app.tilesChanged();
 			return deleted;
 		}),
 		// Tile pictures
@@ -102,7 +99,7 @@ app.Messages.handlers = (function(){
 		[Commands.capturePage]: onTile(tile => thenTilesChanged(app.TilePictures.capturePage(tile))),
 		[Commands.useSiteIcon]: onTile(tile => thenTilesChanged(app.TilePictures.useSiteIcon(tile))),
 		// Settings: the dial pages show each tile's new picture as soon as it is made. Answers the number of tiles.
-		[Commands.applyTilePicture]: request => app.TilePictures.applyToTiles(Number(request.kind), Messages.tilesChanged),
+		[Commands.applyTilePicture]: request => app.TilePictures.applyToTiles(Number(request.kind), app.tilesChanged),
 		// Properties: the site's icons to choose from, and a letter tile
 		[Commands.findSiteIcons]: async request => Object.assign(await app.SiteIcons.find(request.url), { letter: await app.SiteIcons.letter(request.url, request.title) }),
 		// Properties: the icon picker's sets, and one of their icons as a tile picture

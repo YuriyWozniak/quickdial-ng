@@ -37,7 +37,7 @@ app.init = function(){
 		});
 	});
 	QDClient.listen({
-		[QDCommon.Commands.gridNodesLoaded]: () => { // The tiles changed: is this one still there?
+		[QDCommon.Commands.tilesChanged]: () => { // The tiles changed: is this one still there?
 			if(!app.node || app.deleted) return;
 			QDClient.getNodeById(app.node.id).then(node => { if(!node) app.showDeleted(); });
 		}

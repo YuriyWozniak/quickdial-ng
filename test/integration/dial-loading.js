@@ -65,7 +65,7 @@ const redrawnAgain = async testPage => {
 	for (let round = 0; round < REDRAW_ROUNDS; round++) {
 		const drawnBefore = await testPage.inDial(() => (window.qdDraws = (window.qdDraws || 0)));
 		await testPage.inDial(() => { if (!window.qdCounting) { window.qdCounting = true; const draw = app.draw; app.draw = () => { window.qdDraws++; draw(); }; } });
-		await testPage.inHost(() => backgroundPage().app.Messages.tilesChanged());
+		await testPage.inHost(() => backgroundPage().app.tilesChanged());
 		await testPage.waitFor('the dial drawn again', count => frameWindow('dial').qdDraws > count, drawnBefore);
 		await testPage.idle();
 	}
@@ -99,7 +99,7 @@ module.exports = {
 		const setLoading = isLoading => testPage.inHost(loading => {
 			const tile = backgroundPage().app.GridNodes.getNodeById('b2');
 			if (loading) tile.__isLoading = true; else delete tile.__isLoading;
-			backgroundPage().app.Messages.tilesChanged();
+			backgroundPage().app.tilesChanged();
 		}, isLoading);
 		await setLoading(true);
 		await testPage.waitFor('the dial to be drawn again', () => frameWindow('dial').document.querySelectorAll('table.qd-grid a.is-loading').length === 1);
@@ -117,7 +117,7 @@ module.exports = {
 			const app = backgroundPage().app;
 			app.Images._cache.delete(tileId);
 			delete mockState.storage[app.Images.storageKey(tileId)];
-			app.Messages.tilesChanged();
+			app.tilesChanged();
 		}, LOST_TILE);
 		await testPage.waitFor('the lost picture made again', tileId => backgroundPage().qdScreenshots === 1 && !!mockState.storage[backgroundPage().app.Images.storageKey(tileId)], LOST_TILE);
 		await picturesShown(testPage);
@@ -129,12 +129,12 @@ module.exports = {
 			page.qdRefresh = app.TilePictures.refresh;
 			// A background page that makes no picture and doesn't mark the tile as having none: each answer redraws the dial
 			app.TilePictures.refresh = () => { page.qdRefreshes++; return Promise.resolve(null); };
-			return app.Images.setNodeImage(tile, null).then(() => app.Messages.tilesChanged());
+			return app.Images.setNodeImage(tile, null).then(() => app.tilesChanged());
 		}, UNMADE_TILE);
 		await testPage.waitFor('the dial to ask for the picture', () => backgroundPage().qdRefreshes >= 1);
 		await redrawnAgain(testPage);
 		const askedOnce = await askedForPictures();
-		await testPage.inHost(([tileId, address]) => { backgroundPage().app.GridNodes.getNodeById(tileId).url = address; backgroundPage().app.Messages.tilesChanged(); }, [UNMADE_TILE, MOVED_ADDRESS]);
+		await testPage.inHost(([tileId, address]) => { backgroundPage().app.GridNodes.getNodeById(tileId).url = address; backgroundPage().app.tilesChanged(); }, [UNMADE_TILE, MOVED_ADDRESS]);
 		await redrawnAgain(testPage);
 		const askedForNewAddress = await askedForPictures();
 		testPage.check('a picture that doesn\'t come is asked for once per tile and address, not on every redraw', testPage.same(askedOnce, [1, 1]) && testPage.same(askedForNewAddress, [1, 2]),
@@ -143,7 +143,7 @@ module.exports = {
 			const page = backgroundPage(), app = page.app, tile = app.GridNodes.getNodeById(tileId);
 			tile.url = address;
 			app.TilePictures.refresh = page.qdRefresh;
-			return app.TilePictures.refresh(tile).then(() => { app.SiteInfos.fromFrame = page.qdFromFrame; app.Messages.tilesChanged(); });
+			return app.TilePictures.refresh(tile).then(() => { app.SiteInfos.fromFrame = page.qdFromFrame; app.tilesChanged(); });
 		}, [UNMADE_TILE, UNMADE_ADDRESS]);
 		await picturesShown(testPage);
 
@@ -169,7 +169,7 @@ module.exports = {
 		await testPage.inHost(() => {
 			const app = backgroundPage().app, canvas = document.createElement('canvas');
 			canvas.width = 40; canvas.height = 30;
-			return app.Images.setNodeImage(app.node.children[0], canvas.toDataURL('image/webp')).then(() => app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded));
+			return app.Images.setNodeImage(app.node.children[0], canvas.toDataURL('image/webp')).then(() => app.tilesChanged());
 		});
 		const newPictureSize = await testPage.waitFor('the new picture', maxSize => { const size = frameWindow('dial').document.querySelector('table.qd-grid a').firstChild.style.backgroundImage.length; return size > 0 && size < maxSize && size; }, LARGE_PICTURE);
 		testPage.check('...and follows a changed setting and a changed picture', newPictureSize > 0, newPictureSize);

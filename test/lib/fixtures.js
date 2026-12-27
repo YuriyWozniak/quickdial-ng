@@ -87,8 +87,8 @@ function changeSettings(testPage, patch) {
 		};
 		merge(settings, settingsPatch);
 		return app.Settings.update(settings).then(() => {
-			app.Messages.broadcast(app.Messages.Commands.settingsChanged);
-			app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded);
+			app.settingsChanged();
+			app.tilesChanged();
 		});
 	}, patch);
 }

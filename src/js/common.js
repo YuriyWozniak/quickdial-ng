@@ -37,7 +37,7 @@ var QDCommon = Object.freeze({
 		getNodeFolders: 25,
 		remakeLostPicture: 26,
 		settingsChanged: 100,
-		gridNodesLoaded: 101,
+		tilesChanged: 101,
 		menuCreateBookmark: 200,
 		menuCreateFolder: 201,
 		menuEditProperties: 203,
@@ -452,7 +452,7 @@ var QDClient = (function(){
 		send,
 		/**
 		 * Calls handlers[request.cmd] for the messages the background page sends to every page (settingsChanged,
-		 * gridNodesLoaded, the tile menu's commands). Answers nothing, so the background page's own answers are left alone.
+		 * tilesChanged, the tile menu's commands). Answers nothing, so the background page's own answers are left alone.
 		 * When the settings change, the texts follow first: the language may be another one.
 		 * @param {Record<number, (request: any) => void>} handlers
 		 */

@@ -33,6 +33,10 @@ app.keepForPages = function(key, value){
 	} catch(e){}
 	return Promise.resolve();
 };
+// What the pages are told: the tiles, or the settings, are no longer what they show. Only these two send it, so the
+// parts that change something (bookmarks, menus, a backup) need not know app.Messages.
+app.tilesChanged = function(){ app.Messages.broadcast(QDCommon.Commands.tilesChanged); };
+app.settingsChanged = function(){ app.Messages.broadcast(QDCommon.Commands.settingsChanged); };
 // Pages that were open before the background page (a browser start with tabs restored) ask again now
 app.announceStart = function(cmd){ app.Messages.broadcast(cmd); };
 
@@ -49,13 +53,13 @@ app.init = function(){
 				default: browser.tabs.create({});
 			}
 		});
-		app.announceStart(app.Messages.Commands.gridNodesLoaded);
+		app.announceStart(app.Messages.Commands.tilesChanged);
 		app.ContextMenus.initMenu();
 		setTimeout(() => {
 			const isFirstStart = !app.node.id; // A dial open already shows no folder yet: it is told once there is one
 			app.GridNodes.sync(app.node, app.settings.grid.root).then(() => {
 				app.Bookmarks.initListener();
-				if(isFirstStart) app.Messages.tilesChanged();
+				if(isFirstStart) app.tilesChanged();
 			});
 		}, app.SYNC_DELAY);
 		// The start page is Firefox's home page, set to dial.html by chrome_settings_overrides in manifest.json

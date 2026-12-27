@@ -105,7 +105,7 @@ app.listen = function(){
 	};
 	QDClient.listen({
 		[Commands.settingsChanged]: () => { app.Stored.forget(); app.getSettings().then(app.Settings._changed); },
-		[Commands.gridNodesLoaded]: () => { app.Stored.forget(); app.getNode(app.path).then(app.GridNodes._changed); },
+		[Commands.tilesChanged]: () => { app.Stored.forget(); app.getNode(app.path).then(app.GridNodes._changed); },
 		[Commands.menuCreateBookmark]: () => { app.createBookmark(); },
 		[Commands.menuCreateFolder]: () => { app.createFolder(); },
 		[Commands.menuEditProperties]: onTile(link => app.editProperties(link)),
@@ -196,7 +196,7 @@ app.Settings._changed = function(settings){
 	document.documentElement.style.backgroundColor = ''; // Drop dialbg.js's early colour: the body's background (colour and image) fills the page from now on
 	dial.initStyles();
 	dial.initGrid();
-	// A new grid is empty: fill it with the tiles already known. The background page also sends gridNodesLoaded
+	// A new grid is empty: fill it with the tiles already known. The background page also sends tilesChanged
 	// after a settings change, but its answer may arrive before these settings do.
 	if(app.node) app.draw();
 };

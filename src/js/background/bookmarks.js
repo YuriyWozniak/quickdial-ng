@@ -12,7 +12,7 @@ app.Bookmarks._resyncsAsked = 0;
 app.Bookmarks._resync = function(){
 	const asked = ++app.Bookmarks._resyncsAsked;
 	app.GridNodes.sync(app.node, app.settings.grid.root).then(() => {
-		if(asked == app.Bookmarks._resyncsAsked) app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded);
+		if(asked == app.Bookmarks._resyncsAsked) app.tilesChanged();
 	});
 };
 // Changes of our own under way (quietly), by event: while one is, events of that kind are not ours to react to

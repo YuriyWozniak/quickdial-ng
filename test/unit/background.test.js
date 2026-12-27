@@ -164,10 +164,10 @@ test('QDClient sends each command with its fields, answers failures with empty v
 	await assert.rejects(QDClient.getSettings(), 'other commands pass the failure on');
 
 	const received = [];
-	QDClient.listen({ [Commands.gridNodesLoaded]: message => received.push(message.cmd) });
+	QDClient.listen({ [Commands.tilesChanged]: message => received.push(message.cmd) });
 	assert.equal(listeners.length, 1);
-	const answers = [Commands.gridNodesLoaded, Commands.settingsChanged, Commands.getSettings].map(cmd => listeners[0]({ cmd }));
-	assert.deepEqual(received, [Commands.gridNodesLoaded], 'only the commands it was given');
+	const answers = [Commands.tilesChanged, Commands.settingsChanged, Commands.getSettings].map(cmd => listeners[0]({ cmd }));
+	assert.deepEqual(received, [Commands.tilesChanged], 'only the commands it was given');
 	assert.deepEqual(answers, [undefined, undefined, undefined], 'a page never answers in place of the background page');
 });
 
