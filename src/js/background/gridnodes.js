@@ -39,7 +39,7 @@ app.GridNodes._runSync = function(gridNode, rootPath, waiting){ // waiting: the 
 	let loaded = false;
 	Promise.resolve().then(() => app.Bookmarks.load(rootPath)).then(bookmarkItem => {
 		loaded = !!bookmarkItem;
-		if(loaded) app.GridNodes._syncNode(gridNode, bookmarkItem);
+		if(loaded) app.GridNodes._syncNode(gridNode, bookmarkItem, app.GridNodes._takeMoved(gridNode, bookmarkItem));
 	}).catch(e => console.error('Quick Dial NG: bookmark sync failed', e)).then(() => {
 		const next = app.GridNodes._queued;
 		if(next){ // Asked for meanwhile: that one saves, and answers everyone
@@ -55,8 +55,40 @@ app.GridNodes._runSync = function(gridNode, rootPath, waiting){ // waiting: the 
 		}
 	});
 };
-// Copies a bookmark (or folder, with its contents) onto its node; separators never get here (_syncChildren)
-app.GridNodes._syncNode = function(gridNode, bookmarkItem){
+// The tiles whose bookmark is in another folder of the tree now (moved in the browser's bookmarks: the dial itself
+// only swaps cells), by bookmark id, each taken out of its old folder, where it leaves a gap. _syncChildren puts them
+// into their new folder, so a moved tile keeps its picture, its locks and, for a folder, its tiles: without this the
+// old folder saw a bookmark gone and removed its picture, and the new folder saw a new bookmark.
+app.GridNodes._takeMoved = function(gridNode, bookmarkItem){
+	const NodeType = QDCommon.NodeType;
+	const folderIds = new Map(); // bookmark id -> the id of the folder it is in now
+	const readFolder = folder => {
+		for(const child of folder.children || []){
+			if(child.type != 'bookmark' && child.type != 'folder') continue;
+			folderIds.set(child.id, folder.id);
+			readFolder(child);
+		}
+	};
+	readFolder(bookmarkItem);
+	const moved = new Map();
+	const takeFrom = (folderNode, folderId) => {
+		const children = folderNode.children || [];
+		for(let i = 0; i < children.length; i++){
+			const child = children[i];
+			if(!child || child.type == NodeType.empty) continue;
+			if(folderIds.has(child.id) && folderIds.get(child.id) != folderId){
+				moved.set(child.id, child);
+				children[i] = { type: NodeType.empty };
+			}
+			if(child.type == NodeType.folder) takeFrom(child, child.id);
+		}
+	};
+	takeFrom(gridNode, bookmarkItem.id); // The root tile has no id before its first sync
+	return moved;
+};
+// Copies a bookmark (or folder, with its contents) onto its node; separators never get here (_syncChildren).
+// moved: the tiles to put into their new folders (_takeMoved)
+app.GridNodes._syncNode = function(gridNode, bookmarkItem, moved){
 	const NodeType = QDCommon.NodeType;
 	gridNode.id = bookmarkItem.id;
 	gridNode.title = bookmarkItem.title;
@@ -71,14 +103,15 @@ app.GridNodes._syncNode = function(gridNode, bookmarkItem){
 			break;
 		case 'folder':
 			gridNode.type = NodeType.folder;
-			app.GridNodes._syncChildren(gridNode, bookmarkItem.children || []); // A folder just created has no children list
+			app.GridNodes._syncChildren(gridNode, bookmarkItem.children || [], moved); // A folder just created has no children list
 			break;
 	}
 };
 // A folder's cells after its bookmarks changed: a tile keeps its cell, a bookmark that is gone leaves a gap
 // (none at the end), and new bookmarks fill the gaps first, then go at the end. Separators get no cell: one that
-// had a cell (and kept its id there) took it back from the new bookmark that filled it, on every sync.
-app.GridNodes._syncChildren = function(gridNode, bookmarkItems){
+// had a cell (and kept its id there) took it back from the new bookmark that filled it, on every sync. A bookmark
+// moved here from another folder is new to this one, and brings its tile along (moved, see _takeMoved).
+app.GridNodes._syncChildren = function(gridNode, bookmarkItems, moved){
 	const NodeType = QDCommon.NodeType;
 	const bookmarks = bookmarkItems.filter(child => child.type == 'bookmark' || child.type == 'folder');
 	const bookmarkIds = new Set(bookmarks.map(child => child.id));
@@ -105,13 +138,12 @@ app.GridNodes._syncChildren = function(gridNode, bookmarkItems){
 	for(const child of bookmarks){
 		let childGridNode = byId.get(child.id);
 		if(!childGridNode){
-			childGridNode = emptyNodes.shift();
-			if(!childGridNode){
-				childGridNode = {};
-				children.push(childGridNode);
-			}
+			childGridNode = moved.get(child.id) || {}; // Its tile from the other folder, if it was moved
+			const gap = emptyNodes.shift();
+			if(gap) children[children.indexOf(gap)] = childGridNode;
+			else children.push(childGridNode);
 		}
-		app.GridNodes._syncNode(childGridNode, child);
+		app.GridNodes._syncNode(childGridNode, child, moved);
 	}
 	app.GridNodes._trimEmpty(gridNode); // A gap left before a bookmark gone from the end is at the end now
 };

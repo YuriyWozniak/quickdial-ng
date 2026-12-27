@@ -109,6 +109,7 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 ### Next version
 
 ```
+- A tile moved into another folder of the dial in Firefox's bookmarks keeps its picture and its settings.
 - Ukrainian: the note at the top of the Page settings says «фон» as well.
 ```
 
