@@ -82,10 +82,16 @@ test('colours, switches and fonts: valid values kept, others replaced by Classic
 	assert.equal(cells.titleBold, true);
 	assert.equal(cells.titleFont, 'Georgia, "Times New Roman", serif');
 	assert.equal(normalizedCells({ grid: { cells: { titleFont: 'x;} body{display:none' } } }).titleFont, CLASSIC_FONT);
+	const normalizedFont = titleFont => normalizedCells({ grid: { cells: { titleFont } } }).titleFont;
+	for (const font of ['Arial', '\'Segoe UI\', "Noto Sans", sans-serif', 'system-ui, -apple-system'])
+		assert.equal(normalizedFont(font), font, font);
+	// A quote without its pair takes the rest of the title's style rule as its text
+	for (const font of ['Arial", x', '\'Arial', '"Arial\'', '"a"b"', '"Times, serif"', '', 'a'.repeat(201)])
+		assert.equal(normalizedFont(font), CLASSIC_FONT, font);
 	assert.equal(plain(Themes.normalize({ backgroundColor: null })).backgroundColor, CLASSIC_PAGE_COLOR, 'the page colour is required');
 });
 
-test('gradients only: no url(), nothing that ends a CSS declaration', () => {
+test('gradients only: no url() or other function that names a picture, no quotes, nothing that ends a CSS declaration', () => {
 	const normalizedGradient = value => Themes.normalize({ backgroundGradient: value }).backgroundGradient;
 	assert.equal(normalizedGradient('linear-gradient(red, blue)'), 'linear-gradient(red, blue)');
 	assert.equal(normalizedGradient(' repeating-radial-gradient(red, blue) '), 'repeating-radial-gradient(red, blue)');
@@ -93,6 +99,18 @@ test('gradients only: no url(), nothing that ends a CSS declaration', () => {
 	const TOO_LONG = 'linear-gradient(' + 'a'.repeat(2000) + ')';
 	for (const bad of ['linear-gradient(red, blue), url(https://evil.example/x.png)', 'linear-gradient(red, blue); color: red', 'url(x.png)', 'red', 'linear-gradient(red, blue) }', TOO_LONG])
 		assert.equal(normalizedGradient(bad), null, bad);
+	// The colours and sizes a gradient is written with
+	const WITH_COLOUR_FUNCTIONS = 'conic-gradient(from 45deg at calc(50% + 10px) 50%, rgb(0 0 0 / 50%), hsla(120, 50%, 50%, .5), oklch(70% 0.1 200), color-mix(in srgb, red, blue), light-dark(#fff, #000))';
+	assert.equal(normalizedGradient(WITH_COLOUR_FUNCTIONS), WITH_COLOUR_FUNCTIONS);
+	for (const theme of ThemeList.BUILTIN) assert.equal(normalizedGradient(theme.style.backgroundGradient), theme.style.backgroundGradient || null, theme.name);
+	for (const font of ThemeList.FONTS) assert.equal(Themes.normalize({ grid: { cells: { titleFont: font.value } } }).grid.cells.titleFont, font.value, font.label);
+	// Pictures on another server without url(): the dial would ask that server on every new tab
+	const OUTSIDE_PICTURES = ['image-set("https://evil.example/x.png" 1x)', '-webkit-image-set("https://evil.example/x.png" 1x)', 'image("https://evil.example/x.png")',
+		'image-set(\'https://evil.example/x.png\' 1x)', 'cross-fade(linear-gradient(red, blue), "https://evil.example/x.png")', 'image-set(linear-gradient(red, blue) 1x)',
+		'element(#Grid)', 'paint(worklet)', 'var(--picture)', 'IMAGE-SET(x)', 'image-set/**/(x)', '(red)'];
+	for (const picture of OUTSIDE_PICTURES)
+		for (const bad of ['linear-gradient(red, blue), ' + picture, 'linear-gradient(red, ' + picture + ')'])
+			assert.equal(normalizedGradient(bad), null, bad);
 });
 
 test('extract and apply touch the style only; unknown keys are dropped', () => {
