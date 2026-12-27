@@ -45,4 +45,4 @@ npm ci
 node chrome/smoke.js
 ```
 
-It runs the build in Playwright's Chromium (`npx playwright install chromium`), or in the one `CHROME_BIN` names. Google Chrome itself doesn't load an extension from the command line; Chrome for Testing and Microsoft Edge do. The CI doesn't run it yet.
+It runs the build in Playwright's Chromium (`npx playwright install chromium`), or in the one `CHROME_BIN` names. Google Chrome itself doesn't load an extension from the command line; Chromium, Chrome for Testing and Microsoft Edge do. The CI runs it on pull requests that change the scripts, the pages or this folder, in the Chromium its machines have (the `chrome` job of [`ci.yml`](../.github/workflows/ci.yml)).

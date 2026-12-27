@@ -28,6 +28,8 @@ const CHECKS = {
 	packageTests: [/^release\/strip\.js$/, /^release\/package(-lock)?\.json$/],
 	// The smoke test in real Firefox: the scripts, pages and manifest it runs (not the styles, pictures or texts)
 	firefox: [/^src\/(js|html)\//, /^src\/manifest\.json$/, /^test\/firefox\//],
+	// The smoke test of the Chrome build in a real Chromium: what the build is made of and with, and Playwright, which drives it
+	chrome: [/^src\/(js|html)\//, /^src\/manifest\.json$/, /^chrome\//, /^release\/build-chrome\.js$/, /^test\/chrome\//, /^test\/package(-lock)?\.json$/],
 };
 // A change to how the checks are picked or run in the CI runs them all
 const RUN_ALL = [/^\.github\/workflows\/ci\.yml$/, /^test\/affected\.js$/];
@@ -67,6 +69,7 @@ const RUNNERS = {
 	integration: () => run('integration tests', process.execPath, ['run.js'], { cwd: __dirname }),
 	package: () => run('strip.js tests (needs npm ci in release/)', 'npm', ['run', 'test:release']),
 	firefox: () => run('Firefox smoke test (needs Firefox and geckodriver)', process.execPath, ['firefox/smoke.js'], { cwd: __dirname }),
+	chrome: () => run('Chrome smoke test (needs Playwright\'s Chromium, or CHROME_BIN)', process.execPath, ['chrome/smoke.js'], { cwd: __dirname }),
 	packageTests: () => {
 		const packageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qdng-package-'));
 		try {

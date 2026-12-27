@@ -36,6 +36,7 @@ Then, in this folder:
 | `node run.js --jobs 1` | one suite at a time (by default up to four run at once) |
 | `npm run coverage` | all of it, then which lines of `src/js` ran, per file, with the functions that never ran |
 | `npm run test:firefox` | the Firefox smoke test (`node firefox/smoke.js`), about a minute |
+| `npm run test:chrome` | the smoke test of the Chrome version (`node chrome/smoke.js`), about a minute; see [`chrome/README.md`](../chrome/README.md) |
 | `node run.js --uncovered uncovered.md` | the same, and the code no test ran, piece by piece with line numbers, in that file (CI shows it on the run's page) |
 
 Each suite prints a `PASS`/`FAIL` line per check (a failure also shows what it got). A suite also fails on a script error in its pages (its last check, `no script errors`). `FAIL suite stopped: …` means a step could not go on, usually `timed out waiting for <what>`: the checks after it in that suite didn't run, and the other suites are unaffected. The run ends with `ALL PASS` (exit code 0) or `SOME FAILED` (exit code 1).
@@ -56,6 +57,7 @@ The suites test `src/` by default. With `QDNG_SRC` set to another copy of it, th
 | package (unsigned) | `src/`, the release scripts (`release/*.js`, `*.json`), `test/release/` |
 | integration tests (package) | `release/strip.js` or its packages: the package check already compares every stripped file with its source |
 | Firefox smoke test | `src/js/`, `src/html/`, `src/manifest.json`, `test/firefox/` (pull requests, releases and **Run workflow**; not a push to develop, whose pull request already ran it) |
+| Chrome smoke test | `src/js/`, `src/html/`, `src/manifest.json`, `chrome/`, `release/build-chrome.js`, `test/chrome/`, this folder's `package.json` (when the Firefox one runs) |
 
 Anything else (the READMEs, screenshots, `release/amo-listing.md`) needs none of them; the release-notes checks always run, in the "what changed" job. Checks of a few seconds share a machine rather than start one each: the unit tests run in the lint job. A change to `ci.yml` or `affected.js` runs everything, and so do a release and **Run workflow**. A push to develop measures coverage in the same integration run (the code no test ran is on the run's page); pull requests don't.
 
