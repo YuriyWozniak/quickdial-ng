@@ -74,21 +74,38 @@ app.drawAtOnce = function(){
 	app.listen();
 	return true;
 };
+// The three places the dial's data comes from answer the same three questions: settings(), folderAt(path) (the folder
+// shown at '/', '/Work/') and pictures(ids) ({ id: data URL }). app.source() is the one in use:
+//   app.Direct  the background page's own objects, in the same process
+//   app.Stored  storage.local, for the first drawing out of the background page's reach (further down); from the
+//               first change on it hands over to
+//   app.Asked   the background page, by messages
+app.Direct = {
+	settings: () => Promise.resolve(app.bg.ready).then(() => app.bg.settings), // At browser start the background page may still be loading its settings
+	folderAt: path => Promise.resolve(app.bg.ready).then(() => app.bg.GridNodes.getNode(app.bg.node, path.slice(1))),
+	pictures: ids => app.bg.Images ? app.bg.Images.get(ids) : app.readPictures(ids)
+};
+app.Asked = {
+	settings: () => QDClient.getSettings(),
+	folderAt: path => QDClient.getNode(path),
+	pictures: ids => app.readPictures(ids) // Stored before their tile says it has one: no message is needed for them
+};
+app.source = () => app.bg ? app.Direct : app.Stored;
 // Never rejects: no settings resolves with null.
 app.getSettings = function(){
 	return browser.runtime.getBackgroundPage().catch(() => null).then(page => { // Chrome rejects: it has no such page
 		app.bg = (page && page.app) ? page.app : null;
-		if(!app.bg) return app.Stored.read().then(stored => stored ? stored.settings : QDClient.getSettings());
-		return Promise.resolve(app.bg.ready).then(() => app.bg.settings); // At browser start the background page may still be loading its settings
+		return app.source().settings();
 	}).catch(() => null);
 };
-app.getNode = function(path){ // The folder shown at path ('/', '/Work/')
-	if(!app.bg) return app.Stored.read().then(stored => stored ? app.Stored.folderAt(stored, path) : QDClient.getNode(path));
-	return Promise.resolve(app.bg.ready).then(() => app.bg.GridNodes.getNode(app.bg.node, path.slice(1)));
-};
-app.getImages = function(ids){ // { id: data URL }; never rejects
-	if(!app.bg || !app.bg.Images) return app.Stored.pictures(ids);
-	return app.bg.Images.get(ids).catch(() => ({}));
+app.getNode = path => app.source().folderAt(path);
+app.getImages = ids => app.source().pictures(ids).catch(() => ({})); // Never rejects
+app.readPictures = function(ids){ // The tiles' pictures from storage.local; never rejects
+	return browser.storage.local.get(ids.map(QDCommon.tilePictureKey)).then(data => {
+		const pictures = {};
+		for(const id of ids) if(data[QDCommon.tilePictureKey(id)]) pictures[id] = data[QDCommon.tilePictureKey(id)];
+		return pictures;
+	}, () => ({}));
 };
 app.getCachedImage = function(id){ // A picture the background page holds in memory already (same process only), or null
 	return (app.bg && app.bg.Images && app.bg.Images.cached(id)) || null;
@@ -154,10 +171,15 @@ app.Stored._read = async function(){
 	}
 	return { settings, node };
 };
-app.Stored.folderAt = function(stored, path){ // The folder at path ('/', '/Work/') of what was read, or null
-	app.Stored.isShown = true;
-	return QDCommon.folderAt(stored.node, path.slice(1));
+app.Stored.settings = () => app.Stored.read().then(stored => stored ? stored.settings : app.Asked.settings());
+app.Stored.folderAt = function(path){
+	return app.Stored.read().then(stored => {
+		if(!stored) return app.Asked.folderAt(path);
+		app.Stored.isShown = true;
+		return QDCommon.folderAt(stored.node, path.slice(1));
+	});
 };
+app.Stored.pictures = ids => app.readPictures(ids);
 app.Stored.forget = function(){ // A change: what was read is no longer what the background page has
 	app.Stored._isCurrent = app.Stored.isShown = false;
 	browser.storage.onChanged.removeListener(app.Stored._onWritten);
@@ -177,13 +199,6 @@ app.Stored.recheck = function(){
 	app.Stored.forget();
 	app.getNode(app.path).then(app.GridNodes._changed);
 	return true;
-};
-app.Stored.pictures = function(ids){ // { id: data URL } of the tiles' pictures; never rejects
-	return browser.storage.local.get(ids.map(QDCommon.tilePictureKey)).then(data => {
-		const pictures = {};
-		for(const id of ids) if(data[QDCommon.tilePictureKey(id)]) pictures[id] = data[QDCommon.tilePictureKey(id)];
-		return pictures;
-	}, () => ({}));
 };
 
 app.Settings = {};
