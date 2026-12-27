@@ -6,6 +6,11 @@ app.Images._cache = new Map();
 app.Images.quality = QDCommon.WEBP_QUALITY; // Screenshots (SiteInfos) too
 app.Images.maxSize = QDCommon.IMAGE_MAX_SIZE; // Longest side in pixels for imported/uploaded images
 app.Images.storageKey = id => 'img_' + id;
+// A tile's picture is the picture itself, as a data URL. An address would have the dial ask its server on every new
+// tab, and a backup's "images" can hold anything. No quote, backslash or space in it either: the pages put it in
+// url("...") as it is, where a quote would end it and let an address follow.
+app.Images.PICTURE = /^data:image\/[\w.+-]+[;,][^"\\\s]*$/;
+app.Images.isPicture = image => typeof image == 'string' && app.Images.PICTURE.test(image);
 
 // The size of a tile picture: pages are drawn at PREVIEW_WIDTH, the height follows the tile shape (SiteInfos draws pages
 // at this size, SiteIcons its icons and letter tiles); pictures are stored at CANVAS_SCALE of it
@@ -72,13 +77,15 @@ app.Images.idsInTree = function(gridNode){ // Ids of a node and its descendants 
 app.Images.removeTree = function(gridNode){ // Remove stored images of a node and all its descendants
 	return app.Images.remove(app.Images.idsInTree(gridNode));
 };
-/** Sets (or clears) the picture of a node: image is a data URL or url(...), '0' (none could be made) or nothing (none).
+/** Sets (or clears) the picture of a node: image is a data URL or url(...) of one, '0' (none could be made) or nothing
+ * (none). Anything else is no picture either (Images.isPicture), so every way to a tile's picture is checked here.
  * A picture storage refuses is not the node's: it keeps the one it had, or gets '0' when it had none (no picture
  * would have the dial ask for one again and again). Rejects with storage's error then; the import needs to know.
  * A picture storage doesn't remove is only logged: the node has none all the same.
  * @param {GridNode} gridNode @param {string|null} image @returns {Promise<void>} */
 app.Images.storeNodeImage = function(gridNode, image){
 	image = app.Images.unwrap(image);
+	if(image != '0' && image != '1' && !app.Images.isPicture(image)) image = null;
 	const hadImage = gridNode.image == '1';
 	if(!image || image == '0' || image == '1'){
 		if(image == '1') return Promise.resolve(); // Unchanged, already stored

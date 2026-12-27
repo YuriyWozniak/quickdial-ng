@@ -20,6 +20,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load, loadBackground, plain, settle } = require('./load');
+const { setup, sync, bookmark, WEBP_PICTURE } = require('./tiles');
 
 // The node types of the tile tree (QDCommon.NodeType)
 const NodeType = { empty: 0, folder: 1, bookmark: 2 };
@@ -353,6 +354,52 @@ test('Images.setNodeImage stores, keeps, marks failed and removes pictures', asy
 	calls.length = 0;
 	await Images.setNodeImage(tile, null);
 	assert.equal(calls.length, 0, 'no picture to remove: nothing written');
+});
+
+// What the pages would put in url("...") and ask another server for, on every new tab
+const ADDRESS_OF_A_PICTURE = 'https://tracker.example/tile.png';
+const NOT_PICTURES = [ADDRESS_OF_A_PICTURE, 'url(' + ADDRESS_OF_A_PICTURE + ')', 'url("' + ADDRESS_OF_A_PICTURE + '")', '//tracker.example/tile.png', '/img/folder.svg',
+	'data:text/html,<p>', 'data:image/png;base64,AA"), url("' + ADDRESS_OF_A_PICTURE, 'data:image/png;base64,AA\\22), url(' + ADDRESS_OF_A_PICTURE, 'data:image/png;base64,AA BB', 7, {}];
+
+test('Images.setNodeImage: only a picture itself (a data URL) is stored; an address or anything else is no picture', async () => {
+	const sandbox = loadBackground(), Images = sandbox.app.Images, store = sandbox.browser.store;
+	// As the icon picker writes an icon of an SVG set (js/iconpicker.js), and as a canvas or a file gives a picture
+	const SVG_ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9" transform="rotate(45)" style=\'fill: #fff\'/></svg>');
+	for (const picture of [SVG_ICON, 'data:image/webp;base64,UklGRg==', 'data:image/png;base64,iVBORw0KGgo+/A==', 'data:image/jpeg;charset=utf-8;base64,AA']) {
+		const tile = { id: 'a' };
+		assert.equal(await Images.setNodeImage(tile, picture), true);
+		assert.deepEqual([tile.image, store.img_a], ['1', picture], picture);
+	}
+	for (const notPicture of NOT_PICTURES) {
+		const tile = { id: 'b' }, name = String(notPicture);
+		await Images.setNodeImage(tile, notPicture);
+		assert.deepEqual([tile.image, 'img_b' in store], [undefined, false], name + ': a tile without a picture gets none');
+		await Images.setNodeImage(tile, WEBP_PICTURE);
+		await Images.setNodeImage(tile, notPicture);
+		assert.deepEqual([tile.image, 'img_b' in store], [undefined, false], name + ': as no picture, so the one it had goes');
+	}
+});
+
+test('Backup.import: a tile picture that is an address is not stored, in the backup\'s pictures or in its tiles; the other pictures are', async () => {
+	const sandbox = await setup([bookmark('a'), bookmark('b'), bookmark('c')]), { app } = sandbox, store = sandbox.browser.store;
+	Object.assign(app.Images, { toWebp: dataUrl => Promise.resolve(dataUrl) }); // canvas needs a browser
+	Object.assign(app.Language, { apply: () => Promise.resolve() });
+	Object.assign(app.ContextMenus, { updateMenu: () => {} });
+	Object.assign(app.Messages, { broadcast: () => {} });
+	await sync(sandbox);
+	const backup = { format: 'quickdial-ng', version: 5, settings: plain(app.settings), node: { children: [
+		{ id: 'a', type: NodeType.bookmark, title: 'A', url: 'https://a.example/', image: '1' },
+		{ id: 'b', type: NodeType.bookmark, title: 'B', url: 'https://b.example/', image: '1' },
+		// As the original Quick Dial kept a picture: in the tile itself
+		{ id: 'c', type: NodeType.bookmark, title: 'C', url: 'https://c.example/', image: 'url(' + ADDRESS_OF_A_PICTURE + ')' }] },
+	images: { a: ADDRESS_OF_A_PICTURE, b: WEBP_PICTURE } };
+	const report = await app.Backup.import(backup);
+	await settle();
+	assert.equal(report.images, 1);
+	assert.deepEqual(plain(app.node.children.map(tile => tile.image || null)), [null, '1', null], 'a tile without a picture gets one made, as any new tile');
+	assert.deepEqual(Object.keys(store).filter(key => key.startsWith('img_')), ['img_b']);
+	assert.equal(store.img_b, WEBP_PICTURE);
+	assert.ok(!JSON.stringify(store).includes('tracker.example'), 'the address is nowhere in storage');
 });
 
 test('Images.setNodeImage: a picture storage refuses is not the tile\'s; the tile keeps the one it had, or gets none that the dial asks for again', async () => {
