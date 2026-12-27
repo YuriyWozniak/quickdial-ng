@@ -104,6 +104,61 @@ test('sync: a new address drops the stored picture and its lock; a gone bookmark
 	assert.ok(!('img_a' in sandbox.browser.store) && !('img_b' in sandbox.browser.store));
 });
 
+// A tile is moved between the dial's folders in the browser's bookmarks (the dial itself only swaps cells)
+const moveBookmark = (sandbox, id, fromFolderId, toFolderId) => {
+	const oldSiblings = sandbox.browser.bookmarks.find(fromFolderId).children;
+	const moved = oldSiblings.splice(oldSiblings.findIndex(child => child.id === id), 1)[0];
+	sandbox.browser.bookmarks.find(toFolderId).children.push(moved);
+};
+const PICTURE_OF_A_FILE = 3; // QDCommon.ImageSource.file
+
+test('sync: a tile moved to another folder of the dial keeps its picture, its locks and its own object; its old cell is a gap', async () => {
+	// The folder before the tile is synced first, the folder after it last: the tile must reach both
+	const sandbox = await setup([bookmarkFolder('before', 'Before'), bookmark('a'), bookmark('b'), bookmarkFolder('after', 'After', [bookmark('c')])]);
+	await sync(sandbox);
+	const { app, browser } = sandbox, GridNodes = app.GridNodes;
+	const tile = GridNodes.getNodeById('a');
+	await app.Images.setNodeImage(tile, WEBP_PICTURE);
+	Object.assign(tile, { imageSource: PICTURE_OF_A_FILE, imageLocked: true, titleLocked: true });
+	const kept = { id: 'a', type: NodeType.bookmark, title: 'A', url: 'https://a.example/', image: '1', imageSource: PICTURE_OF_A_FILE, imageLocked: true, titleLocked: true };
+	// Each move: from which folder, to which, and the root's cells afterwards
+	const moves = [['qd', 'before', ['before', '-', 'b', 'after']], ['before', 'after', ['before', '-', 'b', 'after']], ['after', 'qd', ['before', 'a', 'b', 'after']]];
+	for (const [fromFolder, toFolder, rootCells] of moves) {
+		const move = fromFolder + ' to ' + toFolder;
+		moveBookmark(sandbox, 'a', fromFolder, toFolder);
+		await sync(sandbox);
+		await settle();
+		assert.equal(GridNodes.getNodeById('a'), tile, move + ': the same tile, so work under way on it is not lost');
+		assert.deepEqual(plain(tile), kept, move);
+		assert.equal(browser.store.img_a, WEBP_PICTURE, move + ': its picture stays stored');
+		assert.deepEqual(cellIds(app.node), rootCells, move + ': a gap where it was, the first gap where it went');
+	}
+	assert.deepEqual([cellIds(GridNodes.getNodeById('before')), cellIds(GridNodes.getNodeById('after'))], [[], ['c']], 'no gap is left at the end of a folder it left');
+});
+
+test('sync: a folder moved to another folder brings its tiles and their pictures; a tile moved out of the dial still loses its picture', async () => {
+	const sandbox = await setup([bookmarkFolder('work', 'Work', [bookmark('a'), bookmark('b')]), bookmarkFolder('archive', 'Archive')]);
+	await sync(sandbox);
+	const { app, browser } = sandbox, GridNodes = app.GridNodes;
+	await app.Images.setNodeImage(GridNodes.getNodeById('a'), WEBP_PICTURE);
+	await app.Images.setNodeImage(GridNodes.getNodeById('b'), WEBP_PICTURE);
+	GridNodes.getNodeById('work').grid = { rows: 2, columns: 2 };
+	moveBookmark(sandbox, 'work', 'qd', 'archive');
+	moveBookmark(sandbox, 'b', 'work', 'qd'); // ...and one of its tiles out of it, in the same sync
+	await sync(sandbox);
+	await settle();
+	assert.deepEqual(cellIds(app.node), ['b', 'archive'], 'the tile fills the gap the folder left');
+	assert.deepEqual(cellIds(GridNodes.getNodeById('archive')), ['work']);
+	assert.deepEqual(plain(GridNodes.getNodeById('work').grid), { rows: 2, columns: 2 }, 'the folder keeps its own grid');
+	assert.deepEqual(cellIds(GridNodes.getNodeById('work')), ['a']);
+	assert.deepEqual([GridNodes.getNodeById('a').image, GridNodes.getNodeById('b').image, Object.keys(browser.store).filter(key => key.startsWith('img_')).sort()], ['1', '1', ['img_a', 'img_b']]);
+	moveBookmark(sandbox, 'b', 'qd', 'menu________'); // out of the Quick Dial folder: no tile any more
+	await sync(sandbox);
+	await settle();
+	assert.equal(GridNodes.getNodeById('b'), null);
+	assert.ok(!('img_b' in browser.store), 'the picture of a tile that left the dial is removed');
+});
+
 test('sync called again while running runs once more afterwards, and answers every caller', async () => {
 	const sandbox = await setup([bookmark('a')]);
 	const finished = [];
