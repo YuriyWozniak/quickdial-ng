@@ -551,6 +551,50 @@ test('SiteIcons.find draws every icon for Properties to choose from, only the be
 	assert.deepEqual([best.title, pictures(best), drawn], ['Site', ['picture 180'], [180]]);
 });
 
+test('SiteIcons: the user\'s cookies go with the page and with what it names on its own host, not to another site, nor where its own address sends on', async () => {
+	const sandbox = loadBackground(), { SiteIcons, Download } = sandbox.app;
+	const PAGE = 'https://a.example/start', MAX_BYTES = 1000;
+	// Download.get as the sites would answer: the address that sends on elsewhere fails when redirects are refused
+	const SENDS_ON = 'https://a.example/sends-on.png', MISSING = 'https://a.example/missing.png', asked = [];
+	Download.get = (href, { request }) => {
+		asked.push([href, request.credentials, request.redirect || 'follow', request.referrerPolicy]);
+		const answers = href !== MISSING && !(href === SENDS_ON && request.redirect === 'error');
+		return Promise.resolve(answers ? { url: href, type: 'image/png', bytes: new Uint8Array(1) } : null);
+	};
+	const requestsFor = async (href, pageUrl) => { asked.length = 0; await SiteIcons._download(href, MAX_BYTES, pageUrl); return asked.map(request => request.slice(1).join(' ')); };
+	assert.deepEqual(await requestsFor(PAGE), ['include follow no-referrer'], 'the page itself, as the browser would open it');
+	assert.deepEqual(await requestsFor('https://a.example/icon.png', PAGE), ['include error no-referrer'], 'its own host');
+	assert.deepEqual(await requestsFor('http://a.example:8080/icon.png', PAGE), ['include error no-referrer'], 'its own host, another port');
+	assert.deepEqual(await requestsFor(SENDS_ON, PAGE), ['include error no-referrer', 'omit follow no-referrer'], 'its own address that sends on: followed without cookies');
+	assert.deepEqual(await requestsFor(MISSING, PAGE), ['include error no-referrer', 'omit follow no-referrer']);
+	for (const elsewhere of ['https://bank.example/transfer?to=x', 'https://cdn.a.example/icon.png', 'https://a.example.evil.example/icon.png', 'data:image/png;base64,AA'])
+		assert.deepEqual(await requestsFor(elsewhere, PAGE), ['omit follow no-referrer'], elsewhere);
+});
+
+test('SiteIcons.find: the icons and the manifest a page names are downloaded as named by the page it came from, after redirects', async () => {
+	const sandbox = loadBackground(), { SiteIcons } = sandbox.app, downloads = [];
+	const ARRIVED_AT = 'https://www.a.example/home';
+	const page = '<title>Site</title><link rel="icon" href="/own.png"><link rel="icon" href="https://other.example/icon.png"><link rel="manifest" href="https://other.example/app.json">';
+	SiteIcons._download = (href, maxBytes, pageUrl) => {
+		downloads.push([href, pageUrl || null]);
+		if (href == 'https://a.example/') return Promise.resolve({ url: ARRIVED_AT, type: 'text/html', bytes: new TextEncoder().encode(page) });
+		return Promise.resolve(href.endsWith('.json') ? { url: href, type: 'application/json', bytes: new TextEncoder().encode('{"icons":[{"src":"/in-manifest.png"}]}') } : null);
+	};
+	sandbox.TextDecoder = TextDecoder;
+	sandbox.DOMParser = class { parseFromString() { return fakeDocument(); } };
+	const link = attributes => ({ getAttribute: name => attributes[name] || null });
+	const fakeDocument = () => ({ title: 'Site', querySelector: selector => selector.startsWith('link[rel~="manifest"') ? link({ href: 'https://other.example/app.json' }) : null,
+		querySelectorAll: () => [link({ rel: 'icon', href: '/own.png' }), link({ rel: 'icon', href: 'https://other.example/icon.png' })] });
+	await SiteIcons.find('https://a.example/');
+	assert.deepEqual(downloads.sort(), [
+		['https://a.example/', null],
+		['https://other.example/app.json', ARRIVED_AT],
+		['https://other.example/icon.png', ARRIVED_AT],
+		['https://other.example/in-manifest.png', ARRIVED_AT],
+		['https://www.a.example/favicon.ico', ARRIVED_AT],
+		['https://www.a.example/own.png', ARRIVED_AT]]);
+});
+
 test('Download.decodePage reads a page in the encoding of its byte order mark, its header or its <meta> tag, else as UTF-8', () => {
 	const sandbox = loadBackground(), { decodePage } = sandbox.app.Download;
 	sandbox.TextDecoder = TextDecoder;

@@ -112,6 +112,7 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 - A tile moved into another folder of the dial in Firefox's bookmarks keeps its picture and its settings.
 - Ukrainian: the note at the top of the Page settings says «фон» as well.
 - A theme file or a backup can't make the dial load a picture from another server, and a font name in a theme can't break the tiles' titles.
+- Use site icon sends your cookies only to the site itself, not to another site its page takes an icon from.
 ```
 
 ### 0.12.1
