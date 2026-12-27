@@ -27,7 +27,7 @@ test('refresh and capture: one at a time per tile; asked again meanwhile, the on
 	assert.equal(TilePictures.capturePage(tile), first);
 	await settle();
 	assert.equal(download.calls, 1, 'downloaded once');
-	download.finish({ url: tile.url, title: 'Site A', screenshot: WEBP_PICTURE });
+	download.finish({ url: tile.url, title: 'Site A', picture: WEBP_PICTURE });
 	assert.equal((await first).title, 'Site A');
 	assert.equal(tile.title, 'Site A');
 	assert.equal(tile.image, '1');
@@ -49,7 +49,7 @@ test('a tile deleted while its picture is made leaves no picture behind in stora
 	const refreshed = TilePictures.refresh(tile);
 	await settle();
 	GridNodes.deleteNode(sandbox.app.node, 'a');
-	download.finish({ url: tile.url, title: 'Late', screenshot: WEBP_PICTURE });
+	download.finish({ url: tile.url, title: 'Late', picture: WEBP_PICTURE });
 	await refreshed;
 	await settle();
 	assert.ok(!('img_a' in sandbox.browser.store), 'nothing stored for the deleted tile');
@@ -68,7 +68,7 @@ test('updateNode: a new address goes to the bookmark first; the tile takes it on
 	assert.equal(tile.url, 'https://moved.example/');
 	assert.equal(loadingWhenTaken, true, 'the pages are told once the tile is loading');
 	assert.equal(done, false, 'waits for the refresh');
-	download.finish({ url: tile.url, title: 'Moved', screenshot: WEBP_PICTURE });
+	download.finish({ url: tile.url, title: 'Moved', picture: WEBP_PICTURE });
 	await updated;
 	assert.deepEqual(bookmarkUpdates().pop(), ['update', 'a', { title: 'Moved' }], 'the site\'s title; the address is the bookmark\'s already');
 	sandbox.browser.calls.length = 0;
@@ -94,7 +94,7 @@ test('updateNode: an address without a scheme gets https://; one Firefox refuses
 	const moved = GridNodes.updateNode(tile, { url: 'example.com' });
 	await settle();
 	assert.equal(tile.url, 'https://example.com');
-	download.finish({ url: tile.url, title: 'Example', screenshot: WEBP_PICTURE });
+	download.finish({ url: tile.url, title: 'Example', picture: WEBP_PICTURE });
 	await moved;
 	assert.equal(tile.image, '1');
 	assert.deepEqual(bookmarkUpdates().pop(), ['update', 'a', { title: 'Example' }]);
@@ -136,7 +136,7 @@ test('Use site icon: the best icon and the page\'s title; Refresh then makes an 
 	const { TilePictures } = sandbox.app, tile = sandbox.app.node.children[0];
 	const calls = fakeSiteIcons(sandbox, SITE_ICONS), download = pendingDownload(sandbox);
 	const infos = await TilePictures.useSiteIcon(tile);
-	assert.equal(infos.screenshot, ICON_PICTURE);
+	assert.equal(infos.picture, ICON_PICTURE);
 	assert.equal(tile.imageSource, ImageSource.siteIcon);
 	assert.equal(tile.title, 'Site A');
 	assert.equal(storedPicture(sandbox, tile), ICON_PICTURE);
@@ -196,7 +196,7 @@ test('a tile whose own picture went with its old address gets a screenshot again
 	const refreshed = TilePictures.refresh(tile);
 	await settle();
 	assert.equal(download.calls, 1, 'downloaded for a screenshot');
-	download.finish({ url: tile.url, title: 'Elsewhere', screenshot: WEBP_PICTURE });
+	download.finish({ url: tile.url, title: 'Elsewhere', picture: WEBP_PICTURE });
 	await refreshed;
 	assert.equal(tile.imageSource, undefined, 'a screenshot now');
 });
@@ -212,7 +212,7 @@ test('Capture page replaces an icon with a screenshot; a failed capture leaves t
 	assert.equal(tile.image, '1');
 	assert.equal(storedPicture(sandbox, tile), ICON_PICTURE, 'the icon stays');
 	assert.equal(tile.imageSource, ImageSource.siteIcon);
-	fakeCapture(sandbox, { url: tile.url, title: 'Shot', screenshot: WEBP_PICTURE });
+	fakeCapture(sandbox, { url: tile.url, title: 'Shot', picture: WEBP_PICTURE });
 	await TilePictures.capturePage(tile);
 	assert.equal(storedPicture(sandbox, tile), WEBP_PICTURE);
 	assert.equal(tile.imageSource, undefined, 'a screenshot now');
@@ -230,7 +230,7 @@ test('updateNode saves the picture\'s source with it (Page is not stored), and c
 	assert.equal(storedPicture(sandbox, tile), ICON_PICTURE);
 	await GridNodes.updateNode(tile, { imageLocked: false });
 	assert.equal(storedPicture(sandbox, tile), ICON_PICTURE, 'also when only the lock is sent');
-	const capture = fakeCapture(sandbox, { url: tile.url, title: 'Shot', screenshot: WEBP_PICTURE });
+	const capture = fakeCapture(sandbox, { url: tile.url, title: 'Shot', picture: WEBP_PICTURE });
 	await GridNodes.updateNode(tile, { image: ICON_PICTURE, imageSource: ImageSource.page, capturePage: true });
 	assert.equal(capture.calls, 1, 'the page is captured once saved');
 	assert.equal(tile.imageSource, undefined);
@@ -240,7 +240,7 @@ test('updateNode saves the picture\'s source with it (Page is not stored), and c
 // ----- the picture new tiles get (grid.newTilePicture), and Settings › Tiles › Apply to tiles -----
 // The kinds of picture (QDCommon.TilePicture)
 const TilePicture = { page: 0, siteIcon: 1, siteIconOrPage: 2 };
-const SCREENSHOT = { url: 'https://a.example/', title: 'Shot', screenshot: WEBP_PICTURE };
+const SCREENSHOT = { url: 'https://a.example/', title: 'Shot', picture: WEBP_PICTURE };
 // A stand-in for Refresh's screenshot that answers at once with SCREENSHOT; the calls are counted
 const instantDownload = sandbox => {
 	const download = { calls: 0 };
@@ -318,12 +318,12 @@ test('a lock with no picture to keep is no lock: the tile gets a picture once, k
 	const download = pendingDownload(sandbox);
 	const refreshed = TilePictures.refresh(tile);
 	await settle();
-	download.finish({ url: tile.url, title: 'Site A', screenshot: KEPT_PICTURE });
+	download.finish({ url: tile.url, title: 'Site A', picture: KEPT_PICTURE });
 	await refreshed;
 	assert.deepEqual([tile.image, tile.imageLocked, storedPicture(sandbox, tile)], ['1', true, KEPT_PICTURE], 'a picture, and the lock keeps it');
 	const refreshedAgain = TilePictures.refresh(tile);
 	await settle();
-	download.finish({ url: tile.url, title: 'Site A', screenshot: WEBP_PICTURE });
+	download.finish({ url: tile.url, title: 'Site A', picture: WEBP_PICTURE });
 	await refreshedAgain;
 	assert.equal(storedPicture(sandbox, tile), KEPT_PICTURE, 'kept from then on');
 	failingTile.imageLocked = true;
@@ -343,8 +343,8 @@ test('a kept picture still gets the title from the site (Refresh, Capture page, 
 	// Each way to the site gives the tile this title (and a picture that must not be taken)
 	const titles = { refresh: 'From Refresh', capture: 'From Capture', siteIcon: 'From the icons' };
 	const fromSite = async (title, action) => {
-		sandbox.app.SiteInfos.fromFrame = url => Promise.resolve({ url, title, screenshot: WEBP_PICTURE });
-		fakeCapture(sandbox, { url: keptTile.url, title, screenshot: WEBP_PICTURE });
+		sandbox.app.SiteInfos.fromFrame = url => Promise.resolve({ url, title, picture: WEBP_PICTURE });
+		fakeCapture(sandbox, { url: keptTile.url, title, picture: WEBP_PICTURE });
 		fakeSiteIcons(sandbox, { ...SITE_ICONS, title });
 		const results = [];
 		for (const tile of [keptTile, bothLockedTile]) {
@@ -498,12 +498,12 @@ test('a new title from the site goes to the bookmark, alone; a new picture alone
 	await sync(sandbox);
 	const { TilePictures } = sandbox.app, [tile, iconTile] = sandbox.app.node.children;
 	const bookmarkUpdates = () => plain(sandbox.browser.calls.filter(call => call[0] === 'update'));
-	sandbox.app.SiteInfos.fromFrame = url => Promise.resolve({ url, title: 'A', screenshot: WEBP_PICTURE }); // the title it has
+	sandbox.app.SiteInfos.fromFrame = url => Promise.resolve({ url, title: 'A', picture: WEBP_PICTURE }); // the title it has
 	await TilePictures.refresh(tile);
 	fakeSiteIcons(sandbox, { title: 'B', icons: SITE_ICONS.icons });
 	await TilePictures.useSiteIcon(iconTile);
 	assert.deepEqual(bookmarkUpdates(), [], 'the same titles: no bookmark changed');
-	sandbox.app.SiteInfos.fromFrame = url => Promise.resolve({ url, title: 'New A', screenshot: WEBP_PICTURE });
+	sandbox.app.SiteInfos.fromFrame = url => Promise.resolve({ url, title: 'New A', picture: WEBP_PICTURE });
 	await TilePictures.refresh(tile);
 	assert.deepEqual(bookmarkUpdates(), [['update', 'a', { title: 'New A' }]], 'the address is the bookmark\'s already');
 });
@@ -520,7 +520,7 @@ test('a picture storage refuses is not the tile\'s: the tile keeps the one it ha
 	const savedPictures = [], workingSave = GridNodes.save, workingSet = local.set;
 	GridNodes.save = () => { savedPictures.push(newTile.image); return workingSave(); };
 	local.set = items => Object.keys(items).some(key => key.startsWith('img_')) ? Promise.reject(new Error('quota')) : workingSet(items);
-	sandbox.app.SiteInfos.fromFrame = url => Promise.resolve({ url, title: 'Again', screenshot: 'data:image/webp;base64,QUdBSU4=' });
+	sandbox.app.SiteInfos.fromFrame = url => Promise.resolve({ url, title: 'Again', picture: 'data:image/webp;base64,QUdBSU4=' });
 	await TilePictures.refresh(shotTile);
 	await TilePictures.refresh(newTile);
 	await GridNodes.updateNode(fileTile, { image: 'data:image/webp;base64,TkVX', imageSource: ImageSource.file });

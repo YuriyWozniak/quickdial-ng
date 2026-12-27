@@ -196,10 +196,10 @@ async function reportDrawWindow(firefox, address) {
 		const page = await browser.runtime.getBackgroundPage();
 		const hasDrawWindow = typeof page.CanvasRenderingContext2D.prototype.drawWindow === 'function';
 		const infos = await page.app.SiteInfos.fromFrame(url);
-		return { hasDrawWindow, title: infos && infos.title, screenshot: !!(infos && infos.screenshot) };
+		return { hasDrawWindow, title: infos && infos.title, hasPicture: !!(infos && infos.picture) };
 	}, address);
 	console.log(`# drawWindow for extensions: ${found.hasDrawWindow ? 'yes' : 'no'}; Refresh from a frame: title "${found.title}", `
-		+ `${found.screenshot ? 'a picture' : 'no picture'}`);
+		+ `${found.hasPicture ? 'a picture' : 'no picture'}`);
 }
 
 async function checkToolbarFolder(firefox, site) {

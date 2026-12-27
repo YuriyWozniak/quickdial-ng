@@ -85,7 +85,7 @@ app.Backup._attachBookmarks = async function(gridNode, folder, idMap, stats){
 		await app.Backup._attachBookmarks(child, match, idMap, stats);
 	}
 	gridNode.children = children;
-	app.GridNodes._trimEmpty(gridNode);
+	app.GridNodes.trimEmpty(gridNode);
 };
 // The imported settings and tiles replace the ones in use, with their pictures ({ bookmark id: data URL }). Nothing in
 // use is removed until the new data is stored: first the new pictures (a tile that keeps its bookmark gets its picture

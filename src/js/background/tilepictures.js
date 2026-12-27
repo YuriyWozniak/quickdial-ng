@@ -36,16 +36,16 @@ app.TilePictures._saved = function(gridNode, oldTitle){
 // Whether the tile keeps its picture ("Keep this picture"): Refresh, Capture page, Use site icon and Apply to tiles
 // leave it as it is. A lock with no picture to keep is no lock: the tile gets one (else the dial, which asks for the
 // picture of every tile without one, would ask again and again). The title has its own lock (titleLocked).
-app.TilePictures._keepsPicture = gridNode => gridNode.imageLocked == true && gridNode.image == '1';
+app.TilePictures._keepsPicture = gridNode => gridNode.imageLocked == true && QDCommon.hasPicture(gridNode);
 // A screenshot from Refresh or Capture page, or null when it failed. The tree is saved once the picture is stored (or refused).
 app.TilePictures._applySiteInfos = async function(gridNode, infos){
 	const oldTitle = gridNode.title;
 	if(infos && gridNode.titleLocked != true) gridNode.title = infos.title;
 	if(!app.TilePictures._keepsPicture(gridNode)){
 		if(infos){
-			if(await app.Images.setNodeImage(gridNode, infos.screenshot)) delete gridNode.imageSource; // A screenshot of the page now
-		} else if(gridNode.imageSource == null || gridNode.image != '1'){ // A failed capture leaves an icon or the user's own picture as it was
-			await app.Images.setNodeImage(gridNode, '0');
+			if(await app.Images.setNodeImage(gridNode, infos.picture)) delete gridNode.imageSource; // A screenshot of the page now
+		} else if(gridNode.imageSource == null || !QDCommon.hasPicture(gridNode)){ // A failed capture leaves an icon or the user's own picture as it was
+			await app.Images.setNodeImage(gridNode, QDCommon.PictureMark.none);
 		}
 	}
 	app.TilePictures._saved(gridNode, oldTitle);
@@ -75,10 +75,10 @@ app.TilePictures.refresh = function(gridNode){
  * tile gets a picture as Refresh makes one for a new tile. Nothing happens when the picture is there after all.
  * @param {GridNode} gridNode @returns {Promise<object|null>} */
 app.TilePictures.remakeLost = async function(gridNode){
-	if(gridNode.type != QDCommon.NodeType.bookmark || gridNode.image != '1') return null;
+	if(gridNode.type != QDCommon.NodeType.bookmark || !QDCommon.hasPicture(gridNode)) return null;
 	if(app.TilePictures._loading.has(gridNode)) return app.TilePictures._loading.get(gridNode); // A new picture is under way
 	const stored = await app.Images.get([gridNode.id]);
-	if(stored[gridNode.id] || gridNode.image != '1') return null;
+	if(stored[gridNode.id] || !QDCommon.hasPicture(gridNode)) return null;
 	const ImageSource = QDCommon.ImageSource;
 	delete gridNode.image; // Only the mark: there is nothing to remove from storage
 	// The user's own picture is gone: the tile gets the picture new tiles get. An icon or a letter tile is made again.
@@ -90,7 +90,7 @@ app.TilePictures.remakeLost = async function(gridNode){
 // site's icon.
 app.TilePictures._screenshot = function(gridNode){
 	if(app.Platform.DRAWS_PAGES) return app.SiteInfos.fromFrame(gridNode.url).then(infos => app.TilePictures._applySiteInfos(gridNode, infos));
-	const hasPicture = gridNode.image == '1';
+	const hasPicture = QDCommon.hasPicture(gridNode);
 	if(!hasPicture) gridNode.imageSource = QDCommon.ImageSource.siteIcon;
 	return app.TilePictures._refreshFromSite(gridNode, !hasPicture);
 };
@@ -112,7 +112,7 @@ app.TilePictures._make = async function(gridNode, kind){
 			gridNode.imageSource = ImageSource.siteIcon;
 			return app.TilePictures._refreshFromSite(gridNode, true, found);
 		}
-		if(gridNode.imageSource == null && gridNode.image == '1') return null;
+		if(gridNode.imageSource == null && QDCommon.hasPicture(gridNode)) return null;
 	}
 	delete gridNode.imageSource;
 	return app.TilePictures._screenshot(gridNode);
@@ -124,7 +124,7 @@ app.TilePictures._takes = function(gridNode, kind){
 	if(gridNode.type != QDCommon.NodeType.bookmark || app.TilePictures._keepsPicture(gridNode)) return false;
 	if(app.TilePictures._hasUserPicture(gridNode)) return false;
 	const isIcon = source == ImageSource.siteIcon || source == ImageSource.letter;
-	if(kind == QDCommon.TilePicture.page) return isIcon || gridNode.image != '1';
+	if(kind == QDCommon.TilePicture.page) return isIcon || !QDCommon.hasPicture(gridNode);
 	return !isIcon;
 };
 app.TilePictures.APPLY_AT_ONCE = 4; // Apply to tiles: this many tiles get their pictures at the same time (each downloads its site)
@@ -185,7 +185,7 @@ app.TilePictures._hasOwnPicture = function(gridNode){
 // Whether the tile shows a picture the user chose: a file, or an icon from the icon picker. Nothing replaces it but the user.
 app.TilePictures._hasUserPicture = function(gridNode){
 	const ImageSource = QDCommon.ImageSource;
-	return (gridNode.imageSource == ImageSource.file || gridNode.imageSource == ImageSource.icon) && gridNode.image == '1';
+	return (gridNode.imageSource == ImageSource.file || gridNode.imageSource == ImageSource.icon) && QDCommon.hasPicture(gridNode);
 };
 // Refresh of a tile with its own picture: the title from the page, and the same kind of picture again. A site icon
 // tile gets the site's best icon; when the site has none it keeps its picture, or gets a letter tile if it has no
@@ -200,14 +200,14 @@ app.TilePictures._refreshFromSite = async function(gridNode, isNewIcon, found){
 	if(!app.TilePictures._keepsPicture(gridNode)){
 		if(gridNode.imageSource == ImageSource.siteIcon){
 			if(found.icons.length) picture = found.icons[0].picture;
-			else if(isNewIcon || gridNode.image != '1') picture = await app.Platform.letterPicture(gridNode.url, gridNode.title);
+			else if(isNewIcon || !QDCommon.hasPicture(gridNode)) picture = await app.Platform.letterPicture(gridNode.url, gridNode.title);
 		} else if(gridNode.imageSource == ImageSource.letter){
 			picture = await app.Platform.letterPicture(gridNode.url, gridNode.title);
 		}
 		if(picture && !await app.Images.setNodeImage(gridNode, picture)) picture = null; // Refused by storage: as it was
 	}
 	app.TilePictures._saved(gridNode, oldTitle);
-	return { url: gridNode.url, title: gridNode.title, screenshot: picture };
+	return { url: gridNode.url, title: gridNode.title, picture };
 };
 /** Capture page. @param {GridNode} gridNode @returns {Promise<object|null>} */
 app.TilePictures.capturePage = function(gridNode){
@@ -219,7 +219,7 @@ app.TilePictures.capturePage = function(gridNode){
 				if(!nodes) return null;
 				const path = nodes.slice(1).map(n => '/' + n.title).join('');
 				return app.SiteInfos.fromNewTab(QDCommon.DIAL_PAGE + '?path=' + encodeURIComponent(path)).then(async infos => { // folder names may hold & # ? or %
-					if(await app.Images.setNodeImage(gridNode, infos ? infos.screenshot : null)) delete gridNode.imageSource; // Its own page now, or the folder picture
+					if(await app.Images.setNodeImage(gridNode, infos ? infos.picture : null)) delete gridNode.imageSource; // Its own page now, or the folder picture
 					app.GridNodes.save();
 					return { title: gridNode.title };
 				});

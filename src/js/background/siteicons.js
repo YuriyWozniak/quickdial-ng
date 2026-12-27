@@ -76,7 +76,7 @@ app.SiteIcons.letter = function(url, title){
 	ctx.textAlign = 'center';
 	const metrics = ctx.measureText(letter); // Centred on the letter's own height, not on the line's
 	ctx.fillText(letter, canvas.width / 2, top + (side + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2);
-	return canvas.toDataURL('image/webp', app.Images.quality);
+	return canvas.toDataURL('image/webp', app.Images.QUALITY);
 };
 
 /**
@@ -136,7 +136,7 @@ app.SiteIcons._compose = function(icon, background){
 	}
 	const width = Math.round(icon.width * scale), height = Math.round(icon.height * scale);
 	ctx.drawImage(icon.image, Math.round((canvas.width - width) / 2), Math.round((canvas.height - height) / 2), width, height);
-	return canvas.toDataURL('image/webp', app.Images.quality);
+	return canvas.toDataURL('image/webp', app.Images.QUALITY);
 };
 // How good an icon is: SVG first, then the larger
 app.SiteIcons._rank = icon => icon.isVector ? app.SiteIcons.VECTOR_SIZE : Math.min(icon.width, icon.height);

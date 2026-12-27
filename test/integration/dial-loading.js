@@ -50,12 +50,12 @@ const SCREENSHOT_SIZE = 40;
 const standInScreenshots = testPage => testPage.inHost(size => {
 	const page = backgroundPage(), app = page.app, canvas = page.document.createElement('canvas');
 	canvas.width = size; canvas.height = size;
-	const screenshot = canvas.toDataURL('image/webp');
+	const picture = canvas.toDataURL('image/webp');
 	page.qdScreenshots = 0;
 	page.qdFromFrame = app.SiteInfos.fromFrame;
 	app.SiteInfos.fromFrame = url => {
 		page.qdScreenshots++;
-		return Promise.resolve({ url, title: app.node.children.find(child => child.url === url).title, screenshot });
+		return Promise.resolve({ url, title: app.node.children.find(child => child.url === url).title, picture });
 	};
 }, SCREENSHOT_SIZE);
 // Redraws that would each ask again for a picture the dial still lacks, had it not asked already

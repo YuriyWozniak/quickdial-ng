@@ -3,8 +3,8 @@
 // could be made) or absent.
 app.Images = {};
 app.Images._cache = new Map();
-app.Images.quality = QDCommon.WEBP_QUALITY; // Screenshots (SiteInfos) too
-app.Images.maxSize = QDCommon.IMAGE_MAX_SIZE; // Longest side in pixels for imported/uploaded images
+app.Images.QUALITY = QDCommon.WEBP_QUALITY; // Screenshots (SiteInfos) too
+app.Images.MAX_SIZE = QDCommon.IMAGE_MAX_SIZE; // Longest side in pixels for imported/uploaded images
 app.Images.storageKey = QDCommon.tilePictureKey;
 // A tile's picture is the picture itself, as a data URL. An address would have the dial ask its server on every new
 // tab, and a backup's "images" can hold anything. No quote, backslash or space in it either: the pages put it in
@@ -69,7 +69,7 @@ app.Images.idsInTree = function(gridNode){ // Ids of a node and its descendants 
 	const ids = [];
 	(function collect(node){
 		if(!node) return;
-		if(node.id && node.image == '1') ids.push(node.id);
+		if(node.id && QDCommon.hasPicture(node)) ids.push(node.id);
 		if(node.children) for(const child of node.children) collect(child);
 	})(gridNode);
 	return ids;
@@ -84,22 +84,23 @@ app.Images.removeTree = function(gridNode){ // Remove stored images of a node an
  * A picture storage doesn't remove is only logged: the node has none all the same.
  * @param {GridNode} gridNode @param {string|null} image @returns {Promise<void>} */
 app.Images.storeNodeImage = function(gridNode, image){
+	const { stored, none } = QDCommon.PictureMark;
 	image = app.Images.unwrap(image);
-	if(image != '0' && image != '1' && !app.Images.isPicture(image)) image = null;
-	const hadImage = gridNode.image == '1';
-	if(!image || image == '0' || image == '1'){
-		if(image == '1') return Promise.resolve(); // Unchanged, already stored
-		if(image == '0') gridNode.image = '0';
+	if(image != none && image != stored && !app.Images.isPicture(image)) image = null;
+	const hadImage = QDCommon.hasPicture(gridNode);
+	if(!image || image == none || image == stored){
+		if(image == stored) return Promise.resolve(); // Unchanged, already stored
+		if(image == none) gridNode.image = none;
 		else delete gridNode.image;
 		if(!hadImage) return Promise.resolve();
 		return app.Images.remove([gridNode.id]).catch(e => { console.error('Quick Dial NG: a tile picture was left in storage', e); });
 	}
-	gridNode.image = '1';
+	gridNode.image = stored;
 	if(app.Images._cache.get(gridNode.id) == image) return Promise.resolve();
 	return app.Images.set(gridNode.id, image).catch(e => {
 		if(app.Images._cache.get(gridNode.id) === image){ // Not replaced by a newer picture meanwhile
 			app.Images._cache.delete(gridNode.id); // What storage still holds (the old picture) is read again
-			gridNode.image = hadImage ? '1' : '0';
+			gridNode.image = hadImage ? stored : none;
 		}
 		throw e;
 	});
@@ -126,11 +127,12 @@ app.Images.extractFromTree = function(gridNode, images){
 		if(!node) return;
 		if(node.id){
 			let image = images ? images[node.id] : null;
-			if(!image && node.image && node.image != '0' && node.image != '1') image = node.image;
+			if(!image && node.image && node.image != QDCommon.PictureMark.none && !QDCommon.hasPicture(node)) image = node.image;
 			if(image) jobs.push({ node, image: app.Images.unwrap(image) });
-			else if(node.image == '1') delete node.image;
+			else if(QDCommon.hasPicture(node)) delete node.image;
 		}
 		if(node.children) for(const child of node.children) walk(child);
 	})(gridNode);
-	return QDCommon.forEachAtOnce(jobs, app.Images.CONVERT_AT_ONCE, job => app.Platform.toWebp(job.image, app.Images.maxSize).then(webp => app.Images.storeNodeImage(job.node, webp)));
+	const store = job => app.Platform.toWebp(job.image, app.Images.MAX_SIZE).then(webp => app.Images.storeNodeImage(job.node, webp));
+	return QDCommon.forEachAtOnce(jobs, app.Images.CONVERT_AT_ONCE, store);
 };

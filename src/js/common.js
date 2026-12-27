@@ -92,6 +92,10 @@ var QDCommon = Object.freeze({
 	// the stored settings, the one under its own storage key (app.Store.STORED_PICTURE); in the settings the Settings
 	// page sends, the one in use, which it did not change (app.Settings.useKeptPictures)
 	KEPT_PICTURE: '1',
+	// What node.image holds in the tile tree: the tile's picture is stored, under its own key (tilePictureKey), or none
+	// could be made. Without a mark none was made yet. (Unlike the settings' pictures, a tile's is never in the tree itself.)
+	PictureMark: Object.freeze({ stored: '1', none: '0' }),
+	hasPicture: node => node.image == QDCommon.PictureMark.stored, // Whether a tile has a stored picture
 	// The settings that hold those pictures, by name: { name: settings path }. They can be megabytes, so the Settings page
 	// copies and sends them only when needed (app.Form), and the background page stores each under 'picture_' + its name
 	// (app.Store.PICTURES).
@@ -380,7 +384,7 @@ var QDCommon = Object.freeze({
 	 * @returns {string|null}
 	 */
 	toCssUrl(image){
-		if(!image || image == '0') return null;
+		if(!image || image == QDCommon.PictureMark.none) return null;
 		return image.includes('url(') ? image : 'url("' + image + '")';
 	},
 	/**
