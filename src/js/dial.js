@@ -1,6 +1,6 @@
 /* exported app */
-// The dial page (dial.html). `app` is its controller: it gets the settings and the tiles from the background page,
-// follows the background page's messages, handles the mouse and the keyboard, and runs the tile commands (new
+// The dial page (dial.html). `app` is its controller: it gets the settings and the tiles from the background page (or,
+// for its first drawing, from storage: app.Stored), follows the background page's messages, handles the mouse and the keyboard, and runs the tile commands (new
 // bookmark, delete...). js/grid.js (`dial`) draws the tiles. Both are window properties: the tests, the benchmark
 // probe and the screenshot maker reach them.
 // eslint-disable-next-line no-var
@@ -59,7 +59,8 @@ app.init = function(){
 
 // ----- The background page -----
 // The dial reads from it directly when it runs in the same process (app.bg, its `app`), instead of copying the
-// settings, the tiles and their pictures through messages (QDClient).
+// settings, the tiles and their pictures through messages (QDClient). Out of its reach, the first drawing comes
+// from storage (app.Stored below).
 
 // Draws from the background page without waiting for anything, when it is within reach and has loaded: the tiles and
 // their pictures are then in the page's first paint. False when there is something to wait for (a private window,
@@ -77,16 +78,16 @@ app.drawAtOnce = function(){
 app.getSettings = function(){
 	return browser.runtime.getBackgroundPage().catch(() => null).then(page => { // Chrome rejects: it has no such page
 		app.bg = (page && page.app) ? page.app : null;
-		if(!app.bg) return QDClient.getSettings();
+		if(!app.bg) return app.Stored.read().then(stored => stored ? stored.settings : QDClient.getSettings());
 		return Promise.resolve(app.bg.ready).then(() => app.bg.settings); // At browser start the background page may still be loading its settings
 	}).catch(() => null);
 };
 app.getNode = function(path){ // The folder shown at path ('/', '/Work/')
-	if(!app.bg) return QDClient.getNode(path);
+	if(!app.bg) return app.Stored.read().then(stored => stored ? app.Stored.folderAt(stored, path) : QDClient.getNode(path));
 	return Promise.resolve(app.bg.ready).then(() => app.bg.GridNodes.getNode(app.bg.node, path.slice(1)));
 };
 app.getImages = function(ids){ // { id: data URL }; never rejects
-	if(!app.bg || !app.bg.Images) return QDClient.getImages(ids);
+	if(!app.bg || !app.bg.Images) return app.Stored.pictures(ids);
 	return app.bg.Images.get(ids).catch(() => ({}));
 };
 app.getCachedImage = function(id){ // A picture the background page holds in memory already (same process only), or null
@@ -103,8 +104,8 @@ app.listen = function(){
 		if(link) action(link);
 	};
 	QDClient.listen({
-		[Commands.settingsChanged]: () => { app.getSettings().then(app.Settings._changed); },
-		[Commands.gridNodesLoaded]: () => { app.getNode(app.path).then(app.GridNodes._changed); },
+		[Commands.settingsChanged]: () => { app.Stored.forget(); app.getSettings().then(app.Settings._changed); },
+		[Commands.gridNodesLoaded]: () => { app.Stored.forget(); app.getNode(app.path).then(app.GridNodes._changed); },
 		[Commands.menuCreateBookmark]: () => { app.createBookmark(); },
 		[Commands.menuCreateFolder]: () => { app.createFolder(); },
 		[Commands.menuEditProperties]: onTile(link => app.editProperties(link)),
@@ -113,6 +114,76 @@ app.listen = function(){
 		[Commands.menuUseSiteIcon]: onTile(link => app.useSiteIcon(link)),
 		[Commands.menuDeleteNode]: onTile(link => app.deleteNode(link))
 	});
+};
+
+// ----- The stored data, read by the dial itself -----
+// Where the background page is out of reach (Chrome, whose worker is stopped most of the time and takes about 50 ms to
+// start; a private window), the first drawing reads storage.local itself: one read in place of three messages, and
+// Chrome's worker is not started for it. Only the first: settings and tiles are stored a moment after they change
+// (Settings.SAVE_DELAY in the background page), so from the first notice of a change on, the background page is
+// asked. For the same reason the background page is asked before it is told to make a picture (app.Stored.recheck).
+// Tile pictures are stored before their tile says it has one, and are always read here.
+app.Stored = {
+	_data: null, // The promise of the one read: { settings, node }, or null
+	_isCurrent: true, // false from the first change on
+	isShown: false // The tiles on the page are those read here
+};
+// Resolves with { settings, node } as stored, or with null when the background page has to be asked instead: after a
+// change, when nothing is stored yet (a first start), when another version of Quick Dial NG wrote the data (the
+// background page brings it up to date first), or when it is not whole
+app.Stored.read = function(){
+	if(!app.Stored._isCurrent) return Promise.resolve(null);
+	if(!app.Stored._data) app.Stored._data = app.Stored._read().catch(() => null).then(stored => {
+		if(!stored) app.Stored.forget();
+		return stored;
+	});
+	return app.Stored._data.then(stored => app.Stored._isCurrent ? stored : null);
+};
+app.Stored._read = async function(){
+	browser.storage.onChanged.addListener(app.Stored._onWritten);
+	const pictureKeys = Object.keys(QDCommon.PICTURE_PATHS).map(QDCommon.settingsPictureKey);
+	const data = await browser.storage.local.get(['version', QDCommon.WRITTEN_BY, 'settings', 'node'].concat(pictureKeys));
+	const { settings, node } = data;
+	const isThisVersions = data.version == QDCommon.DATA_VERSION && data[QDCommon.WRITTEN_BY] == browser.runtime.getManifest().version;
+	if(!isThisVersions || !settings || !settings.grid || !node || !Array.isArray(node.children)) return null;
+	for(const name in QDCommon.PICTURE_PATHS){ // The settings' own pictures are stored beside them
+		const path = QDCommon.PICTURE_PATHS[name], picture = data[QDCommon.settingsPictureKey(name)];
+		if(QDCommon.getPath(settings, path) != QDCommon.KEPT_PICTURE) continue;
+		if(typeof picture != 'string') return null; // Gone: the background page knows what is shown in its place
+		QDCommon.setPath(settings, path, picture);
+	}
+	return { settings, node };
+};
+app.Stored.folderAt = function(stored, path){ // The folder at path ('/', '/Work/') of what was read, or null
+	app.Stored.isShown = true;
+	return QDCommon.folderAt(stored.node, path.slice(1));
+};
+app.Stored.forget = function(){ // A change: what was read is no longer what the background page has
+	app.Stored._isCurrent = app.Stored.isShown = false;
+	browser.storage.onChanged.removeListener(app.Stored._onWritten);
+};
+// A change made just before the page opened is stored only after the page has read, and its notice went out before the
+// page listened: the write is the notice then (until the first notice comes)
+app.Stored._onWritten = function(changes, area){
+	if(area != 'local' || !('settings' in changes || 'node' in changes)) return;
+	app.Stored.forget();
+	if('settings' in changes) app.getSettings().then(app.Settings._changed);
+	if('node' in changes) app.getNode(app.path).then(app.GridNodes._changed);
+};
+// The tiles on the page lack a picture the background page would be asked to make. Read from storage, they may only
+// be behind it: the background page is asked for the tiles first (true), and the pictures are asked for when its answer is drawn.
+app.Stored.recheck = function(){
+	if(!app.Stored.isShown) return false;
+	app.Stored.forget();
+	app.getNode(app.path).then(app.GridNodes._changed);
+	return true;
+};
+app.Stored.pictures = function(ids){ // { id: data URL } of the tiles' pictures; never rejects
+	return browser.storage.local.get(ids.map(QDCommon.tilePictureKey)).then(data => {
+		const pictures = {};
+		for(const id of ids) if(data[QDCommon.tilePictureKey(id)]) pictures[id] = data[QDCommon.tilePictureKey(id)];
+		return pictures;
+	}, () => ({}));
 };
 
 app.Settings = {};
@@ -144,13 +215,14 @@ app.GridNodes._changed = function(node){
 app.draw = function(){
 	const drawn = dial.populateGrid();
 	for(const child of app.node.children) if(child && child.image) app._asked.missing.delete(child.id); // Answered: a picture, or none
+	if(drawn.missing.length && app.Stored.recheck()) return;
 	drawn.missing.forEach(link => { if(app._askOnce('missing', link.gridNode)) QDClient.refreshNode(app.path, link.gridNode.id); });
 	if(drawn.pending.length) app.getImages(drawn.pending.map(p => p.node.id)).then(images => {
 		dial.showImages(drawn.pending, images);
-		for(const entry of drawn.pending){
-			if(images[entry.node.id]) app._asked.lost.delete(entry.node.id);
-			else if(entry.link.gridNode == entry.node && app._askOnce('lost', entry.node)) QDClient.remakeLostPicture(app.path, entry.node.id);
-		}
+		const lost = drawn.pending.filter(entry => !images[entry.node.id] && entry.link.gridNode == entry.node);
+		for(const entry of drawn.pending) if(images[entry.node.id]) app._asked.lost.delete(entry.node.id);
+		if(lost.length && app.Stored.recheck()) return;
+		for(const entry of lost) if(app._askOnce('lost', entry.node)) QDClient.remakeLostPicture(app.path, entry.node.id);
 	});
 };
 // The pictures this page asked the background page to make, by kind ('missing', 'lost'): tile id -> its address then.

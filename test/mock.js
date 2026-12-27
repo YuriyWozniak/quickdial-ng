@@ -7,7 +7,8 @@
 //   menus         the context menu titles; menuItems: everything passed to contextMenus.create
 //   messagesOnly  set to true: pages can't reach the background page's window (getBackgroundPage gives none),
 //                 as in a private window; they still exchange messages with it
-window.mockState = { storage: {}, writes: [], removes: [], frames: [], nextBookmarkId: 100, listeners: {} };
+//   asked         the command (QDCommon.Commands) of every message a page sent to the background page
+window.mockState = { storage: {}, writes: [], removes: [], frames: [], nextBookmarkId: 100, listeners: {}, asked: [] };
 mockState.bookmarkTree = { id: 'root________', title: '', type: 'folder', children: [ // the top folders with the titles Firefox gives them (in English)
 	{ id: 'menu________', title: 'Bookmarks Menu', type: 'folder', children: [] },
 	{ id: 'toolbar_____', title: 'Bookmarks Toolbar', type: 'folder', children: [] } ] };
@@ -61,14 +62,21 @@ window.makeBrowser = function (frameWindow, role) {
 			return Promise.resolve(result);
 		},
 		set: items => {
-			for (const key in items) { mockState.storage[key] = copyOf(items[key]); mockState.writes.push({ key, size: JSON.stringify(items[key]).length }); }
+			const changes = {};
+			for (const key in items) {
+				changes[key] = { oldValue: mockState.storage[key], newValue: copyOf(items[key]) };
+				mockState.storage[key] = copyOf(items[key]);
+				mockState.writes.push({ key, size: JSON.stringify(items[key]).length });
+			}
+			setTimeout(() => fireEvent('st.onChanged', changes, 'local'), 0);
 			return Promise.resolve();
 		},
 		remove: keys => {
 			for (const key of [].concat(keys)) { delete mockState.storage[key]; mockState.removes.push(key); }
 			return Promise.resolve();
 		},
-		clear: () => { mockState.storage = {}; return Promise.resolve(); } } };
+		clear: () => { mockState.storage = {}; return Promise.resolve(); } },
+		onChanged: mockEvent('st.onChanged', role) };
 
 	// Like Firefox, a bookmark id that doesn't exist (any more) rejects; changes fire their events afterwards
 	const later = (eventName, ...eventArgs) => setTimeout(() => fireEvent(eventName, ...eventArgs), 0);
@@ -118,6 +126,7 @@ window.makeBrowser = function (frameWindow, role) {
 	// Messages go from the background page to the dial and from any other page to the background page
 	const sendMessage = message => {
 		const receiverRole = role === 'bg' ? 'dial' : 'bg';
+		if (receiverRole === 'bg') mockState.asked.push(message && message.cmd);
 		const receivers = mockState.listeners['rt.onMessage.' + receiverRole] || [];
 		if (!receivers.length) return Promise.reject(new Error('no receiver'));
 		return new Promise((resolve, reject) => {

@@ -164,13 +164,7 @@ app.GridNodes.save = function(){ // The tree is saved with the settings (see Set
 
 /** The folder node at a path like "Work/Tools/" below gridNode: only folders count, not a bookmark of the same name
  * (nor an empty cell, which has no title). @param {GridNode} gridNode @param {string} path @returns {GridNode|null} */
-app.GridNodes.getNode = function(gridNode, path){
-	if(path.length == 0 || path == '/') return gridNode;
-	for(const child of gridNode.children || [])
-		if(child.type == QDCommon.NodeType.folder && path.startsWith(child.title + '/'))
-			return app.GridNodes.getNode(child, path.slice(child.title.length + 1));
-	return null;
-};
+app.GridNodes.getNode = (gridNode, path) => QDCommon.folderAt(gridNode, path);
 app.GridNodes.getChildNode = function(gridNode, id){ // Child node by id; no id finds nothing (a gap has none)
 	if(id == null) return null;
 	return gridNode.children.find(child => child.id == id) || null;

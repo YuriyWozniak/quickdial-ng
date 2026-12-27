@@ -7,6 +7,7 @@ const SRC = path.resolve(__dirname, '..', '..', 'src');
 // Settings.save batches its writes for SAVE_DELAY (100 ms in the extension). The tests keep the batching but
 // wait less for it: SETTLE_MS, what settle() waits by default, stays well above the shorter delay.
 const TEST_SAVE_DELAY = 5, SETTLE_MS = 30;
+const APP_VERSION = '0.0.0'; // The version of Quick Dial NG its manifest gives
 
 // A deep copy, as the real API gives (nothing shared between the caller and the stored data)
 const copyOf = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
@@ -43,7 +44,7 @@ function fakeBrowser() {
 			set: items => { calls.push(['set', Object.keys(items)]); Object.assign(store, copyOf(items)); return Promise.resolve(); },
 			remove: keys => { calls.push(['remove', [].concat(keys)]); for (const key of [].concat(keys)) delete store[key]; return Promise.resolve(); },
 			clear: () => { calls.push(['clear']); for (const key in store) delete store[key]; return Promise.resolve(); } } },
-		runtime: { sendMessage: () => Promise.resolve() },
+		runtime: { sendMessage: () => Promise.resolve(), getManifest: () => ({ version: APP_VERSION }) },
 		i18n: { getMessage, getUILanguage: () => 'en' }
 	};
 }

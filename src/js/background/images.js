@@ -5,7 +5,7 @@ app.Images = {};
 app.Images._cache = new Map();
 app.Images.quality = QDCommon.WEBP_QUALITY; // Screenshots (SiteInfos) too
 app.Images.maxSize = QDCommon.IMAGE_MAX_SIZE; // Longest side in pixels for imported/uploaded images
-app.Images.storageKey = id => 'img_' + id;
+app.Images.storageKey = QDCommon.tilePictureKey;
 // A tile's picture is the picture itself, as a data URL. An address would have the dial ask its server on every new
 // tab, and a backup's "images" can hold anything. No quote, backslash or space in it either: the pages put it in
 // url("...") as it is, where a quote would end it and let an address follow.

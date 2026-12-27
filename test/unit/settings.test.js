@@ -330,6 +330,9 @@ test('new settings from the Settings page are answered once they are stored; a w
 
 // ----- pictures picked in Settings: their own storage keys -----
 const BACKGROUND_PICTURE = 'url(data:image/png;base64,QkFDSw==)', ICON_PICTURE = 'url(data:image/png;base64,SUNPTg==)', NEW_BACKGROUND_PICTURE = 'url(data:image/png;base64,TkVX)';
+// The keys settings and tiles are written under together
+const SETTINGS_AND_TILES = ['version', 'writtenBy', 'settings', 'node'];
+const OLDER_APP_VERSION = '0.0.0-older'; // Not the version the fake manifest gives
 // The writes to storage (set and remove calls) since browser.calls was emptied
 const storageWrites = sandbox => sandbox.browser.calls.filter(call => call[0] === 'set' || call[0] === 'remove');
 
@@ -350,7 +353,7 @@ test('pictures: stored under their own keys, "1" in the stored settings; a tile 
 	sandbox.browser.calls.length = 0;
 	sandbox.app.node.children.push({ id: 'x', type: NodeType.bookmark });
 	await sandbox.app.Settings.save();
-	assert.deepEqual(plain(storageWrites(sandbox)), [['set', ['version', 'settings', 'node']]], 'only settings and tiles are written');
+	assert.deepEqual(plain(storageWrites(sandbox)), [['set', SETTINGS_AND_TILES]], 'only settings and tiles are written');
 	const restarted = await restartedFrom(sandbox);
 	assert.deepEqual([restarted.app.settings.backgroundImage, restarted.app.settings.grid.folderIcon], [BACKGROUND_PICTURE, ICON_PICTURE], 'the next start puts them back');
 	assert.equal(restarted.browser.calls.length, 0, 'and writes nothing');
@@ -365,7 +368,7 @@ test('pictures: a changed one is written alone; a cleared one is removed', async
 	withIcon.grid.backIcon = ICON_PICTURE;
 	sandbox.browser.calls.length = 0;
 	await sandbox.app.Settings.update(withIcon);
-	assert.deepEqual(plain(storageWrites(sandbox)), [['set', ['version', 'settings', 'node', 'picture_backIcon']]], 'the unchanged background is not written again');
+	assert.deepEqual(plain(storageWrites(sandbox)), [['set', [...SETTINGS_AND_TILES, 'picture_backIcon']]], 'the unchanged background is not written again');
 	sandbox.browser.calls.length = 0;
 	await sandbox.app.Settings.update(Object.assign(plain(sandbox.app.settings), { backgroundImage: NEW_BACKGROUND_PICTURE }));
 	assert.deepEqual(plain(storageWrites(sandbox)), [['set', ['picture_background']]], 'a new picture alone: the settings still say "1"');
@@ -374,7 +377,7 @@ test('pictures: a changed one is written alone; a cleared one is removed', async
 	cleared.backgroundImage = null;
 	cleared.grid.backIcon = 'url(/img/back.svg)';
 	await sandbox.app.Settings.update(cleared);
-	assert.deepEqual(plain(storageWrites(sandbox)), [['set', ['version', 'settings', 'node']], ['remove', ['picture_background', 'picture_backIcon']]]);
+	assert.deepEqual(plain(storageWrites(sandbox)), [['set', SETTINGS_AND_TILES], ['remove', ['picture_background', 'picture_backIcon']]]);
 	assert.ok(!Object.keys(sandbox.browser.store).some(key => key.startsWith('picture_')));
 });
 
@@ -394,7 +397,18 @@ test('pictures: new settings from the Settings page keep a picture sent as kept 
 	const inUse = app.settings;
 	assert.deepEqual([inUse.backgroundImage, inUse.grid.backIcon, inUse.grid.folderIcon, inUse.grid.rows], [BACKGROUND_PICTURE, 'url(/img/back.svg)', ICON_PICTURE, ROWS],
 		'the pictures kept are the ones in use (the user\'s and a built-in one), the new one and the other settings are taken');
-	assert.deepEqual(plain(storageWrites(sandbox)), [['set', ['version', 'settings', 'node', 'picture_folderIcon']]], 'the kept background is not written again');
+	assert.deepEqual(plain(storageWrites(sandbox)), [['set', [...SETTINGS_AND_TILES, 'picture_folderIcon']]], 'the kept background is not written again');
+});
+
+test('data stored by another version of Quick Dial NG is stored again once, with the version that has read it', async () => {
+	const sandbox = loadBackground(), { app, browser } = sandbox;
+	Object.assign(browser.store, { version: DATA_VERSION, writtenBy: OLDER_APP_VERSION, settings: app.Settings.defaults(), node: { children: [] } });
+	await init(sandbox);
+	await settle();
+	assert.equal(browser.store.writtenBy, browser.runtime.getManifest().version);
+	assert.deepEqual(plain(storageWrites(sandbox)), [['set', SETTINGS_AND_TILES]]);
+	const restarted = await restartedFrom(sandbox);
+	assert.equal(restarted.browser.calls.length, 0, 'the next start writes nothing');
 });
 
 test('stored settings without their tile tree, or with one that has no list of tiles: the dial starts with an empty tree and stores it', async () => {

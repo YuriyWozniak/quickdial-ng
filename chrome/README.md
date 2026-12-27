@@ -36,6 +36,7 @@ In Chrome (148 or later): `chrome://extensions`, turn on **Developer mode**, **L
 - It doesn't show in incognito windows, and Chrome puts its own footer under it (right-click it to hide it).
 - A backup over 64 MB can't be exported or imported: Chrome carries no larger message between the extension's parts. That is about a thousand tiles with large pictures.
 - There is no Bookmarks Menu: the dial's folder is in Other bookmarks.
+- A new tab doesn't start the service worker: the dial reads its settings, tiles and pictures from storage itself (`app.Stored` in `src/js/dial.js`), and asks the worker from the first change on. A private window in Firefox does the same.
 
 ## Test
 
