@@ -53,8 +53,7 @@ app.Settings._load = function(retries){ // Promise: resolves once app.settings a
 		}
 		console.error('Quick Dial NG: the stored settings could not be loaded; the defaults are used and not saved', e);
 		app.Settings._loadFailed = true;
-		app.settings = app.Settings.defaults();
-		app.node = { children: [] };
+		app.use(app.Settings.defaults(), { children: [] });
 	});
 };
 app.Settings._read = function(){
@@ -72,8 +71,7 @@ app.Settings._read = function(){
 		if(isNewProfile) data = { version: app.Settings.DATA_VERSION, settings: app.Settings.defaults(), node: { children: [] } };
 		app.Settings._upgrade(data);
 		const isCompleted = app.Settings._complete(data);
-		app.settings = data.settings;
-		app.node = data.node;
+		app.use(data.settings, data.node);
 		const { resolved, missing } = app.Settings.resolvePictures(app.settings, stored);
 		app.Settings._savedPictures = {}; // What storage holds, so the next save writes or removes only what differs
 		for(const key in stored) app.Settings._savedPictures[key] = resolved.includes(key) ? stored[key] : null;
@@ -265,7 +263,7 @@ app.Settings.useUserData = function(){ delete app.Settings._loadFailed; };
 // The other way, when the data that was to replace the defaults could not be stored (a failed import): what is stored stays
 app.Settings.keepStoredData = function(){ app.Settings._loadFailed = true; };
 app.Settings.update = function(settings){ // Save new settings: the user's own. Promise: see save
-	app.settings = settings;
+	app.use(settings);
 	app.Settings.addMissing(settings);
 	app.Settings.useUserData();
 	return app.Settings.save();

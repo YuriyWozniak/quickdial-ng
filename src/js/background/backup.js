@@ -96,13 +96,11 @@ app.Backup._replaceData = async function(settings, node, images){
 	const oldIds = app.Images.idsInTree(app.node);
 	try {
 		await app.Images.extractFromTree(node, images);
-		app.settings = settings;
-		app.node = node;
+		app.use(settings, node);
 		app.Settings.useUserData(); // The user replaces the data: saved even after a failed load (see Settings.init)
 		await app.Settings.save();
 	} catch(e){
-		app.settings = before.settings;
-		app.node = before.node;
+		app.use(before.settings, before.node);
 		if(!before.userData) app.Settings.keepStoredData();
 		app.Images.clearCache(); // It may hold new pictures under ids the tiles in use have
 		await app.Images.remove(app.Images.idsInTree(node).filter(id => !oldIds.includes(id))).catch(() => {});
@@ -144,10 +142,6 @@ app.Backup.import = async function(data){ // Accepts a quickdial-ng backup or an
 	} finally {
 		app.Bookmarks.initListener();
 	}
-	await app.Language.apply(); // The backup may hold another language
-	app.settingsChanged();
-	app.ContextMenus.updateMenu();
-	await app.GridNodes.sync(app.node, app.settings.grid.root);
-	app.tilesChanged();
+	await app.settingsReplaced(true); // The backup may hold another language
 	return Object.assign({ ok: true }, stats);
 };

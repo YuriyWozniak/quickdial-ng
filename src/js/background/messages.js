@@ -38,17 +38,11 @@ app.Messages._setSettings = function(settings){
 	app.Settings.useKeptPictures(settings);
 	const rootChanged = app.settings.grid.root != settings.grid.root;
 	const stored = app.Settings.update(settings);
-	app.Language.apply().then(() => { // The pages and the menus get the texts of a new language with the change
-		app.settingsChanged();
-		if(rootChanged){
-			app.Images.removeTree(app.node);
-			app.node = { children: [] };
-			app.GridNodes.sync(app.node, app.settings.grid.root).then(app.tilesChanged);
-		} else {
-			app.tilesChanged();
-		}
-		app.ContextMenus.updateMenu();
-	});
+	if(rootChanged){ // Another bookmarks folder: its tiles replace those shown, and their pictures
+		app.Images.removeTree(app.node);
+		app.use(app.settings, { children: [] });
+	}
+	app.settingsReplaced(rootChanged);
 	return stored.then(() => true);
 };
 // Changes from Properties. Answers false when the tile is gone (deleted while its Properties window was open).

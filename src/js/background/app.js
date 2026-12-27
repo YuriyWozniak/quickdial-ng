@@ -33,6 +33,21 @@ app.keepForPages = function(key, value){
 	} catch(e){}
 	return Promise.resolve();
 };
+// The settings and the tile tree in use (app.settings, app.node) are assigned here alone. Without `node` the tree stays.
+app.use = function(settings, node = app.node){
+	app.settings = settings;
+	app.node = node;
+};
+// What follows other settings in use (from the Settings page, from a backup): the texts of their language, then the
+// pages and the menus are told. isNewTree: the tile tree is another one too (a backup, another bookmarks folder), and
+// is checked against the bookmarks first. Resolves once the pages are told of the tiles.
+app.settingsReplaced = async function(isNewTree){
+	await app.Language.apply();
+	app.settingsChanged();
+	app.ContextMenus.updateMenu();
+	if(isNewTree) await app.GridNodes.sync(app.node, app.settings.grid.root);
+	app.tilesChanged();
+};
 // What the pages are told: the tiles, or the settings, are no longer what they show. Only these two send it, so the
 // parts that change something (bookmarks, menus, a backup) need not know app.Messages.
 app.tilesChanged = function(){ app.Messages.broadcast(QDCommon.Commands.tilesChanged); };
