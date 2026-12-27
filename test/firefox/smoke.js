@@ -2,8 +2,9 @@
 // A smoke test in real Firefox: the integration suites (../integration) run in Chromium against a simulated API, so
 // what only Firefox does is checked here. It installs src/ as a temporary add-on through geckodriver (WebDriver, no
 // npm package) in a fresh profile, serves a few local pages, and checks: the dial shows a bookmarks folder's tiles;
-// Capture page takes the whole page at 150% display scaling; a folder under /toolbar/ works as the dial's folder;
-// a backup imports again. It also reports whether Firefox still gives drawWindow to extensions (Refresh from a frame).
+// Capture page takes the whole page at 150% display scaling, and the dial is shown again afterwards; a folder under
+// /toolbar/ works as the dial's folder; a backup imports again. It also reports whether Firefox still gives drawWindow
+// to extensions (Refresh from a frame).
 // See ../README.md.
 //
 //   node firefox/smoke.js            (from test/) Firefox and geckodriver from the PATH
@@ -161,7 +162,13 @@ async function checkCapture(firefox, address) {
 		const fromNewTab = background.SiteInfos.fromNewTab; // counted, to be sure the picture is Capture page's own
 		let tabsOpened = 0;
 		background.SiteInfos.fromNewTab = (...args) => { tabsOpened++; return fromNewTab(...args); };
+		// A tab to the right of the dial: the one Firefox itself shows when the capture tab, opened last, closes
+		const dialTab = await browser.tabs.getCurrent(), neighbour = await browser.tabs.create({ url: 'about:blank', active: false });
+		const tabsBefore = (await browser.tabs.query({})).length;
 		try { await background.TilePictures.capturePage(tile); } finally { background.SiteInfos.fromNewTab = fromNewTab; }
+		for (const deadline = Date.now() + waitMs; (await browser.tabs.query({})).length > tabsBefore && Date.now() < deadline;) await new Promise(resolve => setTimeout(resolve, pollMs));
+		const dialShownAgain = (await browser.tabs.get(dialTab.id)).active;
+		await browser.tabs.remove(neighbour.id);
 		if (!tabsOpened) return { scale: window.devicePixelRatio, pixel: null, problem: 'Capture page opened no tab' };
 		const picture = await pictureOf();
 		if (!picture) return { scale: window.devicePixelRatio, pixel: null, problem: 'no picture' };
@@ -174,12 +181,13 @@ async function checkCapture(firefox, address) {
 		const context = canvas.getContext('2d');
 		context.drawImage(image, 0, 0);
 		const pixel = [...context.getImageData(Math.floor(canvas.width * sampleX), Math.floor(canvas.height * sampleY), 1, 1).data].slice(0, 3);
-		return { scale: window.devicePixelRatio, pixel };
+		return { scale: window.devicePixelRatio, pixel, dialShownAgain };
 	}, address, SAMPLE_X, SAMPLE_Y, WAIT_MS, POLL_MS);
 	check(`the display is scaled to ${DISPLAY_SCALE * 100}%`, found.scale === DISPLAY_SCALE, `devicePixelRatio ${found.scale}`);
 	const [red, green, blue] = found.pixel || [];
 	check('Capture page takes the whole page at that scale (the right edge is in the picture)',
 		!!found.pixel && green >= GREEN_MIN && red <= OTHER_MAX && blue <= OTHER_MAX, found.pixel ? `pixel near the right edge rgb(${found.pixel})` : found.problem);
+	check('after Capture page the dial is shown again, though another tab is next to the capture tab', found.dialShownAgain === true);
 }
 
 // Not a pass or fail: whether Refresh can still draw a page in a frame (SiteInfos.fromFrame, backlog R3-11)

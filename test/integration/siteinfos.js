@@ -14,18 +14,20 @@
 'use strict';
 const { DOWNLOAD_LIMIT, freshProfile, stubDrawWindow, sitePage, cyrillicPage, largePage, stoppedEarly, changeSettings } = require('../lib/fixtures');
 
-// The id of the pretend tab fakeTabs opens; the size of its page and screenshot
-const FAKE_TAB_ID = 7, FAKE_TAB_SIZE = { width: 1200, height: 1600 };
+// The id of the pretend tab fakeTabs opens, and of the tab the user is on meanwhile; the size of its page and screenshot
+const FAKE_TAB_ID = 7, USERS_TAB_ID = 3, FAKE_TAB_SIZE = { width: 1200, height: 1600 };
 // A tabs API that opens a "tab", reports it loaded and captures a screenshot; the calls are kept in backgroundPage().qdTabs.
 // Options: fail (the screenshot fails), loading (the tab never finishes loading), switched (another tab is
 // shown by the time of the screenshot), noShow (the tab can't be shown).
-const fakeTabs = (testPage, options) => testPage.inHost(([failure, tabId, tabSize]) => {
+const fakeTabs = (testPage, options) => testPage.inHost(([failure, tabId, usersTabId, tabSize]) => {
 	const page = backgroundPage();
 	page.qdTabs = [];
 	let active = false, statusPolls = 0;
 	page.browser.tabs.create = properties => { page.qdTabs.push(['create', properties.url, properties.active]); return Promise.resolve({ id: tabId }); };
+	page.browser.tabs.query = () => Promise.resolve([{ id: usersTabId, active: true }]);
 	page.browser.tabs.update = (id, changes) => {
-		page.qdTabs.push(['update', Object.keys(changes).join()]);
+		page.qdTabs.push(id === tabId ? ['update', Object.keys(changes).join()] : ['update', Object.keys(changes).join(), id]);
+		if (id !== tabId) { active = active && !changes.active; return Promise.resolve({ id }); } // the user's tab shown again
 		if (changes.active && failure.noShow) return Promise.reject(new Error('no'));
 		if (changes.active) active = !failure.switched;
 		return Promise.resolve({ id });
@@ -39,14 +41,16 @@ const fakeTabs = (testPage, options) => testPage.inHost(([failure, tabId, tabSiz
 		return Promise.resolve(canvas.toDataURL('image/png'));
 	};
 	page.browser.tabs.remove = id => { page.qdTabs.push(['remove', id]); return Promise.resolve(); };
-}, [options || {}, FAKE_TAB_ID, FAKE_TAB_SIZE]);
+}, [options || {}, FAKE_TAB_ID, USERS_TAB_ID, FAKE_TAB_SIZE]);
+// The call that shows the user's tab again
+const SHOWS_USERS_TAB = ['update', 'active', USERS_TAB_ID];
 // Capture page / Refresh for a tile by id; both resolve with the site infos (title, picture) or null
 const capture = (testPage, id) => testPage.inHost(nodeId => { const app = backgroundPage().app; return app.TilePictures.capturePage(app.GridNodes.getNodeById(nodeId)); }, id);
 const refresh = (testPage, id) => testPage.inHost(nodeId => { const app = backgroundPage().app; return app.TilePictures.refresh(app.GridNodes.getNodeById(nodeId)); }, id);
 // A node of the background page by id
 const nodeById = (testPage, id) => testPage.inHost(nodeId => backgroundPage().app.GridNodes.getNodeById(nodeId), id);
-// The last call made to the tabs API
-const lastTabCall = testPage => testPage.inHost(() => backgroundPage().qdTabs.slice(-1));
+// The last calls made to the tabs API: the last two, or the last
+const lastTabCalls = testPage => testPage.inHost(() => backgroundPage().qdTabs.slice(-2));
 // How often and how long SiteInfos checks whether a tab has loaded (ms): shortened for the test, and as shipped
 const SHORT_LOAD_WAIT = { poll: 20, timeout: 200 }, SHIPPED_LOAD_WAIT = { poll: 300, timeout: 30000 };
 const setLoadWait = (testPage, wait) => testPage.inHost(({ poll, timeout }) => { const SiteInfos = backgroundPage().app.SiteInfos; SiteInfos.LOAD_POLL = poll; SiteInfos.LOAD_TIMEOUT = timeout; }, wait);
@@ -142,8 +146,8 @@ module.exports = {
 		const tabCalls = await testPage.inHost(() => backgroundPage().qdTabs);
 		const capturedTile = await nodeById(testPage, 'b2');
 		const storedPicture = await testPage.inHost(() => (mockState.storage.img_b2 || '').slice(0, 15));
-		testPage.check('Capture opens the page in a background tab, shows it, captures it and closes it', testPage.same(tabCalls,
-			[['create', 'https://site2.example/', false], ['update', 'muted'], ['update', 'active'], ['remove', FAKE_TAB_ID]]), tabCalls);
+		testPage.check('Capture opens the page in a background tab, shows it, captures it, shows the user\'s tab again and closes it', testPage.same(tabCalls,
+			[['create', 'https://site2.example/', false], ['update', 'muted'], ['update', 'active'], SHOWS_USERS_TAB, ['remove', FAKE_TAB_ID]]), tabCalls);
 		testPage.check('...and the tile gets the tab\'s title and a WebP picture', captured && captured.title === 'Captured title' && capturedTile.title === 'Captured title'
 			&& capturedTile.image === '1' && storedPicture === 'data:image/webp', [capturedTile, storedPicture]);
 		await testPage.inHost(() => { backgroundPage().app.GridNodes.getNodeById('b3').titleLocked = true; });
@@ -188,20 +192,22 @@ module.exports = {
 			await fakeTabs(testPage, failure);
 			const infos = await capture(testPage, 'b4');
 			await testPage.idle();
-			return { infos, lastTabCall: await lastTabCall(testPage), node: await nodeById(testPage, 'b4') };
+			return { infos, lastTabCalls: await lastTabCalls(testPage), node: await nodeById(testPage, 'b4') };
 		};
-		const tabClosed = outcome => testPage.same(outcome.lastTabCall, [['remove', FAKE_TAB_ID]]);
+		// The tab was closed: while it was the one shown, after the user's tab was shown again; else only closed
+		const tabClosed = (outcome, wasShown) => testPage.same(outcome.lastTabCalls[1], ['remove', FAKE_TAB_ID]) && testPage.same(outcome.lastTabCalls[0], SHOWS_USERS_TAB) === wasShown;
 		const screenshotFailed = await failedCapture({ fail: true });
-		testPage.check('a failed capture closes the tab and marks the tile as having no picture', screenshotFailed.infos == null && tabClosed(screenshotFailed) && screenshotFailed.node.image === '0', screenshotFailed);
+		testPage.check('a failed capture shows the user\'s tab again, closes its own and marks the tile as having no picture', screenshotFailed.infos == null && tabClosed(screenshotFailed, true)
+			&& screenshotFailed.node.image === '0', screenshotFailed);
 		const tabSwitched = await failedCapture({ switched: true });
-		testPage.check('when another tab is shown at the moment of the screenshot, nothing is captured and the tab is closed', tabSwitched.infos == null && tabClosed(tabSwitched)
-			&& tabSwitched.node.image === '0' && !tabSwitched.node.__isLoading, tabSwitched);
+		testPage.check('when another tab is shown at the moment of the screenshot, nothing is captured and the tab is closed; the tab the user went to stays shown', tabSwitched.infos == null
+			&& tabClosed(tabSwitched, false) && tabSwitched.node.image === '0' && !tabSwitched.node.__isLoading, tabSwitched);
 		const notShown = await failedCapture({ noShow: true });
-		testPage.check('a tab that can\'t be shown is closed too', notShown.infos == null && tabClosed(notShown), notShown);
+		testPage.check('a tab that can\'t be shown is closed too', notShown.infos == null && tabClosed(notShown, false), notShown);
 		await setLoadWait(testPage, SHORT_LOAD_WAIT);
 		const neverLoaded = await failedCapture({ loading: true });
 		testPage.check('a page that never finishes loading is captured once the waiting time is over', neverLoaded.infos && neverLoaded.infos.title === 'Captured title'
-			&& tabClosed(neverLoaded) && neverLoaded.node.image === '1', neverLoaded);
+			&& tabClosed(neverLoaded, true) && neverLoaded.node.image === '1', neverLoaded);
 		await setLoadWait(testPage, SHIPPED_LOAD_WAIT);
 
 		// ----- a tile already loading -----

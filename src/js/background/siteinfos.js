@@ -13,7 +13,7 @@ app.SiteInfos.DRAW_TIMEOUT = 6000; // Refresh: a downloaded page that hasn't fin
 app.SiteInfos.fromNewTab = function(url){
 	const SiteInfos = app.SiteInfos;
 	const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-	let tabId = null;
+	let tabId = null, shownBefore = null; // shownBefore: the tab the user is on when the capture tab is shown
 	const screenshot = async () => { // Resolves with { tab, image }: the tab as it was captured and its screenshot
 		tabId = (await browser.tabs.create({ url, active: false })).id;
 		browser.tabs.update(tabId, { muted: true }).catch(() => {});
@@ -23,19 +23,28 @@ app.SiteInfos.fromNewTab = function(url){
 			await wait(SiteInfos.LOAD_POLL);
 			tab = await browser.tabs.get(tabId);
 		} while(tab.status == 'loading' && Date.now() < deadline);
+		[shownBefore] = await browser.tabs.query({ active: true, windowId: tab.windowId }).catch(() => []);
 		await browser.tabs.update(tabId, { active: true });
 		await wait(app.settings.grid.cells.snapshotDelay);
 		tab = await browser.tabs.get(tabId);
 		if(!tab.active) throw new Error('the tab was no longer shown'); // The user switched tabs: the picture would show another page
 		return { tab, image: await browser.tabs.captureVisibleTab(tab.windowId) };
 	};
+	// Closes the capture tab. Still shown, it first gives its place back to the tab the user was on: the browser would
+	// show the tab next to it instead, which is the dial only when the dial is the last tab.
+	const close = async () => {
+		if(tabId == null) return;
+		const isShown = await browser.tabs.get(tabId).then(tab => tab.active, () => false);
+		if(isShown && shownBefore) await browser.tabs.update(shownBefore.id, { active: true }).catch(() => {});
+		browser.tabs.remove(tabId).catch(() => {});
+	};
 	return screenshot().then(
 		shot => {
-			browser.tabs.remove(tabId).catch(() => {});
+			close();
 			return SiteInfos._fromScreenshot(shot.tab, shot.image);
 		},
 		e => {
-			if(tabId != null) browser.tabs.remove(tabId).catch(() => {});
+			close();
 			console.warn('Quick Dial NG: Capture page failed for ' + url, e);
 			return null;
 		}
