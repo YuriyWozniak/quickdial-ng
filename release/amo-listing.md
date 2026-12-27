@@ -110,7 +110,7 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 
 ```
 - Ukrainian: the note at the top of the Page settings says «фон» as well.
-- A theme file can't make the dial load a picture from another server, and a font name in it can't break the tiles' titles.
+- A theme file or a backup can't make the dial load a picture from another server, and a font name in a theme can't break the tiles' titles.
 ```
 
 ### 0.12.1
