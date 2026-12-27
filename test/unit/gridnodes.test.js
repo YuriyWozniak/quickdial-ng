@@ -159,6 +159,50 @@ test('sync: a folder moved to another folder brings its tiles and their pictures
 	assert.ok(!('img_b' in browser.store), 'the picture of a tile that left the dial is removed');
 });
 
+// The next read of the bookmarks folder (browser.bookmarks.getSubTree) answers what it read only after `between` has
+// run and ended: a change of our own that crosses a sync. Answers how often the folder was read since.
+const crossNextRead = (sandbox, between) => {
+	const bookmarks = sandbox.browser.bookmarks, getSubTree = bookmarks.getSubTree, reads = { count: 0 };
+	bookmarks.getSubTree = id => {
+		const read = getSubTree(id);
+		if (reads.count++ > 0) return read;
+		return read.then(async items => { await between(); return items; });
+	};
+	return reads;
+};
+
+test('sync: a tile added or deleted on the dial while a sync reads the folder stays added or deleted; the folder is read again', async () => {
+	const sandbox = await setup([bookmark('a'), bookmark('b')]), { app, browser } = sandbox, GridNodes = app.GridNodes;
+	await sync(sandbox);
+	let added = null;
+	let reads = crossNextRead(sandbox, async () => { added = await GridNodes.createBookmark(app.node, 'https://new.example/', 'New'); });
+	await sync(sandbox);
+	await settle();
+	assert.equal(reads.count, 2, 'what was read before the new bookmark is not used');
+	assert.equal(GridNodes.getNodeById(added.id), added, 'the new tile is the one the dial was answered with, so its picture reaches it');
+	assert.deepEqual(cellIds(app.node), ['a', 'b', added.id]);
+
+	await app.Images.setNodeImage(GridNodes.getNodeById('a'), WEBP_PICTURE);
+	browser.bookmarks.removeTree = id => { browser.bookmarks.find('qd').children = browser.bookmarks.find('qd').children.filter(child => child.id !== id); return Promise.resolve(); };
+	reads = crossNextRead(sandbox, async () => { GridNodes.deleteNode(app.node, 'a'); await settle(); });
+	await sync(sandbox);
+	await settle();
+	assert.equal(reads.count, 2);
+	assert.deepEqual(cellIds(app.node), ['-', 'b', added.id], 'the deleted tile does not come back');
+	assert.equal(GridNodes._syncing, undefined, 'not left locked');
+});
+
+test('sync: changes of our own that never stop crossing it don\'t keep it reading for ever', async () => {
+	const sandbox = await setup([bookmark('a')]), { app } = sandbox, GridNodes = app.GridNodes;
+	let reads = 0;
+	const getSubTree = sandbox.browser.bookmarks.getSubTree;
+	sandbox.browser.bookmarks.getSubTree = id => { reads++; app.Bookmarks.changesDone++; return getSubTree(id); };
+	await sync(sandbox);
+	assert.equal(reads, GridNodes.READ_AGAIN + 1);
+	assert.deepEqual(cellIds(app.node), ['a'], 'the last read is used');
+	assert.equal(GridNodes._syncing, undefined, 'not left locked');
+});
+
 test('sync called again while running runs once more afterwards, and answers every caller', async () => {
 	const sandbox = await setup([bookmark('a')]);
 	const finished = [];

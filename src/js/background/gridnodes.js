@@ -33,18 +33,29 @@ app.GridNodes.sync = function(gridNode, rootPath){
 		app.GridNodes._runSync(gridNode, rootPath, [resolve]);
 	});
 };
+app.GridNodes.READ_AGAIN = 3; // How often a sync reads the folder again because a change of our own crossed it
 // A sync that fails still ends: the next one (and every caller waiting) must not wait for it forever.
-app.GridNodes._runSync = function(gridNode, rootPath, waiting){ // waiting: the resolve functions of the callers so far
+// waiting: the resolve functions of the callers so far; readsLeft: how often it may still read the folder again
+app.GridNodes._runSync = function(gridNode, rootPath, waiting, readsLeft = app.GridNodes.READ_AGAIN){
 	app.GridNodes._syncing = true;
 	let loaded = false;
+	const changesDone = app.Bookmarks.changesDone;
 	Promise.resolve().then(() => app.Bookmarks.load(rootPath)).then(bookmarkItem => {
+		// A change of our own (a new tile, a deleted one, a new address) under way, or made while the folder was read:
+		// what was read is behind the tree or ahead of it. Used, it would drop the new tile with its picture, or bring
+		// the deleted one back, until some later sync. The folder is read again instead.
+		if(readsLeft > 0 && (app.Bookmarks.isChanging() || app.Bookmarks.changesDone != changesDone)){
+			const queued = app.GridNodes._queued || (app.GridNodes._queued = { gridNode, rootPath, waiting: [] });
+			queued.readsLeft = readsLeft - 1;
+			return;
+		}
 		loaded = !!bookmarkItem;
 		if(loaded) app.GridNodes._syncNode(gridNode, bookmarkItem, app.GridNodes._takeMoved(gridNode, bookmarkItem));
 	}).catch(e => console.error('Quick Dial NG: bookmark sync failed', e)).then(() => {
 		const next = app.GridNodes._queued;
 		if(next){ // Asked for meanwhile: that one saves, and answers everyone
 			delete app.GridNodes._queued;
-			app.GridNodes._runSync(next.gridNode, next.rootPath, waiting.concat(next.waiting));
+			app.GridNodes._runSync(next.gridNode, next.rootPath, waiting.concat(next.waiting), next.readsLeft);
 			return;
 		}
 		delete app.GridNodes._syncing;
