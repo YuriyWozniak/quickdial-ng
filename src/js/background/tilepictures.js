@@ -85,11 +85,19 @@ app.TilePictures.remakeLost = async function(gridNode){
 	if(gridNode.imageSource == ImageSource.file || gridNode.imageSource == ImageSource.icon) delete gridNode.imageSource;
 	return app.TilePictures.refresh(gridNode);
 };
-app.TilePictures._screenshot = function(gridNode){ // Title and picture from the page downloaded in a frame
-	return app.SiteInfos.fromFrame(gridNode.url).then(infos => app.TilePictures._applySiteInfos(gridNode, infos));
+// Title and picture from the page downloaded in a frame. A browser that can't draw one (app.Platform.DRAWS_PAGES) leaves
+// a picture the tile has as it is (a screenshot only comes from Capture page there), and gives a tile without one the
+// site's icon.
+app.TilePictures._screenshot = function(gridNode){
+	if(app.Platform.DRAWS_PAGES) return app.SiteInfos.fromFrame(gridNode.url).then(infos => app.TilePictures._applySiteInfos(gridNode, infos));
+	const hasPicture = gridNode.image == '1';
+	if(!hasPicture) gridNode.imageSource = QDCommon.ImageSource.siteIcon;
+	return app.TilePictures._refreshFromSite(gridNode, !hasPicture);
 };
-/** The picture new tiles get (Settings › Tiles › New tiles get): one of QDCommon.TilePicture. @returns {number} */
+/** The picture new tiles get (Settings › Tiles › New tiles get): one of QDCommon.TilePicture. The site's icon, whatever
+ * the settings say, where a page can't be drawn. @returns {number} */
 app.TilePictures.newTileKind = function(){
+	if(!app.Platform.DRAWS_PAGES) return QDCommon.TilePicture.siteIcon;
 	const kind = app.settings && app.settings.grid && app.settings.grid.newTilePicture;
 	return QDCommon.isTilePicture(kind) ? kind : QDCommon.TilePicture.page;
 };
@@ -99,7 +107,7 @@ app.TilePictures.newTileKind = function(){
 app.TilePictures._make = async function(gridNode, kind){
 	const TilePicture = QDCommon.TilePicture, ImageSource = QDCommon.ImageSource;
 	if(kind == TilePicture.siteIcon || kind == TilePicture.siteIconOrPage){
-		const found = await app.SiteIcons.find(gridNode.url, true);
+		const found = await app.Platform.findSiteIcons(gridNode.url, true);
 		if(found.icons.length || kind == TilePicture.siteIcon){
 			gridNode.imageSource = ImageSource.siteIcon;
 			return app.TilePictures._refreshFromSite(gridNode, true, found);
@@ -182,19 +190,19 @@ app.TilePictures._hasUserPicture = function(gridNode){
 // Refresh of a tile with its own picture: the title from the page, and the same kind of picture again. A site icon
 // tile gets the site's best icon; when the site has none it keeps its picture, or gets a letter tile if it has no
 // picture yet or the icon was just asked for (isNewIcon). A letter tile is drawn again; the user's own picture and a
-// kept picture stay. found: the site's icons when they were looked for already (SiteIcons.find).
+// kept picture stay. found: the site's icons when they were looked for already (Platform.findSiteIcons).
 app.TilePictures._refreshFromSite = async function(gridNode, isNewIcon, found){
 	const ImageSource = QDCommon.ImageSource;
-	if(!found) found = await app.SiteIcons.find(gridNode.url, true);
+	if(!found) found = await app.Platform.findSiteIcons(gridNode.url, true);
 	let picture = null; // none: the picture stays as it is
 	const oldTitle = gridNode.title;
 	if(found.title && gridNode.titleLocked != true) gridNode.title = found.title;
 	if(!app.TilePictures._keepsPicture(gridNode)){
 		if(gridNode.imageSource == ImageSource.siteIcon){
 			if(found.icons.length) picture = found.icons[0].picture;
-			else if(isNewIcon || gridNode.image != '1') picture = await app.SiteIcons.letter(gridNode.url, gridNode.title);
+			else if(isNewIcon || gridNode.image != '1') picture = await app.Platform.letterPicture(gridNode.url, gridNode.title);
 		} else if(gridNode.imageSource == ImageSource.letter){
-			picture = await app.SiteIcons.letter(gridNode.url, gridNode.title);
+			picture = await app.Platform.letterPicture(gridNode.url, gridNode.title);
 		}
 		if(picture && !await app.Images.setNodeImage(gridNode, picture)) picture = null; // Refused by storage: as it was
 	}

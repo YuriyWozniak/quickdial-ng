@@ -12,9 +12,9 @@ const { webExtBin } = require('./lint.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src'), CHROME = path.join(ROOT, 'chrome');
-const MANIFEST = 'manifest.json', MAIN_SCRIPT = 'js/background/main.js';
+const MANIFEST = 'manifest.json', MAIN_SCRIPT = 'js/background/main.js', PLATFORM_SCRIPT = 'js/background/platform.js';
 const FIREFOX_ONLY = ['img/icon-light.svg', 'img/icon-dark.svg']; // the toolbar icons of theme_icons
-// Chrome's names for the language folders that Firefox and QDCommon.LANGUAGES name otherwise (app.Language.folder)
+// Chrome's names for the language folders that Firefox and QDCommon.LANGUAGES name otherwise (app.Platform.languageFolder)
 const CHROME_LOCALES = { he: 'he_IL' };
 // Scripts that chrome/js adds to a page, before the page's own script named first
 const PAGE_SCRIPTS = {
@@ -32,9 +32,10 @@ function buildManifest() {
 	return Object.fromEntries(Object.entries(manifest).filter(([, value]) => value !== null));
 }
 
-// The service worker: Firefox's background scripts in their order, between Chrome's two
+// The service worker: Firefox's background scripts in their order, between Chrome's two. Firefox's app.Platform is left
+// out: Chrome's own is in js/background.js.
 function buildWorker() {
-	const shared = readJson(path.join(SRC, MANIFEST)).background.scripts.filter(script => script !== MAIN_SCRIPT);
+	const shared = readJson(path.join(SRC, MANIFEST)).background.scripts.filter(script => script !== MAIN_SCRIPT && script !== PLATFORM_SCRIPT);
 	const scripts = ['js/api.js', ...shared, 'js/background.js', MAIN_SCRIPT];
 	return `// Quick Dial NG for Chrome — the service worker (made by release/build-chrome.js)\nimportScripts(${scripts.map(script => `\n\t'/${script}'`).join(',')}\n);\n`;
 }

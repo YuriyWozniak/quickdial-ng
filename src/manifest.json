@@ -29,6 +29,7 @@
       "js/common.js",
       "js/themes.js",
       "js/background/app.js",
+      "js/background/platform.js",
       "js/background/messages.js",
       "js/background/settings.js",
       "js/background/language.js",

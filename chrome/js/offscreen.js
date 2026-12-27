@@ -5,18 +5,26 @@
 var app = { settings: { grid: {} } };
 app.IDLE_TIME = 30000; // ms without a request after which the document closes itself
 
-app.keepForPages = function(key, value){
-	if(value === null) localStorage.removeItem(key);
-	else localStorage.setItem(key, value);
+// What the worker has done here, by the names it asks under (app.Platform in js/background.js)
+app.WORK = {
+	findSiteIcons: (url, onlyBest) => app.SiteIcons.find(url, onlyBest),
+	letterPicture: (url, title) => app.SiteIcons.letter(url, title),
+	drawIcon: icon => app.SiteIcons.drawIcon(icon),
+	cutScreenshot: (tab, image) => app.SiteInfos.fromScreenshot(tab, image),
+	toWebp: (dataUrl, maxSize) => app.Images.toWebp(dataUrl, maxSize),
+	keepForPages(key, value){
+		if(value === null) localStorage.removeItem(key);
+		else localStorage.setItem(key, value);
+	}
 };
 app._running = 0;
 app._answer = async function({ offscreen, args, grid }){
-	const [part, name] = offscreen.split('.');
 	clearTimeout(app._idleTimer);
 	app._running++;
 	try {
 		app.settings.grid = grid;
-		return { value: await (name ? app[part][name] : app[part])(...args) };
+		if(!Object.hasOwn(app.WORK, offscreen)) throw new Error('No such work: ' + offscreen);
+		return { value: await app.WORK[offscreen](...args) };
 	} catch(e){
 		return { error: String(e && e.message || e) };
 	} finally {

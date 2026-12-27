@@ -95,9 +95,9 @@ app.Messages.handlers = (function(){
 		// Settings: the dial pages show each tile's new picture as soon as it is made. Answers the number of tiles.
 		[Commands.applyTilePicture]: request => app.TilePictures.applyToTiles(Number(request.kind), app.tilesChanged),
 		// Properties: the site's icons to choose from, and a letter tile
-		[Commands.findSiteIcons]: async request => Object.assign(await app.SiteIcons.find(request.url), { letter: await app.SiteIcons.letter(request.url, request.title) }),
+		[Commands.findSiteIcons]: async request => Object.assign(await app.Platform.findSiteIcons(request.url), { letter: await app.Platform.letterPicture(request.url, request.title) }),
 		// Properties: the icon picker's sets, and one of their icons as a tile picture
-		[Commands.drawIcon]: request => app.SiteIcons.drawIcon(request.icon),
+		[Commands.drawIcon]: request => app.Platform.drawIcon(request.icon),
 		[Commands.iconSets]: () => app.IconSets.list(),
 		[Commands.iconSet]: request => app.IconSets.get(request.name),
 		// Answers { error: null } when the set is kept, else { error: why not, gone: the file isn't there any more }

@@ -132,5 +132,5 @@ app.Images.extractFromTree = function(gridNode, images){
 		}
 		if(node.children) for(const child of node.children) walk(child);
 	})(gridNode);
-	return QDCommon.forEachAtOnce(jobs, app.Images.CONVERT_AT_ONCE, job => app.Images.toWebp(job.image, app.Images.maxSize).then(webp => app.Images.storeNodeImage(job.node, webp)));
+	return QDCommon.forEachAtOnce(jobs, app.Images.CONVERT_AT_ONCE, job => app.Platform.toWebp(job.image, app.Images.maxSize).then(webp => app.Images.storeNodeImage(job.node, webp)));
 };

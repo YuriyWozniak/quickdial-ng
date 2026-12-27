@@ -269,6 +269,22 @@ test('new tiles get the picture chosen in Settings; Refresh of a tile with a scr
 	assert.equal(TilePictures.newTileKind(), TilePicture.page, 'a value it doesn\'t know: a screenshot');
 });
 
+test('a browser that can\'t draw a page (Chrome): new tiles get the site\'s icon whatever Settings say; Refresh leaves a captured picture and takes the title', async () => {
+	const sandbox = await setup([bookmark('a'), bookmark('b')]);
+	await sync(sandbox);
+	const { app } = sandbox, { TilePictures } = app, [newTile, capturedTile] = app.node.children;
+	const calls = fakeSiteIcons(sandbox, SITE_ICONS), download = instantDownload(sandbox);
+	app.Platform.DRAWS_PAGES = false;
+	app.settings.grid.newTilePicture = TilePicture.page;
+	assert.equal(TilePictures.newTileKind(), TilePicture.siteIcon);
+	await TilePictures.refresh(newTile);
+	assert.deepEqual([newTile.imageSource, storedPicture(sandbox, newTile), newTile.title], [ImageSource.siteIcon, ICON_PICTURE, 'Site A']);
+	await app.Images.setNodeImage(capturedTile, KEPT_PICTURE); // as Capture page leaves it: a picture without a source
+	await TilePictures.refresh(capturedTile);
+	assert.deepEqual([capturedTile.imageSource, storedPicture(sandbox, capturedTile), capturedTile.title], [undefined, KEPT_PICTURE, 'Site A']);
+	assert.deepEqual([calls.find, download.calls], [2, 0], 'the site is asked for its icons and title; no page is downloaded to be drawn');
+});
+
 test('new tiles: the site\'s icon or a letter tile; the icon or a screenshot; a kept picture takes none', async () => {
 	const sandbox = await setup([bookmark('a'), bookmark('b'), bookmark('c'), bookmark('d')]);
 	await sync(sandbox);

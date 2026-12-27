@@ -1,6 +1,7 @@
 // Quick Dial NG — background page.
 // The scripts in this folder share the global `app` and are loaded in the order listed in
 // manifest.json: app.js first, then one file per part of `app`, and main.js last, which starts it.
+//   platform.js      what Firefox and Chrome do differently (app.Platform); Chrome loads its own in its place
 //   messages.js      messages from the dial, Settings and Properties pages
 //   settings.js      stored settings (and their upgrades from older versions) and the user's themes
 //   language.js      the language of the texts: Firefox's, or the one chosen in Settings
@@ -24,15 +25,6 @@ app.SYNC_DELAY = 500; // ms after start before the tiles are checked against the
 app.isReady = false;
 app.ready = new Promise(resolve => { app._setReady = resolve; }).then(() => { app.isReady = true; });
 
-// What the pages read before they can ask for anything (the dial's colour, the texts of the chosen language): kept in
-// localStorage under `key`; null removes it. Resolves once the pages can read it.
-app.keepForPages = function(key, value){
-	try {
-		if(value === null) localStorage.removeItem(key);
-		else if(localStorage.getItem(key) !== value) localStorage.setItem(key, value);
-	} catch(e){}
-	return Promise.resolve();
-};
 // The settings and the tile tree in use (app.settings, app.node) are assigned here alone. Without `node` the tree stays.
 app.use = function(settings, node = app.node){
 	app.settings = settings;
@@ -52,15 +44,13 @@ app.settingsReplaced = async function(isNewTree){
 // parts that change something (bookmarks, menus, a backup) need not know app.Messages.
 app.tilesChanged = function(){ app.Messages.broadcast(QDCommon.Commands.tilesChanged); };
 app.settingsChanged = function(){ app.Messages.broadcast(QDCommon.Commands.settingsChanged); };
-// Pages that were open before the background page (a browser start with tabs restored) ask again now
-app.announceStart = function(cmd){ app.Messages.broadcast(cmd); };
 
 app.init = function(){
 	app.Settings.init().then(() => app.Language.apply()).then(() => {
 		app.Settings.rememberBackground();
 		app._setReady();
 		app.Messages.init();
-		app.announceStart(app.Messages.Commands.settingsChanged);
+		if(app.Platform.ANNOUNCES_START) app.settingsChanged();
 		browser.browserAction.onClicked.addListener(tab => {
 			switch(app.settings.toolbarAction){
 				case 'settings': app.openSettings(); break;
@@ -68,7 +58,7 @@ app.init = function(){
 				default: browser.tabs.create({});
 			}
 		});
-		app.announceStart(app.Messages.Commands.tilesChanged);
+		if(app.Platform.ANNOUNCES_START) app.tilesChanged();
 		app.ContextMenus.initMenu();
 		setTimeout(() => {
 			const isFirstStart = !app.node.id; // A dial open already shows no folder yet: it is told once there is one

@@ -68,10 +68,11 @@ function load(...files) {
 	if (sandbox.app && sandbox.app.Settings) sandbox.app.Settings.SAVE_DELAY = TEST_SAVE_DELAY;
 	return sandbox;
 }
-// common.js, themes.js and every background script but main.js, in manifest order
-function loadBackground() {
-	const scripts = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8')).background.scripts;
-	return load(...scripts.filter(script => !script.endsWith('/main.js')));
+// common.js, themes.js and every background script but main.js, in manifest order. With chromePlatform (a path from
+// src/): as Chrome's worker loads them, that file after the others in place of Firefox's platform.js
+function loadBackground(chromePlatform) {
+	const scripts = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8')).background.scripts.filter(script => !script.endsWith('/main.js'));
+	return chromePlatform ? load(...scripts.filter(script => !script.endsWith('/platform.js')), chromePlatform) : load(...scripts);
 }
 
 // Values made in the sandbox have its own Object and Array: compare plain copies

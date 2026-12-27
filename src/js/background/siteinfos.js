@@ -41,7 +41,7 @@ app.SiteInfos.fromNewTab = function(url){
 	return screenshot().then(
 		shot => {
 			close();
-			return SiteInfos._fromScreenshot(shot.tab, shot.image);
+			return app.Platform.cutScreenshot(shot.tab, shot.image);
 		},
 		e => {
 			close();
@@ -53,7 +53,7 @@ app.SiteInfos.fromNewTab = function(url){
 // The site infos from a screenshot of its tab: the picture is cut (or stretched) to the tile proportions.
 // Measured in the screenshot's own pixels, not the tab's: captureVisibleTab draws at the display scale and the
 // tab's zoom (1.5 times the tab's CSS size at 150%), so the tab's width and height would cut off part of the page.
-app.SiteInfos._fromScreenshot = async function(tab, image){
+app.SiteInfos.fromScreenshot = async function(tab, image){
 	const img = new Image();
 	img.src = image;
 	await img.decode(); // Drawn only once it is decoded: drawing it earlier gives a blank picture

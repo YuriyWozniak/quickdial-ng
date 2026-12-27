@@ -10,7 +10,7 @@
 // (b3 with a locked title, then b2 with a locked picture), f1 captured, b4 failed captures and then one of
 // a page that never finished loading (with shorter waiting times, set back at the end). The size limit of Refresh's
 // download is lowered for its own steps and set back after them. Screenshots larger than their tab (a scaled display)
-// are made with SiteInfos._fromScreenshot directly, without a tile.
+// are made with SiteInfos.fromScreenshot directly, without a tile.
 'use strict';
 const { DOWNLOAD_LIMIT, freshProfile, stubDrawWindow, sitePage, cyrillicPage, largePage, stoppedEarly, changeSettings } = require('../lib/fixtures');
 
@@ -81,7 +81,7 @@ const scaledCapture = (testPage, tabSize, scale) => testPage.inHost(async ([size
 	const shotContext = shot.getContext('2d');
 	shotContext.fillStyle = '#0000ff'; shotContext.fillRect(0, 0, shot.width / 2, shot.height);
 	shotContext.fillStyle = '#ff0000'; shotContext.fillRect(shot.width / 2, 0, shot.width / 2, shot.height);
-	const infos = await page.app.SiteInfos._fromScreenshot({ ...size, url: 'https://shot.example/', title: 'Scaled' }, shot.toDataURL('image/png'));
+	const infos = await page.app.SiteInfos.fromScreenshot({ ...size, url: 'https://shot.example/', title: 'Scaled' }, shot.toDataURL('image/png'));
 	const picture = new page.Image();
 	picture.src = infos.screenshot;
 	await picture.decode();
