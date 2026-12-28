@@ -11,8 +11,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadBackground, plain, settle } = require('./load');
 
-// The node types of the tile tree (QDCommon.NodeType)
-const NodeType = { bookmark: 2 };
+// The kinds of tile in the tile tree (QDCommon.TileType)
+const TileType = { bookmark: 2 };
 // What Store.load stores as the current data version
 const DATA_VERSION = 5;
 // The last data version of the original Quick Dial (app.Settings.ORIGINAL_VERSION)
@@ -92,12 +92,12 @@ test('addMissing: what new tiles get starts as a screenshot; a value this versio
 
 test('_upgrade: version 3 data reaches version 4 in place, and nothing is written or put in use yet', () => {
 	const sandbox = loadBackground();
-	const version3 = { version: 3, node: { children: [{ id: 'a', type: NodeType.bookmark }] }, settings: { backgroundColor: '#000000',
+	const version3 = { version: 3, node: { children: [{ id: 'a', type: TileType.bookmark }] }, settings: { backgroundColor: '#000000',
 		grid: { rows: 2, columns: 3, cells: { title: true, titleHeight: 20, titleFontSize: 11 } } } };
 	sandbox.app.Settings.upgrade(version3);
 	const upgraded = plain(version3), grid = upgraded.settings.grid, cells = grid.cells;
 	assert.equal(upgraded.version, ORIGINAL_VERSION);
-	assert.deepEqual(upgraded.node, { children: [{ id: 'a', type: NodeType.bookmark }] }, 'the tiles as they were');
+	assert.deepEqual(upgraded.node, { children: [{ id: 'a', type: TileType.bookmark }] }, 'the tiles as they were');
 	assert.deepEqual([upgraded.settings.backgroundMode, grid.backIconMode, grid.folderIconMode, grid.ratioX, grid.ratioY, cells.snapshotDelay], [0, 3, 0, 4, 3, 2000]);
 	assert.deepEqual([cells.titleHover, cells.titleHeightHover, cells.titleFontSizeHover, cells.opacity, cells.borderSize], [true, 20, 11, 1, 1]);
 	assert.deepEqual([upgraded.settings.menuShowAdd, upgraded.settings.openQuickDialInNewPage, grid.openBookmarkMethod], [true, true, 0]);
@@ -107,7 +107,7 @@ test('_upgrade: version 3 data reaches version 4 in place, and nothing is writte
 
 test('init: version 3 data is upgraded, brought up to date and stored at the current version, in one write', async () => {
 	const sandbox = loadBackground();
-	Object.assign(sandbox.browser.store, { version: 3, node: { children: [{ id: 'a', type: NodeType.bookmark, title: 'A', url: 'https://a.example/' }] },
+	Object.assign(sandbox.browser.store, { version: 3, node: { children: [{ id: 'a', type: TileType.bookmark, title: 'A', url: 'https://a.example/' }] },
 		settings: { backgroundColor: '#000000', grid: { rows: 2, columns: 3, root: 'Quick Dial', backIcon: 'url(/img/back.png)', cells: { title: true, titleHeight: 20, titleFontSize: 11 } } } });
 	await init(sandbox);
 	await settle();
@@ -240,14 +240,14 @@ test('save is batched, skipped when nothing changed, and leaves out "__" fields'
 	await init(sandbox);
 	await settle();
 	sandbox.browser.calls.length = 0;
-	sandbox.app.node.children.push({ id: 'x', type: NodeType.bookmark, __isLoading: true });
+	sandbox.app.rootFolder.children.push({ id: 'x', type: TileType.bookmark, __isLoading: true });
 	let saved = 0;
 	sandbox.app.Store.save().then(() => saved++);
 	sandbox.app.Store.save().then(() => saved++);
 	await settle();
 	assert.equal(saved, 2);
 	assert.equal(sandbox.browser.calls.length, 1, 'one write for both');
-	assert.deepEqual(plain(sandbox.browser.store.node.children), [{ id: 'x', type: NodeType.bookmark }]);
+	assert.deepEqual(plain(sandbox.browser.store.node.children), [{ id: 'x', type: TileType.bookmark }]);
 	sandbox.app.Store.save();
 	await settle();
 	assert.equal(sandbox.browser.calls.length, 1, 'unchanged: not written again');
@@ -266,13 +266,13 @@ test('init: a read of the stored data that fails is tried again', async () => {
 	silenceConsole(sandbox);
 	sandbox.app.Store.LOAD_RETRY_DELAY = 0;
 	Object.assign(sandbox.browser.store, { version: DATA_VERSION, settings: Object.assign(sandbox.app.Settings.defaults(), { backgroundColor: '#123456' }),
-		node: { children: [{ id: 'a', type: NodeType.bookmark }] } });
+		node: { children: [{ id: 'a', type: TileType.bookmark }] } });
 	let reads = 0;
 	sandbox.browser.storage.local.get = keys => ++reads == 1 ? Promise.reject(new Error('busy')) : workingGet(keys);
 	await init(sandbox);
 	assert.equal(reads, 2);
 	assert.equal(sandbox.app.settings.backgroundColor, '#123456');
-	assert.deepEqual(plain(sandbox.app.node), { children: [{ id: 'a', type: NodeType.bookmark }] });
+	assert.deepEqual(plain(sandbox.app.rootFolder), { children: [{ id: 'a', type: TileType.bookmark }] });
 });
 
 test('init: stored data that can\'t be read at all: the defaults are used and nothing is saved over it until the user saves', async () => {
@@ -284,8 +284,8 @@ test('init: stored data that can\'t be read at all: the defaults are used and no
 	await init(sandbox); // resolves: the dial pages waiting on app.ready don't hang
 	assert.equal(reads, 1 + sandbox.app.Store.LOAD_RETRIES);
 	assert.equal(sandbox.app.settings.toolbarAction, 'settings');
-	assert.deepEqual(plain(sandbox.app.node), { children: [] });
-	sandbox.app.node.children.push({ id: 'x', type: NodeType.bookmark }); // e.g. synced from the bookmarks
+	assert.deepEqual(plain(sandbox.app.rootFolder), { children: [] });
+	sandbox.app.rootFolder.children.push({ id: 'x', type: TileType.bookmark }); // e.g. synced from the bookmarks
 	const error = await rejectionOf(sandbox.app.Store.save());
 	assert.ok(error && error.message, 'the promise rejects with the reason');
 	assert.equal(sandbox.browser.calls.filter(call => call[0] === 'set').length, 0, 'nothing written');
@@ -301,12 +301,12 @@ test('save: a failed write rejects with the error, and is written on the next sa
 	await settle();
 	const workingSet = sandbox.browser.storage.local.set;
 	sandbox.browser.storage.local.set = () => Promise.reject(new Error('disk full'));
-	sandbox.app.node.children.push({ id: 'x', type: NodeType.bookmark });
+	sandbox.app.rootFolder.children.push({ id: 'x', type: TileType.bookmark });
 	const error = await rejectionOf(sandbox.app.Store.save());
 	assert.equal(error && error.message, 'disk full');
 	sandbox.browser.storage.local.set = workingSet;
 	await sandbox.app.Store.save();
-	assert.deepEqual(plain(sandbox.browser.store.node.children), [{ id: 'x', type: NodeType.bookmark }]);
+	assert.deepEqual(plain(sandbox.browser.store.node.children), [{ id: 'x', type: TileType.bookmark }]);
 });
 
 test('new settings from the Settings page are answered once they are stored; a write that fails rejects, and they are in use all the same', async () => {
@@ -351,7 +351,7 @@ test('pictures: stored under their own keys, "1" in the stored settings; a tile 
 	assert.deepEqual([store.settings.backgroundImage, store.settings.grid.folderIcon, store.settings.grid.backIcon], ['1', '1', 'url(/img/back.svg)']);
 	assert.equal(sandbox.app.settings.backgroundImage, BACKGROUND_PICTURE, 'the pages still get the picture itself');
 	sandbox.browser.calls.length = 0;
-	sandbox.app.node.children.push({ id: 'x', type: NodeType.bookmark });
+	sandbox.app.rootFolder.children.push({ id: 'x', type: TileType.bookmark });
 	await sandbox.app.Store.save();
 	assert.deepEqual(plain(storageWrites(sandbox)), [['set', SETTINGS_AND_TILES]], 'only settings and tiles are written');
 	const restarted = await restartedFrom(sandbox);
@@ -418,8 +418,8 @@ test('stored settings without their tile tree, or with one that has no list of t
 		if (storedTree !== undefined) browser.store.node = storedTree;
 		await init(sandbox);
 		await settle();
-		assert.deepEqual(plain(app.node), { children: [] });
-		assert.equal(app.GridNodes.getNodeById('any'), null, 'the tree can be searched');
+		assert.deepEqual(plain(app.rootFolder), { children: [] });
+		assert.equal(app.Tiles.getTileById('any'), null, 'the tree can be searched');
 		assert.deepEqual(plain(browser.store.node), { children: [] });
 		assert.ok(!app.Store._loadFailed, 'the settings themselves were read: saving stays allowed');
 	}

@@ -1,11 +1,11 @@
-// Shared by the unit tests of the tile tree (gridnodes.test.js) and of its pictures (tilepictures.test.js): a
+// Shared by the unit tests of the tile tree (tiles.test.js) and of its pictures (tilepictures.test.js): a
 // background page on a fake "Quick Dial" bookmarks folder, and how to read a folder's cells.
 'use strict';
 const { loadBackground, plain } = require('./load');
 
-// The node types of the tile tree (QDCommon.NodeType)
-const NodeType = { empty: 0, folder: 1, bookmark: 2 };
-const EMPTY_CELL = { type: NodeType.empty };
+// The kinds of tile in the tile tree (QDCommon.TileType)
+const TileType = { empty: 0, folder: 1, bookmark: 2 };
+const EMPTY_CELL = { type: TileType.empty };
 // A background page with settings loaded and a "Quick Dial" folder holding the given bookmarks
 async function setup(bookmarks = []) {
 	const sandbox = loadBackground();
@@ -14,7 +14,7 @@ async function setup(bookmarks = []) {
 	return sandbox;
 }
 // Syncs the tile tree with the root folder, as the background page does on a bookmark event
-const sync = sandbox => sandbox.app.GridNodes.sync(sandbox.app.node, sandbox.app.settings.grid.root);
+const sync = sandbox => sandbox.app.Tiles.sync(sandbox.app.rootFolder, sandbox.app.settings.grid.root);
 // A folder's cells by bookmark id ('-': a gap)
 const cellIds = folder => plain(folder.children.map(tile => tile.id || '-'));
 // A bookmark of the fake tree: titled with its id in capitals, at https://<id>.example/ unless given an address
@@ -24,4 +24,4 @@ const bookmarkFolder = (id, title, children = []) => ({ id, type: 'folder', titl
 // A WebP picture as a data URL (any bytes will do)
 const WEBP_PICTURE = 'data:image/webp;base64,AAAA';
 
-module.exports = { NodeType, EMPTY_CELL, setup, sync, cellIds, bookmark, bookmarkFolder, WEBP_PICTURE };
+module.exports = { TileType, EMPTY_CELL, setup, sync, cellIds, bookmark, bookmarkFolder, WEBP_PICTURE };

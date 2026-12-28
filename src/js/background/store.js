@@ -7,13 +7,13 @@ app.Store = {};
 app.Store.LOAD_RETRIES = 2; // More attempts when the stored data can't be read, LOAD_RETRY_DELAY ms apart
 app.Store.LOAD_RETRY_DELAY = 1000;
 
-// Loads settings and nodes. The promise always resolves, so the dial pages waiting on app.ready never hang:
+// Loads settings and tiles. The promise always resolves, so the dial pages waiting on app.ready never hang:
 // when the stored data can't be read even after a few attempts, the defaults are used, and nothing is saved
 // automatically (that would replace the user's data) until the user saves settings or imports a backup.
 app.Store.load = function(){
 	return app.Store._load(app.Store.LOAD_RETRIES);
 };
-app.Store._load = function(retries){ // Promise: resolves once app.settings and app.node are set
+app.Store._load = function(retries){ // Promise: resolves once app.settings and app.rootFolder are set
 	return app.Store._read().catch(e => {
 		if(retries > 0){
 			return new Promise(resolve => setTimeout(resolve, app.Store.LOAD_RETRY_DELAY)).then(() => app.Store._load(retries - 1));
@@ -52,7 +52,7 @@ app.Store._read = function(){
 		const isOriginalData = data.version == app.Settings.ORIGINAL_VERSION;
 		if(isOriginalData || isNewProfile){ // Stored in the current layout before the load is done
 			// The original Quick Dial's data: its pictures first move out of the tile tree into their own keys (WebP)
-			const picturesMoved = !isOriginalData ? Promise.resolve() : app.Images.extractFromTree(app.node)
+			const picturesMoved = !isOriginalData ? Promise.resolve() : app.Images.extractFromTree(app.rootFolder)
 				.catch(e => console.error('Quick Dial NG: moving the pictures out of the tile tree failed', e));
 			return picturesMoved.then(() => app.Store.save().catch(() => {})); // A failed save is not a failed load: it is logged, and tried again on the next save
 		}
@@ -72,10 +72,10 @@ app.Store._complete = function(data){
 	return true;
 };
 
-// Whether app.settings and app.node are the user's: false after a failed load, until the user saves settings or
+// Whether app.settings and app.rootFolder are the user's: false after a failed load, until the user saves settings or
 // imports a backup (the defaults are in use then, and nothing is saved over what is stored)
 app.Store.holdsUserData = () => !app.Store._loadFailed;
-// app.settings and app.node are the user's now (new settings, an imported backup): saved even after a failed load
+// app.settings and app.rootFolder are the user's now (new settings, an imported backup): saved even after a failed load
 app.Store.useUserData = function(){ delete app.Store._loadFailed; };
 // The other way, when the data that was to replace the defaults could not be stored (a failed import): what is stored stays
 app.Store.keepStoredData = function(){ app.Store._loadFailed = true; };
@@ -115,7 +115,7 @@ app.Store.resolvePictures = function(settings, stored){
 	}
 	return { resolved, missing };
 };
-app.Store._serialize = function(){ // Settings and node tree only: no pictures (STORED_PICTURE in their place), no transient "__" fields
+app.Store._serialize = function(){ // Settings and tile tree only: no pictures (STORED_PICTURE in their place), no transient "__" fields
 	let settings = app.settings;
 	const pictures = app.Store._pictures(settings);
 	if(Object.keys(pictures).length){ // A copy of the levels that hold them; app.settings keeps its pictures
@@ -123,7 +123,7 @@ app.Store._serialize = function(){ // Settings and node tree only: no pictures (
 		if(settings.grid) settings.grid = Object.assign({}, settings.grid);
 		for(const key in pictures) QDCommon.setPath(settings, app.Store.PICTURES[key], app.Store.STORED_PICTURE);
 	}
-	const data = { version: app.Settings.DATA_VERSION, [QDCommon.WRITTEN_BY]: app.Store.writtenBy(), settings, node: app.node };
+	const data = { version: app.Settings.DATA_VERSION, [QDCommon.WRITTEN_BY]: app.Store.writtenBy(), settings, node: app.rootFolder };
 	return JSON.stringify(data, (key, value) => key.startsWith('__') ? undefined : value);
 };
 // Stored with the data (QDCommon.WRITTEN_BY): the version of Quick Dial NG that wrote it. The dial reads the stored data

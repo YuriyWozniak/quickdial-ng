@@ -45,10 +45,10 @@ const fakeTabs = (testPage, options) => testPage.inHost(([failure, tabId, usersT
 // The call that shows the user's tab again
 const SHOWS_USERS_TAB = ['update', 'active', USERS_TAB_ID];
 // Capture page / Refresh for a tile by id; both resolve with the site infos (title, picture) or null
-const capture = (testPage, id) => testPage.inHost(nodeId => { const app = backgroundPage().app; return app.TilePictures.capturePage(app.GridNodes.getNodeById(nodeId)); }, id);
-const refresh = (testPage, id) => testPage.inHost(nodeId => { const app = backgroundPage().app; return app.TilePictures.refresh(app.GridNodes.getNodeById(nodeId)); }, id);
-// A node of the background page by id
-const nodeById = (testPage, id) => testPage.inHost(nodeId => backgroundPage().app.GridNodes.getNodeById(nodeId), id);
+const capture = (testPage, id) => testPage.inHost(tileId => { const app = backgroundPage().app; return app.TilePictures.capturePage(app.Tiles.getTileById(tileId)); }, id);
+const refresh = (testPage, id) => testPage.inHost(tileId => { const app = backgroundPage().app; return app.TilePictures.refresh(app.Tiles.getTileById(tileId)); }, id);
+// A tile of the background page by id
+const tileById = (testPage, id) => testPage.inHost(tileId => backgroundPage().app.Tiles.getTileById(tileId), id);
 // The last calls made to the tabs API: the last two, or the last
 const lastTabCalls = testPage => testPage.inHost(() => backgroundPage().qdTabs.slice(-2));
 // How often and how long SiteInfos checks whether a tab has loaded (ms): shortened for the test, and as shipped
@@ -135,7 +135,7 @@ module.exports = {
 		testPage.check('without drawWindow (deprecated, may be removed from Firefox) Refresh gives up cleanly', withoutDrawWindow === null, withoutDrawWindow);
 		await refresh(testPage, 'b1');
 		await testPage.idle();
-		const refreshedTile = await nodeById(testPage, 'b1');
+		const refreshedTile = await tileById(testPage, 'b1');
 		testPage.check('...and the tile is marked as having no picture', refreshedTile.image === '0' && !refreshedTile.__isLoading, refreshedTile);
 
 		// ----- Capture page: a background tab, shown once loaded, captured after the snapshot delay, then closed -----
@@ -144,19 +144,19 @@ module.exports = {
 		const captured = await capture(testPage, 'b2');
 		await testPage.idle();
 		const tabCalls = await testPage.inHost(() => backgroundPage().qdTabs);
-		const capturedTile = await nodeById(testPage, 'b2');
+		const capturedTile = await tileById(testPage, 'b2');
 		const storedPicture = await testPage.inHost(() => (mockState.storage.img_b2 || '').slice(0, 15));
 		testPage.check('Capture opens the page in a background tab, shows it, captures it, shows the user\'s tab again and closes it', testPage.same(tabCalls,
 			[['create', 'https://site2.example/', false], ['update', 'muted'], ['update', 'active'], SHOWS_USERS_TAB, ['remove', FAKE_TAB_ID]]), tabCalls);
 		testPage.check('...and the tile gets the tab\'s title and a WebP picture', captured && captured.title === 'Captured title' && capturedTile.title === 'Captured title'
 			&& capturedTile.image === '1' && storedPicture === 'data:image/webp', [capturedTile, storedPicture]);
-		await testPage.inHost(() => { backgroundPage().app.GridNodes.getNodeById('b3').titleLocked = true; });
+		await testPage.inHost(() => { backgroundPage().app.Tiles.getTileById('b3').titleLocked = true; });
 		await fakeTabs(testPage);
 		await capture(testPage, 'b3');
 		await testPage.idle();
-		const titleLockedTile = await nodeById(testPage, 'b3');
+		const titleLockedTile = await tileById(testPage, 'b3');
 		testPage.check('a locked title is kept', titleLockedTile.title === 'Site 3' && titleLockedTile.image === '1', titleLockedTile);
-		await testPage.inHost(() => { backgroundPage().app.GridNodes.getNodeById('b2').imageLocked = true; });
+		await testPage.inHost(() => { backgroundPage().app.Tiles.getTileById('b2').imageLocked = true; });
 		await fakeTabs(testPage);
 		const storedPictureSize = () => testPage.inHost(() => mockState.storage.img_b2.length);
 		const sizeBefore = await storedPictureSize();
@@ -166,15 +166,15 @@ module.exports = {
 		await fakeTabs(testPage);
 		await capture(testPage, 'f1');
 		await testPage.idle();
-		const folderCapture = { firstTabCall: await testPage.inHost(() => backgroundPage().qdTabs[0]), image: (await nodeById(testPage, 'f1')).image };
+		const folderCapture = { firstTabCall: await testPage.inHost(() => backgroundPage().qdTabs[0]), image: (await tileById(testPage, 'f1')).image };
 		testPage.check('capturing a folder takes a picture of its own dial page', testPage.same(folderCapture.firstTabCall, ['create', '/dial.html?path=%2FFolder', false]) && folderCapture.image === '1', folderCapture);
-		await testPage.inHost(() => { backgroundPage().app.GridNodes.getNodeById('f1').title = 'R&D #1?'; });
+		await testPage.inHost(() => { backgroundPage().app.Tiles.getTileById('f1').title = 'R&D #1?'; });
 		await fakeTabs(testPage);
 		await capture(testPage, 'f1');
 		await testPage.idle();
 		const folderAddress = await testPage.inHost(() => {
 			const url = backgroundPage().qdTabs[0][1];
-			backgroundPage().app.GridNodes.getNodeById('f1').title = 'Folder';
+			backgroundPage().app.Tiles.getTileById('f1').title = 'Folder';
 			return { url, path: new URL(url, 'moz-extension://x/').searchParams.get('path') };
 		});
 		testPage.check('...whose path keeps a folder name with & # ? in it', folderAddress.path === '/R&D #1?', folderAddress);
@@ -192,28 +192,28 @@ module.exports = {
 			await fakeTabs(testPage, failure);
 			const infos = await capture(testPage, 'b4');
 			await testPage.idle();
-			return { infos, lastTabCalls: await lastTabCalls(testPage), node: await nodeById(testPage, 'b4') };
+			return { infos, lastTabCalls: await lastTabCalls(testPage), tile: await tileById(testPage, 'b4') };
 		};
 		// The tab was closed: while it was the one shown, after the user's tab was shown again; else only closed
 		const tabClosed = (outcome, wasShown) => testPage.same(outcome.lastTabCalls[1], ['remove', FAKE_TAB_ID]) && testPage.same(outcome.lastTabCalls[0], SHOWS_USERS_TAB) === wasShown;
 		const screenshotFailed = await failedCapture({ fail: true });
 		testPage.check('a failed capture shows the user\'s tab again, closes its own and marks the tile as having no picture', screenshotFailed.infos == null && tabClosed(screenshotFailed, true)
-			&& screenshotFailed.node.image === '0', screenshotFailed);
+			&& screenshotFailed.tile.image === '0', screenshotFailed);
 		const tabSwitched = await failedCapture({ switched: true });
 		testPage.check('when another tab is shown at the moment of the screenshot, nothing is captured and the tab is closed; the tab the user went to stays shown', tabSwitched.infos == null
-			&& tabClosed(tabSwitched, false) && tabSwitched.node.image === '0' && !tabSwitched.node.__isLoading, tabSwitched);
+			&& tabClosed(tabSwitched, false) && tabSwitched.tile.image === '0' && !tabSwitched.tile.__isLoading, tabSwitched);
 		const notShown = await failedCapture({ noShow: true });
 		testPage.check('a tab that can\'t be shown is closed too', notShown.infos == null && tabClosed(notShown, false), notShown);
 		await setLoadWait(testPage, SHORT_LOAD_WAIT);
 		const neverLoaded = await failedCapture({ loading: true });
 		testPage.check('a page that never finishes loading is captured once the waiting time is over', neverLoaded.infos && neverLoaded.infos.title === 'Captured title'
-			&& tabClosed(neverLoaded, true) && neverLoaded.node.image === '1', neverLoaded);
+			&& tabClosed(neverLoaded, true) && neverLoaded.tile.image === '1', neverLoaded);
 		await setLoadWait(testPage, SHIPPED_LOAD_WAIT);
 
 		// ----- a tile already loading -----
 		await fakeTabs(testPage);
 		const loadedOnce = await testPage.inHost(() => {
-			const { GridNodes, TilePictures } = backgroundPage().app, tile = GridNodes.getNodeById('b5');
+			const { Tiles, TilePictures } = backgroundPage().app, tile = Tiles.getTileById('b5');
 			const firstLoad = TilePictures.capturePage(tile), askedAgain = [TilePictures.capturePage(tile), TilePictures.refresh(tile)];
 			return Promise.all([firstLoad].concat(askedAgain)).then(results => ({ same: askedAgain.every(load => load === firstLoad), title: results[0] && results[0].title,
 				opened: backgroundPage().qdTabs.filter(call => call[0] === 'create').length, loading: !!tile.__isLoading }));

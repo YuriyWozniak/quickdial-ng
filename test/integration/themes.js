@@ -26,12 +26,12 @@ const ANORI_ACCENT_RGB = 'rgb(0, 121, 74)', DEFAULT_ACCENT_RGB = 'rgb(0, 97, 224
 const CLASSIC_INDEX = 0, ANORI_INDEX = 1, DESKTOP_INDEX = 3;
 // The kinds of picture new tiles get (QDCommon.TilePicture), and a tile's picture source (QDCommon.ImageSource)
 const TilePicture = { siteIcon: 1 }, ImageSource = { siteIcon: 1 };
-// The node type of a bookmark tile (QDCommon.NodeType)
-const NodeType = { bookmark: 2 };
+// The type of a bookmark tile (QDCommon.TileType)
+const TileType = { bookmark: 2 };
 // ms Apply to tiles may take: each test site is asked for its icons
 const ICONS_TIMEOUT = 30000;
 // Runs on the host page: the picture source of each bookmark tile on the dial's first page (undefined: a screenshot)
-const tileSources = bookmarkType => backgroundPage().app.node.children.filter(tile => tile.type === bookmarkType).map(tile => tile.imageSource);
+const tileSources = bookmarkType => backgroundPage().app.rootFolder.children.filter(tile => tile.type === bookmarkType).map(tile => tile.imageSource);
 
 module.exports = {
 	title: 'Custom themes saved and reloaded; Use, Apply and Classic in Settings; the dial draws the theme; icon themes offer site icons',
@@ -110,11 +110,11 @@ module.exports = {
 		await testPage.loadSettings('themes');
 		await testPage.dial().locator('.qd-theme').nth(ANORI_INDEX).locator('button', { hasText: 'Use' }).click();
 		testPage.check('a theme not drawn for icons offers nothing', (await testPage.dial().locator('#ThemeStatus button').count()) === 0);
-		const sourcesBefore = await testPage.inHost(tileSources, NodeType.bookmark);
+		const sourcesBefore = await testPage.inHost(tileSources, TileType.bookmark);
 		await testPage.dial().locator('.qd-theme').nth(DESKTOP_INDEX).locator('button', { hasText: 'Use' }).click();
 		const offer = testPage.dial().locator('#ThemeStatus button', { hasText: 'Use site icons for new tiles' });
 		testPage.check('Desktop offers site icons for new tiles; the tiles keep their pictures', (await offer.count()) === 1
-			&& testPage.same(await testPage.inHost(tileSources, NodeType.bookmark), sourcesBefore), sourcesBefore);
+			&& testPage.same(await testPage.inHost(tileSources, TileType.bookmark), sourcesBefore), sourcesBefore);
 		await offer.click();
 		const chosen = await testPage.inDial(() => ({ value: GridNewTilePicture.value, dirty: !BtnApply.disabled, buttons: [...ThemeStatus.querySelectorAll('button')].map(button => button.textContent) }));
 		testPage.check('it chooses the site\'s icon under New tiles get, and offers Apply to tiles', chosen.value === String(TilePicture.siteIcon) && chosen.dirty
@@ -122,7 +122,7 @@ module.exports = {
 		await testPage.dial().locator('#ThemeStatus button').click();
 		const askedFirst = await testPage.answer();
 		await testPage.waitFor('the tiles\' new pictures', () => /Tiles with new pictures/.test(frameWindow('dial').ThemeStatus.textContent), null, ICONS_TIMEOUT);
-		const sourcesAfter = await testPage.inHost(tileSources, NodeType.bookmark);
+		const sourcesAfter = await testPage.inHost(tileSources, TileType.bookmark);
 		testPage.check('Apply to tiles asks first, then every tile shows the site\'s icon (a letter tile: the test sites have none)', /Apply to your tiles/.test(askedFirst.title)
 			&& sourcesAfter.length > 0 && sourcesAfter.every(source => source === ImageSource.siteIcon), [askedFirst.title, sourcesAfter]);
 		await testPage.dial().locator('#BtnApply').click();

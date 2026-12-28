@@ -74,7 +74,7 @@ module.exports = {
 		const bookmarksAfterCancel = await dialBookmarkCount(testPage);
 		testPage.check('a click in the dialog keeps it, a click beside it cancels: no folder is made; no context menu on it',
 			openAfterClickInside === 1 && !menuAllowed && bookmarksAfterCancel === bookmarksAtStart, [openAfterClickInside, menuAllowed, bookmarksAtStart, bookmarksAfterCancel]);
-		await testPage.inDial(() => dialPage.deleteNode(document.querySelector('table.qd-grid a.is-bookmark')));
+		await testPage.inDial(() => dialPage.deleteTile(document.querySelector('table.qd-grid a.is-bookmark')));
 		await dialogBox.waitFor();
 		const confirmation = { role: await dialogBox.getAttribute('role'), focus: await dialogFocus(testPage) };
 		await testPage.page.keyboard.press('Enter'); // on Cancel: the button's own action, not OK
@@ -86,10 +86,10 @@ module.exports = {
 
 		// ----- the popup's frame on the dial -----
 		const openPopup = async id => {
-			await testPage.inDial(nodeId => dialPage.editProperties({ gridNode: { id: nodeId } }), id);
-			await testPage.waitFor('Properties to load', nodeId => {
+			await testPage.inDial(tileId => dialPage.editProperties({ tile: { id: tileId } }), id);
+			await testPage.waitFor('Properties to load', tileId => {
 				const popup = frameWindow('dial').document.querySelector('.qd-overlay:not(.is-closing) .qd-frame iframe');
-				return popup && popup.src.endsWith('id=' + nodeId) && popup.contentWindow.propertiesPage && popup.contentWindow.propertiesPage.node;
+				return popup && popup.src.endsWith('id=' + tileId) && popup.contentWindow.propertiesPage && popup.contentWindow.propertiesPage.tile;
 			}, id);
 			await testPage.settled('.qd-frame');
 		};

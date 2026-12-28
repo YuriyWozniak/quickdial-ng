@@ -1,4 +1,4 @@
-// Bookmark sync (js/background/bookmarks.js, gridnodes.js): the tiles follow the Quick Dial bookmarks
+// Bookmark sync (js/background/bookmarks.js, tiles.js): the tiles follow the Quick Dial bookmarks
 // folder. Changes made there are synced and saved; changes elsewhere are ignored and write nothing.
 //
 // Starts from: the standard bookmarks (lib/fixtures.js), every tile with a stored picture (makeVersion4),
@@ -11,7 +11,7 @@
 //   f1 removed          b1 -  b3 b4 b5 b6
 //   new bookmark        b1 n  b3 b4 b5 b6
 //   b4 moved out, back  b1 n  b3 -  b5 b6  ->  b1 n b3 b4 b5 b6
-// Related: the same sync rules in isolation are unit tests (unit/gridnodes.test.js); a profile without
+// Related: the same sync rules in isolation are unit tests (unit/tiles.test.js); a profile without
 // the Quick Dial folder is in startup.js.
 'use strict';
 const { freshProfile, makeVersion4 } = require('../lib/fixtures');
@@ -38,7 +38,7 @@ module.exports = {
 		testPage.check('a tracked bookmark renamed: tile saved, pictures not rewritten', renamed.title === 'Renamed 1' && renamed.writes.includes('node') && !renamed.writes.some(key => key.startsWith('img_')), renamed);
 
 		// ----- deleted, re-addressed, a folder removed, a gap filled -----
-		await testPage.inHost(() => { mockState.removes = []; backgroundPage().app.GridNodes.deleteNode(backgroundPage().app.node, 'b2'); });
+		await testPage.inHost(() => { mockState.removes = []; backgroundPage().app.Tiles.deleteTile(backgroundPage().app.rootFolder, 'b2'); });
 		await testPage.idle();
 		const deleted = await testPage.inHost(() => ({ removes: mockState.removes, keys: Object.keys(mockState.storage), bookmarked: dialFolderBookmarks().some(bookmark => bookmark.id === 'b2') }));
 		testPage.check('deleting a tile removes its picture and its bookmark', deleted.removes.includes('img_b2') && !deleted.keys.includes('img_b2') && !deleted.bookmarked, deleted);

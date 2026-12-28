@@ -67,14 +67,14 @@ const setDownloadLimits = (testPage, limits) => testPage.inHost(({ icon, page })
 }, limits);
 // The titles of the pages served for the download limits: a large one, and one with a padded icon
 const LARGE_PAGE_TITLE = 'Large page', PADDED_ICON_TITLE = 'Padded icon';
-// A node of the background page by id
-const nodeById = (testPage, id) => testPage.inHost(nodeId => backgroundPage().app.GridNodes.getNodeById(nodeId), id);
+// A tile of the background page by id
+const tileById = (testPage, id) => testPage.inHost(tileId => backgroundPage().app.Tiles.getTileById(tileId), id);
 // "Use site icon" on a tile, at an address of the test; resolves with the tile and where its picture is drawn
-const useSiteIcon = (testPage, id, url) => testPage.inHost(async ([nodeId, address]) => {
-	const page = backgroundPage(), tile = page.app.GridNodes.getNodeById(nodeId);
+const useSiteIcon = (testPage, id, url) => testPage.inHost(async ([tileId, address]) => {
+	const page = backgroundPage(), tile = page.app.Tiles.getTileById(tileId);
 	tile.url = address;
 	await page.app.TilePictures.useSiteIcon(tile);
-	return { tile: JSON.parse(JSON.stringify(tile)), drawn: await window.qdDrawnBox((await page.app.Images.get([nodeId]))[nodeId]) };
+	return { tile: JSON.parse(JSON.stringify(tile)), drawn: await window.qdDrawnBox((await page.app.Images.get([tileId]))[tileId]) };
 }, [id, url]);
 
 module.exports = {
@@ -149,8 +149,8 @@ module.exports = {
 		const iconTile = await useSiteIcon(testPage, 'b1', iconPage);
 		testPage.check('Use site icon: the tile gets the best icon, the page\'s title, and stays a site icon tile', iconTile.tile.imageSource === ImageSource.siteIcon
 			&& iconTile.tile.image === '1' && iconTile.tile.title === 'Icon page' && isCentredSquare(iconTile.drawn, ICON_SIDE), iconTile);
-		await testPage.inHost(() => { const app = backgroundPage().app; return app.TilePictures.refresh(app.GridNodes.getNodeById('b1')); });
-		const refreshedTile = await nodeById(testPage, 'b1');
+		await testPage.inHost(() => { const app = backgroundPage().app; return app.TilePictures.refresh(app.Tiles.getTileById('b1')); });
+		const refreshedTile = await tileById(testPage, 'b1');
 		testPage.check('...and Refresh keeps it one, without drawing the page', refreshedTile.imageSource === ImageSource.siteIcon && refreshedTile.image === '1', refreshedTile);
 		const letterTile = await useSiteIcon(testPage, 'b2', 'https://site2.example/');
 		testPage.check('a site without icons gets a letter tile', letterTile.tile.imageSource === ImageSource.siteIcon && letterTile.tile.image === '1'

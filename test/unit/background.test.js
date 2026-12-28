@@ -1,5 +1,5 @@
 // Smaller parts of the background page and what all pages share:
-//   QDCommon (js/common.js)                       message command numbers, node types, picture modes and CSS values,
+//   QDCommon (js/common.js)                       message command numbers, tile types, picture modes and CSS values,
 //                                                 the addresses a tile can have, work done a few at a time
 //   QDClient (js/common.js)                       the pages' messages: what each command sends, failures, listening
 //   app.Backup (js/background/backup.js)          copying without transient fields, merging defaults,
@@ -22,15 +22,15 @@ const assert = require('node:assert/strict');
 const { load, loadBackground, plain, settle } = require('./load');
 const { setup, sync, bookmark, WEBP_PICTURE } = require('./tiles');
 
-// The node types of the tile tree (QDCommon.NodeType)
-const NodeType = { empty: 0, folder: 1, bookmark: 2 };
+// The kinds of tile in the tile tree (QDCommon.TileType)
+const TileType = { empty: 0, folder: 1, bookmark: 2 };
 
 test('QDCommon: every message command has its own number', () => {
 	const { QDCommon } = load('js/common.js');
 	const numbers = Object.values(QDCommon.Commands);
 	assert.equal(new Set(numbers).size, numbers.length);
-	assert.ok(Object.isFrozen(QDCommon.Commands) && Object.isFrozen(QDCommon.NodeType));
-	assert.deepEqual(plain(QDCommon.NodeType), { back: -1, ...NodeType });
+	assert.ok(Object.isFrozen(QDCommon.Commands) && Object.isFrozen(QDCommon.TileType));
+	assert.deepEqual(plain(QDCommon.TileType), { back: -1, ...TileType });
 });
 
 test('QDCommon: how a picture fills its box, and pictures as CSS values', () => {
@@ -146,12 +146,12 @@ test('QDClient sends each command with its fields, answers failures with empty v
 	let failing = false;
 	sandbox.browser.runtime.sendMessage = message => { sent.push(plain(message)); return failing ? Promise.reject(new Error('no page')) : Promise.resolve(message.cmd); };
 	sandbox.browser.runtime.onMessage = { addListener: listener => listeners.push(listener) };
-	await QDClient.updateNode('b1', { title: 'T' });
-	await QDClient.setNodeIndex('/Work/', 'b2', 5);
+	await QDClient.updateTile('b1', { title: 'T' });
+	await QDClient.moveTile('/Work/', 'b2', 5);
 	await QDClient.createBookmark('/', 'https://a.b/', 'https://a.b/');
 	assert.deepEqual(sent, [
-		{ cmd: Commands.updateNode, id: 'b1', value: { title: 'T' } },
-		{ cmd: Commands.setNodeIndex, path: '/Work/', id: 'b2', newIndex: 5 },
+		{ cmd: Commands.updateTile, id: 'b1', value: { title: 'T' } },
+		{ cmd: Commands.moveTile, path: '/Work/', id: 'b2', newIndex: 5 },
 		{ cmd: Commands.createBookmark, path: '/', url: 'https://a.b/', title: 'https://a.b/' }
 	]);
 	failing = true;
@@ -194,12 +194,12 @@ test('Backup._attachBookmarks links tiles by id, then address or folder name, an
 		{ id: 'kf', type: 'folder', title: 'Work', children: [] }] };
 	sandbox.browser.bookmarks.find('menu________').children.push(folder);
 	const imported = { children: [
-		{ id: 'old2', type: NodeType.bookmark, url: 'https://two.example/' }, // matched by address
-		{ id: 'k1', type: NodeType.bookmark, url: 'https://one.example/' }, // matched by id
-		{ type: NodeType.empty }, null, { type: NodeType.bookmark }, // gaps (a bookmark without address is unusable)
-		{ id: 'oldf', type: NodeType.folder, title: 'Work', grid: { rows: 9999, columns: 12 }, children: [{ id: 'x', type: NodeType.bookmark, url: 'https://inner.example/' }] },
-		{ id: 'old9', type: NodeType.bookmark, title: 'Nine', url: 'https://nine.example/' },
-		{ type: NodeType.empty }] };
+		{ id: 'old2', type: TileType.bookmark, url: 'https://two.example/' }, // matched by address
+		{ id: 'k1', type: TileType.bookmark, url: 'https://one.example/' }, // matched by id
+		{ type: TileType.empty }, null, { type: TileType.bookmark }, // gaps (a bookmark without address is unusable)
+		{ id: 'oldf', type: TileType.folder, title: 'Work', grid: { rows: 9999, columns: 12 }, children: [{ id: 'x', type: TileType.bookmark, url: 'https://inner.example/' }] },
+		{ id: 'old9', type: TileType.bookmark, title: 'Nine', url: 'https://nine.example/' },
+		{ type: TileType.empty }] };
 	const idMap = {}, stats = { tiles: 0, folders: 0, matched: 0, created: 0 };
 	await sandbox.app.Backup._attachBookmarks(imported, folder, idMap, stats);
 	const cellIds = plain(imported.children.map(tile => tile.id || '-'));
@@ -225,32 +225,32 @@ test('Backup.import: nothing in use is removed until the new data is stored; a w
 	sandbox.browser.bookmarks.find('menu________').children.push({ id: 'qd', type: 'folder', title: 'Quick Dial', children: [
 		{ id: 'a', type: 'bookmark', title: 'A', url: 'https://a.example/' },
 		{ id: 'b', type: 'bookmark', title: 'B', url: 'https://b.example/' }] });
-	await app.GridNodes.sync(app.node, app.settings.grid.root);
-	await app.Images.setNodeImage(app.node.children[0], 'data:image/webp;base64,T0xEQQ==');
-	await app.Images.setNodeImage(app.node.children[1], 'data:image/webp;base64,T0xEQg==');
+	await app.Tiles.sync(app.rootFolder, app.settings.grid.root);
+	await app.Images.setTileImage(app.rootFolder.children[0], 'data:image/webp;base64,T0xEQQ==');
+	await app.Images.setTileImage(app.rootFolder.children[1], 'data:image/webp;base64,T0xEQg==');
 	await app.Store.save();
 	const storedPictures = () => Object.keys(store).filter(key => key.startsWith('img_')).sort();
 	// A backup with tile a (its bookmark is here) and tile c (a bookmark made for it), a picture from another server, rows as text
 	const backup = { format: 'quickdial-ng', version: 5, settings: Object.assign(plain(app.settings), { backgroundColor: '#123456', backgroundImage: 'url(https://tracker.example/p.png)' }),
 		node: { children: [
-			{ id: 'a', type: NodeType.bookmark, title: 'A', url: 'https://a.example/', image: '1' },
-			{ id: 'old-c', type: NodeType.bookmark, title: 'C', url: 'https://c.example/', image: '1' }] },
+			{ id: 'a', type: TileType.bookmark, title: 'A', url: 'https://a.example/', image: '1' },
+			{ id: 'old-c', type: TileType.bookmark, title: 'C', url: 'https://c.example/', image: '1' }] },
 		images: { a: 'data:image/webp;base64,TkVXQQ==', 'old-c': 'data:image/webp;base64,TkVXQw==' } };
 	backup.settings.grid.rows = '7';
 	// ...and a style from an older version: a value that isn't one, a part it didn't have
 	Object.assign(backup.settings.grid.cells, { borderColor: 'red; x', titleFont: 'x;} body{display:none' });
 	delete backup.settings.grid.lines;
 
-	const set = local.set, inUse = { settings: app.settings, node: app.node, stored: plain(store.settings) };
+	const set = local.set, inUse = { settings: app.settings, rootFolder: app.rootFolder, stored: plain(store.settings) };
 	local.set = items => 'settings' in items ? Promise.reject(new Error('quota')) : set(items); // the pictures fit, the settings don't
 	await assert.rejects(app.Backup.import(backup), /quota/);
-	assert.ok(app.settings === inUse.settings && app.node === inUse.node, 'the settings and tiles in use stay');
+	assert.ok(app.settings === inUse.settings && app.rootFolder === inUse.rootFolder, 'the settings and tiles in use stay');
 	assert.deepEqual(plain(store.settings), inUse.stored, 'and so do the stored ones');
 	assert.deepEqual(storedPictures(), ['img_a', 'img_b'], 'the pictures of the tiles in use stay; the new tile\'s is removed again');
 
 	local.set = set;
 	const report = await app.Backup.import(backup);
-	const tileC = app.node.children.find(tile => tile.url == 'https://c.example/');
+	const tileC = app.rootFolder.children.find(tile => tile.url == 'https://c.example/');
 	assert.equal(report.images, 2);
 	assert.deepEqual(storedPictures(), ['img_a', 'img_' + tileC.id], 'the picture no new tile has is removed');
 	assert.deepEqual([store.img_a, store['img_' + tileC.id]], ['data:image/webp;base64,TkVXQQ==', 'data:image/webp;base64,TkVXQw==']);
@@ -313,8 +313,8 @@ test('Images.extractFromTree stores the pictures of a backup a few at a time; a 
 		running--;
 		return dataUrl.replace('image/png', 'image/webp');
 	};
-	const tree = { id: 'r', children: Array.from({ length: TILES }, (_, i) => ({ id: 't' + i, type: NodeType.bookmark, image: '1' })) };
-	tree.children.push({ id: 'none', type: NodeType.bookmark, image: '1' });
+	const tree = { id: 'r', children: Array.from({ length: TILES }, (_, i) => ({ id: 't' + i, type: TileType.bookmark, image: '1' })) };
+	tree.children.push({ id: 'none', type: TileType.bookmark, image: '1' });
 	const images = Object.fromEntries(Array.from({ length: TILES }, (_, i) => ['t' + i, 'url(data:image/png;base64,' + i + ')']));
 	await Images.extractFromTree(tree, images);
 	assert.equal(most, Images.CONVERT_AT_ONCE);
@@ -330,29 +330,29 @@ test('Images: unwrap, ids in a tree', () => {
 	assert.equal(app.Images.unwrap(" url( 'x.png' ) "), 'x.png');
 	assert.equal(app.Images.unwrap('data:x'), 'data:x');
 	assert.equal(app.Images.unwrap(null), null);
-	const tree = { id: 'r', image: '1', children: [{ id: 'a', image: '0' }, { id: 'b', image: '1' }, { type: NodeType.empty }, { id: 'f', children: [{ id: 'c', image: '1' }] }] };
+	const tree = { id: 'r', image: '1', children: [{ id: 'a', image: '0' }, { id: 'b', image: '1' }, { type: TileType.empty }, { id: 'f', children: [{ id: 'c', image: '1' }] }] };
 	assert.deepEqual(plain(app.Images.idsInTree(tree)), ['r', 'b', 'c']);
 	assert.deepEqual(plain(app.Images.idsInTree(null)), []);
 });
 
-test('Images.setNodeImage stores, keeps, marks failed and removes pictures', async () => {
+test('Images.setTileImage stores, keeps, marks failed and removes pictures', async () => {
 	const sandbox = loadBackground(), Images = sandbox.app.Images, store = sandbox.browser.store, calls = sandbox.browser.calls;
 	const tile = { id: 'a' };
-	await Images.setNodeImage(tile, 'url(data:image/webp;base64,AA)');
+	await Images.setTileImage(tile, 'url(data:image/webp;base64,AA)');
 	assert.deepEqual([tile.image, store.img_a], ['1', 'data:image/webp;base64,AA']);
 	calls.length = 0;
-	await Images.setNodeImage(tile, 'data:image/webp;base64,AA');
-	await Images.setNodeImage(tile, '1');
+	await Images.setTileImage(tile, 'data:image/webp;base64,AA');
+	await Images.setTileImage(tile, '1');
 	assert.equal(calls.length, 0, 'the same picture again: not written');
 	assert.deepEqual(plain(await Images.get(['a', 'zz'])), { a: 'data:image/webp;base64,AA' }, 'from the cache');
 	Images._cache.clear();
 	assert.deepEqual(plain(await Images.get(['a'])), { a: 'data:image/webp;base64,AA' }, 'from storage');
-	await Images.setNodeImage(tile, '0');
+	await Images.setTileImage(tile, '0');
 	assert.deepEqual([tile.image, 'img_a' in store], ['0', false], 'failed: marked, old picture removed');
-	await Images.setNodeImage(tile, null);
+	await Images.setTileImage(tile, null);
 	assert.ok(!('image' in tile));
 	calls.length = 0;
-	await Images.setNodeImage(tile, null);
+	await Images.setTileImage(tile, null);
 	assert.equal(calls.length, 0, 'no picture to remove: nothing written');
 });
 
@@ -361,21 +361,21 @@ const ADDRESS_OF_A_PICTURE = 'https://tracker.example/tile.png';
 const NOT_PICTURES = [ADDRESS_OF_A_PICTURE, 'url(' + ADDRESS_OF_A_PICTURE + ')', 'url("' + ADDRESS_OF_A_PICTURE + '")', '//tracker.example/tile.png', '/img/folder.svg',
 	'data:text/html,<p>', 'data:image/png;base64,AA"), url("' + ADDRESS_OF_A_PICTURE, 'data:image/png;base64,AA\\22), url(' + ADDRESS_OF_A_PICTURE, 'data:image/png;base64,AA BB', 7, {}];
 
-test('Images.setNodeImage: only a picture itself (a data URL) is stored; an address or anything else is no picture', async () => {
+test('Images.setTileImage: only a picture itself (a data URL) is stored; an address or anything else is no picture', async () => {
 	const sandbox = loadBackground(), Images = sandbox.app.Images, store = sandbox.browser.store;
 	// As the icon picker writes an icon of an SVG set (js/iconpicker.js), and as a canvas or a file gives a picture
 	const SVG_ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9" transform="rotate(45)" style=\'fill: #fff\'/></svg>');
 	for (const picture of [SVG_ICON, 'data:image/webp;base64,UklGRg==', 'data:image/png;base64,iVBORw0KGgo+/A==', 'data:image/jpeg;charset=utf-8;base64,AA']) {
 		const tile = { id: 'a' };
-		assert.equal(await Images.setNodeImage(tile, picture), true);
+		assert.equal(await Images.setTileImage(tile, picture), true);
 		assert.deepEqual([tile.image, store.img_a], ['1', picture], picture);
 	}
 	for (const notPicture of NOT_PICTURES) {
 		const tile = { id: 'b' }, name = String(notPicture);
-		await Images.setNodeImage(tile, notPicture);
+		await Images.setTileImage(tile, notPicture);
 		assert.deepEqual([tile.image, 'img_b' in store], [undefined, false], name + ': a tile without a picture gets none');
-		await Images.setNodeImage(tile, WEBP_PICTURE);
-		await Images.setNodeImage(tile, notPicture);
+		await Images.setTileImage(tile, WEBP_PICTURE);
+		await Images.setTileImage(tile, notPicture);
 		assert.deepEqual([tile.image, 'img_b' in store], [undefined, false], name + ': as no picture, so the one it had goes');
 	}
 });
@@ -388,42 +388,42 @@ test('Backup.import: a tile picture that is an address is not stored, in the bac
 	Object.assign(app.Messages, { broadcast: () => {} });
 	await sync(sandbox);
 	const backup = { format: 'quickdial-ng', version: 5, settings: plain(app.settings), node: { children: [
-		{ id: 'a', type: NodeType.bookmark, title: 'A', url: 'https://a.example/', image: '1' },
-		{ id: 'b', type: NodeType.bookmark, title: 'B', url: 'https://b.example/', image: '1' },
+		{ id: 'a', type: TileType.bookmark, title: 'A', url: 'https://a.example/', image: '1' },
+		{ id: 'b', type: TileType.bookmark, title: 'B', url: 'https://b.example/', image: '1' },
 		// As the original Quick Dial kept a picture: in the tile itself
-		{ id: 'c', type: NodeType.bookmark, title: 'C', url: 'https://c.example/', image: 'url(' + ADDRESS_OF_A_PICTURE + ')' }] },
+		{ id: 'c', type: TileType.bookmark, title: 'C', url: 'https://c.example/', image: 'url(' + ADDRESS_OF_A_PICTURE + ')' }] },
 	images: { a: ADDRESS_OF_A_PICTURE, b: WEBP_PICTURE } };
 	const report = await app.Backup.import(backup);
 	await settle();
 	assert.equal(report.images, 1);
-	assert.deepEqual(plain(app.node.children.map(tile => tile.image || null)), [null, '1', null], 'a tile without a picture gets one made, as any new tile');
+	assert.deepEqual(plain(app.rootFolder.children.map(tile => tile.image || null)), [null, '1', null], 'a tile without a picture gets one made, as any new tile');
 	assert.deepEqual(Object.keys(store).filter(key => key.startsWith('img_')), ['img_b']);
 	assert.equal(store.img_b, WEBP_PICTURE);
 	assert.ok(!JSON.stringify(store).includes('tracker.example'), 'the address is nowhere in storage');
 });
 
-test('Images.setNodeImage: a picture storage refuses is not the tile\'s; the tile keeps the one it had, or gets none that the dial asks for again', async () => {
+test('Images.setTileImage: a picture storage refuses is not the tile\'s; the tile keeps the one it had, or gets none that the dial asks for again', async () => {
 	const sandbox = loadBackground(), Images = sandbox.app.Images, local = sandbox.browser.storage.local;
 	const OLD_PICTURE = 'data:image/webp;base64,T0xE', NEW_PICTURE = 'data:image/webp;base64,TkVX';
 	const errors = [];
 	sandbox.console = { ...console, error: (...args) => { errors.push(args[0]); } };
 	const withPicture = { id: 'a' }, withoutPicture = { id: 'b' };
-	assert.equal(await Images.setNodeImage(withPicture, OLD_PICTURE), true, 'stored');
+	assert.equal(await Images.setTileImage(withPicture, OLD_PICTURE), true, 'stored');
 	const workingSet = local.set;
 	local.set = () => Promise.reject(new Error('quota'));
-	assert.equal(await Images.setNodeImage(withPicture, NEW_PICTURE), false, 'refused');
+	assert.equal(await Images.setTileImage(withPicture, NEW_PICTURE), false, 'refused');
 	assert.equal(withPicture.image, '1', 'the tile keeps its picture');
 	assert.deepEqual(plain(await Images.get(['a'])), { a: OLD_PICTURE }, 'the old one, read again from storage');
-	assert.equal(await Images.setNodeImage(withoutPicture, NEW_PICTURE), false);
+	assert.equal(await Images.setTileImage(withoutPicture, NEW_PICTURE), false);
 	assert.equal(withoutPicture.image, '0', 'a tile that had none: none could be made');
 	assert.deepEqual(plain(await Images.get(['b'])), {});
 	assert.equal(errors.length, 2, 'each failure is logged');
-	await assert.rejects(Images.storeNodeImage({ id: 'c' }, NEW_PICTURE), /quota/, 'storeNodeImage rejects with what storage said');
+	await assert.rejects(Images.storeTileImage({ id: 'c' }, NEW_PICTURE), /quota/, 'storeTileImage rejects with what storage said');
 	let finishWrite;
 	local.set = () => new Promise((resolve, reject) => { finishWrite = () => reject(new Error('quota')); }); // refused only later
-	const refusedLater = Images.setNodeImage(withPicture, NEW_PICTURE);
+	const refusedLater = Images.setTileImage(withPicture, NEW_PICTURE);
 	local.set = workingSet;
-	await Images.setNodeImage(withPicture, 'data:image/webp;base64,TkVXRVI=');
+	await Images.setTileImage(withPicture, 'data:image/webp;base64,TkVXRVI=');
 	finishWrite();
 	await refusedLater;
 	assert.equal(Images.cached('a'), 'data:image/webp;base64,TkVXRVI=', 'a refused write doesn\'t undo a newer picture');
@@ -437,7 +437,7 @@ test('Bookmarks: events outside the tree are ignored; quietly() hears nothing du
 	let resyncs = 0;
 	Bookmarks._resync = () => { resyncs++; };
 	assert.ok(Bookmarks._isTracked('anything'), 'tree not loaded yet: everything counts');
-	sandbox.app.node = { id: 'qd', children: [{ id: 'a' }, { id: 'f', children: [{ id: 'b' }] }] };
+	sandbox.app.rootFolder = { id: 'qd', children: [{ id: 'a' }, { id: 'f', children: [{ id: 'b' }] }] };
 	assert.ok(Bookmarks._isTracked('b') && Bookmarks._isTracked('x', 'qd') && !Bookmarks._isTracked('x', 'y') && !Bookmarks._isTracked(undefined));
 	Bookmarks.initListener();
 	const answer = await Bookmarks.quietly('onChanged', () => { fireBookmarkEvent(sandbox, 'onChanged', 'a', {}); return Promise.resolve(5); });
@@ -466,7 +466,7 @@ test('Bookmarks.quietly: changes of our own that overlap are all unheard until t
 	const sandbox = loadBackground(), Bookmarks = sandbox.app.Bookmarks;
 	let resyncs = 0;
 	Bookmarks._resync = () => { resyncs++; };
-	sandbox.app.node = { id: 'qd', children: [{ id: 'a' }, { id: 'b' }] };
+	sandbox.app.rootFolder = { id: 'qd', children: [{ id: 'a' }, { id: 'b' }] };
 	Bookmarks.initListener();
 	const finishers = [];
 	const pendingChange = () => Bookmarks.quietly('onChanged', () => new Promise(resolve => { finishers.push(resolve); }));
@@ -501,7 +501,7 @@ test('Bookmarks.load: the folder found is read alone the next time, not the fold
 	};
 	const WALKED = ['qd', 'getChildren menu________', 'getChildren w', 'getSubTree qd'], READ_ALONE = ['qd', 'getSubTree qd'];
 	app.Bookmarks._resync = () => {};
-	app.node = { id: 'qd', children: [{ id: 'a' }] };
+	app.rootFolder = { id: 'qd', children: [{ id: 'a' }] };
 	app.Bookmarks.initListener();
 	assert.deepEqual(await loadRoot(), WALKED, 'found one level at a time; only the folder itself is read with what it holds');
 	assert.deepEqual(await loadRoot(), READ_ALONE, 'then read alone');
@@ -520,7 +520,7 @@ test('Bookmarks.load: the folder found is read alone the next time, not the fold
 	assert.notEqual(afterRename[0], 'qd', 'the folder itself renamed: the path names a new one, as before');
 	assert.deepEqual(afterRename.slice(1), ['getChildren menu________', 'getChildren w']);
 	bookmarks.find('w').children.pop(); // removed while nobody listened
-	app.node = { id: afterRename[0], children: [] };
+	app.rootFolder = { id: afterRename[0], children: [] };
 	const afterRemoval = await loadRoot();
 	assert.equal(afterRemoval[1], 'getSubTree ' + afterRename[0], 'tried alone first');
 	assert.deepEqual(afterRemoval.slice(2, 4), ['getChildren menu________', 'getChildren w'], 'gone: looked for by its path again');
@@ -616,7 +616,7 @@ test('Messages: a handler for every command the pages send; a folder or tile gon
 	await app.Store.load();
 	sandbox.browser.bookmarks.find('menu________').children.push({ id: 'qd', type: 'folder', title: 'Quick Dial', children: [
 		{ id: 'a', type: 'bookmark', title: 'A', url: 'https://a.example/' }] });
-	await app.GridNodes.sync(app.node, app.settings.grid.root);
+	await app.Tiles.sync(app.rootFolder, app.settings.grid.root);
 	const FIRST_PAGE_COMMAND = 100; // from here on, the commands go to the pages
 	const pageCommands = Object.entries(Commands).filter(([, number]) => number < FIRST_PAGE_COMMAND).map(([name]) => name);
 	assert.deepEqual(pageCommands.filter(name => typeof app.Messages.handlers[Commands[name]] != 'function'), []);
@@ -624,14 +624,14 @@ test('Messages: a handler for every command the pages send; a folder or tile gon
 	const gone = '/Renamed meanwhile/';
 	assert.equal(await handle({ cmd: Commands.createBookmark, path: gone, url: 'https://b.example/', title: 'B' }), null);
 	assert.equal(await handle({ cmd: Commands.createFolder, path: gone, name: 'F' }), null);
-	assert.equal(await handle({ cmd: Commands.setNodeIndex, path: gone, id: 'a', newIndex: 1 }), null);
-	assert.equal(await handle({ cmd: Commands.deleteNode, path: gone, id: 'a' }), null);
-	assert.equal(await handle({ cmd: Commands.refreshNode, path: '/', id: 'gone' }), null);
-	assert.equal(await handle({ cmd: Commands.getNode, path: gone }), null);
-	assert.equal(await handle({ cmd: Commands.updateNode, id: 'gone', value: { title: 'X' } }), false);
-	assert.equal(await handle({ cmd: Commands.setNodeIndex, path: '/', id: 'gone', newIndex: 1 }), false, 'a tile not in the folder');
-	assert.equal(await handle({ cmd: Commands.deleteNode, path: '/', id: 'gone' }), false);
-	assert.deepEqual(plain(app.node.children.map(tile => tile.id)), ['a'], 'nothing changed');
-	assert.equal(await handle({ cmd: Commands.deleteNode, path: '/', id: 'a' }), true, 'a folder that is there: done');
-	assert.deepEqual(plain(app.node.children.map(tile => tile.id)), []);
+	assert.equal(await handle({ cmd: Commands.moveTile, path: gone, id: 'a', newIndex: 1 }), null);
+	assert.equal(await handle({ cmd: Commands.deleteTile, path: gone, id: 'a' }), null);
+	assert.equal(await handle({ cmd: Commands.refreshTile, path: '/', id: 'gone' }), null);
+	assert.equal(await handle({ cmd: Commands.getFolder, path: gone }), null);
+	assert.equal(await handle({ cmd: Commands.updateTile, id: 'gone', value: { title: 'X' } }), false);
+	assert.equal(await handle({ cmd: Commands.moveTile, path: '/', id: 'gone', newIndex: 1 }), false, 'a tile not in the folder');
+	assert.equal(await handle({ cmd: Commands.deleteTile, path: '/', id: 'gone' }), false);
+	assert.deepEqual(plain(app.rootFolder.children.map(tile => tile.id)), ['a'], 'nothing changed');
+	assert.equal(await handle({ cmd: Commands.deleteTile, path: '/', id: 'a' }), true, 'a folder that is there: done');
+	assert.deepEqual(plain(app.rootFolder.children.map(tile => tile.id)), []);
 });

@@ -21,7 +21,7 @@ const { freshProfile, makeVersion4, changeSettings } = require('../lib/fixtures'
 const shownTiles = testPage => testPage.inDial(() => [...document.querySelectorAll('table.qd-grid a')]
 	.map(link => link.className === 'is-empty' ? '-' : link.className.slice('is-'.length) + ':' + link.lastChild.innerText));
 // The top folder's tiles in the background page, by bookmark id ('-' for a gap)
-const tileIds = testPage => testPage.inHost(() => backgroundPage().app.node.children.map(tile => tile.id || '-'));
+const tileIds = testPage => testPage.inHost(() => backgroundPage().app.rootFolder.children.map(tile => tile.id || '-'));
 // A drag from one cell to another (or with the given drag data), as synthetic drag events.
 // Returns the drop effect the target cell offers while dragging over it ('move' or 'none'): read
 // from the dial's dragover handler, since synthetic events don't keep it.
@@ -64,7 +64,7 @@ module.exports = {
 		await testPage.inHost(() => {
 			const app = backgroundPage().app, canvas = document.createElement('canvas');
 			canvas.width = 40; canvas.height = 30;
-			return app.Images.setNodeImage(app.node.children[0], canvas.toDataURL('image/webp')).then(() => app.tilesChanged());
+			return app.Images.setTileImage(app.rootFolder.children[0], canvas.toDataURL('image/webp')).then(() => app.tilesChanged());
 		});
 		const pictureSizeAfter = await testPage.waitFor('the new picture', maxSize => { const size = frameWindow('dial').document.querySelector('table.qd-grid a').firstChild.style.backgroundImage.length; return size < maxSize && size; }, LARGE_PICTURE);
 		testPage.check('a changed picture (refresh, capture) shows up', pictureSizeBefore > LARGE_PICTURE && pictureSizeAfter > 0, [pictureSizeBefore, pictureSizeAfter]);
@@ -214,7 +214,7 @@ module.exports = {
 		testPage.check('a grid of one cell shows a folder\'s tiles, without Back', testPage.same(oneCellFolder, [1, 1, 'Site 7']), oneCellFolder);
 
 		// ----- a folder's own rows and columns -----
-		const setOwnGrid = grid => testPage.inHost(size => backgroundPage().app.Messages._updateNode({ id: 'f1', value: { grid: size } }), grid);
+		const setOwnGrid = grid => testPage.inHost(size => backgroundPage().app.Messages._updateTile({ id: 'f1', value: { grid: size } }), grid);
 		await setOwnGrid({ rows: 2, columns: 3 });
 		await testPage.waitFor('the folder\'s own grid', () => frameWindow('dial').document.querySelectorAll('table.qd-grid td').length === 6);
 		const ownGridShown = { page: await currentPage(), rows: await testPage.inDial(() => dialGrid.grid.rows.length) };
@@ -231,22 +231,22 @@ module.exports = {
 		testPage.check('without its own grid the folder has that of the settings again', testPage.same(await currentPage(), oneCellFolder), await currentPage());
 
 		// ----- drag and drop: tiles swap places -----
-		const folderTileIds = () => testPage.inHost(() => backgroundPage().app.node.children[6].children.map(tile => tile.id || '-'));
+		const folderTileIds = () => testPage.inHost(() => backgroundPage().app.rootFolder.children[6].children.map(tile => tile.id || '-'));
 		await changeSettings(testPage, { grid: { rows: 2, columns: 4 } });
 		await testPage.loadDial();
 		await drag(testPage, 0, 7);
-		await testPage.waitFor('the swap', () => backgroundPage().app.node.children[7] && backgroundPage().app.node.children[7].id === 'b1');
+		await testPage.waitFor('the swap', () => backgroundPage().app.rootFolder.children[7] && backgroundPage().app.rootFolder.children[7].id === 'b1');
 		await testPage.idle();
 		await testPage.waitFor('the dial to follow', () => frameWindow('dial').document.querySelectorAll('table.qd-grid a')[7].className === 'is-bookmark');
 		const afterMove = { ids: await tileIds(testPage), stored: await testPage.inHost(() => mockState.storage.node.children.map(tile => tile.id || '-')), shown: await shownTiles(testPage) };
 		testPage.check('a tile dragged to an empty cell moves there, saved and shown', testPage.same(afterMove.ids, ['-', 'b2', 'b3', 'b4', 'b5', 'b6', 'f1', 'b1'])
 			&& testPage.same(afterMove.stored, afterMove.ids) && afterMove.shown[0] === '-' && afterMove.shown[7] === 'bookmark:Site 1', afterMove);
 		const dropEffectBack = await drag(testPage, 7, 0);
-		await testPage.waitFor('the swap back', () => backgroundPage().app.node.children[0].id === 'b1');
+		await testPage.waitFor('the swap back', () => backgroundPage().app.rootFolder.children[0].id === 'b1');
 		const idsAfterMoveBack = await tileIds(testPage);
 		testPage.check('dragged back: the gap at the end is trimmed', testPage.same(idsAfterMoveBack, ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'f1']) && dropEffectBack === 'move', [dropEffectBack, idsAfterMoveBack]);
 		await drag(testPage, 1, 2);
-		await testPage.waitFor('the swap', () => backgroundPage().app.node.children[1].id === 'b3');
+		await testPage.waitFor('the swap', () => backgroundPage().app.rootFolder.children[1].id === 'b3');
 		const idsAfterSwap = await tileIds(testPage);
 		testPage.check('two tiles swap places', testPage.same(idsAfterSwap.slice(0, 3), ['b1', 'b3', 'b2']), idsAfterSwap);
 		const dropEffectOtherFolder = await drag(testPage, null, 4, { parentId: 'other', index: 0 });
@@ -257,7 +257,7 @@ module.exports = {
 		await testPage.idle();
 		testPage.check('the Back cell takes no drop (and a drop there changes nothing)', dropEffectOnBack === 'none' && (await folderTileIds())[0] === 'b7', dropEffectOnBack);
 		const dropEffectInFolder = await drag(testPage, 1, 2);
-		await testPage.waitFor('the move in the folder', () => backgroundPage().app.node.children[6].children[1] && backgroundPage().app.node.children[6].children[1].id === 'b7');
+		await testPage.waitFor('the move in the folder', () => backgroundPage().app.rootFolder.children[6].children[1] && backgroundPage().app.rootFolder.children[6].children[1].id === 'b7');
 		const idsInFolder = await folderTileIds();
 		testPage.check('in a folder, cells count after Back', testPage.same(idsInFolder, ['-', 'b7']), [dropEffectInFolder, idsInFolder]);
 

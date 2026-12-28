@@ -1,7 +1,7 @@
 // Quick Dial NG — values and helpers shared by the background page and the extension pages (QDCommon),
 // and the pages' message client (QDClient). Loaded before the other scripts of each page (see manifest.json
 // and the html files). Helpers that need a page's own DOM (dialogs, tabs, forms) live in js/ui.js instead.
-/** Rows and columns: those of Settings (settings.grid), or a folder's own (its node's grid).
+/** Rows and columns: those of Settings (settings.grid), or a folder's own (the folder tile's `grid`).
  * @typedef {{ rows: number, columns: number }} GridSize */
 /* exported QDCommon */
 // eslint-disable-next-line no-var -- a global shared by the page's other scripts
@@ -12,14 +12,14 @@ var QDCommon = Object.freeze({
 	Commands: Object.freeze({
 		getSettings: 0,
 		setSettings: 1,
-		getNode: 2,
-		getNodeById: 3,
-		updateNode: 4,
-		setNodeIndex: 5,
+		getFolder: 2,
+		getTileById: 3,
+		updateTile: 4,
+		moveTile: 5,
 		createBookmark: 6,
 		createFolder: 7,
-		deleteNode: 8,
-		refreshNode: 9,
+		deleteTile: 8,
+		refreshTile: 9,
 		capturePage: 10,
 		getImages: 11,
 		exportData: 12,
@@ -34,21 +34,21 @@ var QDCommon = Object.freeze({
 		iconSet: 22,
 		downloadIconSet: 23,
 		removeIconSet: 24,
-		getNodeFolders: 25,
+		getTileFolders: 25,
 		remakeLostPicture: 26,
 		settingsChanged: 100,
 		tilesChanged: 101,
 		menuCreateBookmark: 200,
 		menuCreateFolder: 201,
 		menuEditProperties: 203,
-		menuRefreshNode: 204,
+		menuRefreshTile: 204,
 		menuCapturePage: 206,
-		menuDeleteNode: 207,
+		menuDeleteTile: 207,
 		showSettingsSection: 209,
 		menuUseSiteIcon: 210
 	}),
-	// Kinds of cell in the grid (node.type)
-	NodeType: Object.freeze({
+	// Kinds of cell in the grid (tile.type)
+	TileType: Object.freeze({
 		back: -1,
 		empty: 0,
 		folder: 1,
@@ -68,7 +68,7 @@ var QDCommon = Object.freeze({
 		contain: 2,
 		original: 3
 	}),
-	// Where a tile's picture comes from (node.imageSource): Refresh makes the same kind of picture again.
+	// Where a tile's picture comes from (tile.imageSource): Refresh makes the same kind of picture again.
 	// A tile without one shows a screenshot of its page (`page` is never stored).
 	ImageSource: Object.freeze({
 		page: 0,
@@ -92,10 +92,10 @@ var QDCommon = Object.freeze({
 	// the stored settings, the one under its own storage key (app.Store.STORED_PICTURE); in the settings the Settings
 	// page sends, the one in use, which it did not change (app.Settings.useKeptPictures)
 	KEPT_PICTURE: '1',
-	// What node.image holds in the tile tree: the tile's picture is stored, under its own key (tilePictureKey), or none
+	// What tile.image holds in the tile tree: the tile's picture is stored, under its own key (tilePictureKey), or none
 	// could be made. Without a mark none was made yet. (Unlike the settings' pictures, a tile's is never in the tree itself.)
 	PictureMark: Object.freeze({ stored: '1', none: '0' }),
-	hasPicture: node => node.image == QDCommon.PictureMark.stored, // Whether a tile has a stored picture
+	hasPicture: tile => tile.image == QDCommon.PictureMark.stored, // Whether a tile has a stored picture
 	// The settings that hold those pictures, by name: { name: settings path }. They can be megabytes, so the Settings page
 	// copies and sends them only when needed (settingsPage.Form), and the background page stores each under 'picture_' + its name
 	// (app.Store.PICTURES).
@@ -218,7 +218,7 @@ var QDCommon = Object.freeze({
 	/**
 	 * The rows and columns a folder's pages have: its own (set in its Properties), or those of Settings.
 	 * @param {GridSize} grid settings.grid
-	 * @param {{ grid?: GridSize }} [folder] the folder's node; none: not known yet
+	 * @param {{ grid?: GridSize }} [folder] the folder; none: not known yet
 	 * @returns {GridSize}
 	 */
 	gridSize(grid, folder){
@@ -284,11 +284,11 @@ var QDCommon = Object.freeze({
 		} catch(e) {} // Not an address at all ("a b", "https://")
 		return null;
 	},
-	// The folder at `path` below `node` in the tile tree ('' is node itself, 'Work/Mail/' a folder in a folder), or null
-	folderAt(node, path){
-		if(path.length == 0 || path == '/') return node;
-		for(const child of node.children || [])
-			if(child && child.type == QDCommon.NodeType.folder && path.startsWith(child.title + '/'))
+	// The folder at `path` below `folder` in the tile tree ('' is folder itself, 'Work/Mail/' a folder in a folder), or null
+	folderAt(folder, path){
+		if(path.length == 0 || path == '/') return folder;
+		for(const child of folder.children || [])
+			if(child && child.type == QDCommon.TileType.folder && path.startsWith(child.title + '/'))
 				return QDCommon.folderAt(child, path.slice(child.title.length + 1));
 		return null;
 	},
@@ -474,18 +474,18 @@ var QDClient = (function(){
 		exportData: () => send(Commands.exportData),
 		importData: data => send(Commands.importData, { data }),
 		// Tiles: `path` is the folder's path on the dial ("/", "/Work/"), `id` the tile's bookmark id
-		getNode: path => send(Commands.getNode, { path }),
-		getNodeById: id => send(Commands.getNodeById, { id }),
+		getFolder: path => send(Commands.getFolder, { path }),
+		getTileById: id => send(Commands.getTileById, { id }),
 		// The names of the folders a tile is in, below the dial's own folder ([] on the first page, or when they can't be read)
-		getNodeFolders: id => send(Commands.getNodeFolders, { id }).then(names => names || [], () => []),
+		getTileFolders: id => send(Commands.getTileFolders, { id }).then(names => names || [], () => []),
 		getImages: ids => send(Commands.getImages, { ids }).then(images => images || {}, () => ({})), // { id: data URL }
-		updateNode: (id, value) => send(Commands.updateNode, { id, value }), // Answers false when the tile is gone
+		updateTile: (id, value) => send(Commands.updateTile, { id, value }), // Answers false when the tile is gone
 		// Drag and drop: the tile `id` swaps cells with the one at newIndex. Answers false when the tile or the cell is not there.
-		setNodeIndex: (path, id, newIndex) => send(Commands.setNodeIndex, { path, id, newIndex }),
+		moveTile: (path, id, newIndex) => send(Commands.moveTile, { path, id, newIndex }),
 		createBookmark: (path, url, title) => send(Commands.createBookmark, { path, url, title }),
 		createFolder: (path, name) => send(Commands.createFolder, { path, name }),
-		deleteNode: (path, id) => send(Commands.deleteNode, { path, id }),
-		refreshNode: (path, id) => send(Commands.refreshNode, { path, id }),
+		deleteTile: (path, id) => send(Commands.deleteTile, { path, id }),
+		refreshTile: (path, id) => send(Commands.refreshTile, { path, id }),
 		// A tile marked as having a stored picture that storage doesn't have: the background page makes it again
 		remakeLostPicture: (path, id) => send(Commands.remakeLostPicture, { path, id }),
 		capturePage: (path, id) => send(Commands.capturePage, { path, id }),

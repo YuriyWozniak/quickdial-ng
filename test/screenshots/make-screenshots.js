@@ -30,7 +30,7 @@ const ICON_CAPTURE = { width: 256, height: 256 };
 const WALLPAPER_SIZE = { width: 2560, height: 1600 };
 const DUSK_SIZE = { width: 1920, height: 1200 };
 const VERSION = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8')).version;
-const NodeType = { empty: 0, folder: 1, bookmark: 2 }; // as QDCommon.NodeType
+const TileType = { empty: 0, folder: 1, bookmark: 2 }; // as QDCommon.TileType
 const ImageMode = { stretch: 0, cover: 1, fit: 2 };    // as QDCommon.applyImageMode
 const GRID_LINES = { show: 1, style: 1, color: '#ffffff', width: 1, opacity: .5, frame: true }; // settings.grid.lines: always, dashed
 const BACKGROUND_COVER = 1;                            // settings.backgroundMode: the picture covers the page
@@ -146,33 +146,33 @@ LAYOUTS.monoDesktop = withIcons(LAYOUTS.desktop, 'mono');
 
 /**
  * The bookmarks and the tile tree of a layout. Ids are given in order (b1, b2...).
- * @returns {{ bookmarks: object[], nodes: object[] }} bookmarks for the mock (mockState.bookmarkTree), nodes as original Quick Dial
+ * @returns {{ bookmarks: object[], tiles: object[] }} bookmarks for the mock (mockState.bookmarkTree), tiles as original Quick Dial
  * data: a folder's children are its cells, with gaps; pictures inline, as Quick Dial kept them
  */
 function buildTree(cells, columns, parentId, pictures, counter = { next: 1 }) {
-	const bookmarks = [], nodes = [];
-	const place = (position, node) => {
-		let index = position ? (position[0] - 1) * columns + position[1] - 1 : nodes.findIndex(taken => !taken);
-		if (index < 0) index = nodes.length;
-		if (nodes[index]) throw new Error('two tiles in the same cell: ' + node.title);
-		nodes[index] = node;
+	const bookmarks = [], tiles = [];
+	const place = (position, tile) => {
+		let index = position ? (position[0] - 1) * columns + position[1] - 1 : tiles.findIndex(taken => !taken);
+		if (index < 0) index = tiles.length;
+		if (tiles[index]) throw new Error('two tiles in the same cell: ' + tile.title);
+		tiles[index] = tile;
 	};
 	for (const cell of cells.filter(c => c.at).concat(cells.filter(c => !c.at))) {
 		const id = 'b' + counter.next++;
 		if (cell.children) {
 			const inner = buildTree(cell.children, columns, id, pictures, counter);
 			bookmarks.push({ id, type: 'folder', title: cell.title, parentId, children: inner.bookmarks });
-			place(cell.at, { id, type: NodeType.folder, title: cell.title, children: inner.nodes });
+			place(cell.at, { id, type: TileType.folder, title: cell.title, children: inner.tiles });
 		} else {
 			bookmarks.push({ id, type: 'bookmark', title: cell.title, url: cell.url, parentId });
-			const node = { id, type: NodeType.bookmark, title: cell.title, url: cell.url };
-			if (cell.picture) node.image = pictures[cell.picture];
-			if (cell.imageMode !== undefined) node.imageMode = cell.imageMode;
-			place(cell.at, node);
+			const tile = { id, type: TileType.bookmark, title: cell.title, url: cell.url };
+			if (cell.picture) tile.image = pictures[cell.picture];
+			if (cell.imageMode !== undefined) tile.imageMode = cell.imageMode;
+			place(cell.at, tile);
 		}
 	}
-	for (let i = 0; i < nodes.length; i++) if (!nodes[i]) nodes[i] = { type: NodeType.empty };
-	return { bookmarks, nodes };
+	for (let i = 0; i < tiles.length; i++) if (!tiles[i]) tiles[i] = { type: TileType.empty };
+	return { bookmarks, tiles };
 }
 
 // ---------- pictures: tile captures, icons and backgrounds ----------
@@ -229,12 +229,12 @@ async function openDial(browser, port, scheme, layout, look, pictures, errors, {
 	}, tree.bookmarks);
 	await page.evaluate(() => loadFrame('bg', 'bg.html')); await backgroundIdle(SETTLE_TIMEOUT);
 	// The tiles go in as original Quick Dial data (pictures inside the tree), so they take the normal migration path into storage
-	await page.evaluate(([nodes, grid]) => {
+	await page.evaluate(([tiles, grid]) => {
 		const data = { version: 4, settings: mockState.storage.settings, node: JSON.parse(JSON.stringify(mockState.storage.node)) };
 		Object.assign(data.settings.grid, grid);
-		data.node.children = nodes;
+		data.node.children = tiles;
 		mockState.storage = JSON.parse(JSON.stringify(data));
-	}, [tree.nodes, { rows: layout.rows, columns: layout.columns, ratioX: layout.ratioX, ratioY: layout.ratioY, folderIconMode: layout.ratioX === layout.ratioY ? ImageMode.fit : ImageMode.stretch }]);
+	}, [tree.tiles, { rows: layout.rows, columns: layout.columns, ratioX: layout.ratioX, ratioY: layout.ratioY, folderIconMode: layout.ratioX === layout.ratioY ? ImageMode.fit : ImageMode.stretch }]);
 	await page.evaluate(() => loadFrame('bg', 'bg.html')); await backgroundIdle(LOAD_TIMEOUT);
 
 	const dialWindow = {
@@ -290,7 +290,7 @@ async function openDial(browser, port, scheme, layout, look, pictures, errors, {
 		},
 		/** Opens Properties of the tile with this title and returns the popup's frame. */
 		openProperties: async (dial, title) => {
-			await dial.evaluate(wanted => dialPage.editProperties([...document.querySelectorAll('.qd-grid a')].find(link => link.gridNode && link.gridNode.title === wanted)), title);
+			await dial.evaluate(wanted => dialPage.editProperties([...document.querySelectorAll('.qd-grid a')].find(link => link.tile && link.tile.title === wanted)), title);
 			await wait(SETTINGS_WAIT);
 			return page.frames().find(frame => frame.url().includes('properties.html'));
 		},

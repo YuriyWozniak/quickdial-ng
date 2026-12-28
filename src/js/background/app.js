@@ -14,22 +14,22 @@
 //   siteinfos.js     page title and picture of a site (Refresh, Capture page)
 //   siteicons.js     a site's own icons, and letter tiles
 //   iconsets.js      the icon sets of the icon picker
-//   gridnodes.js     the tree of tiles, kept in sync with the bookmarks
+//   tiles.js         the tree of tiles, kept in sync with the bookmarks
 //   tilepictures.js  how a tile gets its title and picture: Refresh, Capture page, Use site icon, Apply to tiles
 
 /* exported app */
 // eslint-disable-next-line no-var -- a window property: shared by the background scripts; the dial page and the tests read it too
 var app = {};
 app.SYNC_DELAY = 500; // ms after start before the tiles are checked against the bookmarks: the first dial is drawn first
-// Resolves once settings and nodes are loaded: a dial page opened before that waits on it. From then on isReady is
+// Resolves once settings and tiles are loaded: a dial page opened before that waits on it. From then on isReady is
 // set, and a dial page draws at once.
 app.isReady = false;
 app.ready = new Promise(resolve => { app._setReady = resolve; }).then(() => { app.isReady = true; });
 
-// The settings and the tile tree in use (app.settings, app.node) are assigned here alone. Without `node` the tree stays.
-app.use = function(settings, node = app.node){
+// The settings and the tile tree in use (app.settings, app.rootFolder) are assigned here alone. Without `rootFolder` the tree stays.
+app.use = function(settings, rootFolder = app.rootFolder){
 	app.settings = settings;
-	app.node = node;
+	app.rootFolder = rootFolder;
 };
 // What follows other settings in use (from the Settings page, from a backup): the texts of their language, then the
 // pages and the menus are told. isNewTree: the tile tree is another one too (a backup, another bookmarks folder), and
@@ -38,7 +38,7 @@ app.settingsReplaced = async function(isNewTree){
 	await app.Language.apply();
 	app.settingsChanged();
 	app.ContextMenus.updateMenu();
-	if(isNewTree) await app.GridNodes.sync(app.node, app.settings.grid.root);
+	if(isNewTree) await app.Tiles.sync(app.rootFolder, app.settings.grid.root);
 	app.tilesChanged();
 };
 // What the pages are told: the tiles, or the settings, are no longer what they show. Only these two send it, so the
@@ -62,8 +62,8 @@ app.init = function(){
 		if(app.Platform.ANNOUNCES_START) app.tilesChanged();
 		app.ContextMenus.initMenu();
 		setTimeout(() => {
-			const isFirstStart = !app.node.id; // A dial open already shows no folder yet: it is told once there is one
-			app.GridNodes.sync(app.node, app.settings.grid.root).then(() => {
+			const isFirstStart = !app.rootFolder.id; // A dial open already shows no folder yet: it is told once there is one
+			app.Tiles.sync(app.rootFolder, app.settings.grid.root).then(() => {
 				app.Bookmarks.initListener();
 				if(isFirstStart) app.tilesChanged();
 			});

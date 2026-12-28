@@ -27,19 +27,19 @@ propertiesPage.init = function(){
 		propertiesPage.settings = settings;
 		QDUI.setAccent(settings.accentColor);
 		propertiesPage.paintPreview(false);
-		return QDClient.getNodeById(new URL(window.location).searchParams.get('id'));
-	}).then(node => {
-		if(!node){ propertiesPage.showDeleted(); return; }
-		return Promise.all([QDClient.getImages([node.id]), QDClient.getNodeFolders(node.id)]).then(([images, folders]) => { // Images are stored separately: get this one
-			if(QDCommon.hasPicture(node)) node.image = images[node.id] || null;
-			propertiesPage.initNode(node, folders);
+		return QDClient.getTileById(new URL(window.location).searchParams.get('id'));
+	}).then(tile => {
+		if(!tile){ propertiesPage.showDeleted(); return; }
+		return Promise.all([QDClient.getImages([tile.id]), QDClient.getTileFolders(tile.id)]).then(([images, folders]) => { // Images are stored separately: get this one
+			if(QDCommon.hasPicture(tile)) tile.image = images[tile.id] || null;
+			propertiesPage.initTile(tile, folders);
 			propertiesPage.changes.start();
 		});
 	});
 	QDClient.listen({
 		[QDCommon.Commands.tilesChanged]: () => { // The tiles changed: is this one still there?
-			if(!propertiesPage.node || propertiesPage.deleted) return;
-			QDClient.getNodeById(propertiesPage.node.id).then(node => { if(!node) propertiesPage.showDeleted(); });
+			if(!propertiesPage.tile || propertiesPage.deleted) return;
+			QDClient.getTileById(propertiesPage.tile.id).then(tile => { if(!tile) propertiesPage.showDeleted(); });
 		}
 	});
 	propertiesPage.initButtons();
@@ -74,9 +74,9 @@ propertiesPage.paintPreview = function(hover){
 };
 
 propertiesPage.showImage = function(){
-	const isFolder = propertiesPage.node.type == QDCommon.NodeType.folder;
+	const isFolder = propertiesPage.tile.type == QDCommon.TileType.folder;
 	const picture = propertiesPage.edited.picture;
-	let css = QDCommon.toCssUrl(picture); // node images are data URLs; folder defaults are already url(...)
+	let css = QDCommon.toCssUrl(picture); // tile pictures are data URLs; folder defaults are already url(...)
 	if(!css && isFolder) css = propertiesPage.settings.grid.folderIcon;
 	ImagePreview.style.backgroundImage = css || 'none';
 	ImageEmpty.hidden = !!css;
@@ -87,31 +87,31 @@ propertiesPage.showImage = function(){
 };
 
 // folders: the names of the folders the tile is in, below the dial's own folder (none on the dial's first page)
-propertiesPage.initNode = function(node, folders){
-	propertiesPage.node = node;
-	const isFolder = node.type == QDCommon.NodeType.folder;
-	Title.value = node.title;
-	TileTitle.textContent = node.title;
-	ImageMode.value = node.imageMode ?? QDCommon.ImageMode.inherit;
+propertiesPage.initTile = function(tile, folders){
+	propertiesPage.tile = tile;
+	const isFolder = tile.type == QDCommon.TileType.folder;
+	Title.value = tile.title;
+	TileTitle.textContent = tile.title;
+	ImageMode.value = tile.imageMode ?? QDCommon.ImageMode.inherit;
 	IconBookmark.toggleAttribute('hidden', isFolder); // SVG elements have no .hidden property
 	IconFolder.toggleAttribute('hidden', !isFolder);
 	HeaderTitle.textContent = QDCommon.text(isFolder ? 'propertiesFolder' : 'propertiesBookmark');
 	SourcePageOption.hidden = SourceSiteIconOption.hidden = isFolder; // A folder's picture is an icon, a file or the default folder picture
 	if(isFolder){
-		HeaderSubtitle.textContent = node.title || QDCommon.text('propertiesFolderUntitled');
+		HeaderSubtitle.textContent = tile.title || QDCommon.text('propertiesFolderUntitled');
 		TitleLockBox.hidden = true;
 		ImageLockRow.hidden = true;
 		UrlRow.hidden = true;
-		propertiesPage.showOwnGrid(node);
+		propertiesPage.showOwnGrid(tile);
 	} else {
 		let host = '';
-		try { host = new URL(node.url).host; } catch(e) {}
-		HeaderSubtitle.textContent = host || node.url || '';
-		HeaderSubtitle.title = node.url || '';
-		TitleLocked.checked = (node.titleLocked == true);
-		ImageLocked.checked = (node.imageLocked == true);
+		try { host = new URL(tile.url).host; } catch(e) {}
+		HeaderSubtitle.textContent = host || tile.url || '';
+		HeaderSubtitle.title = tile.url || '';
+		TitleLocked.checked = (tile.titleLocked == true);
+		ImageLocked.checked = (tile.imageLocked == true);
 		ImageDefault.hidden = true;
-		Url.value = node.url;
+		Url.value = tile.url;
 	}
 	if(folders && folders.length) HeaderSubtitle.textContent = QDCommon.text('propertiesNameInFolders', HeaderSubtitle.textContent, folders.join(' › '));
 	Object.assign(propertiesPage.edited, { picture: propertiesPage.originalPicture(), source: propertiesPage.originalSource() });
@@ -124,13 +124,13 @@ propertiesPage.initNode = function(node, folders){
 };
 
 // A folder's own rows and columns, or none (the switch off): the fields then hold those of Settings, to start from
-propertiesPage.showOwnGrid = function(node){
+propertiesPage.showOwnGrid = function(tile){
 	for(const [element, path] of [[GridRows, 'grid.rows'], [GridColumns, 'grid.columns']]) Object.assign(element, QDCommon.NUMBER_LIMITS[path]);
-	const { rows, columns } = QDCommon.gridSize(propertiesPage.settings.grid, node);
+	const { rows, columns } = QDCommon.gridSize(propertiesPage.settings.grid, tile);
 	GridRows.value = rows;
 	GridColumns.value = columns;
-	OwnGrid.checked = !!node.grid;
-	OwnGridSize.hidden = !node.grid;
+	OwnGrid.checked = !!tile.grid;
+	OwnGridSize.hidden = !tile.grid;
 	OwnGridRow.hidden = false;
 };
 // What the folder gets: its own rows and columns, shown as they are saved (within their limits; Settings' for an empty
@@ -144,9 +144,9 @@ propertiesPage.readOwnGrid = function(){
 	return size;
 };
 
-// The tile's fields as the window shows them, each as GridNodes.updateNode takes it; `picture` holds those saved together
+// The tile's fields as the window shows them, each as Tiles.updateTile takes it; `picture` holds those saved together
 propertiesPage.fields = function(){
-	const isFolder = propertiesPage.node.type == QDCommon.NodeType.folder, { picture, source } = propertiesPage.edited;
+	const isFolder = propertiesPage.tile.type == QDCommon.TileType.folder, { picture, source } = propertiesPage.edited;
 	const fields = { title: Title.value, imageMode: +ImageMode.value,
 		// Stored as a plain data URL: the dial adds url("...") itself. A folder without a picture of its own shows the default one.
 		picture: { image: QDCommon.fromCssUrl(picture), imageSource: isFolder && !picture ? QDCommon.ImageSource.page : source } };
@@ -162,13 +162,13 @@ propertiesPage.changedFields = function(fields){
 	for(const name in fields) if(name != 'picture' && differs(name)) value[name] = fields[name];
 	if(differs('picture') || propertiesPage.edited.capturesPage){
 		Object.assign(value, fields.picture, { capturePage: propertiesPage.edited.capturesPage });
-		if('imageLocked' in fields) value.imageLocked = fields.imageLocked; // A kept picture is replaced only with its lock sent too (updateNode)
+		if('imageLocked' in fields) value.imageLocked = fields.imageLocked; // A kept picture is replaced only with its lock sent too (updateTile)
 	}
 	return value;
 };
 propertiesPage.save = function(onSaved){ // Apply and OK; onSaved() runs once the tile has the change
-	if(!propertiesPage.node || propertiesPage.deleted) return;
-	const isFolder = propertiesPage.node.type == QDCommon.NodeType.folder;
+	if(!propertiesPage.tile || propertiesPage.deleted) return;
+	const isFolder = propertiesPage.tile.type == QDCommon.TileType.folder;
 	const fields = propertiesPage.fields();
 	if(!isFolder && !fields.url){ // Empty, or not an address a tile can have: nothing is saved
 		Url.classList.add('is-invalid');
@@ -176,7 +176,7 @@ propertiesPage.save = function(onSaved){ // Apply and OK; onSaved() runs once th
 		return;
 	}
 	if(!isFolder) Url.value = fields.url; // The address as it is saved
-	QDClient.updateNode(propertiesPage.node.id, propertiesPage.changedFields(fields)).then(found => {
+	QDClient.updateTile(propertiesPage.tile.id, propertiesPage.changedFields(fields)).then(found => {
 		if(found === false){ propertiesPage.showDeleted(); return; }
 		propertiesPage.saved = fields;
 		propertiesPage.changes.markSaved();
@@ -193,10 +193,10 @@ propertiesPage.ICON_CHOICE_WIDTH = 64; // Width of an icon to choose from, in pi
 propertiesPage.VECTOR_LABEL = 'SVG'; // Shown under an SVG icon instead of a size: it has none
 // The picture the tile had when this window opened
 propertiesPage.originalPicture = function(){
-	const image = propertiesPage.node.image;
+	const image = propertiesPage.tile.image;
 	return (image && image != QDCommon.PictureMark.none) ? image : null;
 };
-propertiesPage.originalSource = () => propertiesPage.node.imageSource == null ? QDCommon.ImageSource.page : propertiesPage.node.imageSource;
+propertiesPage.originalSource = () => propertiesPage.tile.imageSource == null ? QDCommon.ImageSource.page : propertiesPage.tile.imageSource;
 propertiesPage.sourceOptions = () => [SourcePageOption, SourceSiteIconOption, SourceIconOption, SourceFileOption];
 propertiesPage.hideChoices = function(){ // Neither the site's icons nor the icon picker
 	IconList.hidden = true;

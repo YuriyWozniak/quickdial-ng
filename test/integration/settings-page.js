@@ -452,11 +452,11 @@ module.exports = {
 		const newTiles = await testPage.inDial(() => ({ value: GridNewTilePicture.value, choices: GridNewTilePicture.options.length }));
 		testPage.check('New tiles get starts at a screenshot of the page, of three choices', newTiles.value === TILE_PICTURE.page && newTiles.choices === TILE_PICTURE_CHOICES, newTiles);
 		await testPage.dial().locator('#GridNewTilePicture').selectOption(TILE_PICTURE.siteIconOrPage);
-		const sourcesBefore = await testPage.inHost(() => JSON.stringify(backgroundPage().app.node.children.map(tile => tile.imageSource)));
+		const sourcesBefore = await testPage.inHost(() => JSON.stringify(backgroundPage().app.rootFolder.children.map(tile => tile.imageSource)));
 		await testPage.dial().locator('#BtnApplyTilePicture').click();
 		const applyDialog = await testPage.answer({ ok: false });
 		const afterCancel = { status: await testPage.inDial(() => TilePictureStatus.textContent), dirty: await testPage.inDial(() => !BtnApply.disabled),
-			sources: await testPage.inHost(() => JSON.stringify(backgroundPage().app.node.children.map(tile => tile.imageSource))) };
+			sources: await testPage.inHost(() => JSON.stringify(backgroundPage().app.rootFolder.children.map(tile => tile.imageSource))) };
 		testPage.check('Apply to tiles asks first; Cancel changes no tile; the choice waits for Apply', /Apply to your tiles/.test(applyDialog.title) && afterCancel.status === ''
 			&& afterCancel.sources === sourcesBefore && afterCancel.dirty, [applyDialog.title, afterCancel]);
 		await testPage.dial().locator('#BtnDiscard').click();

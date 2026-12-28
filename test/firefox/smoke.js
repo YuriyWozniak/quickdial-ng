@@ -118,7 +118,7 @@ async function openFirefox(base) {
 async function dialShows(firefox, addresses) {
 	let shown = [];
 	for (const deadline = Date.now() + WAIT_MS; Date.now() < deadline; await wait(POLL_MS)) {
-		shown = await firefox.run(() => [...document.querySelectorAll('a')].filter(link => link.gridNode && link.gridNode.url).map(link => link.gridNode.url).sort());
+		shown = await firefox.run(() => [...document.querySelectorAll('a')].filter(link => link.tile && link.tile.url).map(link => link.tile.url).sort());
 		if (JSON.stringify(shown) === JSON.stringify([...addresses].sort())) break;
 	}
 	return shown;
@@ -126,7 +126,7 @@ async function dialShows(firefox, addresses) {
 async function openDial(firefox) {
 	await firefox.open(DIAL);
 	await firefox.run(async (waitMs, pollMs) => {
-		for (const deadline = Date.now() + waitMs; !(window.dialPage && dialPage.settings && dialPage.node); await new Promise(resolve => setTimeout(resolve, pollMs)))
+		for (const deadline = Date.now() + waitMs; !(window.dialPage && dialPage.settings && dialPage.folder); await new Promise(resolve => setTimeout(resolve, pollMs)))
 			if (Date.now() > deadline) throw new Error('the dial did not load');
 	}, WAIT_MS, POLL_MS);
 }
@@ -137,8 +137,8 @@ async function checkDial(firefox, site) {
 	const addresses = [site + '/stripes', site + '/other'];
 	const found = await firefox.run(async (urls, waitMs, pollMs) => {
 		const background = (await browser.runtime.getBackgroundPage()).app;
-		for (const deadline = Date.now() + waitMs; !background.node.id && Date.now() < deadline;) await new Promise(resolve => setTimeout(resolve, pollMs));
-		const folderId = background.node.id; // Bookmarks Menu › Quick Dial, made at the start
+		for (const deadline = Date.now() + waitMs; !background.rootFolder.id && Date.now() < deadline;) await new Promise(resolve => setTimeout(resolve, pollMs));
+		const folderId = background.rootFolder.id; // Bookmarks Menu › Quick Dial, made at the start
 		if (!folderId) return { root: background.settings.grid.root, menu: (await browser.bookmarks.getChildren('menu________')).map(item => item.title) };
 		for (const url of urls) await browser.bookmarks.create({ parentId: folderId, url, title: url });
 		return null;
@@ -152,7 +152,7 @@ async function checkDial(firefox, site) {
 async function checkCapture(firefox, address) {
 	const found = await firefox.run(async (url, sampleX, sampleY, waitMs, pollMs) => {
 		const background = (await browser.runtime.getBackgroundPage()).app;
-		const tile = background.node.children.find(child => child && child.url === url);
+		const tile = background.rootFolder.children.find(child => child && child.url === url);
 		const pictureOf = async () => (await background.Images.get([tile.id]))[tile.id];
 		// A new tile gets its first picture from Refresh (a frame, at the page's own size). Capture page called while that
 		// runs answers with the same Refresh (TilePictures._loadOnce), and the check would pass on Refresh's picture.
