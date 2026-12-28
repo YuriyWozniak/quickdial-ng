@@ -52,17 +52,20 @@ One-time setup. Nobody keeps a password or a key: GitHub vouches for the job, an
    gcloud projects create "$PROJECT" --name="Quick Dial NG releases"
    gcloud config set project "$PROJECT"
    gcloud services enable chromewebstore.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com
-   sleep 30 # the services take a moment to start
-   gcloud iam service-accounts create chrome-web-store --display-name="Chrome Web Store releases"
-   gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
-   gcloud iam workload-identity-pools providers create-oidc quickdial-ng --location=global --workload-identity-pool=github \
+   # A new project's services and rights take a few minutes to start: a refused step is tried again
+   again() { for try in 1 2 3 4 5 6 7 8 9 10; do "$@" && return; echo "Not yet, trying again in 30 seconds"; sleep 30; done; return 1; }
+   gcloud projects add-iam-policy-binding "$PROJECT" --member="user:$(gcloud config get-value account)" \
+     --role=roles/iam.workloadIdentityPoolAdmin --condition=None > /dev/null
+   again gcloud iam service-accounts create chrome-web-store --display-name="Chrome Web Store releases"
+   again gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
+   again gcloud iam workload-identity-pools providers create-oidc quickdial-ng --location=global --workload-identity-pool=github \
      --issuer-uri=https://token.actions.githubusercontent.com \
      --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,attribute.environment=assertion.environment" \
      --attribute-condition="assertion.repository_id == '$REPOSITORY_ID' && assertion.environment == '$ENVIRONMENT'"
    ACCOUNT=chrome-web-store@$PROJECT.iam.gserviceaccount.com
    POOL=$(gcloud iam workload-identity-pools describe github --location=global --format="value(name)")
-   gcloud iam service-accounts add-iam-policy-binding "$ACCOUNT" --role=roles/iam.workloadIdentityUser \
-     --member="principalSet://iam.googleapis.com/$POOL/attribute.repository_id/$REPOSITORY_ID" > /dev/null
+   again gcloud iam service-accounts add-iam-policy-binding "$ACCOUNT" --role=roles/iam.workloadIdentityUser \
+     --member="principalSet://iam.googleapis.com/$POOL/attribute.repository_id/$REPOSITORY_ID" --condition=None > /dev/null
    echo; echo "GOOGLE_SERVICE_ACCOUNT  $ACCOUNT"; echo "GOOGLE_IDENTITY_PROVIDER  $POOL/providers/quickdial-ng"
    SETUP
    ```
