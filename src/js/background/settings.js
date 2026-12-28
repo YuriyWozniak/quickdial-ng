@@ -3,7 +3,7 @@
 // Settings (picture_*, see Settings.PICTURES); tile pictures: images.js.
 app.Settings = {};
 
-app.Settings.DATA_VERSION = 5; // Of the stored data and of backups
+app.Settings.DATA_VERSION = QDCommon.DATA_VERSION; // Of the stored data and of backups
 app.Settings.ORIGINAL_VERSION = 4; // The last data version of the original Quick Dial: tile pictures inside the tile tree (see _upgrade)
 app.Settings.SNAPSHOT_DELAY = 2000; // ms a page is given after loading before its picture is taken, until the user sets another
 app.Settings.DIAL_COLOR_KEY = 'dialBackgroundColor'; // localStorage key of the dial's colour (rememberBackground); the same in js/dialbg.js
@@ -60,7 +60,7 @@ app.Settings._load = function(retries){ // Promise: resolves once app.settings a
 app.Settings._read = function(){
 	const pictureKeys = Object.keys(app.Settings.PICTURES); // Read with the settings: the dial needs them for its first paint
 	// Tile pictures are stored under their own keys and loaded on demand (see app.Images)
-	return browser.storage.local.get(['version', 'settings', 'node', 'themes'].concat(pictureKeys)).then(data => {
+	return browser.storage.local.get(['version', QDCommon.WRITTEN_BY, 'settings', 'node', 'themes'].concat(pictureKeys)).then(data => {
 		app.Themes.list = QDThemes.cleanList(data.themes);
 		delete data.themes;
 		const stored = {};
@@ -71,7 +71,7 @@ app.Settings._read = function(){
 		const isNewProfile = Object.keys(data).length == 0 || !data.settings;
 		if(isNewProfile) data = { version: app.Settings.DATA_VERSION, settings: app.Settings.defaults(), node: { children: [] } };
 		app.Settings._upgrade(data);
-		const isTreeAdded = app.Settings._addMissingTree(data);
+		const isCompleted = app.Settings._complete(data);
 		app.settings = data.settings;
 		app.node = data.node;
 		const { resolved, missing } = app.Settings.resolvePictures(app.settings, stored);
@@ -81,7 +81,7 @@ app.Settings._read = function(){
 		let migrated = Object.keys(inline).some(key => !resolved.includes(key)) // Pictures still inside the stored settings (before 0.5.1) move to their own keys,
 			|| Object.keys(stored).some(key => !resolved.includes(key)) // a stored picture nothing points at is removed,
 			|| missing.length > 0 // the default replaces a picture that is gone,
-			|| isTreeAdded; // and so is a tile tree that was missing
+			|| isCompleted; // and so is data that lacked its tile tree, or that another version wrote
 		if(missing.length) console.warn('Quick Dial NG: pictures missing from storage, the defaults are used: ' + missing.join(', '));
 		if(app.Settings.migrate(app.settings)) migrated = true; // Style settings added in later versions start at their Classic values too (limitValues)
 		const isOriginalData = data.version == app.Settings.ORIGINAL_VERSION;
@@ -96,10 +96,13 @@ app.Settings._read = function(){
 	});
 };
 
-// Settings stored without their tile tree (a profile damaged, or written by something else): the dial starts with an
-// empty one, which the sync then fills from the bookmarks folder, instead of failing at its first use. True when added.
-app.Settings._addMissingTree = function(data){
-	if(data.node && Array.isArray(data.node.children)) return false;
+// What stored data can lack beside its settings (Settings.migrate), put right; true when it is to be stored again.
+// The tile tree (a profile damaged, or written by something else): the dial starts with an empty one, which the sync
+// then fills from the bookmarks folder, instead of failing at its first use. And this version of Quick Dial NG as the
+// one that wrote it (QDCommon.WRITTEN_BY).
+app.Settings._complete = function(data){
+	const isAnotherVersions = data[QDCommon.WRITTEN_BY] != app.Settings.writtenBy();
+	if(data.node && Array.isArray(data.node.children)) return isAnotherVersions;
 	data.node = { children: [] };
 	return true;
 };
@@ -272,7 +275,7 @@ app.Settings.update = function(settings){ // Save new settings: the user's own. 
 // before; in storage each has its own key and the stored settings hold STORED_PICTURE in its place. Saving
 // a tile change then writes a few kilobytes, not the pictures again. { storage key: path in the settings }:
 // picture_background, picture_backIcon, picture_folderIcon (QDCommon.PICTURE_PATHS)
-app.Settings.PICTURES = Object.fromEntries(Object.entries(QDCommon.PICTURE_PATHS).map(([name, path]) => ['picture_' + name, path]));
+app.Settings.PICTURES = Object.fromEntries(Object.entries(QDCommon.PICTURE_PATHS).map(([name, path]) => [QDCommon.settingsPictureKey(name), path]));
 app.Settings.PICTURE_KEYS = new Set(Object.values(app.Settings.PICTURES).map(path => path.split('.').pop())); // their keys in the settings: backIcon...
 app.Settings.STORED_PICTURE = QDCommon.KEPT_PICTURE;
 app.Settings._savedPictures = {}; // { storage key: value } as stored, to write only the pictures that changed
@@ -322,8 +325,12 @@ app.Settings._serialize = function(){ // Settings and node tree only: no picture
 		if(settings.grid) settings.grid = Object.assign({}, settings.grid);
 		for(const key in pictures) QDCommon.setPath(settings, app.Settings.PICTURES[key], app.Settings.STORED_PICTURE);
 	}
-	return JSON.stringify({ version: app.Settings.DATA_VERSION, settings, node: app.node }, (key, value) => key.startsWith('__') ? undefined : value);
+	const data = { version: app.Settings.DATA_VERSION, [QDCommon.WRITTEN_BY]: app.Settings.writtenBy(), settings, node: app.node };
+	return JSON.stringify(data, (key, value) => key.startsWith('__') ? undefined : value);
 };
+// Stored with the data (QDCommon.WRITTEN_BY): the version of Quick Dial NG that wrote it. The dial reads the stored data
+// itself only when this version did, so settings of an older one have been through Settings.migrate.
+app.Settings.writtenBy = () => browser.runtime.getManifest().version;
 app.Settings.rememberBackground = function(){ // Keep the background colour where dial pages can read it before settings load (see dialbg.js)
 	if(app.Settings._loadFailed) return; // The defaults in use are not the user's colour
 	app.keepForPages(app.Settings.DIAL_COLOR_KEY, app.settings && app.settings.backgroundColor || null);

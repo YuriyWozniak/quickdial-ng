@@ -96,6 +96,14 @@ var QDCommon = Object.freeze({
 	// copies and sends them only when needed (app.Form), and the background page stores each under 'picture_' + its name
 	// (app.Settings.PICTURES).
 	PICTURE_PATHS: Object.freeze({ background: 'backgroundImage', backIcon: 'grid.backIcon', folderIcon: 'grid.folderIcon' }),
+	// storage.local as the background page keeps it (background/settings.js, images.js). The dial reads it too, for its
+	// first drawing where the background page is out of reach (js/dial.js, app.Stored).
+	DATA_VERSION: 5, // Of the stored data and of backups
+	// The key of the version of Quick Dial NG that wrote the data: another version's is first read, and brought up to
+	// date, by the background page
+	WRITTEN_BY: 'writtenBy',
+	settingsPictureKey: name => 'picture_' + name, // The key of a picture of the settings, by its name in PICTURE_PATHS
+	tilePictureKey: id => 'img_' + id, // The key of a tile's picture, by the tile's bookmark id
 	// Tile shape (width : height) of a new install, and wherever the setting is missing
 	TILE_RATIO_X: 4,
 	TILE_RATIO_Y: 3,
@@ -270,6 +278,14 @@ var QDCommon = Object.freeze({
 			const isWeb = /^https?:$/.test(parsed.protocol);
 			if(isWeb ? /^[^\s%]+$/.test(parsed.hostname) : !QDCommon.BLOCKED_SCHEMES.test(parsed.protocol)) return address;
 		} catch(e) {} // Not an address at all ("a b", "https://")
+		return null;
+	},
+	// The folder at `path` below `node` in the tile tree ('' is node itself, 'Work/Mail/' a folder in a folder), or null
+	folderAt(node, path){
+		if(path.length == 0 || path == '/') return node;
+		for(const child of node.children || [])
+			if(child && child.type == QDCommon.NodeType.folder && path.startsWith(child.title + '/'))
+				return QDCommon.folderAt(child, path.slice(child.title.length + 1));
 		return null;
 	},
 	// A value inside nested objects, by its path ('grid.backIcon'): undefined when a level is missing

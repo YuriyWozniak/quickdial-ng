@@ -173,6 +173,15 @@ async function checkPictures(chrome, site) {
 	await wait(SETTLE_MS);
 	await chrome.picture(page, 'dial');
 	await page.close();
+
+	await chrome.stopWorker();
+	const newTab = await chrome.openDial();
+	const shown = await waitFor('the pictures in a new tab', async () => {
+		const pictures = await newTab.evaluate(() => [...document.querySelectorAll('table.qd-grid a')].filter(link => link.gridNode).map(link => link.firstChild.style.backgroundImage.slice(0, 15)));
+		return pictures.length === 3 && pictures.every(picture => picture === 'url("data:image') && pictures;
+	});
+	check('a new tab shows the tiles and their pictures without starting the worker', shown && !(await chrome.targets('service_worker')).length);
+	await newTab.close();
 }
 
 async function checkMenus(chrome) {

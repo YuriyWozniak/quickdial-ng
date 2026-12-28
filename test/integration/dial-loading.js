@@ -1,6 +1,6 @@
 // The dial page (dial.html, js/dial.js, js/grid.js) when it can't draw everything at once, and its keyboard and
 // window handling: pictures that are in storage only (after a restart), a dial that reaches the background page
-// through messages alone (mockState.messagesOnly, as in a private window), Page Up, Enter on a tile and its focus ring, a resized
+// only through messages (mockState.messagesOnly, as in a private window or in Chrome) and reads storage itself, Page Up, Enter on a tile and its focus ring, a resized
 // window, tiles that open in a new tab, and drags that must be refused.
 // The everyday paths (pictures in memory, Page Down, the wheel, drag and drop) are in dial.js.
 //
@@ -9,7 +9,8 @@
 // The steps build on each other:
 //   1. pictures loaded from storage; late pictures for a tile that shows something else by now; a picture lost from
 //      storage made again, and one that doesn't come asked for once per address (Refresh's screenshot stood in for)
-//   2. messages only: tiles, pictures, a changed colour and a changed picture arrive through messages
+//   2. messages only: tiles and pictures are read from storage for the first drawing; a changed colour and a changed
+//      picture arrive through messages; data of another version, and a tile without a picture, are the background page's to answer
 //   3. keyboard and window: the grid set to 1 row of 3 cells (3 pages), then 2 rows of 4 (1 page)
 //   4. bookmarks set to open in a new tab; the folder "Folder" (f1) for the refused drags
 'use strict';
@@ -28,6 +29,13 @@ const FOCUS_ACCENT = '#c2185b', FOCUS_ACCENT_RGB = 'rgb(194, 24, 91)';
 // Waits until the six bookmark tiles show their WebP pictures
 const picturesShown = testPage => testPage.waitFor('the pictures', () => [...frameWindow('dial').document.querySelectorAll('table.qd-grid a.is-bookmark')]
 	.filter(link => link.firstChild.style.backgroundImage.includes('data:image/webp')).length === 6);
+// What the pages asked the background page since mockState.asked was emptied: the commands' names
+const askedSince = testPage => testPage.inHost(() => {
+	const Commands = backgroundPage().QDCommon.Commands;
+	return mockState.asked.map(asked => Object.keys(Commands).find(name => Commands[name] === asked));
+});
+// A tile's title given just before the dial opens
+const LATE_TITLE = 'Renamed late';
 // How many of the bookmark tiles' pictures the background page holds in memory
 const picturesInMemory = testPage => testPage.inHost(ids => ids.filter(id => backgroundPage().app.Images.cached(id)).length, BOOKMARK_IDS);
 // [page, last page, then the titles on the page ('-' for an empty cell)]
@@ -140,15 +148,24 @@ module.exports = {
 		await picturesShown(testPage);
 
 		// ----- messages only: the background page's window can't be reached -----
-		await testPage.inHost(() => { mockState.messagesOnly = true; });
-		await testPage.loadDial();
-		await picturesShown(testPage);
-		const throughMessages = await testPage.inDial(() => ({ direct: !!app.bg, title: document.title, tiles: [...document.querySelectorAll('table.qd-grid a:not(.is-empty)')].map(link => link.lastChild.innerText) }));
-		testPage.check('through messages alone the dial shows its tiles and their pictures', !throughMessages.direct && throughMessages.title === 'Quick Dial'
-			&& testPage.same(throughMessages.tiles, ['Site 1', 'Site 2', 'Site 3', 'Site 4', 'Site 5', 'Site 6', 'Folder']), throughMessages);
+		// Opens the dial, waits for its pictures, and answers what it asked the background page (the commands' names)
+		const dialAsked = async () => {
+			await testPage.inHost(() => { mockState.asked = []; });
+			await testPage.loadDial();
+			await picturesShown(testPage);
+			return askedSince(testPage);
+		};
+		await testPage.inHost(() => { mockState.messagesOnly = true; return backgroundPage().app.Settings.save(); }); // stored: the tiles as the steps above left them
+		const firstAsked = await dialAsked();
+		const fromStorage = await testPage.inDial(() => ({ direct: !!app.bg, title: document.title, tiles: [...document.querySelectorAll('table.qd-grid a:not(.is-empty)')].map(link => link.lastChild.innerText) }));
+		testPage.check('out of the background page\'s reach the dial reads its tiles and their pictures from storage, and asks the background page nothing', !fromStorage.direct
+			&& fromStorage.title === 'Quick Dial' && testPage.same(fromStorage.tiles, ['Site 1', 'Site 2', 'Site 3', 'Site 4', 'Site 5', 'Site 6', 'Folder']) && firstAsked.length === 0, { fromStorage, firstAsked });
+		await testPage.inHost(() => { mockState.asked = []; });
 		await changeSettings(testPage, { backgroundColor: '#123456' });
 		await testPage.waitFor('the new colour', () => frameWindow('dial').getComputedStyle(frameWindow('dial').document.body).backgroundColor === 'rgb(18, 52, 86)');
 		await picturesShown(testPage);
+		const askedAfterChange = await askedSince(testPage);
+		testPage.check('from a change on, settings and tiles are the background page\'s answers', ['getSettings', 'getNode'].every(command => askedAfterChange.includes(command)), askedAfterChange);
 		await testPage.inHost(() => {
 			const app = backgroundPage().app, canvas = document.createElement('canvas');
 			canvas.width = 40; canvas.height = 30;
@@ -156,7 +173,23 @@ module.exports = {
 		});
 		const newPictureSize = await testPage.waitFor('the new picture', maxSize => { const size = frameWindow('dial').document.querySelector('table.qd-grid a').firstChild.style.backgroundImage.length; return size > 0 && size < maxSize && size; }, LARGE_PICTURE);
 		testPage.check('...and follows a changed setting and a changed picture', newPictureSize > 0, newPictureSize);
-		await testPage.inHost(() => { mockState.messagesOnly = false; });
+		await testPage.idle(); // the settings are stored
+		const writtenBy = await testPage.inHost(() => { const version = mockState.storage.writtenBy; mockState.storage.writtenBy = '0.0.0-older'; return version; });
+		const askedForOlderData = await dialAsked();
+		testPage.check('data written by another version of Quick Dial NG is left to the background page', ['getSettings', 'getNode'].every(command => askedForOlderData.includes(command)), askedForOlderData);
+		// A tile that got its picture a moment ago: storage doesn't say so yet
+		const storedPicture = await testPage.inHost(version => { mockState.storage.writtenBy = version; const tile = mockState.storage.node.children[0], mark = tile.image; delete tile.image; return mark; }, writtenBy);
+		const askedForBehindTile = await dialAsked();
+		testPage.check('a stored tile without a picture: the background page is asked for the tiles, not told to make a picture it has', storedPicture === '1'
+			&& askedForBehindTile.includes('getNode') && !askedForBehindTile.includes('refreshNode') && !askedForBehindTile.includes('getSettings'), askedForBehindTile);
+		// A tile renamed a moment before the dial opens: stored only after the dial has read, its notice sent before the dial listened
+		await testPage.inHost(title => { mockState.storage.node.children[0].image = '1'; backgroundPage().app.node.children[1].title = title; }, LATE_TITLE);
+		const askedBeforeWrite = await dialAsked();
+		const titleBeforeWrite = await testPage.inDial(() => document.querySelectorAll('table.qd-grid a')[1].lastChild.innerText);
+		await testPage.inHost(() => backgroundPage().app.Settings.save());
+		await testPage.waitFor('the late title', title => frameWindow('dial').document.querySelectorAll('table.qd-grid a')[1].lastChild.innerText === title, LATE_TITLE);
+		testPage.check('a change stored only after the dial has read reaches it when it is stored', titleBeforeWrite === 'Site 2' && askedBeforeWrite.length === 0, { titleBeforeWrite, askedBeforeWrite });
+		await testPage.inHost(() => { backgroundPage().app.node.children[1].title = 'Site 2'; mockState.messagesOnly = false; return backgroundPage().app.Settings.save(); });
 
 		// ----- keyboard and window -----
 		await testPage.loadDial();
