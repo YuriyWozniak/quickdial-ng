@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-What the store's page says and what its dashboard asks, kept here like the [AMO texts](../release/amo-listing.md). **Nothing is in the store yet.** Change these texts together with the AMO ones: the paragraphs are the same, apart from what works differently in Chrome.
+What the store's page says and what its dashboard asks, kept here like the [AMO texts](../release/amo-listing.md). The page: [Quick Dial NG](https://chromewebstore.google.com/detail/knlaijehdgpikialdpmobcgonccgamep). Change these texts together with the AMO ones: the paragraphs are the same, apart from what works differently in Chrome.
 
 ## The page
 
@@ -47,6 +47,6 @@ Free, public, all regions.
 
 ## A new version
 
-1. `node release/build-chrome.js <output folder> --zip <file.zip>`
-2. `node chrome/smoke.js` in `test/`, in Chrome and in Edge ([README.md](README.md#test)).
-3. Upload the zip in the [dashboard](https://chrome.google.com/webstore/devconsole) and send it for review. The version is the one in `src/manifest.json`; the store takes each number only once.
+The Release workflow sends the package ([release/README.md](../release/README.md#the-chrome-web-store)). What changes in this file, the descriptions or the pictures goes into the [dashboard](https://chrome.google.com/webstore/devconsole) by hand.
+
+To send a package by hand instead: `node release/build-chrome.js <output folder> --zip <file.zip>`, test it with `node chrome/smoke.js` in `test/`, and upload the zip in the dashboard. The version is the one in `src/manifest.json`; the store takes each number only once.

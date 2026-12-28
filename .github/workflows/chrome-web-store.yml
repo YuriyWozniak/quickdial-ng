@@ -1,0 +1,114 @@
+# Chrome Web Store: sends the version for Chrome to Google's review. Once Google approves it, it is public.
+# The Release workflow runs it beside the submission to AMO. Run it by hand (Actions tab, branch develop) to send a
+# version that Release has already tagged, for example when the store was still busy with the one before.
+#
+#   Chrome package  ->  submit to the Chrome Web Store (waits for your approval)
+#
+# No password or key is kept anywhere: GitHub vouches for the job, and Google gives it access for ten minutes. Google
+# does that only for the chrome-web-store environment of this repository (release/README.md, "The Chrome Web Store").
+name: Chrome Web Store
+
+on:
+  workflow_call: # from Release, which has checked the version and run all of CI
+    inputs:
+      version:
+        required: true
+        type: string
+      commit:
+        description: The commit to build
+        required: true
+        type: string
+      dry_run:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to send, already tagged by a release (e.g. 0.13.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 26
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  package:
+    name: Chrome package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COMMIT: ${{ inputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history and tags
+      - name: Check out the version
+        run: |
+          [ "$GITHUB_REF" = refs/heads/develop ] || { echo "::error::Run this workflow on develop"; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || { echo "::error::\"$VERSION\" is not a valid version"; exit 1; }
+          git checkout --quiet "${COMMIT:-refs/tags/v$VERSION}"
+          found=$(node -p 'require("./src/manifest.json").version')
+          [ "$found" = "$VERSION" ] || { echo "::error::src/manifest.json is at $found, not $VERSION"; exit 1; }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: release/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: release
+      - run: node release/build-chrome.js "$RUNNER_TEMP/extension" --zip "$RUNNER_TEMP/quick-dial-ng-chrome-$VERSION.zip"
+      # The API takes only the package: what changed on the store page since the last release goes into the dashboard by hand
+      - name: Changes of the store page
+        run: |
+          last=$(git describe --tags --abbrev=0 --match 'v*' --exclude "v$VERSION")
+          changed=$(git diff --name-only "$last" HEAD -- chrome/store-listing.md chrome/store-listing screenshots/chrome)
+          [ -z "$changed" ] && exit 0
+          { echo "### To change by hand in the store's dashboard"; echo "Changed since $last:"; sed 's/^/- /' <<< "$changed"; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chrome-${{ inputs.version }}
+          path: ${{ runner.temp }}/quick-dial-ng-chrome-${{ inputs.version }}.zip
+          retention-days: 30
+
+  submit:
+    name: submit to the Chrome Web Store
+    needs: package
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Waits for your approval (Review deployments) before it starts; it also holds the ids below, none of them secret
+    environment:
+      name: chrome-web-store
+      url: https://chrome.google.com/webstore/devconsole
+    permissions:
+      contents: read
+      id-token: write # GitHub's word for this job, which Google exchanges for the access token
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: chrome-${{ inputs.version }}
+          path: ${{ runner.temp }}/chrome
+      - id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GOOGLE_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          access_token_lifetime: 600s
+          create_credentials_file: false
+      - name: Upload and send to review
+        env:
+          CWS_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+        run: |
+          set -o pipefail
+          node release/chrome-store.js submit "$VERSION" "$RUNNER_TEMP/chrome/quick-dial-ng-chrome-$VERSION.zip" | tee -a "$GITHUB_STEP_SUMMARY"

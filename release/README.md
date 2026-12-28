@@ -1,6 +1,6 @@
 # Release
 
-A release goes to addons.mozilla.org (AMO), where Mozilla reviews and signs it, and the same signed file goes to GitHub Releases. The two workflows do both. [`release.js`](release.js) does the same steps on a PC, for when a workflow can't.
+A release goes to addons.mozilla.org (AMO), where Mozilla reviews and signs it, and the same signed file goes to GitHub Releases. The version for Chrome goes to the Chrome Web Store at the same time. The workflows do all of it. [`release.js`](release.js) does the same steps on a PC, for when a workflow can't.
 
 | File | What it is |
 |---|---|
@@ -10,7 +10,8 @@ A release goes to addons.mozilla.org (AMO), where Mozilla reviews and signs it, 
 | [`notes.js`](notes.js) | A version's release notes from `amo-listing.md`; `--check` is the CI's release-notes check |
 | [`lint.js`](lint.js) | `web-ext lint` on a package: any error or warning stops it |
 | [`strip.js`](strip.js) | Takes the comments out of the package ([Comments in the package](#comments-in-the-package)) |
-| [`build-chrome.js`](build-chrome.js) | Builds the version for Chrome and its store package ([chrome/README.md](../chrome/README.md)); no release uses it yet |
+| [`build-chrome.js`](build-chrome.js) | Builds the version for Chrome and its store package ([chrome/README.md](../chrome/README.md)) |
+| [`chrome-store.js`](chrome-store.js) | Sends the package to the Chrome Web Store, and says where it stands there ([The Chrome Web Store](#the-chrome-web-store)) |
 | [`amo.js`](amo.js) | Keeps the AMO page up to date ([The listing](#the-listing-on-addonsmozillaorg)) |
 | [`make-icon-sets.js`](make-icon-sets.js) | Makes the icon picker's downloadable sets ([Icon sets](#icon-sets)) |
 | [`make-amo-icon.js`](make-amo-icon.js) | Makes `amo-icon.png` from `amo-icon.svg`, the website's logo (the extension's monochrome icon fades into AMO's dark theme) |
@@ -21,6 +22,7 @@ A release goes to addons.mozilla.org (AMO), where Mozilla reviews and signs it, 
 2. On GitHub: **Actions › Release › Run workflow**, branch `develop`, enter the version. Tick *Dry run* to only test, lint and build the package.
    - It checks that the version is the one in `src/manifest.json` and wasn't submitted before, runs all of CI, and builds the AMO package (the source without `update_url` and without comments, linted with the listed rules) and the source code archive for Mozilla's reviewers (see [Comments in the package](#comments-in-the-package)).
    - The *submit to AMO* job then waits for you: open the run and choose **Review deployments › amo › Approve**. It uploads the package to AMO with the source code archive, the release notes and the [Notes to Reviewer](#notes-to-reviewer), and tags the commit `v<version>`.
+   - The *submit to the Chrome Web Store* job waits beside it, in the same dialog, as **chrome-web-store**. Approve both together, or each on its own.
 3. Mozilla reviews the version (hours to days). The **Publish** workflow checks AMO every 3 hours; once the version is approved it downloads the signed file, checks it against AMO's hash and the tagged source, and creates the GitHub release with the notes and the `.xpi`. To publish sooner, run Publish by hand.
 
 The package and its metadata stay downloadable from the Release run for 30 days.
@@ -30,6 +32,42 @@ Each version is for **Firefox on the desktop** only: the metadata asks for that,
 One-time setup (done once per repository): **Settings › Environments › amo** has you as required reviewer and allows only `develop`. Its secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` are the two values of the AMO API key ([Manage API Keys](https://addons.mozilla.org/developers/addon/api/key/)); they are used only by the *submit to AMO* job and never appear in logs.
 
 GitHub turns off scheduled workflows in a repository without activity for 60 days; if Publish stops, enable it again on the Actions tab or run it by hand.
+
+## The Chrome Web Store
+
+The Release workflow runs [chrome-web-store.yml](../.github/workflows/chrome-web-store.yml) beside the submission to AMO. It builds the package from the same commit, and after your approval sends it to Google's review through the store's API. Once Google approves the version, it is public without another step; Google writes to the developer account when it is, or why not.
+
+- **Something went wrong:** fix the cause and choose **Re-run failed jobs** on the run, or run **Actions › Chrome Web Store** by hand with the version, which must be tagged. A version that is already in the store or in review is not sent twice.
+- **An earlier version is still in review:** the job stops and says so. Wait for it, or cancel it in the [dashboard](https://chrome.google.com/webstore/devconsole), then run the job again.
+- **The store page** (description, pictures, privacy answers) can't be changed through the API. The run's summary lists what changed in [chrome/store-listing.md](../chrome/store-listing.md) and beside it since the last release; paste that into the dashboard by hand.
+
+One-time setup. Nobody keeps a password or a key: GitHub vouches for the job, and Google lets only this repository's `chrome-web-store` environment in, for ten minutes.
+
+1. In [Google Cloud Shell](https://shell.cloud.google.com), signed in with the developer account, paste this. It makes a project with the store's API, a service account, and the rule for whom it works. The account has no rights in the project, and nothing in it costs money.
+   ```
+   bash -e <<'SETUP'
+   REPOSITORY=YuriyWozniak/quickdial-ng; ENVIRONMENT=chrome-web-store
+   REPOSITORY_ID=$(curl -fsS "https://api.github.com/repos/$REPOSITORY" | jq .id)
+   PROJECT=quick-dial-ng-$RANDOM$RANDOM
+   gcloud projects create "$PROJECT" --name="Quick Dial NG releases"
+   gcloud config set project "$PROJECT"
+   gcloud services enable chromewebstore.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com
+   sleep 30 # the services take a moment to start
+   gcloud iam service-accounts create chrome-web-store --display-name="Chrome Web Store releases"
+   gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
+   gcloud iam workload-identity-pools providers create-oidc quickdial-ng --location=global --workload-identity-pool=github \
+     --issuer-uri=https://token.actions.githubusercontent.com \
+     --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,attribute.environment=assertion.environment" \
+     --attribute-condition="assertion.repository_id == '$REPOSITORY_ID' && assertion.environment == '$ENVIRONMENT'"
+   ACCOUNT=chrome-web-store@$PROJECT.iam.gserviceaccount.com
+   POOL=$(gcloud iam workload-identity-pools describe github --location=global --format="value(name)")
+   gcloud iam service-accounts add-iam-policy-binding "$ACCOUNT" --role=roles/iam.workloadIdentityUser \
+     --member="principalSet://iam.googleapis.com/$POOL/attribute.repository_id/$REPOSITORY_ID" > /dev/null
+   echo; echo "GOOGLE_SERVICE_ACCOUNT  $ACCOUNT"; echo "GOOGLE_IDENTITY_PROVIDER  $POOL/providers/quickdial-ng"
+   SETUP
+   ```
+2. In the store's dashboard, add the service account's address as the publisher's service account (there can be one).
+3. On GitHub, **Settings › Environments › chrome-web-store** has you as required reviewer and allows only `develop`. Its variables, none of them secret: `GOOGLE_SERVICE_ACCOUNT` and `GOOGLE_IDENTITY_PROVIDER` as printed above, and `CWS_PUBLISHER_ID`, the long id in the dashboard's address.
 
 ## By hand on the PC
 
