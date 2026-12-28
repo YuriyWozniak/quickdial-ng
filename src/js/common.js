@@ -97,11 +97,11 @@ var QDCommon = Object.freeze({
 	PictureMark: Object.freeze({ stored: '1', none: '0' }),
 	hasPicture: node => node.image == QDCommon.PictureMark.stored, // Whether a tile has a stored picture
 	// The settings that hold those pictures, by name: { name: settings path }. They can be megabytes, so the Settings page
-	// copies and sends them only when needed (app.Form), and the background page stores each under 'picture_' + its name
+	// copies and sends them only when needed (settingsPage.Form), and the background page stores each under 'picture_' + its name
 	// (app.Store.PICTURES).
 	PICTURE_PATHS: Object.freeze({ background: 'backgroundImage', backIcon: 'grid.backIcon', folderIcon: 'grid.folderIcon' }),
 	// storage.local as the background page keeps it (background/settings.js, images.js). The dial reads it too, for its
-	// first drawing where the background page is out of reach (js/dial.js, app.Stored).
+	// first drawing where the background page is out of reach (js/dial.js, dialPage.Stored).
 	DATA_VERSION: 5, // Of the stored data and of backups
 	// The key of the version of Quick Dial NG that wrote the data: another version's is first read, and brought up to
 	// date, by the background page

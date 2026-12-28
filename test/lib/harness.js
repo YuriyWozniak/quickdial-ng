@@ -167,13 +167,13 @@ class TestPage {
 		await this.page.evaluate(src => loadFrame('dial', src), 'dial.html' + query);
 		await this.waitFor('the dial to draw', () => {
 			const dialWindow = frameWindow('dial');
-			return dialWindow.app && dialWindow.app.node && dialWindow.dial.grid && dialWindow.document.querySelector('table.qd-grid');
+			return dialWindow.dialPage && dialWindow.dialPage.node && dialWindow.dialGrid.grid && dialWindow.document.querySelector('table.qd-grid');
 		});
 	}
 	/** Opens Settings on a section and waits until its form and themes are filled in. */
 	async loadSettings(tab = '') {
 		await this.page.evaluate(src => loadFrame('dial', src), 'html/settings.html' + (tab ? '?tab=' + tab : ''));
-		await this.waitFor('Settings to load', () => { const settingsWindow = frameWindow('dial'); return settingsWindow.app && settingsWindow.app.settings && settingsWindow.app.Themes.cards; });
+		await this.waitFor('Settings to load', () => { const settingsWindow = frameWindow('dial'); return settingsWindow.settingsPage && settingsWindow.settingsPage.settings && settingsWindow.settingsPage.Themes.cards; });
 	}
 	/** Answers the dialog (QDUI.dialog) open in a frame: fills its fields with values (null: keep), then
 	 * clicks OK, or Cancel when ok is false. Returns { title, error }: error is the dialog's message

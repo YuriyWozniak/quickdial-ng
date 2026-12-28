@@ -97,7 +97,7 @@ module.exports = {
 		const classWhileRefreshing = await menuCommand(testPage, MenuCommand.refresh, 'News page');
 		await testPage.waitFor('the new title', () => [...frameWindow('dial').document.querySelectorAll('table.qd-grid a')].some(link => link.lastChild.innerText === 'News, updated'));
 		testPage.check('Refresh shows the loading picture on the tile, still a bookmark tile, then the new title', classWhileRefreshing === 'is-bookmark is-loading', classWhileRefreshing);
-		const loadingPicture = await testPage.inDial(() => [...dial.styleElement.sheet.cssRules].find(rule => (rule.selectorText || '').includes('.is-loading')).style.backgroundImage);
+		const loadingPicture = await testPage.inDial(() => [...dialGrid.styleElement.sheet.cssRules].find(rule => (rule.selectorText || '').includes('.is-loading')).style.backgroundImage);
 		testPage.check('the loading picture is the built-in spinner', loadingPicture.includes('/img/loading.svg'), loadingPicture);
 
 		// ----- Capture page, Use site icon and Properties: the dial asks the background page / opens the popup for the tile under the mouse -----
@@ -121,7 +121,7 @@ module.exports = {
 		await menuCommand(testPage, MenuCommand.editProperties, 'site3.example');
 		const popupAddress = await testPage.waitFor('the Properties popup', () => { const popup = frameWindow('dial').document.querySelector('.qd-frame iframe'); return popup && popup.getAttribute('src'); });
 		testPage.check('Properties opens in a popup for that tile', popupAddress === '/html/properties.html?id=b3', popupAddress);
-		await testPage.waitFor('the popup to load', () => { const popup = frameWindow('dial').document.querySelector('.qd-frame iframe'); return popup && popup.contentWindow.app && popup.contentWindow.app.node; });
+		await testPage.waitFor('the popup to load', () => { const popup = frameWindow('dial').document.querySelector('.qd-frame iframe'); return popup && popup.contentWindow.propertiesPage && popup.contentWindow.propertiesPage.node; });
 		await testPage.dial().locator('body').press('Escape');
 		await testPage.waitFor('the popup to close', () => !frameWindow('dial').document.querySelector('.qd-overlay'));
 		testPage.check('Escape closes the popup', true);

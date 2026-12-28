@@ -126,7 +126,7 @@ async function dialShows(firefox, addresses) {
 async function openDial(firefox) {
 	await firefox.open(DIAL);
 	await firefox.run(async (waitMs, pollMs) => {
-		for (const deadline = Date.now() + waitMs; !(window.app && app.settings && app.node); await new Promise(resolve => setTimeout(resolve, pollMs)))
+		for (const deadline = Date.now() + waitMs; !(window.dialPage && dialPage.settings && dialPage.node); await new Promise(resolve => setTimeout(resolve, pollMs)))
 			if (Date.now() > deadline) throw new Error('the dial did not load');
 	}, WAIT_MS, POLL_MS);
 }

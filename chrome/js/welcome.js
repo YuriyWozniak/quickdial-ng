@@ -18,7 +18,7 @@
 	function createPanel(){
 		const actions = element('div', 'qd-dialog-actions',
 			button('qd-btn', 'backupImport', () => { browser.tabs.create({ url: BACKUP_SECTION }); }),
-			button('qd-btn is-primary', 'dialogNewBookmarkTitle', () => { app.createBookmark(); }));
+			button('qd-btn is-primary', 'dialogNewBookmarkTitle', () => { dialPage.createBookmark(); }));
 		const startHint = element('div', 'qd-dialog-message', QDCommon.text('chromeStartHint'), QDStartPages.buttons());
 		startHint.style.cssText = 'margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--qd-border-soft);';
 		const created = element('section', 'qd qd-dialog', element('h2', 'qd-title', QDCommon.text('chromeWelcome')),
@@ -28,17 +28,17 @@
 	}
 	// The dial's own folder, once it is there (node.id), with nothing in it. An empty folder on the dial stays empty.
 	function update(){
-		isWanted = app.path == '/' && !!app.node.id && !app.node.children.some(child => child && child.id);
+		isWanted = dialPage.path == '/' && !!dialPage.node.id && !dialPage.node.children.some(child => child && child.id);
 		if(!isWanted && panel){
 			panel.remove();
 			panel = null;
 		}
-		if(isWanted && !panel) app.loadUI().then(() => { // Its styles come with the dialogs'
+		if(isWanted && !panel) dialPage.loadUI().then(() => { // Its styles come with the dialogs'
 			if(isWanted && !panel) document.body.append(panel = createPanel());
 		});
 	}
 	document.addEventListener('DOMContentLoaded', () => { // Before the page's own, which draws
-		const draw = app.draw;
-		app.draw = () => { draw(); update(); };
+		const draw = dialPage.draw;
+		dialPage.draw = () => { draw(); update(); };
 	});
 })();

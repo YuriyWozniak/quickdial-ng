@@ -12,7 +12,9 @@
 	const OBSERVED = { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] };
 	const LARGEST_PAINT = 'largest-contentful-paint'; // Firefox's entries for the largest thing painted so far
 	// The dial's functions whose first call is noted: [owner, function name, mark]
-	const TIMED_CALLS = [[() => window.app && window.app.Settings, '_changed', 'settingsApplied'], [() => window.dial, 'populateGrid', 'gridPopulated']];
+	// (the original Quick Dial, and Quick Dial NG up to 0.12.1, name the two objects app and dial)
+	const dialPage = () => window.dialPage || window.app, dialGrid = () => window.dialGrid || window.dial;
+	const TIMED_CALLS = [[() => dialPage() && dialPage().Settings, '_changed', 'settingsApplied'], [dialGrid, 'populateGrid', 'gridPopulated']];
 
 	const shared = window.BENCH_SHARED;
 	const expectedPictures = +new URL(location.href).searchParams.get(shared.TILES_PARAM) || 0; // seed.js says how many

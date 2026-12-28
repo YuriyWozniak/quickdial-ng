@@ -57,7 +57,7 @@ module.exports = {
 		await testPage.loadDial();
 		const bookmarksAtStart = await dialBookmarkCount(testPage);
 		const dialogBox = testPage.dial().locator(OPEN_OVERLAY + ' > .qd-dialog');
-		await testPage.inDial(() => app.createFolder());
+		await testPage.inDial(() => dialPage.createFolder());
 		await dialogBox.waitFor();
 		await testPage.settled('.qd-dialog');
 		const focusSeen = [await dialogFocus(testPage)];
@@ -74,7 +74,7 @@ module.exports = {
 		const bookmarksAfterCancel = await dialBookmarkCount(testPage);
 		testPage.check('a click in the dialog keeps it, a click beside it cancels: no folder is made; no context menu on it',
 			openAfterClickInside === 1 && !menuAllowed && bookmarksAfterCancel === bookmarksAtStart, [openAfterClickInside, menuAllowed, bookmarksAtStart, bookmarksAfterCancel]);
-		await testPage.inDial(() => app.deleteNode(document.querySelector('table.qd-grid a.is-bookmark')));
+		await testPage.inDial(() => dialPage.deleteNode(document.querySelector('table.qd-grid a.is-bookmark')));
 		await dialogBox.waitFor();
 		const confirmation = { role: await dialogBox.getAttribute('role'), focus: await dialogFocus(testPage) };
 		await testPage.page.keyboard.press('Enter'); // on Cancel: the button's own action, not OK
@@ -86,10 +86,10 @@ module.exports = {
 
 		// ----- the popup's frame on the dial -----
 		const openPopup = async id => {
-			await testPage.inDial(nodeId => app.editProperties({ gridNode: { id: nodeId } }), id);
+			await testPage.inDial(nodeId => dialPage.editProperties({ gridNode: { id: nodeId } }), id);
 			await testPage.waitFor('Properties to load', nodeId => {
 				const popup = frameWindow('dial').document.querySelector('.qd-overlay:not(.is-closing) .qd-frame iframe');
-				return popup && popup.src.endsWith('id=' + nodeId) && popup.contentWindow.app && popup.contentWindow.app.node;
+				return popup && popup.src.endsWith('id=' + nodeId) && popup.contentWindow.propertiesPage && popup.contentWindow.propertiesPage.node;
 			}, id);
 			await testPage.settled('.qd-frame');
 		};

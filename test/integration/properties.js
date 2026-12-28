@@ -59,10 +59,10 @@ async function useTestIconSets(testPage) {
 // Opens Properties for a tile, as its context menu item does, and waits until the form is filled in.
 // Returns a locator for the popup's frame.
 async function openProperties(testPage, id) {
-	await testPage.inDial(nodeId => app.editProperties({ gridNode: { id: nodeId } }), id);
+	await testPage.inDial(nodeId => dialPage.editProperties({ gridNode: { id: nodeId } }), id);
 	await testPage.waitFor('Properties to load', () => {
 		const popup = frameWindow('dial').document.querySelector('.qd-frame iframe');
-		return popup && popup.contentWindow.app && popup.contentWindow.app.node && popup.contentWindow.document.getElementById('Title').value;
+		return popup && popup.contentWindow.propertiesPage && popup.contentWindow.propertiesPage.node && popup.contentWindow.document.getElementById('Title').value;
 	});
 	await testPage.settled('.qd-frame');
 	return testPage.dial().frameLocator('.qd-frame iframe');
@@ -282,10 +282,10 @@ module.exports = {
 		await popup.locator('#IconSearch').fill('');
 		await testPage.waitFor('both icons', () => frameWindow('dial').document.querySelector('.qd-frame iframe').contentWindow.IconGrid.querySelectorAll('.qd-icon-cell').length === 2);
 		// A long set is shown a part at a time: here one icon at a time, the next when the grid is scrolled to its end
-		await inPopup(testPage, () => { window.qdIconsPerPage = app.Icons.PER_PAGE; app.Icons.PER_PAGE = 1; app.Icons.showIcons(); });
+		await inPopup(testPage, () => { window.qdIconsPerPage = propertiesPage.Icons.PER_PAGE; propertiesPage.Icons.PER_PAGE = 1; propertiesPage.Icons.showIcons(); });
 		await testPage.waitFor('the first part', () => frameWindow('dial').document.querySelector('.qd-frame iframe').contentWindow.IconGrid.querySelectorAll('.qd-icon-cell').length === 1);
 		const cellsBeforeScroll = (await pickerState()).cells;
-		await inPopup(testPage, () => { IconGrid.dispatchEvent(new Event('scroll')); app.Icons.PER_PAGE = window.qdIconsPerPage; });
+		await inPopup(testPage, () => { IconGrid.dispatchEvent(new Event('scroll')); propertiesPage.Icons.PER_PAGE = window.qdIconsPerPage; });
 		const cellsAfterScroll = (await pickerState()).cells;
 		testPage.check('the grid shows a set a part at a time, and the next part when scrolled to its end; the chosen icon stays marked',
 			testPage.same(cellsBeforeScroll, ['home']) && testPage.same(cellsAfterScroll, ['home', 'star'])
@@ -420,7 +420,7 @@ module.exports = {
 			buttonsHidden: [BtnApply.hidden, BtnOk.hidden], close: BtnCancel.textContent, status: Status.textContent, focused: document.activeElement.id }));
 		const isDeletedState = state => state.sub === 'This tile no longer exists' && state.formHidden && testPage.same(state.buttonsHidden, [true, true])
 			&& state.close === 'Close' && state.status === 'The tile was deleted' && state.focused === 'BtnCancel';
-		const popupSaysDeleted = what => testPage.waitFor(what, () => { const popupWindow = (frameWindow('dial').document.querySelector('.qd-frame iframe') || {}).contentWindow; return popupWindow && popupWindow.app && popupWindow.app.deleted; });
+		const popupSaysDeleted = what => testPage.waitFor(what, () => { const popupWindow = (frameWindow('dial').document.querySelector('.qd-frame iframe') || {}).contentWindow; return popupWindow && popupWindow.propertiesPage && popupWindow.propertiesPage.deleted; });
 		popup = await openProperties(testPage, 'b3');
 		await popup.locator('#Title').fill('Too late');
 		await testPage.inHost(() => backgroundPage().browser.bookmarks.removeTree('b3')); // as in the Library
@@ -429,7 +429,7 @@ module.exports = {
 		testPage.check('a tile deleted while its Properties are open: the window says so, nothing to save', isDeletedState(deletedWhileOpen), deletedWhileOpen);
 		await popup.locator('#BtnCancel').click();
 		await popupClosed(testPage);
-		await testPage.inDial(() => app.editProperties({ gridNode: { id: 'b3' } }));
+		await testPage.inDial(() => dialPage.editProperties({ gridNode: { id: 'b3' } }));
 		await popupSaysDeleted('the window to open');
 		const alreadyGone = await deletedState();
 		testPage.check('Properties of a tile already gone open in the same state', isDeletedState(alreadyGone), alreadyGone);
