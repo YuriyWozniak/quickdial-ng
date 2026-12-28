@@ -9,7 +9,31 @@
 // Most pages are built from the same parts: shell() draws the header, the side menu and the main area,
 // the other functions fill the main area. Colours come from DARK or LIGHT.
 'use strict';
-const { photo, page, repeat } = require('./sites.js');
+const { repeat } = require('./sites.js');
+
+/**
+ * A soft stand-in for a photo: sky gradient, sun and three layers of hills, as inline SVG that fills its box.
+ * @param {number} skyHue   hue of the sky (0–360)
+ * @param {number} landHue  hue of the land
+ * @param {number} seed     varies the hill shapes and sun position; also makes the gradient id unique
+ * @param {string} extra    more SVG drawn on top (in the 400×300 view box), e.g. a lighthouse
+ */
+function photo(skyHue, landHue, seed = 1, extra = '') {
+	const hill = (baseY, amplitude, lightness, layer) => {
+		let outline = `M0 ${baseY}`;
+		for (let pointX = 0; pointX <= 400; pointX += 25) outline += ` L${pointX} ${(baseY + Math.sin(pointX / (40 + layer * 13) + seed * layer) * amplitude + Math.sin(pointX / 17 + seed) * amplitude * .25).toFixed(1)}`;
+		return `<path d="${outline} L400 300 L0 300Z" fill="hsl(${landHue},${18 + layer * 4}%,${lightness}%)"/>`;
+	};
+	return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">
+		<defs><linearGradient id="s${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${skyHue},38%,78%)"/><stop offset="1" stop-color="hsl(${skyHue + 25},45%,90%)"/></linearGradient></defs>
+		<rect width="400" height="300" fill="url(#s${seed})"/><circle cx="${90 + seed * 47 % 220}" cy="${95 + seed * 13 % 40}" r="26" fill="hsl(${skyHue + 30},70%,95%)" opacity=".8"/>
+		${hill(170, 22, 66, 1)}${hill(205, 18, 52, 2)}${hill(245, 14, 40, 3)}${extra}</svg>`;
+}
+
+const BASE = `*{box-sizing:border-box;margin:0;padding:0}body{width:1280px;height:960px;overflow:hidden;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#2a2f36;background:#fff}
+	.row{display:flex}.muted{color:#7b828c}.ph{border-radius:10px;overflow:hidden}b{font-weight:600}`;
+/** A full page: the shared base styles, the site's own CSS, and its body HTML. */
+const page = (css, body) => `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}${css}</style></head><body>${body}</body></html>`;
 
 const DARK = { background: '#1b1b1f', panel: '#232328', raised: '#2d2d34', line: '#35353d', text: '#e6e6ea', muted: '#9b9ba6' };
 const LIGHT = { background: '#ffffff', panel: '#f6f7f9', raised: '#eceef2', line: '#e1e4e8', text: '#24292f', muted: '#6e7781' };

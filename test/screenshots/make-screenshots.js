@@ -117,8 +117,10 @@ const LAYOUTS = {
 		folder('Projects', [6, 14], [plain('Garden planner', 'garden')]),
 		iconTile('repo', [7, 13]), iconTile('server', [7, 14]), iconTile('secureMail', [8, 13]), iconTile('assistant', [8, 14])] },
 	// The usual speed dial: the light sites, then two folders
-	speedDial: { rows: 3, columns: 5, ratioX: 4, ratioY: 3, cells: [...SITES.map(s => lightSite(s.title)),
-		folder('Work', null, [plain('Timesheet', 'timesheet')]), folder('Travel', null, [plain('Ferries', 'ferries')])] }
+	speedDial: { rows: 3, columns: 5, ratioX: 4, ratioY: 3, cells: [
+		...['Inbox', 'Streamly', 'Morning Post', 'Weather', 'Atlas Maps'].map(lightSite),
+		...['Tunes', 'Calendar', 'Photos', 'Market', 'Repo'].map(lightSite),
+		folder('Work', null, [plain('Timesheet', 'timesheet')]), ...['Lighthouse – Wiki', 'Trailhead', 'Simple Recipes'].map(lightSite), folder('Travel', null, [plain('Ferries', 'ferries')])] }
 };
 // The categories as desktop icons: the same places on square tiles, the right half moved to the right edge (14 columns instead of 12)
 LAYOUTS.categoryIcons = { ...LAYOUTS.categories, rows: 8, columns: 14, ratioX: 1, ratioY: 1,
