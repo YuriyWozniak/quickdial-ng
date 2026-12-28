@@ -216,6 +216,8 @@
 		gridNodes.sync.__isBenchWrapped = true;
 	}
 	const isReady = () => !!(window.app && app.settings && app.node);
+	// The part that saves and serializes: app.Store here; app.Settings in the original Quick Dial and up to Quick Dial NG 0.12.1
+	const store = () => app.Store || app.Settings;
 	const isSyncing = () => !!(app.GridNodes && app.GridNodes._syncing);
 
 	// ---------- new tabs ----------
@@ -250,12 +252,12 @@
 		},
 		async [STAGE.save]() { // save after a change (a title rename): time to write storage
 			storageCalls.set = [];
-			results.saveMs = await timeRounds(SAVE_ROUNDS, () => app.Store.save(), round => { app.node.children[0].title = siteTitle(0) + ' r' + round; });
+			results.saveMs = await timeRounds(SAVE_ROUNDS, () => store().save(), round => { app.node.children[0].title = siteTitle(0) + ' r' + round; });
 			results.saveWrites = storageCalls.set[storageCalls.set.length - 1];
-			if (app.Store._serialize) results.serializeMs = await timeRounds(SERIALIZE_ROUNDS, () => { app.Store._serialize(); });
+			if (store()._serialize) results.serializeMs = await timeRounds(SERIALIZE_ROUNDS, () => { store()._serialize(); });
 		},
 		async [STAGE.inline]() { // the same tree with the pictures inline, as the original Quick Dial stores it: its startup read and every save
-			const inline = JSON.parse(app.Store._serialize ? app.Store._serialize() : JSON.stringify({ node: app.node }));
+			const inline = JSON.parse(store()._serialize ? store()._serialize() : JSON.stringify({ node: app.node }));
 			const ids = [];
 			(function collect(node) {
 				if (node.image === STORED_IMAGE) ids.push(node.id);
