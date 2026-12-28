@@ -59,11 +59,15 @@ app.Bookmarks.removeListener = function(){ // Stop listening, e.g. while an impo
 app.Bookmarks.quietly = function(event, change){
 	const quiet = app.Bookmarks._quiet;
 	quiet[event]++;
-	const done = () => { quiet[event]--; };
+	const done = () => { quiet[event]--; app.Bookmarks.changesDone++; };
 	let result;
 	try { result = change(); } catch(e){ done(); throw e; }
 	return result.then(value => { done(); return value; }, e => { done(); throw e; });
 };
+// For a sync, which reads the folder while changes of our own may come and go (GridNodes._runSync): how many have ended,
+// and whether one is under way
+app.Bookmarks.changesDone = 0;
+app.Bookmarks.isChanging = () => Object.values(app.Bookmarks._quiet).some(count => count > 0);
 // Rename or re-address a bookmark. Resolves with whether Firefox took the change (it refuses an address it can't
 // keep, or a bookmark gone meanwhile); never rejects.
 app.Bookmarks.update = function(id, changes){

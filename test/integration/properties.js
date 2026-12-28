@@ -393,6 +393,28 @@ module.exports = {
 		await popup.locator('#BtnCancel').click();
 		await popupClosed(testPage);
 
+		// ----- only what was edited is saved: what the tile got meanwhile (Refresh, another tab) stays -----
+		popup = await openProperties(testPage, 'b7');
+		const [, refreshedPicture] = await pictures(testPage, 2);
+		await testPage.inHost(picture => {
+			const app = backgroundPage().app, tile = app.GridNodes.getNodeById('b7');
+			tile.title = 'Refreshed';
+			return app.Images.setNodeImage(tile, picture);
+		}, refreshedPicture);
+		await popup.locator('#ImageMode').selectOption(ImageFit.contain);
+		await popup.locator('#BtnApply').click();
+		await testPage.idle();
+		const onlyFit = { node: await nodeById(testPage, 'b7'), isRefreshedPicture: await testPage.inHost(picture => mockState.storage.img_b7 === picture, refreshedPicture) };
+		testPage.check('only the edited field is saved: a title and picture the tile got while the window was open stay', onlyFit.node.imageMode === +ImageFit.contain
+			&& onlyFit.node.title === 'Refreshed' && onlyFit.isRefreshedPicture, onlyFit);
+		await popup.locator('#Title').fill('Mine');
+		await popup.locator('#BtnOk').click();
+		await popupClosed(testPage);
+		await testPage.idle();
+		const onlyTitle = { node: await nodeById(testPage, 'b7'), isRefreshedPicture: await testPage.inHost(picture => mockState.storage.img_b7 === picture, refreshedPicture) };
+		testPage.check('then only the new title: the fit just applied and the picture stay', onlyTitle.node.title === 'Mine' && onlyTitle.node.imageMode === +ImageFit.contain
+			&& onlyTitle.isRefreshedPicture, onlyTitle);
+
 		// ----- the tile deleted while its window is open, or before it opens: only Close is left -----
 		const deletedState = () => inPopup(testPage, () => ({ sub: HeaderSubtitle.textContent, formHidden: document.querySelector('main').hidden,
 			buttonsHidden: [BtnApply.hidden, BtnOk.hidden], close: BtnCancel.textContent, status: Status.textContent, focused: document.activeElement.id }));

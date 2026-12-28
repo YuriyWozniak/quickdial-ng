@@ -71,6 +71,7 @@ app.Settings._read = function(){
 		const isNewProfile = Object.keys(data).length == 0 || !data.settings;
 		if(isNewProfile) data = { version: app.Settings.DATA_VERSION, settings: app.Settings.defaults(), node: { children: [] } };
 		app.Settings._upgrade(data);
+		const isTreeAdded = app.Settings._addMissingTree(data);
 		app.settings = data.settings;
 		app.node = data.node;
 		const { resolved, missing } = app.Settings.resolvePictures(app.settings, stored);
@@ -79,7 +80,8 @@ app.Settings._read = function(){
 		const inline = app.Settings._pictures(app.settings);
 		let migrated = Object.keys(inline).some(key => !resolved.includes(key)) // Pictures still inside the stored settings (before 0.5.1) move to their own keys,
 			|| Object.keys(stored).some(key => !resolved.includes(key)) // a stored picture nothing points at is removed,
-			|| missing.length > 0; // and the default replaces a picture that is gone
+			|| missing.length > 0 // the default replaces a picture that is gone,
+			|| isTreeAdded; // and so is a tile tree that was missing
 		if(missing.length) console.warn('Quick Dial NG: pictures missing from storage, the defaults are used: ' + missing.join(', '));
 		if(app.Settings.migrate(app.settings)) migrated = true; // Style settings added in later versions start at their Classic values too (limitValues)
 		const isOriginalData = data.version == app.Settings.ORIGINAL_VERSION;
@@ -92,6 +94,14 @@ app.Settings._read = function(){
 		app.Settings._lastSaved = app.Settings._serialize();
 		if(migrated){ app.Settings._lastSaved = null; app.Settings.save(); } // Store the migrated data once
 	});
+};
+
+// Settings stored without their tile tree (a profile damaged, or written by something else): the dial starts with an
+// empty one, which the sync then fills from the bookmarks folder, instead of failing at its first use. True when added.
+app.Settings._addMissingTree = function(data){
+	if(data.node && Array.isArray(data.node.children)) return false;
+	data.node = { children: [] };
+	return true;
 };
 
 // Brings data stored by the original Quick Dial (versions 3 and 4: { version, settings, node }) up to the last of its

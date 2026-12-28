@@ -40,7 +40,7 @@ app.SiteIcons.find = async function(url, onlyBest){
 	if(!/^https?:\/\//i.test(url || '')) return { title: null, icons: [] };
 	try {
 		const page = await SiteIcons._readPage(url);
-		const loaded = await Promise.all(page.candidates.slice(0, SiteIcons.MAX_DOWNLOADS).map(candidate => SiteIcons._load(candidate)));
+		const loaded = await Promise.all(page.candidates.slice(0, SiteIcons.MAX_DOWNLOADS).map(candidate => SiteIcons._load(candidate, page.url)));
 		const seen = new Set(), icons = [];
 		for(const icon of loaded){
 			if(!icon || seen.has(icon.dataUrl)) continue; // The same file under two names
@@ -143,6 +143,7 @@ app.SiteIcons._rank = icon => icon.isVector ? app.SiteIcons.VECTOR_SIZE : Math.m
 
 // The page's title and the icons to try, the most promising first: the icons the page links to, its manifest's,
 // then /favicon.ico. Each candidate is { href, size }, size being what the page says (or a guess, see GUESSED_SIZE).
+// Also answers `url`: the address the page came from, after redirects.
 app.SiteIcons._readPage = async function(url){
 	const SiteIcons = app.SiteIcons, Guessed = SiteIcons.GUESSED_SIZE;
 	const candidates = [];
@@ -163,18 +164,18 @@ app.SiteIcons._readPage = async function(url){
 		}
 		const manifestLink = doc.querySelector('link[rel~="manifest" i][href]');
 		const manifestUrl = manifestLink && SiteIcons._resolve(manifestLink.getAttribute('href'), base);
-		if(manifestUrl) candidates.push(...await SiteIcons._manifestIcons(manifestUrl));
+		if(manifestUrl) candidates.push(...await SiteIcons._manifestIcons(manifestUrl, pageUrl));
 	}
 	const favicon = SiteIcons._resolve('/favicon.ico', pageUrl);
 	if(favicon) candidates.push({ href: favicon, size: Guessed.favicon });
 	candidates.sort((first, second) => second.size - first.size); // Equal sizes keep the page's order
 	const hrefs = new Set();
-	return { title, candidates: candidates.filter(candidate => !hrefs.has(candidate.href) && hrefs.add(candidate.href)) };
+	return { title, url: pageUrl, candidates: candidates.filter(candidate => !hrefs.has(candidate.href) && hrefs.add(candidate.href)) };
 };
 // The icons of a web app manifest, but those made to be drawn in one colour only (purpose "monochrome")
-app.SiteIcons._manifestIcons = async function(manifestUrl){
+app.SiteIcons._manifestIcons = async function(manifestUrl, pageUrl){
 	const SiteIcons = app.SiteIcons;
-	const download = await SiteIcons._download(manifestUrl, SiteIcons.MAX_PAGE_BYTES);
+	const download = await SiteIcons._download(manifestUrl, SiteIcons.MAX_PAGE_BYTES, pageUrl);
 	let manifest = null;
 	try { manifest = download && JSON.parse(new TextDecoder().decode(download.bytes)); } catch(e) {} // Not JSON: no icons
 	if(!manifest || !Array.isArray(manifest.icons)) return [];
@@ -207,9 +208,10 @@ app.SiteIcons._resolve = function(href, base){
 
 // Downloads an icon and decodes it. Resolves with { image, dataUrl, width, height, isVector }, or with null when it
 // isn't a picture that can be drawn (a missing icon often comes back as a web page), or is too large.
-app.SiteIcons._load = async function(candidate){
+// pageUrl: the page that names it.
+app.SiteIcons._load = async function(candidate, pageUrl){
 	const SiteIcons = app.SiteIcons;
-	const download = await SiteIcons._download(candidate.href, SiteIcons.MAX_ICON_BYTES);
+	const download = await SiteIcons._download(candidate.href, SiteIcons.MAX_ICON_BYTES, pageUrl);
 	if(!download || download.bytes.length == 0) return null;
 	let blob = new Blob([download.bytes], { type: download.type.split(';')[0].trim().toLowerCase() }); // The type without its parameters, as fetch's blob() has it
 	const isVector = /svg/i.test(blob.type) || (!blob.type.startsWith('image/') && /\.svg([?#]|$)/i.test(candidate.href));
@@ -228,8 +230,16 @@ app.SiteIcons._load = async function(candidate){
 	if(!image.naturalWidth || !image.naturalHeight) return null;
 	return { image, dataUrl, width: image.naturalWidth, height: image.naturalHeight, isVector };
 };
-// Downloads href with the user's cookies (the icons a site shows when logged in), without telling the site where
-// the address came from. See app.Download.get.
-app.SiteIcons._download = function(href, maxBytes){
-	return app.Download.get(href, { maxBytes, request: { credentials: 'include', referrerPolicy: 'no-referrer' } });
+// Downloads href without telling the site where the address came from. See app.Download.get.
+// The user's cookies go with the page itself, and with what the page (pageUrl) names on its own host: the icons a
+// site shows when logged in. An address on another host is asked for without them, and so is one of its own that
+// sends on elsewhere: a page on the dial could otherwise have the browser ask any site as the signed-in user.
+app.SiteIcons._download = async function(href, maxBytes, pageUrl){
+	const get = request => app.Download.get(href, { maxBytes, request: { referrerPolicy: 'no-referrer', ...request } });
+	if(!pageUrl) return get({ credentials: 'include' });
+	const own = app.SiteIcons._isSameHost(href, pageUrl) ? await get({ credentials: 'include', redirect: 'error' }) : null;
+	return own || get({ credentials: 'omit' });
+};
+app.SiteIcons._isSameHost = function(href, pageUrl){
+	try { return new URL(href).hostname == new URL(pageUrl).hostname; } catch(e) { return false; }
 };

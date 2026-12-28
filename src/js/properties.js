@@ -3,10 +3,14 @@
 // eslint-disable-next-line no-var -- a window property, like on the other pages
 var app = {};
 
-let picture = null; // The picture being edited: a CSS "url(...)" value, a data URL, or null
-let source = QDCommon.ImageSource.page; // Where it comes from (QDCommon.ImageSource): saved with it
-let capturesPage = false; // Page chosen for a tile whose picture isn't a screenshot: the page is captured once saved
-let iconSearch = null; // { url, found }: the last search for the site's icons, kept so choosing Site icon again doesn't download them again
+// What the window is editing beside the form's own fields: the tile's picture
+app.edited = {
+	picture: null, // A CSS "url(...)" value, a data URL, or null
+	source: QDCommon.ImageSource.page, // Where it comes from (QDCommon.ImageSource): saved with it
+	capturesPage: false // Page chosen for a tile whose picture isn't a screenshot: the page is captured once saved
+};
+app.saved = null; // The tile's fields (app.fields) as the window opened with them, or as it last saved them
+app.iconSearch = null; // { url, found }: the last search for the site's icons, kept so choosing Site icon again doesn't download them again
 
 document.addEventListener('DOMContentLoaded', () => {
 	QDUI.localize();
@@ -71,6 +75,7 @@ app.paintPreview = function(hover){
 
 app.showImage = function(){
 	const isFolder = app.node.type == QDCommon.NodeType.folder;
+	const picture = app.edited.picture;
 	let css = QDCommon.toCssUrl(picture); // node images are data URLs; folder defaults are already url(...)
 	if(!css && isFolder) css = app.settings.grid.folderIcon;
 	ImagePreview.style.backgroundImage = css || 'none';
@@ -109,8 +114,8 @@ app.initNode = function(node, folders){
 		Url.value = node.url;
 	}
 	if(folders && folders.length) HeaderSubtitle.textContent = QDCommon.text('propertiesNameInFolders', HeaderSubtitle.textContent, folders.join(' › '));
-	picture = app.originalPicture();
-	source = app.originalSource();
+	Object.assign(app.edited, { picture: app.originalPicture(), source: app.originalSource() });
+	app.saved = app.fields();
 	app.Icons.useThemeColors(app.settings);
 	app.showImage();
 	app.showSource();
@@ -139,25 +144,44 @@ app.readOwnGrid = function(){
 	return size;
 };
 
+// The tile's fields as the window shows them, each as GridNodes.updateNode takes it; `picture` holds those saved together
+app.fields = function(){
+	const isFolder = app.node.type == QDCommon.NodeType.folder, { picture, source } = app.edited;
+	const fields = { title: Title.value, imageMode: +ImageMode.value,
+		// Stored as a plain data URL: the dial adds url("...") itself. A folder without a picture of its own shows the default one.
+		picture: { image: QDCommon.fromCssUrl(picture), imageSource: isFolder && !picture ? QDCommon.ImageSource.page : source } };
+	if(isFolder) return Object.assign(fields, { grid: app.readOwnGrid() });
+	// The address as New bookmark takes it: "example.com" gets https://
+	return Object.assign(fields, { titleLocked: TitleLocked.checked, imageLocked: ImageLocked.checked, url: QDCommon.toAddress(Url.value) });
+};
+// Of `fields`, what differs from app.saved. Only that is sent: a title or picture the tile got meanwhile (Refresh, the
+// page captured after Apply, another tab) is not put back to what this window showed.
+app.changedFields = function(fields){
+	const differs = name => JSON.stringify(fields[name]) != JSON.stringify(app.saved[name]);
+	const value = {};
+	for(const name in fields) if(name != 'picture' && differs(name)) value[name] = fields[name];
+	if(differs('picture') || app.edited.capturesPage){
+		Object.assign(value, fields.picture, { capturePage: app.edited.capturesPage });
+		if('imageLocked' in fields) value.imageLocked = fields.imageLocked; // A kept picture is replaced only with its lock sent too (updateNode)
+	}
+	return value;
+};
 app.save = function(onSaved){ // Apply and OK; onSaved() runs once the tile has the change
 	if(!app.node || app.deleted) return;
 	const isFolder = app.node.type == QDCommon.NodeType.folder;
-	const url = isFolder ? null : QDCommon.toAddress(Url.value); // As New bookmark takes it: "example.com" gets https://
-	if(!isFolder && !url){ // Empty, or not an address a tile can have: nothing is saved
+	const fields = app.fields();
+	if(!isFolder && !fields.url){ // Empty, or not an address a tile can have: nothing is saved
 		Url.classList.add('is-invalid');
 		Url.focus();
 		return;
 	}
-	if(!isFolder) Url.value = url; // The address as it is saved
-	const image = QDCommon.fromCssUrl(picture); // Stored as a plain data URL: the dial adds url("...") itself
-	const value = { title: Title.value, image, imageMode: +ImageMode.value };
-	if(isFolder) Object.assign(value, { imageSource: picture ? source : QDCommon.ImageSource.page, grid: app.readOwnGrid() });
-	else Object.assign(value, { titleLocked: TitleLocked.checked, imageLocked: ImageLocked.checked, url, imageSource: source, capturePage: capturesPage });
-	QDClient.updateNode(app.node.id, value).then(found => {
+	if(!isFolder) Url.value = fields.url; // The address as it is saved
+	QDClient.updateNode(app.node.id, app.changedFields(fields)).then(found => {
 		if(found === false){ app.showDeleted(); return; }
+		app.saved = fields;
 		app.changes.markSaved();
-		if(capturesPage){ // Asked once: the screenshot replaces the picture in the background
-			capturesPage = false;
+		if(app.edited.capturesPage){ // Asked once: the screenshot replaces the picture in the background
+			app.edited.capturesPage = false;
 			SourceHint.textContent = '';
 		}
 		if(onSaved) onSaved();
@@ -179,7 +203,7 @@ app.hideChoices = function(){ // Neither the site's icons nor the icon picker
 // file is being chosen). File's panel (its Choose button) shows with its tab; the others' panels show themselves.
 app.showSource = function(shown){
 	const ImageSource = QDCommon.ImageSource;
-	let pressed = shown == null ? source : shown;
+	let pressed = shown == null ? app.edited.source : shown;
 	if(pressed == ImageSource.letter) pressed = ImageSource.siteIcon; // A letter tile is one of the Site icon choices
 	for(const option of app.sourceOptions()) option.setAttribute('aria-pressed', String(+option.dataset.source == pressed));
 	ImageChooseRow.hidden = pressed != ImageSource.file;
@@ -208,10 +232,9 @@ app.chooseSource = function(chosen){
 // The tile's picture becomes `newPicture`, from `newSource` (capture: the page is captured once saved): shown, and saved
 // with Apply or OK. Every choice of a picture comes here.
 app.usePicture = function(newPicture, newSource, capture = false){
+	const { picture, source, capturesPage } = app.edited;
 	const changed = newPicture !== picture || newSource != source || capture != capturesPage;
-	picture = newPicture;
-	source = newSource;
-	capturesPage = capture;
+	Object.assign(app.edited, { picture: newPicture, source: newSource, capturesPage: capture });
 	app.showImage();
 	app.showSource();
 	if(changed) app.changes.mark();
@@ -229,8 +252,8 @@ app.usePictureAlone = function(newPicture, newSource, capture = false){
 app.showSiteIcons = function(){
 	const ImageSource = QDCommon.ImageSource;
 	const url = QDCommon.toAddress(Url.value) || Url.value.trim(); // "example.com" is searched as a web address
-	if(!iconSearch || iconSearch.url != url) iconSearch = { url, found: QDClient.findSiteIcons(url, Title.value) };
-	const search = iconSearch;
+	if(!app.iconSearch || app.iconSearch.url != url) app.iconSearch = { url, found: QDClient.findSiteIcons(url, Title.value) };
+	const search = app.iconSearch;
 	IconList.replaceChildren();
 	IconPicker.hidden = true;
 	IconList.hidden = false;
@@ -238,14 +261,14 @@ app.showSiteIcons = function(){
 	app.showSource(ImageSource.siteIcon);
 	QDUI.fitPopup();
 	search.found.then(found => {
-		if(iconSearch != search || IconList.hidden || app.deleted) return; // Another address, or another source chosen meanwhile
+		if(app.iconSearch != search || IconList.hidden || app.deleted) return; // Another address, or another source chosen meanwhile
 		const choices = found.icons.map(icon => ({ picture: icon.picture, source: ImageSource.siteIcon,
 			label: icon.isVector ? app.VECTOR_LABEL : QDCommon.text('propertiesIconSize', icon.width) }));
 		if(found.letter) choices.push({ picture: found.letter, source: ImageSource.letter, label: QDCommon.text('propertiesIconLetter') });
 		app.iconChoices = choices;
 		IconList.replaceChildren(...choices.map(app.iconChoiceButton));
 		SourceHint.textContent = found.icons.length ? '' : QDCommon.text('propertiesIconsNone');
-		const isIconAlready = source == ImageSource.siteIcon || source == ImageSource.letter;
+		const isIconAlready = [ImageSource.siteIcon, ImageSource.letter].includes(app.edited.source);
 		if(!isIconAlready && choices.length) app.useIconChoice(choices[0]);
 		else app.showIconChoices();
 		QDUI.fitPopup();
@@ -272,7 +295,7 @@ app.useIconChoice = function(choice){
 	app.showIconChoices();
 };
 app.showIconChoices = function(){ // Presses the icon in use, if it is one of them
-	for(const button of IconList.querySelectorAll('button')) button.setAttribute('aria-pressed', String(app.iconChoices[+(button.dataset.index || 0)].picture == picture));
+	for(const button of IconList.querySelectorAll('button')) button.setAttribute('aria-pressed', String(app.iconChoices[+(button.dataset.index || 0)].picture == app.edited.picture));
 };
 app.useFile = function(webp){ // A picture from a file, dropped or pasted
 	app.usePictureAlone(webp, QDCommon.ImageSource.file);

@@ -112,6 +112,11 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 - A tile moved into another folder of the dial in Firefox's bookmarks keeps its picture and its settings.
 - Ukrainian: the note at the top of the Page settings says «фон» as well.
 - A theme file or a backup can't make the dial load a picture from another server, and a font name in a theme can't break the tiles' titles.
+- Use site icon sends your cookies only to the site itself, not to another site its page takes an icon from.
+- A tile added or deleted on the dial at the moment the bookmarks change elsewhere (Firefox Sync, the Library) stays added or deleted.
+- Properties saves only what you changed there, so a title or picture that Refresh brought while the window was open is kept.
+- After Capture page you are back on the tab you were on, not on the tab next to the captured one.
+- A profile whose stored tiles are damaged opens the dial again: the tiles come back from the bookmarks folder.
 ```
 
 ### 0.12.1

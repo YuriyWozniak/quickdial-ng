@@ -397,6 +397,20 @@ test('pictures: new settings from the Settings page keep a picture sent as kept 
 	assert.deepEqual(plain(storageWrites(sandbox)), [['set', ['version', 'settings', 'node', 'picture_folderIcon']]], 'the kept background is not written again');
 });
 
+test('stored settings without their tile tree, or with one that has no list of tiles: the dial starts with an empty tree and stores it', async () => {
+	for (const storedTree of [undefined, null, {}, { children: 'none' }]) {
+		const sandbox = loadBackground(), { app, browser } = sandbox;
+		Object.assign(browser.store, { version: DATA_VERSION, settings: app.Settings.defaults() });
+		if (storedTree !== undefined) browser.store.node = storedTree;
+		await init(sandbox);
+		await settle();
+		assert.deepEqual(plain(app.node), { children: [] });
+		assert.equal(app.GridNodes.getNodeById('any'), null, 'the tree can be searched');
+		assert.deepEqual(plain(browser.store.node), { children: [] });
+		assert.ok(!app.Settings._loadFailed, 'the settings themselves were read: saving stays allowed');
+	}
+});
+
 test('pictures: inline in the stored settings (older versions) move to their own keys once', async () => {
 	const sandbox = loadBackground();
 	const settings = Object.assign(sandbox.app.Settings.defaults(), { backgroundImage: BACKGROUND_PICTURE });
