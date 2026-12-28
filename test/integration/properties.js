@@ -14,7 +14,7 @@
 //   f1: a folder's form; renamed "Work", its picture back to the folder icon; a grid of its own, then none again
 //   b3: its bookmark deleted while the window is open, then opened again while gone
 //   b4: taken out of the tree without the window being told, then OK
-// Related: the updateNode message the popup sends is tested on its own in messages.js.
+// Related: the updateTile message the popup sends is tested on its own in messages.js.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { freshProfile, stubDrawWindow, pictures, sitePage } = require('../lib/fixtures');
@@ -59,10 +59,10 @@ async function useTestIconSets(testPage) {
 // Opens Properties for a tile, as its context menu item does, and waits until the form is filled in.
 // Returns a locator for the popup's frame.
 async function openProperties(testPage, id) {
-	await testPage.inDial(nodeId => dialPage.editProperties({ gridNode: { id: nodeId } }), id);
+	await testPage.inDial(tileId => dialPage.editProperties({ tile: { id: tileId } }), id);
 	await testPage.waitFor('Properties to load', () => {
 		const popup = frameWindow('dial').document.querySelector('.qd-frame iframe');
-		return popup && popup.contentWindow.propertiesPage && popup.contentWindow.propertiesPage.node && popup.contentWindow.document.getElementById('Title').value;
+		return popup && popup.contentWindow.propertiesPage && popup.contentWindow.propertiesPage.tile && popup.contentWindow.document.getElementById('Title').value;
 	});
 	await testPage.settled('.qd-frame');
 	return testPage.dial().frameLocator('.qd-frame iframe');
@@ -73,8 +73,8 @@ const inPopup = async (testPage, pageFunction, arg) => (await testPage.frame()).
 const popupClosed = testPage => testPage.waitFor('the popup to close', () => !frameWindow('dial').document.querySelector('.qd-overlay'));
 // Whether a popup is open on the dial
 const popupOpen = testPage => testPage.inHost(() => !!frameWindow('dial').document.querySelector('.qd-overlay'));
-// A node of the background page by id
-const nodeById = (testPage, id) => testPage.inHost(nodeId => backgroundPage().app.GridNodes.getNodeById(nodeId), id);
+// A tile of the background page by id
+const tileById = (testPage, id) => testPage.inHost(tileId => backgroundPage().app.Tiles.getTileById(tileId), id);
 // A PNG data URL as a file for the file picker
 const pngFile = dataUrl => ({ name: 'pic.png', mimeType: 'image/png', buffer: Buffer.from(dataUrl.split(',')[1], 'base64') });
 
@@ -84,7 +84,7 @@ module.exports = {
 		await freshProfile(testPage);
 		await stubDrawWindow(testPage);
 		await testPage.loadDial();
-		await testPage.waitFor('the tiles to fetch their sites', () => backgroundPage().app.node.children.filter(tile => tile.image === '1').length === 6);
+		await testPage.waitFor('the tiles to fetch their sites', () => backgroundPage().app.rootFolder.children.filter(tile => tile.image === '1').length === 6);
 
 		// ----- a bookmark: the form, Apply -----
 		let popup = await openProperties(testPage, 'b1');
@@ -101,9 +101,9 @@ module.exports = {
 			&& edited.size === 'contain' && edited.tileTitle === 'My site', edited);
 		await popup.locator('#BtnApply').click();
 		await testPage.idle();
-		const applied = { node: await nodeById(testPage, 'b1'), bookmark: await testPage.inHost(() => dialFolderBookmarks()[0].title), open: await popupOpen(testPage) };
-		testPage.check('Apply saves title, lock and fit, renames the bookmark, and stays open', applied.node.title === 'My site' && applied.node.titleLocked
-			&& applied.node.imageMode === +ImageFit.contain && applied.bookmark === 'My site' && applied.open, applied);
+		const applied = { tile: await tileById(testPage, 'b1'), bookmark: await testPage.inHost(() => dialFolderBookmarks()[0].title), open: await popupOpen(testPage) };
+		testPage.check('Apply saves title, lock and fit, renames the bookmark, and stays open', applied.tile.title === 'My site' && applied.tile.titleLocked
+			&& applied.tile.imageMode === +ImageFit.contain && applied.bookmark === 'My site' && applied.open, applied);
 		await testPage.waitFor('the dial to follow', () => [...frameWindow('dial').document.querySelectorAll('table.qd-grid a')].some(link => link.lastChild.innerText === 'My site'));
 
 		// ----- a picture from a file: re-encoded as WebP; Revert brings the old one back; OK -----
@@ -123,14 +123,14 @@ module.exports = {
 		await popup.locator('#BtnOk').click();
 		await popupClosed(testPage);
 		await testPage.idle();
-		const savedPicture = { node: await nodeById(testPage, 'b1'), stored: await testPage.inHost(() => mockState.storage.img_b1.slice(0, 15)) };
-		testPage.check('OK saves the new picture (WebP), keeps it locked, and closes', savedPicture.node.imageLocked && savedPicture.node.image === '1' && savedPicture.stored === 'data:image/webp', savedPicture);
+		const savedPicture = { tile: await tileById(testPage, 'b1'), stored: await testPage.inHost(() => mockState.storage.img_b1.slice(0, 15)) };
+		testPage.check('OK saves the new picture (WebP), keeps it locked, and closes', savedPicture.tile.imageLocked && savedPicture.tile.image === '1' && savedPicture.stored === 'data:image/webp', savedPicture);
 
 		// ----- the address: required, and one a tile can have; without a scheme it gets https:// (as in New bookmark);
 		// a new one is fetched (the locked title and picture stay) -----
 		popup = await openProperties(testPage, 'b1');
 		const addressRefused = async () => ({ ...(await inPopup(testPage, () => ({ invalid: Url.classList.contains('is-invalid'), focused: document.activeElement.id }))),
-			open: await popupOpen(testPage), saved: (await nodeById(testPage, 'b1')).url });
+			open: await popupOpen(testPage), saved: (await tileById(testPage, 'b1')).url });
 		for (const [typed, what] of [['  ', 'an empty address'], ['not an address', 'text that is not an address'], ['javascript:alert(1)', 'a script']]) {
 			await popup.locator('#Url').fill(typed);
 			await popup.locator('#BtnOk').click();
@@ -142,7 +142,7 @@ module.exports = {
 		await popupClosed(testPage);
 		await testPage.waitFor('the new address', () => dialFolderBookmarks()[0].url === 'https://elsewhere.example/');
 		await testPage.idle();
-		const newAddress = await nodeById(testPage, 'b1');
+		const newAddress = await tileById(testPage, 'b1');
 		testPage.check('Enter saves the new address, with https:// added; the locked title and picture stay', newAddress.url === 'https://elsewhere.example/' && newAddress.title === 'My site' && newAddress.image === '1', newAddress);
 
 		// ----- a picture dropped on the preview, or pasted; then Cancel and Escape change nothing -----
@@ -173,13 +173,13 @@ module.exports = {
 		await popup.locator('#Title').press('Escape');
 		await popupClosed(testPage);
 		await testPage.idle();
-		const unchanged = await nodeById(testPage, 'b2');
+		const unchanged = await tileById(testPage, 'b2');
 		testPage.check('Cancel and Escape close without saving', unchanged.title === 'site2.example', unchanged);
 
 		// ----- where the picture comes from: Site icon (the site's icons and a letter tile), then Page (a capture once saved), File -----
 		sitePage(testPage, 'icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#cc3366"/></svg>');
 		const iconSite = sitePage(testPage, 'icon-site.html', '<!doctype html><html><head><title>Icon site</title><link rel="icon" href="icon.svg"></head><body></body></html>');
-		await testPage.inHost(address => { backgroundPage().app.GridNodes.getNodeById('b5').url = address; }, iconSite);
+		await testPage.inHost(address => { backgroundPage().app.Tiles.getTileById('b5').url = address; }, iconSite);
 		popup = await openProperties(testPage, 'b5');
 		const pressedSources = () => inPopup(testPage, () => [...document.querySelectorAll('.qd-source-tab')].map(option => option.getAttribute('aria-pressed') === 'true'));
 		const sourceForm = { pressed: await pressedSources(), ...await inPopup(testPage, () => ({ chooseHidden: ImageChooseRow.hidden, choicesHidden: IconList.hidden })) };
@@ -198,12 +198,12 @@ module.exports = {
 		await popup.locator('#BtnOk').click();
 		await popupClosed(testPage);
 		await testPage.idle();
-		const letterTile = await nodeById(testPage, 'b5');
+		const letterTile = await tileById(testPage, 'b5');
 		testPage.check('OK saves the letter tile and where it comes from', letterTile.imageSource === ImageSource.letter && letterTile.image === '1', letterTile);
 		await testPage.inHost(() => {
 			const page = backgroundPage();
 			page.qdCaptured = [];
-			page.app.TilePictures.capturePage = node => { page.qdCaptured.push(node.id); return Promise.resolve(null); };
+			page.app.TilePictures.capturePage = tile => { page.qdCaptured.push(tile.id); return Promise.resolve(null); };
 		});
 		popup = await openProperties(testPage, 'b5');
 		const reopened = await pressedSources();
@@ -212,7 +212,7 @@ module.exports = {
 		await popup.locator('#BtnOk').click();
 		await popupClosed(testPage);
 		const capturedIds = await testPage.waitFor('the capture', () => backgroundPage().qdCaptured.length && backgroundPage().qdCaptured);
-		const screenshotTile = await nodeById(testPage, 'b5');
+		const screenshotTile = await tileById(testPage, 'b5');
 		testPage.check('a letter tile shows Site icon pressed; Page says a screenshot comes once saved, and OK asks for it', testPage.same(reopened, [false, true, false, false])
 			&& testPage.same(pageChosen.pressed, [true, false, false, false]) && /screenshot/.test(pageChosen.hint) && testPage.same(capturedIds, ['b5'])
 			&& screenshotTile.imageSource === undefined, [reopened, pageChosen, capturedIds, screenshotTile]);
@@ -226,7 +226,7 @@ module.exports = {
 		await popup.locator('#BtnOk').click();
 		await popupClosed(testPage);
 		await testPage.idle();
-		const fileTile = await nodeById(testPage, 'b6');
+		const fileTile = await tileById(testPage, 'b6');
 		testPage.check('File opens the file chooser and shows its tab with a Choose button; the source is File once a picture is chosen, and saved with it',
 			testPage.same(sourcesWhileChoosing, [false, false, false, true]) && chooseShown
 			&& testPage.same(fileChosen, [false, false, false, true]) && fileTile.imageSource === ImageSource.file, [sourcesWhileChoosing, chooseShown, fileChosen, fileTile]);
@@ -319,7 +319,7 @@ module.exports = {
 		await popup.locator('#BtnOk').click();
 		await popupClosed(testPage);
 		await testPage.idle();
-		const iconTile = await nodeById(testPage, 'b6');
+		const iconTile = await tileById(testPage, 'b6');
 		testPage.check('OK saves the icon and where it comes from', iconTile.imageSource === ImageSource.icon && iconTile.image === '1', iconTile);
 		popup = await openProperties(testPage, 'b6');
 		const iconReopened = await pressedSources();
@@ -330,14 +330,14 @@ module.exports = {
 		const removed = { ...await pickerState(), stored: await storedSets() };
 		await popup.locator('#BtnCancel').click();
 		await popupClosed(testPage);
-		const keptIcon = await nodeById(testPage, 'b6');
+		const keptIcon = await tileById(testPage, 'b6');
 		testPage.check('an icon tile shows Icon pressed; Remove forgets the set, and the tile keeps its icon', testPage.same(iconReopened, [false, false, true, false])
 			&& removed.download === 'Download' && !removed.gridShown && testPage.same(removed.stored, ['iconSetIcons.outline', 'iconSetInfo.outline'])
 			&& keptIcon.imageSource === ImageSource.icon && keptIcon.image === '1', [iconReopened, removed, keptIcon]);
 		restoreIconSets();
 
 		// ----- a folder: no address or locks; its picture can go back to the folder icon -----
-		await testPage.inHost(() => { const app = backgroundPage().app; return app.Images.setNodeImage(app.GridNodes.getNodeById('f1'), document.createElement('canvas').toDataURL('image/webp')); });
+		await testPage.inHost(() => { const app = backgroundPage().app; return app.Images.setTileImage(app.Tiles.getTileById('f1'), document.createElement('canvas').toDataURL('image/webp')); });
 		popup = await openProperties(testPage, 'f1');
 		const folderForm = await inPopup(testPage, () => ({ header: HeaderTitle.textContent, urlHidden: UrlRow.hidden, locksHidden: [TitleLockBox.hidden, ImageLockRow.hidden],
 			useDefault: [ImageDefault.hidden, ImageDefault.disabled],
@@ -351,7 +351,7 @@ module.exports = {
 		await popup.locator('#BtnOk').click();
 		await popupClosed(testPage);
 		await testPage.idle();
-		const folder = await nodeById(testPage, 'f1');
+		const folder = await tileById(testPage, 'f1');
 		const folderBookmarkTitle = await testPage.inHost(() => dialFolderBookmarks().find(bookmark => bookmark.id === 'f1').title);
 		testPage.check('"Use default" shows the folder icon; OK renames the folder and drops its picture', defaultPicture.picture.includes('folder.svg') && defaultPicture.disabled
 			&& folder.title === 'Work' && !folder.image && folderBookmarkTitle === 'Work', [defaultPicture, folder, folderBookmarkTitle]);
@@ -368,7 +368,7 @@ module.exports = {
 		await popup.locator('#GridColumns').fill('');
 		await popup.locator('#BtnApply').click();
 		await testPage.idle();
-		const limitedGrid = { form: (await gridForm()).size, saved: (await nodeById(testPage, 'f1')).grid };
+		const limitedGrid = { form: (await gridForm()).size, saved: (await tileById(testPage, 'f1')).grid };
 		testPage.check('Apply keeps rows and columns within their limits (Settings\' for an empty field) and shows what is saved',
 			testPage.same(limitedGrid, { form: ['50', '5'], saved: { rows: 50, columns: 5 } }), limitedGrid);
 		await popup.locator('#GridRows').fill('3');
@@ -385,7 +385,7 @@ module.exports = {
 		await popup.locator('#BtnOk').click();
 		await popupClosed(testPage);
 		await testPage.idle();
-		const gridRemoved = await nodeById(testPage, 'f1');
+		const gridRemoved = await tileById(testPage, 'f1');
 		testPage.check('turned off, the folder has the grid of Settings again', !('grid' in gridRemoved) && gridRemoved.title === 'Work', gridRemoved);
 		popup = await openProperties(testPage, 'b7');
 		const inFolder = await inPopup(testPage, () => HeaderSubtitle.textContent);
@@ -397,22 +397,22 @@ module.exports = {
 		popup = await openProperties(testPage, 'b7');
 		const [, refreshedPicture] = await pictures(testPage, 2);
 		await testPage.inHost(picture => {
-			const app = backgroundPage().app, tile = app.GridNodes.getNodeById('b7');
+			const app = backgroundPage().app, tile = app.Tiles.getTileById('b7');
 			tile.title = 'Refreshed';
-			return app.Images.setNodeImage(tile, picture);
+			return app.Images.setTileImage(tile, picture);
 		}, refreshedPicture);
 		await popup.locator('#ImageMode').selectOption(ImageFit.contain);
 		await popup.locator('#BtnApply').click();
 		await testPage.idle();
-		const onlyFit = { node: await nodeById(testPage, 'b7'), isRefreshedPicture: await testPage.inHost(picture => mockState.storage.img_b7 === picture, refreshedPicture) };
-		testPage.check('only the edited field is saved: a title and picture the tile got while the window was open stay', onlyFit.node.imageMode === +ImageFit.contain
-			&& onlyFit.node.title === 'Refreshed' && onlyFit.isRefreshedPicture, onlyFit);
+		const onlyFit = { tile: await tileById(testPage, 'b7'), isRefreshedPicture: await testPage.inHost(picture => mockState.storage.img_b7 === picture, refreshedPicture) };
+		testPage.check('only the edited field is saved: a title and picture the tile got while the window was open stay', onlyFit.tile.imageMode === +ImageFit.contain
+			&& onlyFit.tile.title === 'Refreshed' && onlyFit.isRefreshedPicture, onlyFit);
 		await popup.locator('#Title').fill('Mine');
 		await popup.locator('#BtnOk').click();
 		await popupClosed(testPage);
 		await testPage.idle();
-		const onlyTitle = { node: await nodeById(testPage, 'b7'), isRefreshedPicture: await testPage.inHost(picture => mockState.storage.img_b7 === picture, refreshedPicture) };
-		testPage.check('then only the new title: the fit just applied and the picture stay', onlyTitle.node.title === 'Mine' && onlyTitle.node.imageMode === +ImageFit.contain
+		const onlyTitle = { tile: await tileById(testPage, 'b7'), isRefreshedPicture: await testPage.inHost(picture => mockState.storage.img_b7 === picture, refreshedPicture) };
+		testPage.check('then only the new title: the fit just applied and the picture stay', onlyTitle.tile.title === 'Mine' && onlyTitle.tile.imageMode === +ImageFit.contain
 			&& onlyTitle.isRefreshedPicture, onlyTitle);
 
 		// ----- the tile deleted while its window is open, or before it opens: only Close is left -----
@@ -429,7 +429,7 @@ module.exports = {
 		testPage.check('a tile deleted while its Properties are open: the window says so, nothing to save', isDeletedState(deletedWhileOpen), deletedWhileOpen);
 		await popup.locator('#BtnCancel').click();
 		await popupClosed(testPage);
-		await testPage.inDial(() => dialPage.editProperties({ gridNode: { id: 'b3' } }));
+		await testPage.inDial(() => dialPage.editProperties({ tile: { id: 'b3' } }));
 		await popupSaysDeleted('the window to open');
 		const alreadyGone = await deletedState();
 		testPage.check('Properties of a tile already gone open in the same state', isDeletedState(alreadyGone), alreadyGone);
@@ -437,7 +437,7 @@ module.exports = {
 		await popupClosed(testPage);
 		popup = await openProperties(testPage, 'b4');
 		await popup.locator('#Title').fill('Too late');
-		await testPage.inHost(() => { const app = backgroundPage().app; app.node.children = app.node.children.filter(tile => !tile || tile.id !== 'b4'); }); // gone, and the window not told
+		await testPage.inHost(() => { const app = backgroundPage().app; app.rootFolder.children = app.rootFolder.children.filter(tile => !tile || tile.id !== 'b4'); }); // gone, and the window not told
 		await popup.locator('#BtnOk').click();
 		await popupSaysDeleted('the answer');
 		const goneOnOk = { state: await deletedState(), open: await popupOpen(testPage) };

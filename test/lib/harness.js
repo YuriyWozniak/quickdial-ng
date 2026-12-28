@@ -167,7 +167,7 @@ class TestPage {
 		await this.page.evaluate(src => loadFrame('dial', src), 'dial.html' + query);
 		await this.waitFor('the dial to draw', () => {
 			const dialWindow = frameWindow('dial');
-			return dialWindow.dialPage && dialWindow.dialPage.node && dialWindow.dialGrid.grid && dialWindow.document.querySelector('table.qd-grid');
+			return dialWindow.dialPage && dialWindow.dialPage.folder && dialWindow.dialGrid.grid && dialWindow.document.querySelector('table.qd-grid');
 		});
 	}
 	/** Opens Settings on a section and waits until its form and themes are filled in. */

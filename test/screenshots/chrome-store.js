@@ -22,11 +22,11 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // The layout as a backup of the extension: its tree with the pictures beside it, by tile id
 function backupOf(layout, pictures) {
-	const images = {}, takePictures = nodes => nodes.map(({ image, children, ...node }) => {
-		if (image) images[node.id] = image;
-		return { ...node, ...(image && { image: '1' }), ...(children && { children: takePictures(children) }) };
+	const images = {}, takePictures = tiles => tiles.map(({ image, children, ...tile }) => {
+		if (image) images[tile.id] = image;
+		return { ...tile, ...(image && { image: '1' }), ...(children && { children: takePictures(children) }) };
 	});
-	const children = takePictures(buildTree(layout.cells, layout.columns, FOLDER_ID, pictures).nodes);
+	const children = takePictures(buildTree(layout.cells, layout.columns, FOLDER_ID, pictures).tiles);
 	return { node: { id: FOLDER_ID, type: 1, title: 'Quick Dial', children }, images };
 }
 

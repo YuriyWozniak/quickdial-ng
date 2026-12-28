@@ -11,12 +11,12 @@ app.Messages.broadcast = function(cmd){ // Notify open Quick Dial pages; having 
 
 // The folder of the dial at a path the pages send ("/", "/Work/"), or null when it is gone (renamed or deleted meanwhile)
 app.Messages.folderAt = function(path){
-	return typeof path == 'string' ? app.GridNodes.getNode(app.node, path.slice(1)) : null;
+	return typeof path == 'string' ? app.Tiles.getFolder(app.rootFolder, path.slice(1)) : null;
 };
 // The tile request.id in the folder request.path, or null when it is gone
 app.Messages.tileAt = function(request){
 	const folder = app.Messages.folderAt(request.path);
-	return folder ? app.GridNodes.getChildNode(folder, request.id) : null;
+	return folder ? app.Tiles.getChildTile(folder, request.id) : null;
 };
 // Handlers that act on a folder of the dial (request.path) or on a tile (request.path, request.id): `action` runs only
 // while it is still there, and its answer is the handler's; a folder or tile that is gone answers null
@@ -39,18 +39,18 @@ app.Messages._setSettings = function(settings){
 	const rootChanged = app.settings.grid.root != settings.grid.root;
 	const stored = app.Settings.update(settings);
 	if(rootChanged){ // Another bookmarks folder: its tiles replace those shown, and their pictures
-		app.Images.removeTree(app.node);
+		app.Images.removeTree(app.rootFolder);
 		app.use(app.settings, { children: [] });
 	}
 	app.settingsReplaced(rootChanged);
 	return stored.then(() => true);
 };
 // Changes from Properties. Answers false when the tile is gone (deleted while its Properties window was open).
-app.Messages._updateNode = function(request){
-	const gridNode = app.GridNodes.getNodeById(request.id);
-	if(!gridNode) return false;
+app.Messages._updateTile = function(request){
+	const tile = app.Tiles.getTileById(request.id);
+	if(!tile) return false;
 	// Again once a new address is taken (the tile loading), and once it has its title and picture
-	app.Messages._thenTilesChanged(app.GridNodes.updateNode(gridNode, request.value, app.tilesChanged));
+	app.Messages._thenTilesChanged(app.Tiles.updateTile(tile, request.value, app.tilesChanged));
 	app.tilesChanged();
 	return true;
 };
@@ -67,28 +67,28 @@ app.Messages.handlers = (function(){
 		[Commands.exportData]: () => app.Backup.export(),
 		[Commands.importData]: request => app.Backup.import(request.data),
 		// Tiles
-		[Commands.getNode]: request => Messages.folderAt(request.path),
-		[Commands.getNodeById]: request => app.GridNodes.getNodeById(request.id),
-		[Commands.getNodeFolders]: request => { // The folders between the dial's own folder and the tile (Properties shows them)
-			const nodes = app.GridNodes.getNodeWithParents(request.id);
-			return nodes ? nodes.slice(1, -1).map(gridNode => gridNode.title) : [];
+		[Commands.getFolder]: request => Messages.folderAt(request.path),
+		[Commands.getTileById]: request => app.Tiles.getTileById(request.id),
+		[Commands.getTileFolders]: request => { // The folders between the dial's own folder and the tile (Properties shows them)
+			const tiles = app.Tiles.getTileWithParents(request.id);
+			return tiles ? tiles.slice(1, -1).map(folder => folder.title) : [];
 		},
 		[Commands.getImages]: request => app.Images.get(request.ids),
-		[Commands.updateNode]: request => Messages._updateNode(request),
-		[Commands.setNodeIndex]: inFolder((folder, request) => { // Answers false when the tile or the cell is not there
-			const moved = app.GridNodes.setNodeIndex(folder, request.id, request.newIndex);
+		[Commands.updateTile]: request => Messages._updateTile(request),
+		[Commands.moveTile]: inFolder((folder, request) => { // Answers false when the tile or the cell is not there
+			const moved = app.Tiles.moveTile(folder, request.id, request.newIndex);
 			if(moved) app.tilesChanged();
 			return moved;
 		}),
-		[Commands.createBookmark]: inFolder((folder, request) => thenTilesChanged(app.GridNodes.createBookmark(folder, request.url, request.title))),
-		[Commands.createFolder]: inFolder((folder, request) => thenTilesChanged(app.GridNodes.createFolder(folder, request.name))),
-		[Commands.deleteNode]: inFolder((folder, request) => { // Answers false when the tile is not in the folder
-			const deleted = app.GridNodes.deleteNode(folder, request.id);
+		[Commands.createBookmark]: inFolder((folder, request) => thenTilesChanged(app.Tiles.createBookmark(folder, request.url, request.title))),
+		[Commands.createFolder]: inFolder((folder, request) => thenTilesChanged(app.Tiles.createFolder(folder, request.name))),
+		[Commands.deleteTile]: inFolder((folder, request) => { // Answers false when the tile is not in the folder
+			const deleted = app.Tiles.deleteTile(folder, request.id);
 			if(deleted) app.tilesChanged();
 			return deleted;
 		}),
 		// Tile pictures
-		[Commands.refreshNode]: onTile(tile => thenTilesChanged(app.TilePictures.refresh(tile))),
+		[Commands.refreshTile]: onTile(tile => thenTilesChanged(app.TilePictures.refresh(tile))),
 		[Commands.remakeLostPicture]: onTile(tile => thenTilesChanged(app.TilePictures.remakeLost(tile))),
 		[Commands.capturePage]: onTile(tile => thenTilesChanged(app.TilePictures.capturePage(tile))),
 		[Commands.useSiteIcon]: onTile(tile => thenTilesChanged(app.TilePictures.useSiteIcon(tile))),

@@ -21,8 +21,8 @@
 	// --menu-bookmarks: the user's other bookmarks, in folders of OTHER_PER_FOLDER in a folder before the Quick Dial one
 	const OTHER_FOLDER_TITLE = 'Other bookmarks', OTHER_PER_FOLDER = 50;
 	const otherUrl = index => 'https://other' + index + '.example/page';
-	const NODE_TYPE = { empty: 0, folder: 1, bookmark: 2 }; // as the extension stores them
-	const STORED_IMAGE = '1'; // node.image when the picture is stored under its own key (Quick Dial NG)
+	const TILE_TYPE = { empty: 0, folder: 1, bookmark: 2 }; // as the extension stores them
+	const STORED_IMAGE = '1'; // tile.image when the picture is stored under its own key (Quick Dial NG)
 	const IMAGE_KEY_PREFIX = 'img_'; // that key: app.Images.storageKey
 	const DATA_VERSION = { [FORMATS.orig]: 4, [FORMATS.ng]: 5 }; // the stored data's format version
 	const SEEDED_KEY = 'bench_seeded', INLINE_KEY = 'bench_inline'; // the benchmark's own storage keys
@@ -159,18 +159,18 @@
 			const bookmark = await browser.bookmarks.create({ parentId: folder.id, title: siteTitle(i), url: siteUrl(i) });
 			// The other bookmarks once Places has taken one: in a new profile, a bookmark made before it is ready may never be answered
 			if (i == 0) await seedOtherBookmarks();
-			while (children.length < TILE_CELLS[i]) children.push({ type: NODE_TYPE.empty });
+			while (children.length < TILE_CELLS[i]) children.push({ type: TILE_TYPE.empty });
 			const image = makeImage(i + 1);
 			imageChars += image.length;
 			images[bookmark.id] = image;
 			children.push({
-				id: bookmark.id, title: bookmark.title, type: NODE_TYPE.bookmark, url: bookmark.url,
+				id: bookmark.id, title: bookmark.title, type: TILE_TYPE.bookmark, url: bookmark.url,
 				image: IS_ORIGINAL ? image : STORED_IMAGE, titleLocked: true, imageLocked: false
 			});
 		}
-		while (children.length < GRID_COLUMNS * GRID_ROWS) children.push({ type: NODE_TYPE.empty }); // the imported profile keeps the full grid of empty cells
-		const node = { id: folder.id, title: FOLDER_TITLE, type: NODE_TYPE.folder, children };
-		const data = { [SEEDED_KEY]: true, version: DATA_VERSION[BENCH_FORMAT], settings: makeBenchSettings(), node };
+		while (children.length < GRID_COLUMNS * GRID_ROWS) children.push({ type: TILE_TYPE.empty }); // the imported profile keeps the full grid of empty cells
+		const tree = { id: folder.id, title: FOLDER_TITLE, type: TILE_TYPE.folder, children };
+		const data = { [SEEDED_KEY]: true, version: DATA_VERSION[BENCH_FORMAT], settings: makeBenchSettings(), node: tree };
 		if (!IS_ORIGINAL) for (const id in images) data[IMAGE_KEY_PREFIX + id] = images[id];
 		await rawSet(data);
 		return { seeded: BENCH_FORMAT, tiles: TILE_CELLS.length, cells: children.length, imageKb: Math.round(imageChars / BYTES_PER_KB), menuBookmarks: OPTIONS.menuBookmarks, otherSeedMs };
@@ -191,7 +191,7 @@
 	}
 
 	// ---------- the extension's background page ----------
-	let startupSync = null; // the first GridNodes.sync, which the background page starts by itself
+	let startupSync = null; // the first sync of the tile tree, which the background page starts by itself
 	function loadBackgroundScripts() { // in manifest order, as Firefox would
 		(function load(index) {
 			if (index >= BENCH_SCRIPTS.length) return;
@@ -204,21 +204,24 @@
 			document.head.appendChild(script);
 		})(0);
 	}
+	// The background page's parts by the names of the version measured. The original Quick Dial, and Quick Dial NG up
+	// to 0.12.1, call the tile tree app.node, its part app.GridNodes, and save in app.Settings.
+	const tileTree = () => window.app && (app.Tiles || app.GridNodes);
+	const rootFolder = () => app.rootFolder || app.node;
+	const store = () => app.Store || app.Settings;
 	function watchStartupSync() {
-		const gridNodes = window.app && app.GridNodes;
-		if (!gridNodes || typeof gridNodes.sync !== 'function' || gridNodes.sync.__isBenchWrapped) return;
-		const sync = gridNodes.sync;
-		gridNodes.sync = function () {
+		const tiles = tileTree();
+		if (!tiles || typeof tiles.sync !== 'function' || tiles.sync.__isBenchWrapped) return;
+		const sync = tiles.sync;
+		tiles.sync = function () {
 			const result = sync.apply(this, arguments);
 			if (!startupSync) startupSync = Promise.resolve(result);
 			return result;
 		};
-		gridNodes.sync.__isBenchWrapped = true;
+		tiles.sync.__isBenchWrapped = true;
 	}
-	const isReady = () => !!(window.app && app.settings && app.node);
-	// The part that saves and serializes: app.Store here; app.Settings in the original Quick Dial and up to Quick Dial NG 0.12.1
-	const store = () => app.Store || app.Settings;
-	const isSyncing = () => !!(app.GridNodes && app.GridNodes._syncing);
+	const isReady = () => !!(window.app && app.settings && rootFolder());
+	const isSyncing = () => !!(tileTree() && tileTree()._syncing);
 
 	// ---------- new tabs ----------
 	let resolveDialReport = null; // resolves with the marks probe.js sends from the new tab
@@ -248,25 +251,25 @@
 	const newTabs = [];
 	const STAGE_RUNNERS = {
 		async [STAGE.sync]() { // bookmark sync from a settled tree
-			results.syncMs = await timeRounds(SYNC_ROUNDS, () => app.GridNodes.sync(app.node, app.settings.grid.root), () => waitUntil(() => !isSyncing()));
+			results.syncMs = await timeRounds(SYNC_ROUNDS, () => tileTree().sync(rootFolder(), app.settings.grid.root), () => waitUntil(() => !isSyncing()));
 		},
 		async [STAGE.save]() { // save after a change (a title rename): time to write storage
 			storageCalls.set = [];
-			results.saveMs = await timeRounds(SAVE_ROUNDS, () => store().save(), round => { app.node.children[0].title = siteTitle(0) + ' r' + round; });
+			results.saveMs = await timeRounds(SAVE_ROUNDS, () => store().save(), round => { rootFolder().children[0].title = siteTitle(0) + ' r' + round; });
 			results.saveWrites = storageCalls.set[storageCalls.set.length - 1];
 			if (store()._serialize) results.serializeMs = await timeRounds(SERIALIZE_ROUNDS, () => { store()._serialize(); });
 		},
 		async [STAGE.inline]() { // the same tree with the pictures inline, as the original Quick Dial stores it: its startup read and every save
-			const inline = JSON.parse(store()._serialize ? store()._serialize() : JSON.stringify({ node: app.node }));
+			const inline = JSON.parse(store()._serialize ? store()._serialize() : JSON.stringify({ node: rootFolder() }));
 			const ids = [];
-			(function collect(node) {
-				if (node.image === STORED_IMAGE) ids.push(node.id);
-				(node.children || []).forEach(collect);
-			})(app.node);
+			(function collect(tile) {
+				if (tile.image === STORED_IMAGE) ids.push(tile.id);
+				(tile.children || []).forEach(collect);
+			})(rootFolder());
 			const pictures = app.Images ? await app.Images.get(ids) : {};
-			(function putInline(node) {
-				if (node.image === STORED_IMAGE && pictures[node.id]) node.image = pictures[node.id];
-				(node.children || []).forEach(putInline);
+			(function putInline(tile) {
+				if (tile.image === STORED_IMAGE && pictures[tile.id]) tile.image = pictures[tile.id];
+				(tile.children || []).forEach(putInline);
 			})(inline.node);
 			const saveMs = await timeRounds(INLINE_ROUNDS, () => rawSet({ [INLINE_KEY]: inline }));
 			const readMs = await timeRounds(INLINE_ROUNDS, () => rawGet(INLINE_KEY));

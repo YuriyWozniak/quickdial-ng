@@ -26,9 +26,9 @@
 		created.style.cssText = 'position: fixed; inset: 0; margin: auto; height: fit-content; box-sizing: border-box; z-index: 2;';
 		return created;
 	}
-	// The dial's own folder, once it is there (node.id), with nothing in it. An empty folder on the dial stays empty.
+	// The dial's own folder, once it is there (it has an id), with nothing in it. An empty folder on the dial stays empty.
 	function update(){
-		isWanted = dialPage.path == '/' && !!dialPage.node.id && !dialPage.node.children.some(child => child && child.id);
+		isWanted = dialPage.path == '/' && !!dialPage.folder.id && !dialPage.folder.children.some(child => child && child.id);
 		if(!isWanted && panel){
 			panel.remove();
 			panel = null;

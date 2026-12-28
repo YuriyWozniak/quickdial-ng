@@ -55,7 +55,7 @@ const standInScreenshots = testPage => testPage.inHost(size => {
 	page.qdFromFrame = app.SiteInfos.fromFrame;
 	app.SiteInfos.fromFrame = url => {
 		page.qdScreenshots++;
-		return Promise.resolve({ url, title: app.node.children.find(child => child.url === url).title, picture });
+		return Promise.resolve({ url, title: app.rootFolder.children.find(child => child.url === url).title, picture });
 	};
 }, SCREENSHOT_SIZE);
 // Redraws that would each ask again for a picture the dial still lacks, had it not asked already
@@ -90,14 +90,14 @@ module.exports = {
 		const latePictures = await testPage.inDial(() => {
 			const links = document.querySelectorAll('table.qd-grid a.is-bookmark'), shownBefore = [links[1], links[2]].map(link => link.firstChild.style.backgroundImage);
 			// Site 1's picture arrives for the cell that shows Site 2 by now; none arrives for Site 3
-			dialGrid.showImages([{ link: links[1], node: links[0].gridNode }, { link: links[2], node: links[2].gridNode }], { [links[0].gridNode.id]: 'data:image/webp;base64,AAAA' });
+			dialGrid.showImages([{ link: links[1], tile: links[0].tile }, { link: links[2], tile: links[2].tile }], { [links[0].tile.id]: 'data:image/webp;base64,AAAA' });
 			return [links[1], links[2]].map((link, index) => link.firstChild.style.backgroundImage === shownBefore[index]);
 		});
 		testPage.check('a late picture for a tile that shows another bookmark by now, or no picture at all, changes nothing', testPage.same(latePictures, [true, true]), latePictures);
 
 		// ----- a tile whose picture is being made keeps its spinner when the dial is drawn again -----
 		const setLoading = isLoading => testPage.inHost(loading => {
-			const tile = backgroundPage().app.GridNodes.getNodeById('b2');
+			const tile = backgroundPage().app.Tiles.getTileById('b2');
 			if (loading) tile.__isLoading = true; else delete tile.__isLoading;
 			backgroundPage().app.tilesChanged();
 		}, isLoading);
@@ -124,23 +124,23 @@ module.exports = {
 		testPage.check('a picture marked as stored that storage doesn\'t have is made again, and shown', true);
 		const askedForPictures = () => testPage.inHost(() => [backgroundPage().qdScreenshots, backgroundPage().qdRefreshes]);
 		await testPage.inHost(tileId => {
-			const page = backgroundPage(), app = page.app, tile = app.GridNodes.getNodeById(tileId);
+			const page = backgroundPage(), app = page.app, tile = app.Tiles.getTileById(tileId);
 			page.qdRefreshes = 0;
 			page.qdRefresh = app.TilePictures.refresh;
 			// A background page that makes no picture and doesn't mark the tile as having none: each answer redraws the dial
 			app.TilePictures.refresh = () => { page.qdRefreshes++; return Promise.resolve(null); };
-			return app.Images.setNodeImage(tile, null).then(() => app.tilesChanged());
+			return app.Images.setTileImage(tile, null).then(() => app.tilesChanged());
 		}, UNMADE_TILE);
 		await testPage.waitFor('the dial to ask for the picture', () => backgroundPage().qdRefreshes >= 1);
 		await redrawnAgain(testPage);
 		const askedOnce = await askedForPictures();
-		await testPage.inHost(([tileId, address]) => { backgroundPage().app.GridNodes.getNodeById(tileId).url = address; backgroundPage().app.tilesChanged(); }, [UNMADE_TILE, MOVED_ADDRESS]);
+		await testPage.inHost(([tileId, address]) => { backgroundPage().app.Tiles.getTileById(tileId).url = address; backgroundPage().app.tilesChanged(); }, [UNMADE_TILE, MOVED_ADDRESS]);
 		await redrawnAgain(testPage);
 		const askedForNewAddress = await askedForPictures();
 		testPage.check('a picture that doesn\'t come is asked for once per tile and address, not on every redraw', testPage.same(askedOnce, [1, 1]) && testPage.same(askedForNewAddress, [1, 2]),
 			{ askedOnce, askedForNewAddress });
 		await testPage.inHost(([tileId, address]) => {
-			const page = backgroundPage(), app = page.app, tile = app.GridNodes.getNodeById(tileId);
+			const page = backgroundPage(), app = page.app, tile = app.Tiles.getTileById(tileId);
 			tile.url = address;
 			app.TilePictures.refresh = page.qdRefresh;
 			return app.TilePictures.refresh(tile).then(() => { app.SiteInfos.fromFrame = page.qdFromFrame; app.tilesChanged(); });
@@ -165,31 +165,31 @@ module.exports = {
 		await testPage.waitFor('the new colour', () => frameWindow('dial').getComputedStyle(frameWindow('dial').document.body).backgroundColor === 'rgb(18, 52, 86)');
 		await picturesShown(testPage);
 		const askedAfterChange = await askedSince(testPage);
-		testPage.check('from a change on, settings and tiles are the background page\'s answers', ['getSettings', 'getNode'].every(command => askedAfterChange.includes(command)), askedAfterChange);
+		testPage.check('from a change on, settings and tiles are the background page\'s answers', ['getSettings', 'getFolder'].every(command => askedAfterChange.includes(command)), askedAfterChange);
 		await testPage.inHost(() => {
 			const app = backgroundPage().app, canvas = document.createElement('canvas');
 			canvas.width = 40; canvas.height = 30;
-			return app.Images.setNodeImage(app.node.children[0], canvas.toDataURL('image/webp')).then(() => app.tilesChanged());
+			return app.Images.setTileImage(app.rootFolder.children[0], canvas.toDataURL('image/webp')).then(() => app.tilesChanged());
 		});
 		const newPictureSize = await testPage.waitFor('the new picture', maxSize => { const size = frameWindow('dial').document.querySelector('table.qd-grid a').firstChild.style.backgroundImage.length; return size > 0 && size < maxSize && size; }, LARGE_PICTURE);
 		testPage.check('...and follows a changed setting and a changed picture', newPictureSize > 0, newPictureSize);
 		await testPage.idle(); // the settings are stored
 		const writtenBy = await testPage.inHost(() => { const version = mockState.storage.writtenBy; mockState.storage.writtenBy = '0.0.0-older'; return version; });
 		const askedForOlderData = await dialAsked();
-		testPage.check('data written by another version of Quick Dial NG is left to the background page', ['getSettings', 'getNode'].every(command => askedForOlderData.includes(command)), askedForOlderData);
+		testPage.check('data written by another version of Quick Dial NG is left to the background page', ['getSettings', 'getFolder'].every(command => askedForOlderData.includes(command)), askedForOlderData);
 		// A tile that got its picture a moment ago: storage doesn't say so yet
 		const storedPicture = await testPage.inHost(version => { mockState.storage.writtenBy = version; const tile = mockState.storage.node.children[0], mark = tile.image; delete tile.image; return mark; }, writtenBy);
 		const askedForBehindTile = await dialAsked();
 		testPage.check('a stored tile without a picture: the background page is asked for the tiles, not told to make a picture it has', storedPicture === '1'
-			&& askedForBehindTile.includes('getNode') && !askedForBehindTile.includes('refreshNode') && !askedForBehindTile.includes('getSettings'), askedForBehindTile);
+			&& askedForBehindTile.includes('getFolder') && !askedForBehindTile.includes('refreshTile') && !askedForBehindTile.includes('getSettings'), askedForBehindTile);
 		// A tile renamed a moment before the dial opens: stored only after the dial has read, its notice sent before the dial listened
-		await testPage.inHost(title => { mockState.storage.node.children[0].image = '1'; backgroundPage().app.node.children[1].title = title; }, LATE_TITLE);
+		await testPage.inHost(title => { mockState.storage.node.children[0].image = '1'; backgroundPage().app.rootFolder.children[1].title = title; }, LATE_TITLE);
 		const askedBeforeWrite = await dialAsked();
 		const titleBeforeWrite = await testPage.inDial(() => document.querySelectorAll('table.qd-grid a')[1].lastChild.innerText);
 		await testPage.inHost(() => backgroundPage().app.Store.save());
 		await testPage.waitFor('the late title', title => frameWindow('dial').document.querySelectorAll('table.qd-grid a')[1].lastChild.innerText === title, LATE_TITLE);
 		testPage.check('a change stored only after the dial has read reaches it when it is stored', titleBeforeWrite === 'Site 2' && askedBeforeWrite.length === 0, { titleBeforeWrite, askedBeforeWrite });
-		await testPage.inHost(() => { backgroundPage().app.node.children[1].title = 'Site 2'; mockState.messagesOnly = false; return backgroundPage().app.Store.save(); });
+		await testPage.inHost(() => { backgroundPage().app.rootFolder.children[1].title = 'Site 2'; mockState.messagesOnly = false; return backgroundPage().app.Store.save(); });
 
 		// ----- keyboard and window -----
 		await testPage.loadDial();

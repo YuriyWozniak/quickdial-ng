@@ -1,5 +1,5 @@
 /* exported dialGrid */
-// The dial's grid: draws a page of tiles from what js/dial.js holds (dialPage.settings, dialPage.node, dialPage.path and the
+// The dial's grid: draws a page of tiles from what js/dial.js holds (dialPage.settings, dialPage.folder, dialPage.path and the
 // pictures already in memory, dialPage.getCachedImage). It sends no messages and handles no input: what it can't
 // draw by itself (pictures still to load or make) it hands back to js/dial.js.
 // A window property, like `dialPage`: the tests, the benchmark probe and the screenshot maker reach it.
@@ -142,7 +142,7 @@ dialGrid.applyAccent = function(){
 // ----- The grid: a table of rows x columns cells, each holding one tile (an <a> with a picture and a title) -----
 dialGrid.initGrid = function(){
 	const oldGrid = dialGrid.grid;
-	const { rows, columns } = dialGrid.size = QDCommon.gridSize(dialPage.settings.grid, dialPage.node);
+	const { rows, columns } = dialGrid.size = QDCommon.gridSize(dialPage.settings.grid, dialPage.folder);
 	dialGrid.grid = document.createElement('table');
 	dialGrid.grid.className = 'qd-grid';
 	dialGrid.grid.getLink = index => dialGrid.grid.rows[Math.floor(index / columns)].cells[index % columns].firstChild;
@@ -163,9 +163,9 @@ dialGrid.initGrid = function(){
 	dialGrid.updateGridLayout();
 	if(oldGrid) oldGrid.remove();
 };
-// The grid follows the folder shown (dialPage.node), which may have rows and columns of its own: built again when they differ
+// The grid follows the folder shown (dialPage.folder), which may have rows and columns of its own: built again when they differ
 dialGrid.fitGridToFolder = function(){
-	const { rows, columns } = QDCommon.gridSize(dialPage.settings.grid, dialPage.node);
+	const { rows, columns } = QDCommon.gridSize(dialPage.settings.grid, dialPage.folder);
 	if(rows != dialGrid.size.rows || columns != dialGrid.size.columns) dialGrid.initGrid();
 };
 dialGrid.cellIndex = function(target){ // cell number on this page of the cell an element is in; -1 outside the grid
@@ -176,7 +176,7 @@ dialGrid.cellCount = () => dialGrid.size.rows * dialGrid.size.columns; // the ce
 // Back takes the first cell of a folder's pages: not in a grid of one cell, which would leave no cell for the tiles
 dialGrid.isBackShown = () => !!dialPage.settings.grid.backNode && dialPage.path != '/' && dialGrid.cellCount() > 1;
 dialGrid.isBackCell = cellIndex => cellIndex == 0 && dialGrid.isBackShown();
-dialGrid.nodeIndex = function(cellIndex){ // position in the folder of the tile shown at cellIndex
+dialGrid.tileIndex = function(cellIndex){ // position in the folder of the tile shown at cellIndex
 	return (dialGrid.page - 1) * dialGrid.cellCount() + cellIndex - (dialGrid.isBackShown() ? dialGrid.page : 0);
 };
 dialGrid.updateGridLayout = function(){ // Cell and tile sizes for this window (normal and hover)
@@ -204,22 +204,22 @@ dialGrid.updateGridLayout = function(){ // Cell and tile sizes for this window (
 };
 
 // ----- Tiles: what each cell of the current page shows -----
-// Fills the cells of the current page from dialPage.node. Returns what it could not finish:
-//   pending: [{ link, node }] whose pictures are stored apart and not in memory yet (js/dial.js loads them, then showImages)
+// Fills the cells of the current page from dialPage.folder. Returns what it could not finish:
+//   pending: [{ link, tile }] whose pictures are stored apart and not in memory yet (js/dial.js loads them, then showImages)
 //   missing: links of bookmarks with no picture at all, shown loading (js/dial.js has their pictures made)
 dialGrid.populateGrid = function(){
-	const NodeType = QDCommon.NodeType, unfinished = { pending: [], missing: [] };
+	const TileType = QDCommon.TileType, unfinished = { pending: [], missing: [] };
 	const cellCount = dialGrid.cellCount(), backShown = dialGrid.isBackShown(), cellsPerPage = cellCount - (backShown ? 1 : 0);
 	let linkIndex = 0;
 	if(backShown) dialGrid._showBack(dialGrid.grid.getLink(linkIndex++));
-	const children = dialPage.node.children;
+	const children = dialPage.folder.children;
 	dialGrid.maxPage = Math.max(1, Math.ceil(children.length / cellsPerPage)); // an empty folder still has its first page
 	if(dialGrid.page > dialGrid.maxPage) dialGrid.page = dialGrid.maxPage;
 	const first = (dialGrid.page - 1) * cellsPerPage;
-	for(const node of children.slice(first, first + cellsPerPage)){
+	for(const tile of children.slice(first, first + cellsPerPage)){
 		const link = dialGrid.grid.getLink(linkIndex++);
-		if(node.type == NodeType.folder) dialGrid._showFolder(link, node, unfinished);
-		else if(node.type == NodeType.bookmark) dialGrid._showBookmark(link, node, unfinished);
+		if(tile.type == TileType.folder) dialGrid._showFolder(link, tile, unfinished);
+		else if(tile.type == TileType.bookmark) dialGrid._showBookmark(link, tile, unfinished);
 		else dialGrid._showEmpty(link);
 	}
 	while(linkIndex < cellCount) dialGrid._showEmpty(dialGrid.grid.getLink(linkIndex++));
@@ -259,35 +259,35 @@ dialGrid._cameFrom = function(path){
 		return false;
 	}
 };
-dialGrid._showFolder = function(link, node, unfinished){
-	dialGrid._resetTile(link, node, 'is-folder');
-	if(node.__isLoading) dialGrid.showLoading(link);
-	else dialGrid._showPicture(link, node, unfinished);
-	link.lastChild.innerText = node.title;
+dialGrid._showFolder = function(link, tile, unfinished){
+	dialGrid._resetTile(link, tile, 'is-folder');
+	if(tile.__isLoading) dialGrid.showLoading(link);
+	else dialGrid._showPicture(link, tile, unfinished);
+	link.lastChild.innerText = tile.title;
 	dialGrid._openIn(link, dialPage.settings.grid.openFolderMethod);
-	link.href = dialGrid.folderAddress(dialPage.path + node.title + '/');
+	link.href = dialGrid.folderAddress(dialPage.path + tile.title + '/');
 };
-dialGrid._showBookmark = function(link, node, unfinished){
-	dialGrid._resetTile(link, node, 'is-bookmark');
-	if(node.__isLoading){ // Its picture is being made (Refresh, Capture page, Apply to tiles): the spinner stays through a redraw
+dialGrid._showBookmark = function(link, tile, unfinished){
+	dialGrid._resetTile(link, tile, 'is-bookmark');
+	if(tile.__isLoading){ // Its picture is being made (Refresh, Capture page, Apply to tiles): the spinner stays through a redraw
 		dialGrid.showLoading(link);
-	} else if(!dialGrid._showPicture(link, node, unfinished)){
+	} else if(!dialGrid._showPicture(link, tile, unfinished)){
 		dialGrid.showLoading(link);
 		unfinished.missing.push(link);
 	}
-	link.lastChild.innerText = node.title;
+	link.lastChild.innerText = tile.title;
 	dialGrid._openIn(link, dialPage.settings.grid.openBookmarkMethod);
-	link.href = node.url;
+	link.href = tile.url;
 };
-// A cell before it shows `node` (none: an empty cell or Back): no click handler, opening in this tab, the node's
+// A cell before it shows `tile` (none: an empty cell or Back): no click handler, opening in this tab, the tile's
 // picture mode, and no picture left from the tile it showed before
-dialGrid._resetTile = function(link, node, className){
-	link.gridNode = node;
+dialGrid._resetTile = function(link, tile, className){
+	link.tile = tile;
 	link.className = className;
 	link.onclick = null;
 	dialGrid._openIn(link, QDCommon.OpenIn.thisTab);
-	QDCommon.applyImageMode((node && node.imageMode) ?? QDCommon.ImageMode.inherit, link.firstChild.style);
-	if(!node){
+	QDCommon.applyImageMode((tile && tile.imageMode) ?? QDCommon.ImageMode.inherit, link.firstChild.style);
+	if(!tile){
 		dialGrid._setPicture(link, null, null);
 		link.firstChild.style.backgroundImage = '';
 	}
@@ -296,43 +296,43 @@ dialGrid._openIn = function(link, method){ // method: QDCommon.OpenIn
 	if(method == QDCommon.OpenIn.newTab) link.target = '_blank';
 	else link.removeAttribute('target');
 };
-// What a tile shows: the node whose stored picture it is (id; null for none, or one kept in the node itself) and
+// What a cell shows: the tile whose stored picture it is (id; null for none, or one kept in the tile itself) and
 // the picture (src), so the same picture is not set again
 dialGrid._setPicture = function(link, id, src){
 	link._imageId = id;
 	link._imageSrc = src;
 };
-// A node's picture on its tile. A picture stored apart that is not in memory yet goes on unfinished.pending.
-// Returns false when the node has no picture yet (and none was tried: '0' means none could be made).
-dialGrid._showPicture = function(link, node, unfinished){
+// A tile's picture in its cell. A picture stored apart that is not in memory yet goes on unfinished.pending.
+// Returns false when the tile has no picture yet (and none was tried: '0' means none could be made).
+dialGrid._showPicture = function(link, tile, unfinished){
 	const style = link.firstChild.style;
-	if(!node.image || node.image == QDCommon.PictureMark.none){
+	if(!tile.image || tile.image == QDCommon.PictureMark.none){
 		dialGrid._setPicture(link, null, null);
 		style.backgroundImage = '';
-		return node.image == QDCommon.PictureMark.none;
+		return tile.image == QDCommon.PictureMark.none;
 	}
-	if(!QDCommon.hasPicture(node)){ // Kept in the node itself
+	if(!QDCommon.hasPicture(tile)){ // Kept in the tile itself
 		dialGrid._setPicture(link, null, null);
-		style.backgroundImage = QDCommon.toCssUrl(node.image);
+		style.backgroundImage = QDCommon.toCssUrl(tile.image);
 		return true;
 	}
-	const cached = dialPage.getCachedImage(node.id); // Stored apart, loaded on demand
+	const cached = dialPage.getCachedImage(tile.id); // Stored apart, loaded on demand
 	if(cached){ // Already in memory: show it in this same frame (no message, no copy)
 		if(link._imageSrc != cached) style.backgroundImage = 'url("' + cached + '")';
-		dialGrid._setPicture(link, node.id, cached);
+		dialGrid._setPicture(link, tile.id, cached);
 	} else {
-		if(link._imageId != node.id) style.backgroundImage = '';
-		unfinished.pending.push({ link, node });
+		if(link._imageId != tile.id) style.backgroundImage = '';
+		unfinished.pending.push({ link, tile });
 	}
 	return true;
 };
-// The pictures populateGrid left pending: images is { node id: data URL }. A tile that shows another node by now is left alone.
+// The pictures populateGrid left pending: images is { tile id: data URL }. A cell that shows another tile by now is left alone.
 dialGrid.showImages = function(pending, images){
 	for(const entry of pending){
-		if(entry.link.gridNode != entry.node || !images[entry.node.id]) continue;
-		entry.link._imageId = entry.node.id;
-		entry.link._imageSrc = images[entry.node.id];
-		entry.link.firstChild.style.backgroundImage = 'url("' + images[entry.node.id] + '")';
+		if(entry.link.tile != entry.tile || !images[entry.tile.id]) continue;
+		entry.link._imageId = entry.tile.id;
+		entry.link._imageSrc = images[entry.tile.id];
+		entry.link.firstChild.style.backgroundImage = 'url("' + images[entry.tile.id] + '")';
 	}
 };
 // The click effect of the settings on a tile (Back, a folder or a bookmark); pointerX, pointerY: the pointer, or none for the middle

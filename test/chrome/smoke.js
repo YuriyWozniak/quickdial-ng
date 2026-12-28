@@ -95,8 +95,8 @@ class Chrome {
 // The commands' numbers, as the pages send them
 const Commands = Object.fromEntries([...fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'js', 'common.js'), 'utf8')
 	.match(/Commands: Object\.freeze\(\{([\s\S]*?)\}\)/)[1].matchAll(/(\w+): (\d+)/g)].map(match => [match[1], +match[2]]));
-const titlesOn = page => page.evaluate(() => [...document.querySelectorAll('table.qd-grid a')].filter(link => link.gridNode).map(link => link.gridNode.title));
-const tilesOf = async chrome => (await chrome.send({ cmd: Commands.getNode, path: '/' })).children;
+const titlesOn = page => page.evaluate(() => [...document.querySelectorAll('table.qd-grid a')].filter(link => link.tile).map(link => link.tile.title));
+const tilesOf = async chrome => (await chrome.send({ cmd: Commands.getFolder, path: '/' })).children;
 
 // ---------- the checks ----------
 async function checkBookmarks(chrome, site) {
@@ -122,7 +122,7 @@ async function checkBookmarks(chrome, site) {
 	check('tiles made on the dial are bookmarks, once each', kept.length === 3 && tiles.length === 3, { kept: kept.length, tiles });
 
 	await chrome.stopWorker();
-	await newTab.evaluate(id => QDClient.setNodeIndex('/', id, 0), tiles[2].id);
+	await newTab.evaluate(id => QDClient.moveTile('/', id, 0), tiles[2].id);
 	await waitFor('the moved tile', async () => (await titlesOn(newTab))[0] === 'Work');
 	check('a tile moved while the worker is stopped shows in its new place', true);
 	await newTab.close();
@@ -160,7 +160,7 @@ async function checkPictures(chrome, site) {
 	check('Capture page takes a picture of the page', captured.imageSource === undefined && pixel[0] > RED_MIN && pixel[1] < OTHER_MAX && pixel[2] < OTHER_MAX, { captured, pixel });
 
 	await chrome.stopWorker();
-	await chrome.send({ cmd: Commands.refreshNode, path: '/', id });
+	await chrome.send({ cmd: Commands.refreshTile, path: '/', id });
 	const after = await chrome.send({ cmd: Commands.getImages, ids: [id] });
 	check('Refresh leaves a captured picture as it is', after[id] === images[id] && (await tileFor('/added')).imageSource === undefined);
 	const folder = (await tilesOf(chrome)).find(tile => tile.title === 'Work');
@@ -177,7 +177,7 @@ async function checkPictures(chrome, site) {
 	await chrome.stopWorker();
 	const newTab = await chrome.openDial();
 	const shown = await waitFor('the pictures in a new tab', async () => {
-		const pictures = await newTab.evaluate(() => [...document.querySelectorAll('table.qd-grid a')].filter(link => link.gridNode).map(link => link.firstChild.style.backgroundImage.slice(0, 15)));
+		const pictures = await newTab.evaluate(() => [...document.querySelectorAll('table.qd-grid a')].filter(link => link.tile).map(link => link.firstChild.style.backgroundImage.slice(0, 15)));
 		return pictures.length === 3 && pictures.every(picture => picture === 'url("data:image') && pictures;
 	});
 	check('a new tab shows the tiles and their pictures without starting the worker', shown && !(await chrome.targets('service_worker')).length);

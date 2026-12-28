@@ -17,14 +17,14 @@ const ask = (testPage, message) => testPage.inHost(sentMessage => {
 	return tester.runtime.sendMessage(sentMessage);
 }, message);
 // The command numbers used here (QDCommon.Commands)
-const Commands = { getSettings: 0, setSettings: 1, getNode: 2, getNodeById: 3, updateNode: 4, setNodeIndex: 5, createBookmark: 6, createFolder: 7, deleteNode: 8,
-	refreshNode: 9, getImages: 11, exportData: 12, importData: 13, getThemes: 14, setThemes: 15, findSiteIcons: 17, useSiteIcon: 18, applyTilePicture: 19 };
+const Commands = { getSettings: 0, setSettings: 1, getFolder: 2, getTileById: 3, updateTile: 4, moveTile: 5, createBookmark: 6, createFolder: 7, deleteTile: 8,
+	refreshTile: 9, getImages: 11, exportData: 12, importData: 13, getThemes: 14, setThemes: 15, findSiteIcons: 17, useSiteIcon: 18, applyTilePicture: 19 };
 // The picture source of a site icon tile (QDCommon.ImageSource), and the kind of picture "site icon" (QDCommon.TilePicture)
 const ImageSource = { siteIcon: 1 }, TilePicture = { siteIcon: 1 };
 // How a picture fills its tile (QDCommon.ImageMode): inherit is the "Default" fit
 const ImageMode = { inherit: -1, original: 3 };
-// A node by id in the background page; a bookmark by id
-const nodeById = (testPage, id) => testPage.inHost(nodeId => backgroundPage().app.GridNodes.getNodeById(nodeId), id);
+// A tile by id in the background page; a bookmark by id
+const tileById = (testPage, id) => testPage.inHost(tileId => backgroundPage().app.Tiles.getTileById(tileId), id);
 const bookmarkById = (testPage, id) => testPage.inHost(bookmarkId => {
 	const find = bookmark => bookmark.id === bookmarkId ? bookmark : (bookmark.children || []).map(find).find(Boolean);
 	return find(mockState.bookmarkTree);
@@ -40,63 +40,63 @@ module.exports = {
 		// ----- reading: settings, folders, tiles -----
 		const settingsAnswer = await ask(testPage, { cmd: Commands.getSettings });
 		testPage.check('getSettings', settingsAnswer.grid.rows === 4 && settingsAnswer.toolbarAction === 'settings', settingsAnswer.grid);
-		const [rootNode, folderNode, missingNode] = [await ask(testPage, { cmd: Commands.getNode, path: '/' }), await ask(testPage, { cmd: Commands.getNode, path: '/Folder/' }),
-			await ask(testPage, { cmd: Commands.getNode, path: '/Nope/' })];
-		testPage.check('getNode: the root, a folder, a missing folder', rootNode.children.length === 7 && folderNode.children[0].id === 'b7' && missingNode === null,
-			[rootNode, folderNode, missingNode].map(node => node && node.title));
-		const nodeAnswer = await ask(testPage, { cmd: Commands.getNodeById, id: 'b7' });
-		testPage.check('getNodeById', nodeAnswer.title === 'Site 7', nodeAnswer);
+		const [rootFolder, folder, missingFolder] = [await ask(testPage, { cmd: Commands.getFolder, path: '/' }), await ask(testPage, { cmd: Commands.getFolder, path: '/Folder/' }),
+			await ask(testPage, { cmd: Commands.getFolder, path: '/Nope/' })];
+		testPage.check('getFolder: the root, a folder, a missing folder', rootFolder.children.length === 7 && folder.children[0].id === 'b7' && missingFolder === null,
+			[rootFolder, folder, missingFolder].map(found => found && found.title));
+		const tileAnswer = await ask(testPage, { cmd: Commands.getTileById, id: 'b7' });
+		testPage.check('getTileById', tileAnswer.title === 'Site 7', tileAnswer);
 
-		// ----- updateNode: what the Properties page sends -----
-		const found = await ask(testPage, { cmd: Commands.updateNode, id: 'b1', value: { title: 'Mine', titleLocked: true, imageLocked: true, image: picture, imageMode: ImageMode.original, url: 'https://site1.example/' } });
+		// ----- updateTile: what the Properties page sends -----
+		const found = await ask(testPage, { cmd: Commands.updateTile, id: 'b1', value: { title: 'Mine', titleLocked: true, imageLocked: true, image: picture, imageMode: ImageMode.original, url: 'https://site1.example/' } });
 		await testPage.idle();
-		const updated = { node: await nodeById(testPage, 'b1'), bookmark: await bookmarkById(testPage, 'b1'), stored: await testPage.inHost(() => (mockState.storage.img_b1 || '').slice(0, 15)) };
-		testPage.check('updateNode sets the title, locks, fit and picture, and renames the bookmark', found === true && updated.node.title === 'Mine' && updated.node.titleLocked
-			&& updated.node.imageLocked && updated.node.imageMode === ImageMode.original && updated.node.image === '1' && updated.stored === 'data:image/png;' && updated.bookmark.title === 'Mine', updated);
-		const goneAnswer = await ask(testPage, { cmd: Commands.updateNode, id: 'gone', value: { title: 'X' } });
-		testPage.check('updateNode for a tile that is gone answers false (the Properties page shows it was deleted)', goneAnswer === false, goneAnswer);
-		await ask(testPage, { cmd: Commands.updateNode, id: 'b1', value: { title: 'Mine', image: null, imageMode: ImageMode.inherit } });
+		const updated = { tile: await tileById(testPage, 'b1'), bookmark: await bookmarkById(testPage, 'b1'), stored: await testPage.inHost(() => (mockState.storage.img_b1 || '').slice(0, 15)) };
+		testPage.check('updateTile sets the title, locks, fit and picture, and renames the bookmark', found === true && updated.tile.title === 'Mine' && updated.tile.titleLocked
+			&& updated.tile.imageLocked && updated.tile.imageMode === ImageMode.original && updated.tile.image === '1' && updated.stored === 'data:image/png;' && updated.bookmark.title === 'Mine', updated);
+		const goneAnswer = await ask(testPage, { cmd: Commands.updateTile, id: 'gone', value: { title: 'X' } });
+		testPage.check('updateTile for a tile that is gone answers false (the Properties page shows it was deleted)', goneAnswer === false, goneAnswer);
+		await ask(testPage, { cmd: Commands.updateTile, id: 'b1', value: { title: 'Mine', image: null, imageMode: ImageMode.inherit } });
 		await testPage.idle();
-		const keptPicture = await nodeById(testPage, 'b1');
+		const keptPicture = await tileById(testPage, 'b1');
 		testPage.check('a kept picture stays when the page sends none; fit -1 goes back to the default', keptPicture.image === '1' && !('imageMode' in keptPicture), keptPicture);
-		await ask(testPage, { cmd: Commands.updateNode, id: 'b1', value: { title: 'Mine', url: 'https://moved.example/' } });
-		await testPage.waitFor('the new address to be fetched', () => !backgroundPage().app.GridNodes.getNodeById('b1').__isLoading && dialFolderBookmarks()[0].url === 'https://moved.example/');
-		const moved = { node: await nodeById(testPage, 'b1'), bookmark: await bookmarkById(testPage, 'b1') };
-		testPage.check('a new address is saved to the bookmark; a locked title and picture are kept', moved.node.url === 'https://moved.example/' && moved.node.title === 'Mine'
-			&& moved.node.image === '1' && moved.bookmark.url === 'https://moved.example/' && moved.bookmark.title === 'Mine', moved);
-		await ask(testPage, { cmd: Commands.updateNode, id: 'b2', value: { title: 'Two', url: 'https://two.example/', image: null } });
-		await testPage.waitFor('the new address to be fetched', () => backgroundPage().app.GridNodes.getNodeById('b2').image === '1');
-		const unlocked = await nodeById(testPage, 'b2');
+		await ask(testPage, { cmd: Commands.updateTile, id: 'b1', value: { title: 'Mine', url: 'https://moved.example/' } });
+		await testPage.waitFor('the new address to be fetched', () => !backgroundPage().app.Tiles.getTileById('b1').__isLoading && dialFolderBookmarks()[0].url === 'https://moved.example/');
+		const moved = { tile: await tileById(testPage, 'b1'), bookmark: await bookmarkById(testPage, 'b1') };
+		testPage.check('a new address is saved to the bookmark; a locked title and picture are kept', moved.tile.url === 'https://moved.example/' && moved.tile.title === 'Mine'
+			&& moved.tile.image === '1' && moved.bookmark.url === 'https://moved.example/' && moved.bookmark.title === 'Mine', moved);
+		await ask(testPage, { cmd: Commands.updateTile, id: 'b2', value: { title: 'Two', url: 'https://two.example/', image: null } });
+		await testPage.waitFor('the new address to be fetched', () => backgroundPage().app.Tiles.getTileById('b2').image === '1');
+		const unlocked = await tileById(testPage, 'b2');
 		testPage.check('...an unlocked tile takes the new page\'s title and picture', unlocked.title === 'two.example' && unlocked.url === 'https://two.example/', unlocked);
 
 		// ----- tiles: swap, create, delete, refresh a folder -----
-		const swapped = await ask(testPage, { cmd: Commands.setNodeIndex, path: '/', id: 'b1', newIndex: 1 });
+		const swapped = await ask(testPage, { cmd: Commands.moveTile, path: '/', id: 'b1', newIndex: 1 });
 		await testPage.idle();
 		const swappedIds = await testPage.inHost(() => mockState.storage.node.children.slice(0, 2).map(tile => tile.id));
-		testPage.check('setNodeIndex swaps two tiles (the dragged one by id)', swapped === true && testPage.same(swappedIds, ['b2', 'b1']), [swapped, swappedIds]);
-		const refusedSwaps = [await ask(testPage, { cmd: Commands.setNodeIndex, path: '/', id: 'gone', newIndex: 0 }), await ask(testPage, { cmd: Commands.setNodeIndex, path: '/', id: 'b1', newIndex: 100000 })];
-		const refusedDelete = await ask(testPage, { cmd: Commands.deleteNode, path: '/', id: 'not-on-the-dial' });
-		const afterRefused = await testPage.inHost(() => backgroundPage().app.node.children.map(tile => tile.id || '-'));
-		testPage.check('...a tile not in the folder, or a cell far past the end, is refused; deleteNode refuses an id that is not a tile there',
+		testPage.check('moveTile swaps two tiles (the dragged one by id)', swapped === true && testPage.same(swappedIds, ['b2', 'b1']), [swapped, swappedIds]);
+		const refusedSwaps = [await ask(testPage, { cmd: Commands.moveTile, path: '/', id: 'gone', newIndex: 0 }), await ask(testPage, { cmd: Commands.moveTile, path: '/', id: 'b1', newIndex: 100000 })];
+		const refusedDelete = await ask(testPage, { cmd: Commands.deleteTile, path: '/', id: 'not-on-the-dial' });
+		const afterRefused = await testPage.inHost(() => backgroundPage().app.rootFolder.children.map(tile => tile.id || '-'));
+		testPage.check('...a tile not in the folder, or a cell far past the end, is refused; deleteTile refuses an id that is not a tile there',
 			testPage.same(refusedSwaps, [false, false]) && refusedDelete === false && testPage.same(afterRefused.slice(0, 2), ['b2', 'b1']) && afterRefused.length === 7, [refusedSwaps, refusedDelete, afterRefused]);
 		await ask(testPage, { cmd: Commands.createBookmark, path: '/Folder/', url: 'folder-site.example', title: 'folder-site.example' });
 		await ask(testPage, { cmd: Commands.createFolder, path: '/', name: 'Sub' });
 		await testPage.idle();
-		const created = await testPage.inHost(() => ({ folder: backgroundPage().app.node.children[6].children.map(tile => tile.url), root: backgroundPage().app.node.children.map(tile => tile.title).slice(-1),
+		const created = await testPage.inHost(() => ({ folder: backgroundPage().app.rootFolder.children[6].children.map(tile => tile.url), root: backgroundPage().app.rootFolder.children.map(tile => tile.title).slice(-1),
 			bookmarks: dialFolderBookmarks().map(bookmark => bookmark.title).slice(-1) }));
 		testPage.check('createBookmark (in a folder, https:// added) and createFolder', testPage.same(created.folder, ['https://site7.example/', 'https://folder-site.example'])
 			&& testPage.same(created.root, ['Sub']) && testPage.same(created.bookmarks, ['Sub']), created);
-		const subfolderId = await testPage.inHost(() => backgroundPage().app.node.children[7].id);
-		await ask(testPage, { cmd: Commands.deleteNode, path: '/', id: subfolderId });
+		const subfolderId = await testPage.inHost(() => backgroundPage().app.rootFolder.children[7].id);
+		await ask(testPage, { cmd: Commands.deleteTile, path: '/', id: subfolderId });
 		await testPage.idle();
-		const afterDelete = await testPage.inHost(id => ({ tiles: backgroundPage().app.node.children.length, bookmarked: !!dialFolderBookmarks().find(bookmark => bookmark.id === id) }), subfolderId);
-		testPage.check('deleteNode removes the tile and the bookmarks folder', afterDelete.tiles === 7 && !afterDelete.bookmarked, afterDelete);
-		await ask(testPage, { cmd: Commands.updateNode, id: 'f1', value: { title: 'Folder', image: picture } });
+		const afterDelete = await testPage.inHost(id => ({ tiles: backgroundPage().app.rootFolder.children.length, bookmarked: !!dialFolderBookmarks().find(bookmark => bookmark.id === id) }), subfolderId);
+		testPage.check('deleteTile removes the tile and the bookmarks folder', afterDelete.tiles === 7 && !afterDelete.bookmarked, afterDelete);
+		await ask(testPage, { cmd: Commands.updateTile, id: 'f1', value: { title: 'Folder', image: picture } });
 		await testPage.idle();
-		await ask(testPage, { cmd: Commands.refreshNode, path: '/', id: 'f1' });
+		await ask(testPage, { cmd: Commands.refreshTile, path: '/', id: 'f1' });
 		await testPage.idle();
-		const refreshedFolder = { node: await nodeById(testPage, 'f1'), key: await testPage.inHost(() => 'img_f1' in mockState.storage) };
-		testPage.check('refreshNode on a folder clears its picture (back to the folder icon)', !refreshedFolder.node.image && !refreshedFolder.key, refreshedFolder);
+		const refreshedFolder = { tile: await tileById(testPage, 'f1'), key: await testPage.inHost(() => 'img_f1' in mockState.storage) };
+		testPage.check('refreshTile on a folder clears its picture (back to the folder icon)', !refreshedFolder.tile.image && !refreshedFolder.key, refreshedFolder);
 
 		// ----- pictures, backups, themes -----
 		const imagesAnswer = await ask(testPage, { cmd: Commands.getImages, ids: ['b1', 'b3'] });
@@ -117,18 +117,18 @@ module.exports = {
 		testPage.check('findSiteIcons answers the site\'s title, its icons (the stub site has none) and a letter tile', siteIcons.title === 'site3.example'
 			&& siteIcons.icons.length === 0 && siteIcons.letter.startsWith('data:image/webp'), { title: siteIcons.title, icons: siteIcons.icons.length, letter: siteIcons.letter.slice(0, 15) });
 		await ask(testPage, { cmd: Commands.useSiteIcon, path: '/', id: 'b3' });
-		await testPage.waitFor('b3 to get its letter tile', () => { const tile = backgroundPage().app.GridNodes.getNodeById('b3'); return tile.image === '1' && !tile.__isLoading; });
-		const iconTile = await nodeById(testPage, 'b3');
+		await testPage.waitFor('b3 to get its letter tile', () => { const tile = backgroundPage().app.Tiles.getTileById('b3'); return tile.image === '1' && !tile.__isLoading; });
+		const iconTile = await tileById(testPage, 'b3');
 		testPage.check('useSiteIcon makes the tile a site icon tile', iconTile.imageSource === ImageSource.siteIcon, iconTile);
 		const notAKind = await ask(testPage, { cmd: Commands.applyTilePicture, kind: 'icons' });
 		const takers = await testPage.inHost(kind => { // the tiles that take a site icon, in every folder
 			const TilePictures = backgroundPage().app.TilePictures, ids = [];
 			const collect = folder => (folder.children || []).forEach(tile => { if (TilePictures._takes(tile, kind)) ids.push(tile.id); collect(tile); });
-			collect(backgroundPage().app.node);
+			collect(backgroundPage().app.rootFolder);
 			return ids;
 		}, TilePicture.siteIcon);
 		const applied = await ask(testPage, { cmd: Commands.applyTilePicture, kind: TilePicture.siteIcon });
-		const appliedSources = await testPage.inHost(ids => ids.map(id => backgroundPage().app.GridNodes.getNodeById(id).imageSource), takers);
+		const appliedSources = await testPage.inHost(ids => ids.map(id => backgroundPage().app.Tiles.getTileById(id).imageSource), takers);
 		testPage.check('applyTilePicture answers how many tiles it gave the kind of picture asked for (none for a kind it doesn\'t know)', notAKind === 0 && takers.length > 0
 			&& applied === takers.length && appliedSources.every(source => source === ImageSource.siteIcon), { notAKind, takers, applied, appliedSources });
 
@@ -137,12 +137,12 @@ module.exports = {
 		settings.grid.root = 'Other';
 		const setAnswer = await ask(testPage, { cmd: Commands.setSettings, settings });
 		await testPage.idle();
-		const otherRoot = await testPage.inHost(() => ({ id: backgroundPage().app.node.id, tiles: backgroundPage().app.node.children.length,
+		const otherRoot = await testPage.inHost(() => ({ id: backgroundPage().app.rootFolder.id, tiles: backgroundPage().app.rootFolder.children.length,
 			images: Object.keys(mockState.storage).filter(key => key.startsWith('img_')).length }));
 		settings.grid.root = 'Quick Dial';
 		await ask(testPage, { cmd: Commands.setSettings, settings });
 		await testPage.idle();
-		const rootAgain = await testPage.inHost(() => ({ id: backgroundPage().app.node.id, tiles: backgroundPage().app.node.children.length }));
+		const rootAgain = await testPage.inHost(() => ({ id: backgroundPage().app.rootFolder.id, tiles: backgroundPage().app.rootFolder.children.length }));
 		testPage.check('setSettings answers true, and with another root folder shows that folder\'s tiles, and back', setAnswer === true && otherRoot.id === 'other'
 			&& otherRoot.tiles === 0 && otherRoot.images === 0 && rootAgain.id === 'qd' && rootAgain.tiles === 7, [setAnswer, otherRoot, rootAgain]);
 	}

@@ -65,7 +65,7 @@ module.exports = {
 		testPage.check('the menus are all there', ['menuAddToQuickDial', 'menuNewBookmark', 'menuNewFolder', 'menuSettings', 'menuImportQuickDial', 'menuProperties', 'menuPicture',
 			'menuRefreshItem', 'menuCapturePage', 'menuUseSiteIcon', 'menuDeleteItem', 'menuOpenDial'].every(key => menuTitles.includes(englishText(key))), menuTitles);
 		await clickMenu(testPage, 'menuAddToQuickDial', null, { menuItemId: 'AddToQuickDial', pageUrl: 'https://added.example/page' }, { id: 4, title: 'Added page' });
-		const addedTile = await testPage.waitFor('the new tile', () => backgroundPage().app.node.children.find(tile => tile.url === 'https://added.example/page'));
+		const addedTile = await testPage.waitFor('the new tile', () => backgroundPage().app.rootFolder.children.find(tile => tile.url === 'https://added.example/page'));
 		const addedBookmark = await testPage.inHost(() => dialFolderBookmarks().find(bookmark => bookmark.url === 'https://added.example/page'));
 		testPage.check('Add to Quick Dial (on a web page) adds a tile and its bookmark', addedTile.title === 'Added page' && addedBookmark && addedBookmark.title === 'Added page', [addedTile, addedBookmark]);
 		const commandsSent = {};

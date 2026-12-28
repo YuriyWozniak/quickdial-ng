@@ -3,15 +3,15 @@
 app.Bookmarks = {};
 
 app.Bookmarks._isTracked = function(...ids){ // True if any of the given bookmark ids belongs to the Quick Dial tree (or the tree is not loaded yet)
-	if(!app.node || !app.node.id) return true;
-	return ids.some(id => id && app.GridNodes.getNodeById(id));
+	if(!app.rootFolder || !app.rootFolder.id) return true;
+	return ids.some(id => id && app.Tiles.getTileById(id));
 };
-// Bookmark events often come in a burst (a folder of bookmarks moved in, an import in the Library): GridNodes.sync runs
+// Bookmark events often come in a burst (a folder of bookmarks moved in, an import in the Library): Tiles.sync runs
 // once more for all that came while it ran, and the pages are told once, after the last of them
 app.Bookmarks._resyncsAsked = 0;
 app.Bookmarks._resync = function(){
 	const asked = ++app.Bookmarks._resyncsAsked;
-	app.GridNodes.sync(app.node, app.settings.grid.root).then(() => {
+	app.Tiles.sync(app.rootFolder, app.settings.grid.root).then(() => {
 		if(asked == app.Bookmarks._resyncsAsked) app.tilesChanged();
 	});
 };
@@ -64,7 +64,7 @@ app.Bookmarks.quietly = function(event, change){
 	try { result = change(); } catch(e){ done(); throw e; }
 	return result.then(value => { done(); return value; }, e => { done(); throw e; });
 };
-// For a sync, which reads the folder while changes of our own may come and go (GridNodes._runSync): how many have ended,
+// For a sync, which reads the folder while changes of our own may come and go (Tiles._runSync): how many have ended,
 // and whether one is under way
 app.Bookmarks.changesDone = 0;
 app.Bookmarks.isChanging = () => Object.values(app.Bookmarks._quiet).some(count => count > 0);
@@ -140,7 +140,7 @@ app.Bookmarks._forgetRoot = function(){
 // parentIds. A change inside the dial's folder can't touch the way to it; any other may have (the folder itself renamed,
 // moved or removed, another folder of the same name made before it), and the path may name another folder now.
 app.Bookmarks._checkRoot = function(changedId, ...parentIds){
-	const rootId = app.node && app.node.id;
-	const inside = id => id != null && !!app.GridNodes.getNodeById(id);
+	const rootId = app.rootFolder && app.rootFolder.id;
+	const inside = id => id != null && !!app.Tiles.getTileById(id);
 	if(!rootId || changedId == rootId || !parentIds.every(inside)) app.Bookmarks._forgetRoot();
 };

@@ -91,7 +91,7 @@ module.exports = {
 		await testPage.inHost(() => backgroundPage().browser.bookmarks.create({ parentId: mockState.bookmarkTree.children[0].children.find(folder => folder.title === 'Quick Dial').id,
 			title: 'Fresh', url: 'https://fresh.example/' }));
 		await testPage.idle();
-		const newProfile = await testPage.inHost(() => ({ syncing: !!backgroundPage().app.GridNodes._syncing, tiles: ((mockState.storage.node && mockState.storage.node.children) || []).map(tile => tile.url) }));
+		const newProfile = await testPage.inHost(() => ({ syncing: !!backgroundPage().app.Tiles._syncing, tiles: ((mockState.storage.node && mockState.storage.node.children) || []).map(tile => tile.url) }));
 		testPage.check('a profile without the folder creates it and keeps syncing', !newProfile.syncing && testPage.same(newProfile.tiles, ['https://fresh.example/']), newProfile);
 	}
 };

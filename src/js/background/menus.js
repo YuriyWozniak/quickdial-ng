@@ -2,7 +2,7 @@
 app.ContextMenus = {};
 
 app.ContextMenus.addToDialClicked = function(info, tab){
-	if(info.menuItemId == 'AddToQuickDial') app.GridNodes.createBookmark(app.node, info.pageUrl, tab.title).then(created => {
+	if(info.menuItemId == 'AddToQuickDial') app.Tiles.createBookmark(app.rootFolder, info.pageUrl, tab.title).then(created => {
 		if(created) app.tilesChanged();
 	});
 };
@@ -42,10 +42,10 @@ app.ContextMenus.initMenu = function(){ // (Called from app.init) Creates all me
 	newItems('itemmenu');
 	create({ parentId: 'itemmenu', title: text('menuProperties'), onclick: toDial(Commands.menuEditProperties) });
 	create({ id: 'itemmenupicture', parentId: 'itemmenu', title: text('menuPicture') }); // Picture › the ways to make the tile's picture
-	create({ parentId: 'itemmenupicture', title: text('menuRefreshItem'), onclick: toDial(Commands.menuRefreshNode) });
+	create({ parentId: 'itemmenupicture', title: text('menuRefreshItem'), onclick: toDial(Commands.menuRefreshTile) });
 	create({ parentId: 'itemmenupicture', title: text('menuCapturePage'), onclick: toDial(Commands.menuCapturePage) });
 	create({ parentId: 'itemmenupicture', title: text('menuUseSiteIcon'), onclick: toDial(Commands.menuUseSiteIcon) });
-	create({ parentId: 'itemmenu', title: text('menuDeleteItem'), onclick: toDial(Commands.menuDeleteNode) });
+	create({ parentId: 'itemmenu', title: text('menuDeleteItem'), onclick: toDial(Commands.menuDeleteTile) });
 	create({ parentId: 'itemmenu', type: 'separator' });
 	create({ parentId: 'itemmenu', title: text('menuSettings'), onclick: openSettings });
 	// Right-click menu of the toolbar button: both places, whatever a click on it opens

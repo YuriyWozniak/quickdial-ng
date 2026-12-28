@@ -14,8 +14,8 @@
 'use strict';
 const { freshProfile, makeVersion4, pictures } = require('../lib/fixtures');
 
-// The node types of the original Quick Dial's data (QDCommon.NodeType)
-const NodeType = { empty: 0, folder: 1, bookmark: 2 };
+// The kinds of tile in the original Quick Dial's data (QDCommon.TileType)
+const TileType = { empty: 0, folder: 1, bookmark: 2 };
 // What the background page imports from a backup; its answer
 const importBackup = (testPage, backup) => testPage.inHost(data => backgroundPage().app.Backup.import(data), backup);
 // The stored picture keys (one per tile with a picture)
@@ -54,13 +54,13 @@ module.exports = {
 		settings.grid = { ...settings.grid, columns: 7, cells: { ...settings.grid.cells, titleColor: '#ff0000', previewWidth: 1200, previewHeight: 710 } }; // the fixed picture size: dropped too
 		delete settings.grid.cells.snapshotDelay;
 		const [picture1, picture2, picture3] = await pictures(testPage, 3);
-		const originalExport = { version: 4, settings, node: { id: 'oldroot', type: NodeType.folder, title: 'Quick Dial', children: [
-			{ id: 'x1', type: NodeType.bookmark, title: 'Site 1', url: 'https://site1.example/', image: picture1, imageLocked: true, imageMode: 2 },
-			{ type: NodeType.empty }, null,
-			{ id: 'x9', type: NodeType.bookmark, title: 'New 9', url: 'https://new9.example/', image: 'url(' + picture2 + ')', __isLoading: true },
-			{ id: 'xf', type: NodeType.folder, title: 'Folder', children: [{ type: NodeType.empty }, { id: 'x7', type: NodeType.bookmark, title: 'Site 7', url: 'https://site7.example/', image: picture3 },
-				{ id: 'x10', type: NodeType.bookmark, title: 'New 10', url: 'https://new10.example/' }] },
-			{ id: 'xg', type: NodeType.folder, title: 'Brand new', children: [{ id: 'x11', type: NodeType.bookmark, title: 'New 11', url: 'https://new11.example/' }] }] } };
+		const originalExport = { version: 4, settings, node: { id: 'oldroot', type: TileType.folder, title: 'Quick Dial', children: [
+			{ id: 'x1', type: TileType.bookmark, title: 'Site 1', url: 'https://site1.example/', image: picture1, imageLocked: true, imageMode: 2 },
+			{ type: TileType.empty }, null,
+			{ id: 'x9', type: TileType.bookmark, title: 'New 9', url: 'https://new9.example/', image: 'url(' + picture2 + ')', __isLoading: true },
+			{ id: 'xf', type: TileType.folder, title: 'Folder', children: [{ type: TileType.empty }, { id: 'x7', type: TileType.bookmark, title: 'Site 7', url: 'https://site7.example/', image: picture3 },
+				{ id: 'x10', type: TileType.bookmark, title: 'New 10', url: 'https://new10.example/' }] },
+			{ id: 'xg', type: TileType.folder, title: 'Brand new', children: [{ id: 'x11', type: TileType.bookmark, title: 'New 11', url: 'https://new11.example/' }] }] } };
 		const originalReport = await importBackup(testPage, originalExport);
 		await testPage.idle();
 		testPage.check('the import reports what it did', originalReport && originalReport.ok && originalReport.tiles === 5 && originalReport.folders === 2
@@ -77,7 +77,7 @@ module.exports = {
 		const [matchedTile, , , createdTile, folderTile, newFolderTile] = imported.tiles;
 		testPage.check('a matching tile reuses bookmark b1 at cell 0 with its options', matchedTile.id === 'b1' && matchedTile.imageLocked && matchedTile.imageMode === 2 && matchedTile.image === '1', matchedTile);
 		testPage.check('a missing bookmark is created at cell 3', createdTile.url === 'https://new9.example/' && imported.dialFolder.includes('https://new9.example/') && createdTile.image === '1' && !('__isLoading' in createdTile), createdTile);
-		testPage.check('a folder is recreated at cell 4, keeping its inner gap', folderTile.type === NodeType.folder && folderTile.children[0].type === NodeType.empty
+		testPage.check('a folder is recreated at cell 4, keeping its inner gap', folderTile.type === TileType.folder && folderTile.children[0].type === TileType.empty
 			&& folderTile.children[1].url === 'https://site7.example/' && testPage.same(imported.folder, ['https://site7.example/', 'https://new10.example/']), [folderTile, imported.folder]);
 		testPage.check('a new folder at cell 5 with its bookmark', newFolderTile.title === 'Brand new' && testPage.same(imported.brandNew, ['https://new11.example/']), imported.brandNew);
 		testPage.check('the tiles are linked to the Quick Dial folder', imported.rootId === 'qd', imported.rootId);

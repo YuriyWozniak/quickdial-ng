@@ -52,7 +52,7 @@ dialPage.init = function(){
 	dialPage.getSettings().then(settings => {
 		dialPage._waitingForBackground = false;
 		dialPage.Settings._changed(settings);
-		dialPage.getNode(dialPage.path).then(dialPage.GridNodes._changed);
+		dialPage.getFolder(dialPage.path).then(dialPage.Tiles._changed);
 		dialPage.listen();
 	});
 };
@@ -70,7 +70,7 @@ dialPage.drawAtOnce = function(){
 	if(!page || !page.app || !page.app.isReady) return false;
 	dialPage.bg = page.app;
 	dialPage.Settings._changed(dialPage.bg.settings);
-	dialPage.GridNodes._changed(dialPage.bg.GridNodes.getNode(dialPage.bg.node, dialPage.path.slice(1)));
+	dialPage.Tiles._changed(dialPage.bg.Tiles.getFolder(dialPage.bg.rootFolder, dialPage.path.slice(1)));
 	dialPage.listen();
 	return true;
 };
@@ -82,12 +82,12 @@ dialPage.drawAtOnce = function(){
 //   dialPage.Asked   the background page, by messages
 dialPage.Direct = {
 	settings: () => Promise.resolve(dialPage.bg.ready).then(() => dialPage.bg.settings), // At browser start the background page may still be loading its settings
-	folderAt: path => Promise.resolve(dialPage.bg.ready).then(() => dialPage.bg.GridNodes.getNode(dialPage.bg.node, path.slice(1))),
+	folderAt: path => Promise.resolve(dialPage.bg.ready).then(() => dialPage.bg.Tiles.getFolder(dialPage.bg.rootFolder, path.slice(1))),
 	pictures: ids => dialPage.bg.Images ? dialPage.bg.Images.get(ids) : dialPage.readPictures(ids)
 };
 dialPage.Asked = {
 	settings: () => QDClient.getSettings(),
-	folderAt: path => QDClient.getNode(path),
+	folderAt: path => QDClient.getFolder(path),
 	pictures: ids => dialPage.readPictures(ids) // Stored before their tile says it has one: no message is needed for them
 };
 dialPage.source = () => dialPage.bg ? dialPage.Direct : dialPage.Stored;
@@ -98,7 +98,7 @@ dialPage.getSettings = function(){
 		return dialPage.source().settings();
 	}).catch(() => null);
 };
-dialPage.getNode = path => dialPage.source().folderAt(path);
+dialPage.getFolder = path => dialPage.source().folderAt(path);
 dialPage.getImages = ids => dialPage.source().pictures(ids).catch(() => ({})); // Never rejects
 dialPage.readPictures = function(ids){ // The tiles' pictures from storage.local; never rejects
 	return browser.storage.local.get(ids.map(QDCommon.tilePictureKey)).then(data => {
@@ -115,21 +115,21 @@ dialPage.listen = function(){
 	if(dialPage._listening) return; // dialPage.init can run more than once; register the listener only once
 	dialPage._listening = true;
 	const Commands = QDCommon.Commands;
-	// The tile menu also opens on the Back tile, which has no node: its items do nothing there
+	// The tile menu also opens on the Back tile, which is no tile of the folder: its items do nothing there
 	const onTile = action => () => {
-		const link = dialPage._selectedLink && dialPage._selectedLink.gridNode ? dialPage._selectedLink : null;
+		const link = dialPage._selectedLink && dialPage._selectedLink.tile ? dialPage._selectedLink : null;
 		if(link) action(link);
 	};
 	QDClient.listen({
 		[Commands.settingsChanged]: () => { dialPage.Stored.forget(); dialPage.getSettings().then(dialPage.Settings._changed); },
-		[Commands.tilesChanged]: () => { dialPage.Stored.forget(); dialPage.getNode(dialPage.path).then(dialPage.GridNodes._changed); },
+		[Commands.tilesChanged]: () => { dialPage.Stored.forget(); dialPage.getFolder(dialPage.path).then(dialPage.Tiles._changed); },
 		[Commands.menuCreateBookmark]: () => { dialPage.createBookmark(); },
 		[Commands.menuCreateFolder]: () => { dialPage.createFolder(); },
 		[Commands.menuEditProperties]: onTile(link => dialPage.editProperties(link)),
-		[Commands.menuRefreshNode]: onTile(link => dialPage.refreshNode(link)),
+		[Commands.menuRefreshTile]: onTile(link => dialPage.refreshTile(link)),
 		[Commands.menuCapturePage]: onTile(link => dialPage.capturePage(link)),
 		[Commands.menuUseSiteIcon]: onTile(link => dialPage.useSiteIcon(link)),
-		[Commands.menuDeleteNode]: onTile(link => dialPage.deleteNode(link))
+		[Commands.menuDeleteTile]: onTile(link => dialPage.deleteTile(link))
 	});
 };
 
@@ -141,11 +141,11 @@ dialPage.listen = function(){
 // asked. For the same reason the background page is asked before it is told to make a picture (dialPage.Stored.recheck).
 // Tile pictures are stored before their tile says it has one, and are always read here.
 dialPage.Stored = {
-	_data: null, // The promise of the one read: { settings, node }, or null
+	_data: null, // The promise of the one read: { settings, rootFolder }, or null
 	_isCurrent: true, // false from the first change on
 	isShown: false // The tiles on the page are those read here
 };
-// Resolves with { settings, node } as stored, or with null when the background page has to be asked instead: after a
+// Resolves with { settings, rootFolder } as stored, or with null when the background page has to be asked instead: after a
 // change, when nothing is stored yet (a first start), when another version of Quick Dial NG wrote the data (the
 // background page brings it up to date first), or when it is not whole
 dialPage.Stored.read = function(){
@@ -160,23 +160,23 @@ dialPage.Stored._read = async function(){
 	browser.storage.onChanged.addListener(dialPage.Stored._onWritten);
 	const pictureKeys = Object.keys(QDCommon.PICTURE_PATHS).map(QDCommon.settingsPictureKey);
 	const data = await browser.storage.local.get(['version', QDCommon.WRITTEN_BY, 'settings', 'node'].concat(pictureKeys));
-	const { settings, node } = data;
+	const { settings, node: rootFolder } = data;
 	const isThisVersions = data.version == QDCommon.DATA_VERSION && data[QDCommon.WRITTEN_BY] == browser.runtime.getManifest().version;
-	if(!isThisVersions || !settings || !settings.grid || !node || !Array.isArray(node.children)) return null;
+	if(!isThisVersions || !settings || !settings.grid || !rootFolder || !Array.isArray(rootFolder.children)) return null;
 	for(const name in QDCommon.PICTURE_PATHS){ // The settings' own pictures are stored beside them
 		const path = QDCommon.PICTURE_PATHS[name], picture = data[QDCommon.settingsPictureKey(name)];
 		if(QDCommon.getPath(settings, path) != QDCommon.KEPT_PICTURE) continue;
 		if(typeof picture != 'string') return null; // Gone: the background page knows what is shown in its place
 		QDCommon.setPath(settings, path, picture);
 	}
-	return { settings, node };
+	return { settings, rootFolder };
 };
 dialPage.Stored.settings = () => dialPage.Stored.read().then(stored => stored ? stored.settings : dialPage.Asked.settings());
 dialPage.Stored.folderAt = function(path){
 	return dialPage.Stored.read().then(stored => {
 		if(!stored) return dialPage.Asked.folderAt(path);
 		dialPage.Stored.isShown = true;
-		return QDCommon.folderAt(stored.node, path.slice(1));
+		return QDCommon.folderAt(stored.rootFolder, path.slice(1));
 	});
 };
 dialPage.Stored.pictures = ids => dialPage.readPictures(ids);
@@ -190,14 +190,14 @@ dialPage.Stored._onWritten = function(changes, area){
 	if(area != 'local' || !('settings' in changes || 'node' in changes)) return;
 	dialPage.Stored.forget();
 	if('settings' in changes) dialPage.getSettings().then(dialPage.Settings._changed);
-	if('node' in changes) dialPage.getNode(dialPage.path).then(dialPage.GridNodes._changed);
+	if('node' in changes) dialPage.getFolder(dialPage.path).then(dialPage.Tiles._changed);
 };
 // The tiles on the page lack a picture the background page would be asked to make. Read from storage, they may only
 // be behind it: the background page is asked for the tiles first (true), and the pictures are asked for when its answer is drawn.
 dialPage.Stored.recheck = function(){
 	if(!dialPage.Stored.isShown) return false;
 	dialPage.Stored.forget();
-	dialPage.getNode(dialPage.path).then(dialPage.GridNodes._changed);
+	dialPage.getFolder(dialPage.path).then(dialPage.Tiles._changed);
 	return true;
 };
 
@@ -213,14 +213,14 @@ dialPage.Settings._changed = function(settings){
 	dialGrid.initGrid();
 	// A new grid is empty: fill it with the tiles already known. The background page also sends tilesChanged
 	// after a settings change, but its answer may arrive before these settings do.
-	if(dialPage.node) dialPage.draw();
+	if(dialPage.folder) dialPage.draw();
 };
 
-dialPage.GridNodes = {};
-dialPage.GridNodes._changed = function(node){
-	if(!node || !dialPage.settings) return; // The folder is gone (deleted, or renamed in the Library), or there are no settings to draw it with
-	dialPage.node = node;
-	dialGrid.titleElement.innerText = dialPage.node.title || QDCommon.text('extensionName'); // No title yet: the folder is still to be made
+dialPage.Tiles = {};
+dialPage.Tiles._changed = function(folder){
+	if(!folder || !dialPage.settings) return; // The folder is gone (deleted, or renamed in the Library), or there are no settings to draw it with
+	dialPage.folder = folder;
+	dialGrid.titleElement.innerText = dialPage.folder.title || QDCommon.text('extensionName'); // No title yet: the folder is still to be made
 	dialGrid.fitGridToFolder();
 	dialPage.draw();
 };
@@ -229,29 +229,29 @@ dialPage.GridNodes._changed = function(node){
 // without a picture, and those marked as stored that storage doesn't have (lost)
 dialPage.draw = function(){
 	const drawn = dialGrid.populateGrid();
-	for(const child of dialPage.node.children) if(child && child.image) dialPage._asked.missing.delete(child.id); // Answered: a picture, or none
+	for(const child of dialPage.folder.children) if(child && child.image) dialPage._asked.missing.delete(child.id); // Answered: a picture, or none
 	if(drawn.missing.length && dialPage.Stored.recheck()) return;
-	drawn.missing.forEach(link => { if(dialPage._askOnce('missing', link.gridNode)) QDClient.refreshNode(dialPage.path, link.gridNode.id); });
-	if(drawn.pending.length) dialPage.getImages(drawn.pending.map(p => p.node.id)).then(images => {
+	drawn.missing.forEach(link => { if(dialPage._askOnce('missing', link.tile)) QDClient.refreshTile(dialPage.path, link.tile.id); });
+	if(drawn.pending.length) dialPage.getImages(drawn.pending.map(p => p.tile.id)).then(images => {
 		dialGrid.showImages(drawn.pending, images);
-		const lost = drawn.pending.filter(entry => !images[entry.node.id] && entry.link.gridNode == entry.node);
-		for(const entry of drawn.pending) if(images[entry.node.id]) dialPage._asked.lost.delete(entry.node.id);
+		const lost = drawn.pending.filter(entry => !images[entry.tile.id] && entry.link.tile == entry.tile);
+		for(const entry of drawn.pending) if(images[entry.tile.id]) dialPage._asked.lost.delete(entry.tile.id);
 		if(lost.length && dialPage.Stored.recheck()) return;
-		for(const entry of lost) if(dialPage._askOnce('lost', entry.node)) QDClient.remakeLostPicture(dialPage.path, entry.node.id);
+		for(const entry of lost) if(dialPage._askOnce('lost', entry.tile)) QDClient.remakeLostPicture(dialPage.path, entry.tile.id);
 	});
 };
 // The pictures this page asked the background page to make, by kind ('missing', 'lost'): tile id -> its address then.
 // A tile is asked for once per address while it is waiting: if the picture doesn't come (the background page should
 // mark it as none), the page doesn't ask again on every redraw. Once the tile has a picture (or none), it is forgotten.
 dialPage._asked = { missing: new Map(), lost: new Map() };
-dialPage._askOnce = function(kind, gridNode){ // Whether to ask now; remembers it
+dialPage._askOnce = function(kind, tile){ // Whether to ask now; remembers it
 	const asked = dialPage._asked[kind];
-	if(asked.has(gridNode.id) && asked.get(gridNode.id) == gridNode.url) return false;
-	asked.set(gridNode.id, gridNode.url);
+	if(asked.has(tile.id) && asked.get(tile.id) == tile.url) return false;
+	asked.set(tile.id, tile.url);
 	return true;
 };
 dialPage.turnPage = function(step){ // Mouse wheel, PageDown / PageUp
-	if(!dialPage.settings || !dialPage.node) return;
+	if(!dialPage.settings || !dialPage.folder) return;
 	const page = dialGrid.page + step;
 	if(page < 1 || page > dialGrid.maxPage) return;
 	dialGrid.page = page;
@@ -281,7 +281,7 @@ dialPage._dragged = null;
 dialPage._dragData = function(e){
 	try {
 		const data = JSON.parse(e.dataTransfer.getData('text') || dialPage._dragged);
-		return data && dialPage.node && data.parentId == dialPage.node.id ? data : null;
+		return data && dialPage.folder && data.parentId == dialPage.folder.id ? data : null;
 	} catch(err){
 		return null;
 	}
@@ -289,11 +289,11 @@ dialPage._dragData = function(e){
 dialPage._onDragStart = function(e){
 	const cellIndex = dialGrid.cellIndex(e.target);
 	if(cellIndex < 0) return; // not a tile
-	if(!e.target.gridNode){ // empty cells and Back
+	if(!e.target.tile){ // empty cells and Back
 		e.preventDefault();
 		return;
 	}
-	dialPage._dragged = JSON.stringify({ parentId: dialPage.node.id, id: e.target.gridNode.id, index: dialGrid.nodeIndex(cellIndex) });
+	dialPage._dragged = JSON.stringify({ parentId: dialPage.folder.id, id: e.target.tile.id, index: dialGrid.tileIndex(cellIndex) });
 	e.dataTransfer.setData('text/plain', dialPage._dragged);
 	dialGrid.showDragging(true);
 };
@@ -314,8 +314,8 @@ dialPage._onDrop = function(e){
 	if(e.buttons == 1) return;
 	const data = dialPage._dragData(e);
 	if(!data || dialGrid.isBackCell(cellIndex)) return;
-	const newIndex = dialGrid.nodeIndex(cellIndex);
-	if(data.index != newIndex) QDClient.setNodeIndex(dialPage.path, data.id, newIndex); // By id: the folder may have changed since the drag began
+	const newIndex = dialGrid.tileIndex(cellIndex);
+	if(data.index != newIndex) QDClient.moveTile(dialPage.path, data.id, newIndex); // By id: the folder may have changed since the drag began
 };
 
 // ----- Commands (the tile menu and the dial's menu) -----
@@ -352,24 +352,24 @@ dialPage.createFolder = function(){
 			value: QDCommon.text('dialogNewFolderDefaultName'), okText: QDCommon.text('dialogNewFolderCreate') });
 	}).then(name => { if(name) QDClient.createFolder(dialPage.path, name); });
 };
-dialPage.deleteNode = function(link){ // Delete: asks first
-	const node = link.gridNode;
+dialPage.deleteTile = function(link){ // Delete: asks first
+	const tile = link.tile;
 	dialPage.loadUI().then(ui => {
-		return ui.dialog({ title: QDCommon.text('dialogDeleteConfirmation', node.title), message: node.url || '', okText: QDCommon.text('menuDeleteItem'), danger: true });
-	}).then(ok => { if(ok) QDClient.deleteNode(dialPage.path, node.id); });
+		return ui.dialog({ title: QDCommon.text('dialogDeleteConfirmation', tile.title), message: tile.url || '', okText: QDCommon.text('menuDeleteItem'), danger: true });
+	}).then(ok => { if(ok) QDClient.deleteTile(dialPage.path, tile.id); });
 };
-dialPage.refreshNode = function(link){ // Refresh: download the page for its title and picture
+dialPage.refreshTile = function(link){ // Refresh: download the page for its title and picture
 	dialGrid.showLoading(link);
-	QDClient.refreshNode(dialPage.path, link.gridNode.id);
+	QDClient.refreshTile(dialPage.path, link.tile.id);
 };
 dialPage.capturePage = function(link){ // Capture page: open it in a tab and take a picture
 	dialGrid.showLoading(link);
-	QDClient.capturePage(dialPage.path, link.gridNode.id);
+	QDClient.capturePage(dialPage.path, link.tile.id);
 };
 dialPage.useSiteIcon = function(link){ // Use site icon: the site's own icon as the picture, from now on
 	dialGrid.showLoading(link);
-	QDClient.useSiteIcon(dialPage.path, link.gridNode.id);
+	QDClient.useSiteIcon(dialPage.path, link.tile.id);
 };
 dialPage.editProperties = function(link){
-	dialPage.loadUI().then(ui => { ui.openPopup('/html/properties.html?id=' + link.gridNode.id, dialPage.PROPERTIES_WIDTH, dialPage.PROPERTIES_HEIGHT); });
+	dialPage.loadUI().then(ui => { ui.openPopup('/html/properties.html?id=' + link.tile.id, dialPage.PROPERTIES_WIDTH, dialPage.PROPERTIES_HEIGHT); });
 };
