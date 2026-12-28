@@ -55,13 +55,15 @@ Website set (`screenshots/website/`):
 | `settings-page.png`, `settings-grid.png` | Settings › Page and Grid |
 | `properties.png` | Bookmark properties, light |
 
-Chrome Web Store set (`screenshots/chrome/`), made by `chrome-store.js`: `node screenshots/chrome-store.js`. It shows the same invented sites in the [Chrome build](../../chrome/README.md), in a real Chrome, without a window around the page, at the store's size (1280×800). `CHROME_BIN` names another Chromium than Playwright's.
+Chrome Web Store set (`screenshots/chrome/`), made by `chrome-store.js`: `node screenshots/chrome-store.js`. It shows the same invented sites in the [Chrome build](../../chrome/README.md), in a real Chrome, without a window around the page, at the store's size (1280×800). Above the page each picture has a band with the logo and one line that says what it shows (`CAPTIONS` in the script): the store shows the pictures at half their size, where the page alone doesn't explain itself. `CHROME_BIN` names another Chromium than Playwright's. Like the icon picker's picture of the AMO set, the fifth one downloads the outline icon set, here as the extension itself does.
 
 | File | Shows |
 |---|---|
-| `1-dial-dusk.png`, `2-dial-desktop.png`, `3-dial-groups.png` | The dial in Dusk, as a desktop with icons, and with the sites in groups |
-| `4-settings-themes.png`, `5-settings-tiles.png` | Settings › Themes and Tiles |
-| `promo-small.png` | The store's small promo tile, 440×280 |
+| `1-dial-dusk.png`, `3-dial-groups.png` | The dial in Dusk over the dusk photograph, and with the sites in groups |
+| `2-dial-desktop.png` | The desktop with icons in fewer, larger cells (`LAYOUTS.desktopNear`), so the icons can be told apart at the store's size |
+| `4-settings-themes.png` | Settings › Themes, light |
+| `5-properties-icons.png` | Bookmark properties over the desktop, with an icon of the outline set chosen |
+| `promo-small.png`, `promo-marquee.png` | The store's small promo tile, 440×280, and the wide one it shows if it features the extension, 1400×560: the logo, the name and what it is, the wide one with the Dusk dial beside them |
 
 The website's build (`images.js` in the website folder) makes its WebP files from these PNGs, by file name.
 

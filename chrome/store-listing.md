@@ -11,8 +11,9 @@ What the store's page says and what its dashboard asks, kept here like the [AMO 
 | Description | [`store-listing/`](store-listing/), one file per language, named as the package's `_locales`. Plain text: the store shows no Markdown |
 | Category | Functionality & UI |
 | Store icon | [`img/icon-128.png`](img/icon-128.png): the logo at 96×96 with the 16 pixels of space the store asks for |
-| Screenshots | [`screenshots/chrome/`](../screenshots/chrome/) in the order of their names, 1280×800, the same in every language |
+| Screenshots | The five numbered pictures of [`screenshots/chrome/`](../screenshots/chrome/) in the order of their names, 1280×800, the same in every language. Each has a caption in English above the page |
 | Small promo tile | [`promo-small.png`](../screenshots/chrome/promo-small.png), 440×280 |
+| Marquee promo tile | [`promo-marquee.png`](../screenshots/chrome/promo-marquee.png), 1400×560. The store uses it only if it features the extension |
 | Homepage | `https://qdng.srv.if.ua` |
 | Support | `https://github.com/YuriyWozniak/quickdial-ng/issues` |
 | Mature content | No |
