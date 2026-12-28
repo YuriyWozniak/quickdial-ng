@@ -106,7 +106,7 @@ The extension is `src/`: a Manifest V2 WebExtension in plain scripts, with no bu
 | Where | What |
 |---|---|
 | `src/js/background/` | The background page, one file per part, listed in [`app.js`](src/js/background/app.js) |
-| `src/dial.html`, `src/js/dial.js`, `src/js/grid.js` | The dial. `grid.js` draws the tiles; `dial.js` gets them from the background page and handles the mouse, the keyboard and the tile commands |
+| `src/dial.html`, `src/js/dial.js`, `src/js/grid.js` | The dial. `grid.js` draws the tiles (`dialGrid`); `dial.js` gets them from the background page and handles the mouse, the keyboard and the tile commands (`dialPage`) |
 | `src/html/settings.html`, `src/js/settings*.js` | Settings: `settings.js` sets up the sections, `settingsform.js` reads and fills the form, `settingspreviews.js` draws the previews; the Themes and Backup sections have their own files |
 | `src/html/properties.html`, `src/js/properties.js`, `src/js/iconpicker.js` | A tile's Properties and its icon picker |
 | `src/js/common.js`, `src/js/ui.js` | Shared by the pages: message commands and the message client (`QDClient`), picture helpers, form and dialog helpers |

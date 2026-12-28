@@ -290,7 +290,7 @@ async function openDial(browser, port, scheme, layout, look, pictures, errors, {
 		},
 		/** Opens Properties of the tile with this title and returns the popup's frame. */
 		openProperties: async (dial, title) => {
-			await dial.evaluate(wanted => app.editProperties([...document.querySelectorAll('.qd-grid a')].find(link => link.gridNode && link.gridNode.title === wanted)), title);
+			await dial.evaluate(wanted => dialPage.editProperties([...document.querySelectorAll('.qd-grid a')].find(link => link.gridNode && link.gridNode.title === wanted)), title);
 			await wait(SETTINGS_WAIT);
 			return page.frames().find(frame => frame.url().includes('properties.html'));
 		},

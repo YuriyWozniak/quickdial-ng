@@ -14,14 +14,15 @@ How the code of Quick Dial NG is written and named. `npm run check` ([ESLint](es
 
 | What | Style | Examples |
 | --- | --- | --- |
-| Parts of `app`, page globals | PascalCase; page globals start with `QD` | `app.GridNodes`, `app.Settings`, `QDCommon`, `QDClient`, `QDThemes`, `QDTileLook`, `QDThemeList`, `QDUI` |
+| The background page's object and each page's own | `app` is the background page's alone; a page's is named after the page | `app`, `dialPage` and `dialGrid` (`js/dial.js`, `js/grid.js`), `settingsPage`, `propertiesPage` |
+| Parts of those objects, globals shared by pages | PascalCase; shared globals start with `QD` | `app.GridNodes`, `app.Settings`, `settingsPage.Form`, `QDCommon`, `QDClient`, `QDThemes`, `QDTileLook`, `QDThemeList`, `QDUI` |
 | Frozen lookup objects (enums) | PascalCase, members camelCase | `QDCommon.Commands.getNodeById`, `QDCommon.NodeType.folder` |
 | Functions and methods | camelCase, starting with a verb | `getNodeById`, `refreshNode`, `readJsonFile`, `toCssUrl` |
 | Event handlers | `on` + event | `_onDrop`, `_onKeyDown` |
-| Variables and properties | camelCase | `cellsPerPage`, `backIcon`, `dial.titleElement` |
+| Variables and properties | camelCase | `cellsPerPage`, `backIcon`, `dialGrid.titleElement` |
 | True/false values | say what is true | `isFolder`, `hasLegacySwitch`, `titleBelow`, `rootChanged` |
 | Constants | UPPER_SNAKE | `LOADING_ICON`, `TOOLBAR_ACTIONS`, `LEGACY_ICONS`, `FIELDS` |
-| Internal to a part | leading `_` | `app.Store._serialize`, `app._selectedLink` |
+| Internal to a part | leading `_` | `app.Store._serialize`, `dialPage._selectedLink` |
 | Kept on a node only while the extension runs | leading `__` (never saved: `Store._serialize` drops them) | `node.__isLoading` |
 | Our properties on DOM elements | camelCase, `_` when internal | `link.gridNode`, `link._imageId` |
 | Files | lowercase, named after the part they hold | `js/background/gridnodes.js` holds `app.GridNodes` |

@@ -24,7 +24,7 @@ async function chooseLanguage(testPage, value, lang) {
 	await testPage.waitFor('the setting to be applied', language => backgroundPage().app.settings.language === language, value);
 	await testPage.waitFor('Settings to come back in ' + lang, languageTag => { // the page may be between two documents while it reloads
 		const settingsWindow = frameWindow('dial'), html = settingsWindow && settingsWindow.document && settingsWindow.document.documentElement;
-		return !!html && html.lang === languageTag && !!settingsWindow.app && !!settingsWindow.app.settings;
+		return !!html && html.lang === languageTag && !!settingsWindow.settingsPage && !!settingsWindow.settingsPage.settings;
 	}, lang);
 }
 // Waits until the context menus include a title; the menu titles, or null if they never do

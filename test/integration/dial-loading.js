@@ -39,7 +39,7 @@ const LATE_TITLE = 'Renamed late';
 // How many of the bookmark tiles' pictures the background page holds in memory
 const picturesInMemory = testPage => testPage.inHost(ids => ids.filter(id => backgroundPage().app.Images.cached(id)).length, BOOKMARK_IDS);
 // [page, last page, then the titles on the page ('-' for an empty cell)]
-const currentPage = testPage => testPage.inDial(() => [dial.page, dial.maxPage, ...[...document.querySelectorAll('table.qd-grid a')].map(link => link.className === 'is-empty' ? '-' : link.lastChild.innerText)]);
+const currentPage = testPage => testPage.inDial(() => [dialGrid.page, dialGrid.maxPage, ...[...document.querySelectorAll('table.qd-grid a')].map(link => link.className === 'is-empty' ? '-' : link.lastChild.innerText)]);
 // The tiles of the pictures the dial asks for: one whose picture is lost from storage, one whose picture isn't made;
 // that one's address, and another one for it
 const LOST_TILE = 'b3', UNMADE_TILE = 'b4', UNMADE_ADDRESS = 'https://site4.example/', MOVED_ADDRESS = 'https://moved.example/';
@@ -64,7 +64,7 @@ const REDRAW_ROUNDS = 2;
 const redrawnAgain = async testPage => {
 	for (let round = 0; round < REDRAW_ROUNDS; round++) {
 		const drawnBefore = await testPage.inDial(() => (window.qdDraws = (window.qdDraws || 0)));
-		await testPage.inDial(() => { if (!window.qdCounting) { window.qdCounting = true; const draw = app.draw; app.draw = () => { window.qdDraws++; draw(); }; } });
+		await testPage.inDial(() => { if (!window.qdCounting) { window.qdCounting = true; const draw = dialPage.draw; dialPage.draw = () => { window.qdDraws++; draw(); }; } });
 		await testPage.inHost(() => backgroundPage().app.tilesChanged());
 		await testPage.waitFor('the dial drawn again', count => frameWindow('dial').qdDraws > count, drawnBefore);
 		await testPage.idle();
@@ -90,7 +90,7 @@ module.exports = {
 		const latePictures = await testPage.inDial(() => {
 			const links = document.querySelectorAll('table.qd-grid a.is-bookmark'), shownBefore = [links[1], links[2]].map(link => link.firstChild.style.backgroundImage);
 			// Site 1's picture arrives for the cell that shows Site 2 by now; none arrives for Site 3
-			dial.showImages([{ link: links[1], node: links[0].gridNode }, { link: links[2], node: links[2].gridNode }], { [links[0].gridNode.id]: 'data:image/webp;base64,AAAA' });
+			dialGrid.showImages([{ link: links[1], node: links[0].gridNode }, { link: links[2], node: links[2].gridNode }], { [links[0].gridNode.id]: 'data:image/webp;base64,AAAA' });
 			return [links[1], links[2]].map((link, index) => link.firstChild.style.backgroundImage === shownBefore[index]);
 		});
 		testPage.check('a late picture for a tile that shows another bookmark by now, or no picture at all, changes nothing', testPage.same(latePictures, [true, true]), latePictures);
@@ -157,7 +157,7 @@ module.exports = {
 		};
 		await testPage.inHost(() => { mockState.messagesOnly = true; return backgroundPage().app.Store.save(); }); // stored: the tiles as the steps above left them
 		const firstAsked = await dialAsked();
-		const fromStorage = await testPage.inDial(() => ({ direct: !!app.bg, title: document.title, tiles: [...document.querySelectorAll('table.qd-grid a:not(.is-empty)')].map(link => link.lastChild.innerText) }));
+		const fromStorage = await testPage.inDial(() => ({ direct: !!dialPage.bg, title: document.title, tiles: [...document.querySelectorAll('table.qd-grid a:not(.is-empty)')].map(link => link.lastChild.innerText) }));
 		testPage.check('out of the background page\'s reach the dial reads its tiles and their pictures from storage, and asks the background page nothing', !fromStorage.direct
 			&& fromStorage.title === 'Quick Dial' && testPage.same(fromStorage.tiles, ['Site 1', 'Site 2', 'Site 3', 'Site 4', 'Site 5', 'Site 6', 'Folder']) && firstAsked.length === 0, { fromStorage, firstAsked });
 		await testPage.inHost(() => { mockState.asked = []; });
@@ -219,21 +219,21 @@ module.exports = {
 		// A tile reached with Tab: the hover look, and a ring in the theme's accent (the system's selection colour without one)
 		const focusLook = () => testPage.inDial(() => {
 			const selector = rule => (rule.selectorText || '').replace(/\s*>\s*/g, '>'); // the browser writes "td > a"
-			const rules = [...dial.styleElement.sheet.cssRules];
-			const outline = rules.find(rule => selector(rule) === dial.TILE + ':focus-visible');
-			return [rules.some(rule => selector(rule) === dial.TILE_ACTIVE), outline ? outline.style.outlineColor.toLowerCase() : null];
+			const rules = [...dialGrid.styleElement.sheet.cssRules];
+			const outline = rules.find(rule => selector(rule) === dialGrid.TILE + ':focus-visible');
+			return [rules.some(rule => selector(rule) === dialGrid.TILE_ACTIVE), outline ? outline.style.outlineColor.toLowerCase() : null];
 		});
 		const focusWithoutAccent = await focusLook();
 		await changeSettings(testPage, { accentColor: FOCUS_ACCENT });
-		await testPage.waitFor('the accent ring', expected => [...frameWindow('dial').dial.styleElement.sheet.cssRules].some(rule => rule.style && rule.style.outlineColor === expected), FOCUS_ACCENT_RGB);
+		await testPage.waitFor('the accent ring', expected => [...frameWindow('dial').dialGrid.styleElement.sheet.cssRules].some(rule => rule.style && rule.style.outlineColor === expected), FOCUS_ACCENT_RGB);
 		const focusWithAccent = await focusLook();
 		await changeSettings(testPage, { accentColor: null });
 		testPage.check('a tile reached with Tab gets the hover look and an accent ring',
 			testPage.same([focusWithoutAccent, focusWithAccent], [[true, 'highlight'], [true, FOCUS_ACCENT_RGB]]), [focusWithoutAccent, focusWithAccent]);
-		const cellWidth = () => testPage.inDial(() => parseFloat(dial.layoutRules.cell.width));
+		const cellWidth = () => testPage.inDial(() => parseFloat(dialGrid.layoutRules.cell.width));
 		const widthBefore = await cellWidth();
 		await testPage.inHost(width => { document.getElementById('dial').style.width = width + 'px'; }, NARROW_FRAME);
-		const widthNarrow = await testPage.waitFor('the cells to follow the window', before => { const width = parseFloat(frameWindow('dial').dial.layoutRules.cell.width); return width < before && width; }, widthBefore);
+		const widthNarrow = await testPage.waitFor('the cells to follow the window', before => { const width = parseFloat(frameWindow('dial').dialGrid.layoutRules.cell.width); return width < before && width; }, widthBefore);
 		testPage.check('a resized window gets cells that fit it', widthNarrow > 0 && widthNarrow <= NARROW_FRAME / 3, [widthBefore, widthNarrow]);
 		await pressKey(testPage, 'keyup', 'PageDown');
 		await pressKey(testPage, 'keyup', 'PageDown');
@@ -260,7 +260,7 @@ module.exports = {
 		testPage.check('only a tile can be dragged: not Back, not an empty cell', testPage.same(dragStarts, [false, true, false]), dragStarts);
 		const foreignDrop = await testPage.inDial(() => {
 			const dataTransfer = { getData: () => 'some text dragged from a web page', dropEffect: '' };
-			app._onDragOver({ target: document.querySelectorAll('table.qd-grid td')[2].firstChild, dataTransfer, preventDefault() {} });
+			dialPage._onDragOver({ target: document.querySelectorAll('table.qd-grid td')[2].firstChild, dataTransfer, preventDefault() {} });
 			return dataTransfer.dropEffect;
 		});
 		testPage.check('something else dragged over the grid (text) is refused', foreignDrop === 'none', foreignDrop);

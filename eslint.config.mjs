@@ -92,7 +92,7 @@ export default [
 	// Chrome's own scripts (chrome/js): the service worker's, the offscreen document's, and those of the pages
 	{ files: ['chrome/js/background.js'], languageOptions: { globals: { app: 'readonly' } } },
 	{ files: ['chrome/js/settingschrome.js'], languageOptions: { globals: { ...idsOf('./src/html/settings.html'), QDStartPages: 'readonly' } } },
-	{ files: ['chrome/js/welcome.js'], languageOptions: { globals: { app: 'readonly', QDStartPages: 'readonly' } } },
+	{ files: ['chrome/js/welcome.js'], languageOptions: { globals: { dialPage: 'readonly', QDStartPages: 'readonly' } } },
 	// The scripts that define those globals (with `var` and an /* exported */ comment, so they are window properties)
 	{ files: ['src/js/common.js'], languageOptions: { globals: { QDCommon: 'off', QDClient: 'off' } } },
 	{ files: ['src/js/themes.js'], languageOptions: { globals: { QDThemes: 'off', QDTileLook: 'off', QDThemeList: 'off' } } },
@@ -102,14 +102,15 @@ export default [
 	{ files: ['src/js/background/*.js', 'src/js/common.js', 'src/js/dialbg.js'], languageOptions: { globals: { QDTileLook: 'off', QDThemeList: 'off' } } },
 	{ files: ['src/js/grid.js', 'src/js/dial.js', 'src/js/properties.js', 'src/js/iconpicker.js'], languageOptions: { globals: { QDThemeList: 'off' } } },
 	{ files: ['src/js/ui.js'], languageOptions: { globals: { QDUI: 'off' } } },
-	// The dial page: js/grid.js draws (dial), js/dial.js controls (app); each uses the other's global
-	{ files: ['src/js/grid.js'], languageOptions: { globals: { app: 'readonly' } } },
-	{ files: ['src/js/dial.js'], languageOptions: { globals: { dial: 'readonly' } } },
+	// The dial page: js/grid.js draws (dialGrid), js/dial.js controls (dialPage); each uses the other's global
+	{ files: ['src/js/grid.js'], languageOptions: { globals: { dialPage: 'readonly' } } },
+	{ files: ['src/js/dial.js'], languageOptions: { globals: { dialGrid: 'readonly' } } },
 	{ files: ['src/js/background/*.js'], ignores: ['src/js/background/app.js'], languageOptions: { globals: { app: 'writable' } } },
 	{ files: ['src/js/settings*.js'], languageOptions: { globals: idsOf('./src/html/settings.html') } },
 	{ files: ['src/js/properties.js', 'src/js/iconpicker.js'], languageOptions: { globals: idsOf('./src/html/properties.html') } },
-	// A page's other scripts (its tabs, the icon picker) are loaded after its main one, which defines app
-	{ files: ['src/js/settingsform.js', 'src/js/settingspreviews.js', 'src/js/settingsthemes.js', 'src/js/settingsbackup.js', 'src/js/iconpicker.js'], languageOptions: { globals: { app: 'readonly' } } },
+	// A page's other scripts (its tabs, the icon picker) are loaded after its main one, which defines the page's object
+	{ files: ['src/js/settingsform.js', 'src/js/settingspreviews.js', 'src/js/settingsthemes.js', 'src/js/settingsbackup.js'], languageOptions: { globals: { settingsPage: 'readonly' } } },
+	{ files: ['src/js/iconpicker.js'], languageOptions: { globals: { propertiesPage: 'readonly' } } },
 
 	// Node scripts: the tests, the release scripts, and the ESLint setup itself (ES modules). Functions passed to page.evaluate
 	// run in the test pages, so the integration tests may also use the host page's helpers (test/index.html, test/mock.js)
@@ -135,7 +136,7 @@ export default [
 				...globals.browser,
 				mockState: 'readonly', fireEvent: 'readonly', loadFrame: 'readonly', frameWindow: 'readonly', backgroundPage: 'readonly', dialFolderBookmarks: 'readonly',
 				waitForBackgroundIdle: 'readonly', makeBrowser: 'readonly', tester: 'writable',
-				dial: 'readonly', app: 'readonly',
+				dialGrid: 'readonly', dialPage: 'readonly', settingsPage: 'readonly', propertiesPage: 'readonly',
 				...idsOf('./src/html/settings.html'), ...idsOf('./src/html/properties.html')
 			}
 		}
@@ -143,12 +144,12 @@ export default [
 	// The screenshots draw a browser window around the pages: its host page has setBrowser (screenshots/browser-frame.js)
 	{ files: ['test/screenshots/make-screenshots.js'], languageOptions: { globals: { setBrowser: 'readonly' } } },
 	// The Firefox smoke test hands functions to the extension's pages, where they run (firefox.run)
-	{ files: ['test/firefox/*.js'], languageOptions: { globals: { ...globals.browser, ...globals.webextensions, app: 'readonly', QDCommon: 'readonly' } } },
+	{ files: ['test/firefox/*.js'], languageOptions: { globals: { ...globals.browser, ...globals.webextensions, app: 'readonly', dialPage: 'readonly', QDCommon: 'readonly' } } },
 	// ...and so does the one for the Chrome build (chrome.run, page.evaluate)
 	{
 		files: ['test/chrome/*.js', 'test/screenshots/chrome-store.js'],
 		languageOptions: {
-			globals: { ...globals.browser, ...globals.webextensions, app: 'readonly', QDCommon: 'readonly', QDClient: 'readonly', QDThemes: 'readonly', ...idsOf('./src/html/settings.html') }
+			globals: { ...globals.browser, ...globals.webextensions, app: 'readonly', settingsPage: 'readonly', QDCommon: 'readonly', QDClient: 'readonly', QDThemes: 'readonly', ...idsOf('./src/html/settings.html') }
 		}
 	},
 	{ files: ['test/mock.js'], languageOptions: { sourceType: 'script', globals: { ...globals.browser, mockState: 'writable' } } },

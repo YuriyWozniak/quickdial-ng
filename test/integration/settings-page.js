@@ -85,8 +85,8 @@ const countFormWork = async (testPage, edit) => {
 			originals.push([owner, name, original]);
 			owner[name] = function (...args) { counts[slot]++; return original.apply(this, args); };
 		};
-		spy(app.Form, 'read', 0);
-		spy(app.Themes, 'markCurrent', 1);
+		spy(settingsPage.Form, 'read', 0);
+		spy(settingsPage.Themes, 'markCurrent', 1);
 		for (const name of ['extract', 'equal', 'serialize']) spy(window.QDThemes, name, 2);
 	});
 	await edit();
@@ -97,7 +97,7 @@ const countFormWork = async (testPage, edit) => {
 };
 // Waits until the page has its answer to the last Apply (the answer comes once the settings are stored, after the dial
 // already uses them). An Apply clicked before then waits for it, so steps that check what each Apply sent wait first.
-const applyFinished = testPage => testPage.waitFor('the page\'s Apply to finish', () => !frameWindow('dial').app.applying);
+const applyFinished = testPage => testPage.waitFor('the page\'s Apply to finish', () => !frameWindow('dial').settingsPage.applying);
 // Holds the background page's saves until releaseSaves: each waits in backgroundPage().qdHeldSaves, then is done
 const holdSaves = testPage => testPage.inHost(() => {
 	const page = backgroundPage(), storage = page.browser.storage.local;
@@ -194,7 +194,7 @@ module.exports = {
 		const whileSaving = { form: await form(), stored: await testPage.inHost(() => mockState.storage.settings.grid.rows) };
 		testPage.check('an edit made while the save is under way stays in the form', whileSaving.form.rows === '7' && whileSaving.stored === 5, whileSaving);
 		await releaseSaves(testPage);
-		await testPage.waitFor('the second Apply to be stored', () => mockState.storage.settings.grid.rows === 7 && !frameWindow('dial').app.applying);
+		await testPage.waitFor('the second Apply to be stored', () => mockState.storage.settings.grid.rows === 7 && !frameWindow('dial').settingsPage.applying);
 		await applied('the second Apply to be answered');
 		const appliedAfter = { form: await form(), inUse: await testPage.inHost(() => backgroundPage().app.settings.grid.rows) };
 		testPage.check('...and Ctrl+S pressed meanwhile applies it as soon as the first save is answered', appliedAfter.form.rows === '7' && appliedAfter.inUse === 7, appliedAfter);
@@ -294,7 +294,7 @@ module.exports = {
 
 		// ----- the click effect: picked from the list, it plays on the sample tile and is applied like the rest -----
 		await testPage.dial().locator('#GridCellsClickEffect').selectOption(RIPPLE);
-		const picked = await testPage.inDial(() => ({ playing: TileHover.classList.contains('is-clicked'), css: app.Previews.clickEffectStyle.textContent, apply: BtnApply.disabled }));
+		const picked = await testPage.inDial(() => ({ playing: TileHover.classList.contains('is-clicked'), css: settingsPage.Previews.clickEffectStyle.textContent, apply: BtnApply.disabled }));
 		testPage.check('a click effect picked plays on the Hover sample, with its rules', picked.playing && picked.css.includes('qd-click-ripple') && !picked.apply, picked);
 		await testPage.waitFor('the effect to end', () => !frameWindow('dial').TileHover.classList.contains('is-clicked'));
 		await testPage.dial().locator('#TileNormal').click();
@@ -379,7 +379,7 @@ module.exports = {
 			&& (await testPage.inHost(() => backgroundPage().app.settings.grid.rows)) === 3, importDialog.title);
 		await testPage.dial().locator('#ImportFile').setInputFiles(jsonFile('b.json', backup));
 		await testPage.answer();
-		await testPage.waitFor('Settings to reload after the import', () => { const settingsWindow = frameWindow('dial'); return settingsWindow.app && settingsWindow.app.settings && /^Imported/.test(settingsWindow.ImportStatus.textContent); });
+		await testPage.waitFor('Settings to reload after the import', () => { const settingsWindow = frameWindow('dial'); return settingsWindow.settingsPage && settingsWindow.settingsPage.settings && /^Imported/.test(settingsWindow.ImportStatus.textContent); });
 		await testPage.idle();
 		const importedStatus = await statusText(testPage, 'ImportStatus');
 		testPage.check('the import replaces the settings and reports what it did', (await testPage.inHost(() => backgroundPage().app.settings.grid.rows)) === 2
@@ -389,7 +389,7 @@ module.exports = {
 		await testPage.dial().locator('#BtnCopySnippet').click();
 		await testPage.waitFor('the snippet to be copied', () => /Copied/.test(frameWindow('dial').BtnCopySnippet.textContent));
 		const clipboardText = await testPage.inDial(() => navigator.clipboard.readText());
-		testPage.check('Copy export snippet puts the snippet on the clipboard', clipboardText === (await testPage.inDial(() => app.Backup.exportSnippet)), clipboardText.slice(0, 40));
+		testPage.check('Copy export snippet puts the snippet on the clipboard', clipboardText === (await testPage.inDial(() => settingsPage.Backup.exportSnippet)), clipboardText.slice(0, 40));
 
 		// ----- Themes -----
 		const themeSaved = (what, name) => testPage.waitFor(what, themeName => (backgroundPage().app.Themes.list || []).some(theme => theme.name === themeName), name);

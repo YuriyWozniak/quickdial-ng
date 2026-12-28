@@ -30,7 +30,7 @@ const drag = (testPage, fromCell, toCell, dragData) => testPage.inDial(([fromInd
 	if (data) dataTransfer.setData('text/plain', JSON.stringify(data));
 	else cells[fromIndex].firstChild.dispatchEvent(new DragEvent('dragstart', { dataTransfer, bubbles: true, cancelable: true }));
 	const probe = { getData: format => dataTransfer.getData(format), dropEffect: '' };
-	app._onDragOver({ target: cells[toIndex].firstChild, dataTransfer: probe, preventDefault() {} });
+	dialPage._onDragOver({ target: cells[toIndex].firstChild, dataTransfer: probe, preventDefault() {} });
 	cells[toIndex].firstChild.dispatchEvent(new DragEvent('dragover', { dataTransfer, bubbles: true, cancelable: true }));
 	cells[toIndex].firstChild.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
 	return probe.dropEffect;
@@ -70,16 +70,16 @@ module.exports = {
 		testPage.check('a changed picture (refresh, capture) shows up', pictureSizeBefore > LARGE_PICTURE && pictureSizeAfter > 0, [pictureSizeBefore, pictureSizeAfter]);
 		const pageTitle = await testPage.inDial(() => document.title);
 		testPage.check('the page title is the folder\'s', pageTitle === 'Quick Dial', pageTitle);
-		const waitedToDraw = await testPage.inDial(() => '_waitingForBackground' in app);
+		const waitedToDraw = await testPage.inDial(() => '_waitingForBackground' in dialPage);
 		testPage.check('the background page had loaded: the dial drew at once, without asking and waiting for it', !waitedToDraw, waitedToDraw);
 
 		// ----- settings it shows already (at browser start, settingsChanged comes after the first drawing): not built again -----
 		await testPage.inDial(() => {
 			window.qdSettingsHeard = 0;
 			window.qdGridBuilds = 0;
-			const changed = app.Settings._changed, initGrid = dial.initGrid;
-			app.Settings._changed = settings => { window.qdSettingsHeard++; changed(settings); };
-			dial.initGrid = (...args) => { window.qdGridBuilds++; return initGrid.apply(dial, args); };
+			const changed = dialPage.Settings._changed, initGrid = dialGrid.initGrid;
+			dialPage.Settings._changed = settings => { window.qdSettingsHeard++; changed(settings); };
+			dialGrid.initGrid = (...args) => { window.qdGridBuilds++; return initGrid.apply(dialGrid, args); };
 		});
 		await testPage.inHost(() => { const app = backgroundPage().app; app.settingsChanged(); });
 		await testPage.waitFor('the settings heard', () => frameWindow('dial').qdSettingsHeard === 1);
@@ -104,7 +104,7 @@ module.exports = {
 		await sleep(PAST_SAFETY_NET); // past the dial's safety net, which must not start a second load
 		const whileLoading = await testPage.inHost(() => {
 			const dialWindow = frameWindow('dial');
-			return { html: dialWindow.document.documentElement.style.backgroundColor, drawn: !!dialWindow.app.settings, listeners: (mockState.listeners['rt.onMessage.dial'] || []).length };
+			return { html: dialWindow.document.documentElement.style.backgroundColor, drawn: !!dialWindow.dialPage.settings, listeners: (mockState.listeners['rt.onMessage.dial'] || []).length };
 		});
 		testPage.check('while the background page loads: its colour, nothing drawn, no retry', whileLoading.html === 'rgb(18, 52, 86)' && !whileLoading.drawn && whileLoading.listeners === 0, whileLoading);
 		await testPage.inHost(() => window.releaseBackgroundPage());
@@ -124,22 +124,22 @@ module.exports = {
 		testPage.check('a folder\'s dial: Back first (a link to the folder above), then its tiles', testPage.same(folderDial.tiles, ['back:Back', 'bookmark:Site 7'])
 			&& folderDial.title === 'Folder' && folderDial.back === '?bg=%23123456', folderDial);
 		await changeSettings(testPage, { backgroundColor: '#654321' });
-		await testPage.waitFor('the folder\'s dial to follow', () => frameWindow('dial').app.settings.backgroundColor === '#654321');
+		await testPage.waitFor('the folder\'s dial to follow', () => frameWindow('dial').dialPage.settings.backgroundColor === '#654321');
 		const folderColor = await testPage.inDial(() => getComputedStyle(document.body).backgroundColor);
 		testPage.check('a folder\'s dial opened with its link\'s colour (?bg=) follows a new colour', folderColor === 'rgb(101, 67, 33)', folderColor);
 		await changeSettings(testPage, { backgroundColor: '#123456' });
 		// Back in a folder's dial opened alone (a new tab, a link): no dial to go back to, so the folder above opens in its place
 		await testPage.inDial(() => { window.qdWentBack = 0; window.history.back = () => { window.qdWentBack++; }; });
 		await testPage.dial().locator('table.qd-grid a.is-back').click();
-		await testPage.waitFor('the top folder', () => { const shown = frameWindow('dial'); return shown.app && shown.app.path === '/' && shown.document.querySelector('table.qd-grid a.is-bookmark'); });
+		await testPage.waitFor('the top folder', () => { const shown = frameWindow('dial'); return shown.dialPage && shown.dialPage.path === '/' && shown.document.querySelector('table.qd-grid a.is-bookmark'); });
 		const afterBack = { wentBack: await testPage.inDial(() => window.qdWentBack), tiles: (await shownTiles(testPage)).slice(0, 1) };
 		testPage.check('Back in a folder\'s dial opened alone opens the folder above', afterBack.wentBack === undefined && testPage.same(afterBack.tiles, ['bookmark:Site 1']), afterBack);
 		// Back in a folder opened from the dial in the same tab: back in the tab's history, so the dial isn't in it twice
 		await testPage.dial().locator('table.qd-grid a.is-folder').click();
-		await testPage.waitFor('the folder', () => { const shown = frameWindow('dial'); return shown.app && shown.app.path === '/Folder/' && shown.document.querySelector('table.qd-grid a.is-back'); });
+		await testPage.waitFor('the folder', () => { const shown = frameWindow('dial'); return shown.dialPage && shown.dialPage.path === '/Folder/' && shown.document.querySelector('table.qd-grid a.is-back'); });
 		await testPage.inDial(() => { window.qdWentBack = 0; window.history.back = () => { window.qdWentBack++; }; });
 		await testPage.dial().locator('table.qd-grid a.is-back').click();
-		const fromDial = await testPage.inDial(() => ({ wentBack: window.qdWentBack, path: app.path }));
+		const fromDial = await testPage.inDial(() => ({ wentBack: window.qdWentBack, path: dialPage.path }));
 		testPage.check('Back in a folder opened from the dial goes back in the tab\'s history', fromDial.wentBack === 1 && fromDial.path === '/Folder/', fromDial);
 		await changeSettings(testPage, { grid: { backNode: false } });
 		await testPage.waitFor('the dial to follow', () => !frameWindow('dial').document.querySelector('table.qd-grid a.is-back'));
@@ -184,10 +184,10 @@ module.exports = {
 		await changeSettings(testPage, { grid: { rows: 1, columns: 3 } });
 		await testPage.waitFor('the 3-cell grid', () => frameWindow('dial').document.querySelectorAll('table.qd-grid td').length === 3);
 		// [page, last page, then the titles on the page ('-' for an empty cell)]
-		const currentPage = () => testPage.inDial(() => [dial.page, dial.maxPage, ...[...document.querySelectorAll('table.qd-grid a')].map(link => link.className === 'is-empty' ? '-' : link.lastChild.innerText)]);
+		const currentPage = () => testPage.inDial(() => [dialGrid.page, dialGrid.maxPage, ...[...document.querySelectorAll('table.qd-grid a')].map(link => link.className === 'is-empty' ? '-' : link.lastChild.innerText)]);
 		const pageDown = () => testPage.inDial(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'PageDown' })));
 		const wheel = deltaY => testPage.inDial(delta => window.dispatchEvent(new WheelEvent('wheel', { deltaY: delta })), deltaY);
-		const WHEEL_STEP = 100, WHEEL_REST = await testPage.inDial(() => app.WHEEL_REST), PAST_WHEEL_REST = WHEEL_REST + 100;
+		const WHEEL_STEP = 100, WHEEL_REST = await testPage.inDial(() => dialPage.WHEEL_REST), PAST_WHEEL_REST = WHEEL_REST + 100;
 		const pagesSeen = [await currentPage()];
 		await pageDown(); pagesSeen.push(await currentPage());
 		await wheel(WHEEL_STEP); pagesSeen.push(await currentPage());
@@ -217,9 +217,9 @@ module.exports = {
 		const setOwnGrid = grid => testPage.inHost(size => backgroundPage().app.Messages._updateNode({ id: 'f1', value: { grid: size } }), grid);
 		await setOwnGrid({ rows: 2, columns: 3 });
 		await testPage.waitFor('the folder\'s own grid', () => frameWindow('dial').document.querySelectorAll('table.qd-grid td').length === 6);
-		const ownGridShown = { page: await currentPage(), rows: await testPage.inDial(() => dial.grid.rows.length) };
+		const ownGridShown = { page: await currentPage(), rows: await testPage.inDial(() => dialGrid.grid.rows.length) };
 		await testPage.loadDial('?path=%2FFolder');
-		const ownGridReopened = { page: await currentPage(), rows: await testPage.inDial(() => dial.grid.rows.length) };
+		const ownGridReopened = { page: await currentPage(), rows: await testPage.inDial(() => dialGrid.grid.rows.length) };
 		testPage.check('a folder with its own grid is drawn with it, at once in an open page and when opened; Back is there again', testPage.same(ownGridShown, { page: [1, 1, 'Back', 'Site 7', '-', '-', '-', '-'], rows: 2 })
 			&& testPage.same(ownGridReopened, ownGridShown), [ownGridShown, ownGridReopened]);
 		await testPage.loadDial();

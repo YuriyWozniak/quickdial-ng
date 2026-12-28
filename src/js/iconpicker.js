@@ -4,8 +4,8 @@
 // The SVG sets hold icons [name, search words, markup inside a 24×24 <svg>]; the retro set [name, search words, x, y, size]:
 // where the icon is in the set's picture. The chosen icon is drawn as a tile picture by the background page, in the colours
 // chosen under the icons, which start from the theme's: the titles' colour for the icon, the accent colour for its background.
-// The tile keeps that picture: removing the set later changes no tile. The popup gets the picture through app.usePicture.
-app.Icons = {
+// The tile keeps that picture: removing the set later changes no tile. The popup gets the picture through propertiesPage.usePicture.
+propertiesPage.Icons = {
 	Sets: Object.freeze({ outline: 'outline', pixel: 'pixel', retro: 'retro' }), // The choices of IconSet (iconsets.json)
 	MEGABYTE: 1 << 20,
 	SET_KEY: 'iconPickerSet', // localStorage: the set the picker showed last, shown first next time
@@ -29,52 +29,52 @@ app.Icons = {
 	chosen: null, // { set, icon, sprite }: the icon chosen in this window, drawn again when a colour changes
 	drawing: null // The drawing of the chosen icon under way: only the last one is used
 };
-app.Icons.NEAR_END = 2 * app.Icons.CELL; // How close to the grid's end (px) the next icons are added
+propertiesPage.Icons.NEAR_END = 2 * propertiesPage.Icons.CELL; // How close to the grid's end (px) the next icons are added
 
-app.Icons.init = function(){
+propertiesPage.Icons.init = function(){
 	let stored = null;
-	try { stored = localStorage.getItem(app.Icons.SET_KEY); } catch(e) {}
-	IconSet.value = Object.values(app.Icons.Sets).includes(stored) ? stored : app.Icons.Sets.outline;
+	try { stored = localStorage.getItem(propertiesPage.Icons.SET_KEY); } catch(e) {}
+	IconSet.value = Object.values(propertiesPage.Icons.Sets).includes(stored) ? stored : propertiesPage.Icons.Sets.outline;
 	IconSet.onchange = function(){
-		try { localStorage.setItem(app.Icons.SET_KEY, IconSet.value); } catch(e) {}
-		app.Icons.showIcons();
+		try { localStorage.setItem(propertiesPage.Icons.SET_KEY, IconSet.value); } catch(e) {}
+		propertiesPage.Icons.showIcons();
 	};
-	IconSearch.oninput = function(){ app.Icons.showIcons(); };
-	IconSetDownload.onclick = function(){ app.Icons.download(IconSet.value); };
-	IconSetRemove.onclick = function(){ app.Icons.remove(IconSet.value); };
+	IconSearch.oninput = function(){ propertiesPage.Icons.showIcons(); };
+	IconSetDownload.onclick = function(){ propertiesPage.Icons.download(IconSet.value); };
+	IconSetRemove.onclick = function(){ propertiesPage.Icons.remove(IconSet.value); };
 	IconGrid.onscroll = function(){
-		if(IconGrid.scrollTop + IconGrid.clientHeight >= IconGrid.scrollHeight - app.Icons.NEAR_END) app.Icons.showMore();
+		if(IconGrid.scrollTop + IconGrid.clientHeight >= IconGrid.scrollHeight - propertiesPage.Icons.NEAR_END) propertiesPage.Icons.showMore();
 	};
-	IconColor.onchange = IconBackground.onchange = function(){ app.Icons.drawChosen(); };
+	IconColor.onchange = IconBackground.onchange = function(){ propertiesPage.Icons.drawChosen(); };
 	IconBackgroundColor.onchange = function(){ // Choosing its colour asks for a background
 		IconBackground.checked = true;
-		app.Icons.drawChosen();
+		propertiesPage.Icons.drawChosen();
 	};
 };
-app.Icons.useThemeColors = function(settings){ // The colours the picker starts with
+propertiesPage.Icons.useThemeColors = function(settings){ // The colours the picker starts with
 	const cells = (settings.grid && settings.grid.cells) || {};
-	IconColor.value = QDCommon.HEX_COLOR.test(cells.titleColor || '') ? cells.titleColor : app.Icons.DEFAULT_COLOR;
-	IconBackgroundColor.value = QDCommon.HEX_COLOR.test(settings.accentColor || '') ? settings.accentColor : app.Icons.DEFAULT_BACKGROUND;
+	IconColor.value = QDCommon.HEX_COLOR.test(cells.titleColor || '') ? cells.titleColor : propertiesPage.Icons.DEFAULT_COLOR;
+	IconBackgroundColor.value = QDCommon.HEX_COLOR.test(settings.accentColor || '') ? settings.accentColor : propertiesPage.Icons.DEFAULT_BACKGROUND;
 	IconBackground.checked = false;
 };
 
-app.Icons.show = function(){
+propertiesPage.Icons.show = function(){
 	IconList.hidden = true;
 	IconPicker.hidden = false;
-	app.showSource(QDCommon.ImageSource.icon);
-	app.Icons.readSets().then(() => {
-		app.Icons.showIcons();
+	propertiesPage.showSource(QDCommon.ImageSource.icon);
+	propertiesPage.Icons.readSets().then(() => {
+		propertiesPage.Icons.showIcons();
 		if(!IconPicker.hidden) (IconSearch.disabled ? IconSetDownload : IconSearch).focus();
 	});
 	QDUI.fitPopup();
 };
-app.Icons.readSets = function(){
-	return QDClient.iconSets().then(sets => { app.Icons.sets = sets; });
+propertiesPage.Icons.readSets = function(){
+	return QDClient.iconSets().then(sets => { propertiesPage.Icons.sets = sets; });
 };
-app.Icons.setInfo = name => app.Icons.sets.find(set => set.name == name) || null;
+propertiesPage.Icons.setInfo = name => propertiesPage.Icons.sets.find(set => set.name == name) || null;
 
 // Where the set comes from, its size and licence; Download (or Update) and Remove as its state allows
-app.Icons.showSet = function(info){
+propertiesPage.Icons.showSet = function(info){
 	const State = QDCommon.IconSetState;
 	IconSetAbout.replaceChildren();
 	IconSetDownload.hidden = IconSetRemove.hidden = !info;
@@ -87,7 +87,7 @@ app.Icons.showSet = function(info){
 		anchor.textContent = text;
 		return anchor;
 	};
-	const size = (info.bytes / app.Icons.MEGABYTE).toLocaleString(undefined, { maximumFractionDigits: 1 });
+	const size = (info.bytes / propertiesPage.Icons.MEGABYTE).toLocaleString(undefined, { maximumFractionDigits: 1 });
 	IconSetAbout.append(link(info.homepage, info.source), ' · ' + QDCommon.text('propertiesIconSetSize', info.count.toLocaleString(), size) + ' · ',
 		link(info.licenseUrl, QDCommon.text('propertiesIconSetLicense', info.license)));
 	IconSetDownload.hidden = info.state == State.ready && !info.downloading;
@@ -96,42 +96,42 @@ app.Icons.showSet = function(info){
 		: (info.state == State.old ? QDCommon.text('propertiesIconSetUpdate') : QDCommon.text('propertiesIconSetDownload'));
 	IconSetRemove.hidden = info.state == State.missing || info.downloading;
 };
-app.Icons.download = function(set){
-	const info = app.Icons.setInfo(set);
+propertiesPage.Icons.download = function(set){
+	const info = propertiesPage.Icons.setInfo(set);
 	if(!info || info.downloading) return;
 	info.downloading = true;
-	delete app.Icons.failed[set];
-	app.Icons.showIcons();
+	delete propertiesPage.Icons.failed[set];
+	propertiesPage.Icons.showIcons();
 	QDClient.downloadIconSet(set).then(failure => {
-		if(failure) app.Icons.failed[set] = failure;
-		else app.Icons.forget(set);
-		return app.Icons.readSets();
-	}).then(() => app.Icons.showIfShown(set));
+		if(failure) propertiesPage.Icons.failed[set] = failure;
+		else propertiesPage.Icons.forget(set);
+		return propertiesPage.Icons.readSets();
+	}).then(() => propertiesPage.Icons.showIfShown(set));
 };
-app.Icons.remove = function(set){
+propertiesPage.Icons.remove = function(set){
 	QDClient.removeIconSet(set).then(() => {
-		app.Icons.forget(set);
-		return app.Icons.readSets();
-	}).then(() => app.Icons.showIfShown(set));
+		propertiesPage.Icons.forget(set);
+		return propertiesPage.Icons.readSets();
+	}).then(() => propertiesPage.Icons.showIfShown(set));
 };
-app.Icons.showIfShown = function(set){ // The set's icons again, if the picker still shows that set
-	if(!IconPicker.hidden && IconSet.value == set) app.Icons.showIcons();
+propertiesPage.Icons.showIfShown = function(set){ // The set's icons again, if the picker still shows that set
+	if(!IconPicker.hidden && IconSet.value == set) propertiesPage.Icons.showIcons();
 };
-app.Icons.forget = function(set){ // Its icons are read again next time
-	const loaded = app.Icons.loaded[set];
-	delete app.Icons.loaded[set];
+propertiesPage.Icons.forget = function(set){ // Its icons are read again next time
+	const loaded = propertiesPage.Icons.loaded[set];
+	delete propertiesPage.Icons.loaded[set];
 	if(loaded) loaded.then(data => { if(data.spriteUrl) URL.revokeObjectURL(data.spriteUrl); });
 };
 // A downloaded set's icons. The retro picture becomes a blob: URL once, which every icon of the grid shows a part of.
-app.Icons.load = function(set){
-	const loaded = app.Icons.loaded, none = { icons: [], sprite: null, spriteUrl: null };
+propertiesPage.Icons.load = function(set){
+	const loaded = propertiesPage.Icons.loaded, none = { icons: [], sprite: null, spriteUrl: null };
 	if(!loaded[set]) loaded[set] = QDClient.iconSet(set).then(async data => {
 		if(!data) throw new Error('not downloaded');
-		if(set != app.Icons.Sets.retro) return { icons: data.icons.map(([name, words, body]) => ({ name, words, body })), sprite: null, spriteUrl: null };
+		if(set != propertiesPage.Icons.Sets.retro) return { icons: data.icons.map(([name, words, body]) => ({ name, words, body })), sprite: null, spriteUrl: null };
 		const icons = data.icons.map(([name, words, x, y, size]) => ({ name, words, x, y, size }));
 		icons.sort((first, second) => second.size - first.size); // The large icons first: most small ones are signs for toolbars
-		if(!app.Icons.RETRO_PICTURE.test(data.picture || '')) throw new Error('no picture');
-		const bytes = Uint8Array.from(atob(data.picture.replace(app.Icons.RETRO_PICTURE, '')), character => character.charCodeAt(0));
+		if(!propertiesPage.Icons.RETRO_PICTURE.test(data.picture || '')) throw new Error('no picture');
+		const bytes = Uint8Array.from(atob(data.picture.replace(propertiesPage.Icons.RETRO_PICTURE, '')), character => character.charCodeAt(0));
 		const spriteUrl = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
 		const sprite = new Image();
 		sprite.src = spriteUrl;
@@ -146,8 +146,8 @@ app.Icons.load = function(set){
 };
 // The chosen set: where it comes from, and its icons that match the search (every word of it is in the icon's name or
 // search words), or Download when it isn't downloaded
-app.Icons.showIcons = function(){
-	const Icons = app.Icons, set = IconSet.value, search = IconSearch.value.trim(), State = QDCommon.IconSetState;
+propertiesPage.Icons.showIcons = function(){
+	const Icons = propertiesPage.Icons, set = IconSet.value, search = IconSearch.value.trim(), State = QDCommon.IconSetState;
 	const info = Icons.setInfo(set), failed = Icons.failed[set];
 	const words = search.toLowerCase().split(/\s+/).filter(Boolean);
 	Icons.showSet(info);
@@ -180,14 +180,14 @@ app.Icons.showIcons = function(){
 		QDUI.fitPopup();
 	});
 };
-app.Icons.showMore = function(){
-	const Icons = app.Icons;
+propertiesPage.Icons.showMore = function(){
+	const Icons = propertiesPage.Icons;
 	const more = Icons.icons.slice(Icons.shown, Icons.shown + Icons.PER_PAGE);
 	Icons.shown += more.length;
 	IconGrid.append(...more.map(Icons.cell));
 };
-app.Icons.cell = function(icon){
-	const Icons = app.Icons, set = Icons.set;
+propertiesPage.Icons.cell = function(icon){
+	const Icons = propertiesPage.Icons, set = Icons.set;
 	const button = document.createElement('button');
 	button.type = 'button';
 	button.className = 'qd-icon-cell';
@@ -209,31 +209,31 @@ app.Icons.cell = function(icon){
 	button.onclick = () => Icons.choose(set, icon);
 	return button;
 };
-app.Icons.isChosen = (set, icon) => !!app.Icons.chosen && app.Icons.chosen.set == set && app.Icons.chosen.icon === icon;
+propertiesPage.Icons.isChosen = (set, icon) => !!propertiesPage.Icons.chosen && propertiesPage.Icons.chosen.set == set && propertiesPage.Icons.chosen.icon === icon;
 // An icon of an SVG set as a data URL, in the colour `color` (#rrggbb)
-app.Icons.svgIcon = function(set, icon, color){
-	const size = app.Icons.SVG_SIZE;
+propertiesPage.Icons.svgIcon = function(set, icon, color){
+	const size = propertiesPage.Icons.SVG_SIZE;
 	const markup = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" color="' + color + '" '
-		+ app.Icons.SVG_ATTRIBUTES[set].replace('COLOR', color) + '>' + icon.body + '</svg>';
+		+ propertiesPage.Icons.SVG_ATTRIBUTES[set].replace('COLOR', color) + '>' + icon.body + '</svg>';
 	return 'data:image/svg+xml,' + encodeURIComponent(markup);
 };
 // An icon of the retro set as a PNG data URL of its own size
-app.Icons.retroIcon = function(icon, sprite){
+propertiesPage.Icons.retroIcon = function(icon, sprite){
 	const canvas = document.createElement('canvas');
 	canvas.width = canvas.height = icon.size;
 	canvas.getContext('2d').drawImage(sprite, icon.x, icon.y, icon.size, icon.size, 0, 0, icon.size, icon.size);
 	return canvas.toDataURL('image/png');
 };
 
-app.Icons.choose = function(set, icon){
-	app.Icons.chosen = { set, icon, sprite: app.Icons.sprite };
+propertiesPage.Icons.choose = function(set, icon){
+	propertiesPage.Icons.chosen = { set, icon, sprite: propertiesPage.Icons.sprite };
 	for(const button of IconGrid.querySelectorAll('button')) button.setAttribute('aria-pressed', 'false');
-	app.Icons.drawChosen();
+	propertiesPage.Icons.drawChosen();
 };
 // The chosen icon as the tile's picture, in the colours chosen. The SVG outline icons are drawn as vectors; the pixel and
 // retro icons at their own size, enlarged by whole pixels so they stay sharp.
-app.Icons.drawChosen = function(){
-	const Icons = app.Icons, chosen = Icons.chosen;
+propertiesPage.Icons.drawChosen = function(){
+	const Icons = propertiesPage.Icons, chosen = Icons.chosen;
 	if(!chosen) return;
 	const isSvg = chosen.icon.body != null, size = isSvg ? Icons.SVG_SIZE : chosen.icon.size;
 	const drawing = QDClient.drawIcon({
@@ -241,10 +241,10 @@ app.Icons.drawChosen = function(){
 		width: size, height: size, isVector: chosen.set == Icons.Sets.outline,
 		background: IconBackground.checked ? IconBackgroundColor.value : null
 	}).then(drawn => {
-		if(Icons.drawing !== drawing || app.deleted) return; // Another icon or colour chosen meanwhile
+		if(Icons.drawing !== drawing || propertiesPage.deleted) return; // Another icon or colour chosen meanwhile
 		Icons.drawing = null;
 		if(!drawn) return;
-		app.usePicture(drawn, QDCommon.ImageSource.icon);
+		propertiesPage.usePicture(drawn, QDCommon.ImageSource.icon);
 		for(const button of IconGrid.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.title == chosen.icon.name && Icons.set == chosen.set));
 	});
 	Icons.drawing = drawing;

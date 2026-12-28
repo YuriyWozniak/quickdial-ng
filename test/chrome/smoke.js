@@ -205,8 +205,8 @@ async function checkMenus(chrome) {
 async function checkSettings(chrome) {
 	const page = await chrome.open('html/settings.html?tab=tiles');
 	const errorsBefore = chrome.errors.length;
-	await page.waitForFunction(() => window.app && app.settings);
-	const shown = await page.evaluate(() => ({ kinds: [...GridNewTilePicture.options].map(option => option.value), changes: app.changes.isDirty() }));
+	await page.waitForFunction(() => window.settingsPage && settingsPage.settings);
+	const shown = await page.evaluate(() => ({ kinds: [...GridNewTilePicture.options].map(option => option.value), changes: settingsPage.changes.isDirty() }));
 	check('Settings offers the pictures Chrome can make, and starts without changes', shown.kinds.join() === '1' && !shown.changes, shown);
 	await chrome.picture(page, 'settings-tiles');
 	await page.evaluate(() => TabBackupButton.click());
