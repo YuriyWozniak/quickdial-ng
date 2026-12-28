@@ -116,6 +116,12 @@ const LAYOUTS = {
 		...['vault', 'cloud', 'terminal'].map((k, i) => iconTile(k, [i + 1, 14])), folder('Backups', [4, 14], [plain('Photo backup', 'photobackup')]),
 		folder('Projects', [6, 14], [plain('Garden planner', 'garden')]),
 		iconTile('repo', [7, 13]), iconTile('server', [7, 14]), iconTile('secureMail', [8, 13]), iconTile('assistant', [8, 14])] },
+	// The same desktop in fewer, larger cells, for a picture shown small (the Chrome Web Store's)
+	desktopNear: { rows: 5, columns: 9, ratioX: 1, ratioY: 1, cells: [
+		...['mail', 'drive', 'photos', 'video', 'music'].map((k, i) => iconTile(k, [i + 1, 1])),
+		...['notes', 'news', 'weather'].map((k, i) => iconTile(k, [i + 1, 2])), folder('Documents', [4, 2], [plain('Letters', 'letters')]),
+		iconTile('vault', [1, 9]), iconTile('cloud', [2, 9]), folder('Backups', [3, 9], [plain('Photo backup', 'photobackup')]),
+		iconTile('repo', [5, 8]), iconTile('server', [5, 9])] },
 	// The usual speed dial: the light sites, then two folders
 	speedDial: { rows: 3, columns: 5, ratioX: 4, ratioY: 3, cells: [
 		...['Inbox', 'Streamly', 'Morning Post', 'Weather', 'Atlas Maps'].map(lightSite),
