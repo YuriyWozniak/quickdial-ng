@@ -1,8 +1,9 @@
-# Release: submits a new version to addons.mozilla.org (AMO) for review.
+# Release: submits a new version to addons.mozilla.org (AMO) and to the Chrome Web Store for review.
 # Run it from the Actions tab (Release > Run workflow, branch develop) once the version bump is merged.
 # When Mozilla approves the version, the Publish workflow puts the same signed file on GitHub.
 #
-#   check  ->  CI (all tests)  ->  AMO package  ->  submit to AMO (waits for your approval)
+#   check  ->  CI (all tests)  ->  AMO package     ->  submit to AMO (waits for your approval)
+#                              ->  Chrome package  ->  submit to the Chrome Web Store (waits for its own approval)
 #
 # Values from the form (inputs) reach the scripts through env variables, never pasted into the script text:
 # that way a strange input can't turn into a shell command.
@@ -47,8 +48,8 @@ jobs:
         run: |
           [ "$GITHUB_REF" = refs/heads/develop ] || { echo "::error::Run the Release workflow on develop"; exit 1; }
           [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || { echo "::error::\"$VERSION\" is not a valid add-on version"; exit 1; }
-          # The last commit that changed src/, as release.js picks it
-          commit=$(git log -1 --format=%H -- src)
+          # The last commit that changed the extension, for Firefox (src/) or for Chrome (chrome/)
+          commit=$(git log -1 --format=%H -- src chrome)
           found=$(git show "$commit:src/manifest.json" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')
           [ "$found" = "$VERSION" ] || { echo "::error::src/manifest.json on develop is at $found, not $VERSION"; exit 1; }
           if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
@@ -169,3 +170,16 @@ jobs:
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
           QDNG_AMO_MAX_WAIT_S: 300
         run: node release/amo.js compat "$VERSION"
+
+  # Beside AMO, not after it: a problem in one store doesn't hold up the other
+  chrome:
+    name: Chrome
+    needs: [check, ci]
+    uses: ./.github/workflows/chrome-web-store.yml
+    permissions:
+      contents: read
+      id-token: write # for its submit job
+    with:
+      version: ${{ inputs.version }}
+      commit: ${{ needs.check.outputs.commit }}
+      dry_run: ${{ inputs.dry_run }}

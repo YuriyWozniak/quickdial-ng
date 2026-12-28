@@ -1,6 +1,6 @@
 # Quick Dial NG for Chrome
 
-What the Chrome version has of its own. Everything else is `src/`, the same code Firefox runs. It is not in the Chrome Web Store yet, and the releases don't include it. What the store will ask for is ready in [`store-listing.md`](store-listing.md).
+What the Chrome version has of its own. Everything else is `src/`, the same code Firefox runs. It is in the [Chrome Web Store](https://chromewebstore.google.com/detail/knlaijehdgpikialdpmobcgonccgamep) since 0.12.1, and each release goes there too ([release/README.md](../release/README.md#the-chrome-web-store)).
 
 ## Build and install
 
