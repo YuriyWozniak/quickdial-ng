@@ -6,15 +6,15 @@ body:
     id: version
     attributes:
       label: Quick Dial NG version
-      description: Shown in Settings, or on about:addons
+      description: Shown in Settings, or on the browser's extensions page
       placeholder: e.g. 0.8.0
     validations:
       required: true
   - type: input
-    id: firefox
+    id: browser
     attributes:
-      label: Firefox version and system
-      placeholder: e.g. Firefox 145 on Windows 11
+      label: Browser version and system
+      placeholder: e.g. Firefox 160 or Chrome 159 on Windows 11
     validations:
       required: true
   - type: textarea
@@ -35,4 +35,4 @@ body:
     id: extra
     attributes:
       label: Anything else
-      description: Screenshots, errors from the Browser Console (Ctrl+Shift+J), the theme or settings you use. Please leave out private sites and bookmarks.
+      description: Screenshots, errors from the browser's console, the theme or settings you use. Please leave out private sites and bookmarks.

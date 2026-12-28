@@ -2,12 +2,13 @@
 
 [![CI](https://github.com/YuriyWozniak/quickdial-ng/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/YuriyWozniak/quickdial-ng/actions/workflows/ci.yml)
 [![Get Quick Dial NG on Firefox Add-ons](https://img.shields.io/amo/v/quick-dial-ng?label=Firefox%20Add-ons&logo=firefox-browser)](https://addons.mozilla.org/firefox/addon/quick-dial-ng/)
+[![Get Quick Dial NG in the Chrome Web Store](https://img.shields.io/chrome-web-store/v/knlaijehdgpikialdpmobcgonccgamep?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/knlaijehdgpikialdpmobcgonccgamep)
 
-A speed dial for Firefox's new tab page. The tiles are ordinary bookmarks from one folder ("Quick Dial" by default), so there is no separate list of sites to look after.
+A speed dial for the new tab page in Firefox and Chrome. The tiles are ordinary bookmarks from one folder ("Quick Dial" by default), so there is no separate list of sites to look after.
 
 Quick Dial NG is a fork of [Quick Dial](https://github.com/MatMoul/quickdial-webext) by MatMoul ([on addons.mozilla.org](https://addons.mozilla.org/firefox/addon/quick-dial/)). It works the same way. I forked it because the original made Firefox slow to start once the dial had many tiles, and then kept going: themes, site icons, a new Settings page.
 
-**[Install from Firefox Add-ons](https://addons.mozilla.org/firefox/addon/quick-dial-ng/)** · **[Website](https://qdng.srv.if.ua)** with the full feature list, a showcase and the changelog
+**[Install from Firefox Add-ons](https://addons.mozilla.org/firefox/addon/quick-dial-ng/)** · **[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/knlaijehdgpikialdpmobcgonccgamep)** · **[Website](https://qdng.srv.if.ua)** with the full feature list, a showcase and the changelog
 
 ![The dial as desktop icons on a wallpaper](screenshots/dial-desktop.png)
 
@@ -59,6 +60,8 @@ Each version's changes are on the [Releases](https://github.com/YuriyWozniak/qui
 
 ## Install
 
+### Firefox
+
 Quick Dial NG needs Firefox 153 or later on the desktop (153 is the current Extended Support Release). Firefox for Android doesn't let extensions replace the new tab or home page, so it isn't offered there.
 
 **From addons.mozilla.org (recommended):** open [Quick Dial NG on Firefox Add-ons](https://addons.mozilla.org/firefox/addon/quick-dial-ng/) and click **Add to Firefox**. Firefox keeps it up to date from there.
@@ -68,6 +71,19 @@ Quick Dial NG needs Firefox 153 or later on the desktop (153 is the current Exte
 Old copies installed from GitHub (0.3.4 to 0.4.0) update themselves through [`updates.json`](updates.json) in this repository. Once they reach 0.4.1 they update from addons.mozilla.org like everyone else.
 
 Firefox asks once whether to keep Quick Dial NG as the home page. To use another page, go to Firefox Settings › Home.
+
+### Chrome
+
+Quick Dial NG needs Chrome 148 or later on the desktop. Open [Quick Dial NG in the Chrome Web Store](https://chromewebstore.google.com/detail/knlaijehdgpikialdpmobcgonccgamep) and click **Add to Chrome**. Chrome keeps it up to date from there.
+
+It is the same extension, and a backup made in Firefox opens in Chrome too. These things differ:
+
+- The dial opens in new tabs. To see it when Chrome starts or behind the Home button too, choose the new tab page for them in Chrome's settings. The buttons under **Settings › Page** take you there.
+- It doesn't show in incognito windows.
+- **Refresh** updates a tile's title but can't draw the page. **Capture in a new tab** takes the picture.
+- The dial's folder is in **Other bookmarks**, since Chrome has no Bookmarks Menu.
+
+[chrome/README.md](chrome/README.md) has the rest.
 
 ## Moving from the original Quick Dial
 
@@ -87,7 +103,7 @@ Each imported tile is matched to a bookmark in the Quick Dial folder, first by b
 
 ## Permissions and privacy
 
-Quick Dial NG collects no data and sends nothing anywhere. Everything stays in your Firefox profile: settings and pictures in the extension's storage, tiles in your bookmarks. The details are in [PRIVACY.md](PRIVACY.md).
+Quick Dial NG collects no data and sends nothing anywhere. Everything stays in your browser profile: settings and pictures in the extension's storage, tiles in your bookmarks. The details are in [PRIVACY.md](PRIVACY.md).
 
 | Permission | Why |
 |---|---|
@@ -97,11 +113,13 @@ Quick Dial NG collects no data and sends nothing anywhere. Everything stays in y
 | Menus | The right-click menu on the dial and on the toolbar button. |
 | Storage | Settings, themes and tile pictures. |
 
+Chrome's version asks for the same except **Tabs**, which it doesn't need. Two more, `offscreen` and `unlimitedStorage`, let it draw pictures in the background and keep as many as your dial has.
+
 The only download that isn't from a site on your dial is an icon set, and only if you ask for one in a tile's Properties. It comes from this project's [GitHub releases](https://github.com/YuriyWozniak/quickdial-ng/releases), without cookies, and a file that doesn't match the fingerprint built into the extension is refused.
 
 ## Development
 
-The extension is `src/`: a Manifest V2 WebExtension in plain scripts, with no build step and no libraries. To try a change, open `about:debugging#/runtime/this-firefox` in Firefox, click **Load Temporary Add-on** and choose `src/manifest.json`.
+The extension is `src/`: a Manifest V2 WebExtension in plain scripts, with no build step and no libraries. To try a change, open `about:debugging#/runtime/this-firefox` in Firefox, click **Load Temporary Add-on** and choose `src/manifest.json`. The version for Chrome is the same code plus the few files in [`chrome/`](chrome/README.md), put together by `release/build-chrome.js`.
 
 | Where | What |
 |---|---|
@@ -132,7 +150,7 @@ npm run screenshots    # remake screenshots/ from the current code
 
 [test/README.md](test/README.md) explains the tests, [CODE_STYLE.md](CODE_STYLE.md) the formatting and naming, and [CONTRIBUTING.md](CONTRIBUTING.md) how to send a change. `node release/lint.js src --self-hosted` checks the package with `web-ext lint`.
 
-A release is a version bump in `src/manifest.json` plus its notes in [release/amo-listing.md](release/amo-listing.md), sent as a pull request. After the merge, the **Release** workflow (started by hand on the Actions tab) tests and builds the package (`src/` without its comments) and, once approved, submits it to addons.mozilla.org. When Mozilla approves it, the **Publish** workflow puts the same signed `.xpi` on GitHub Releases. [release/README.md](release/README.md) has the setup and the manual way.
+A release is a version bump in `src/manifest.json` plus its notes in [release/amo-listing.md](release/amo-listing.md), sent as a pull request. After the merge, the **Release** workflow (started by hand on the Actions tab) tests and builds the package (`src/` without its comments) and, once approved, submits it to addons.mozilla.org. The version for Chrome goes to the Chrome Web Store in the same run, with an approval of its own. When Mozilla approves the add-on, the **Publish** workflow puts the same signed `.xpi` on GitHub Releases. [release/README.md](release/README.md) has the setup and the manual way.
 
 ## Feedback
 
