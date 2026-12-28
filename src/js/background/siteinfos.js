@@ -1,5 +1,5 @@
 // Quick Dial NG — background page: title and picture of a site, for its tile.
-// Both functions resolve with { url, title, icon, screenshot }, or with null when it failed; they never reject.
+// Both functions resolve with { url, title, icon, picture }, or with null when it failed; they never reject.
 // The size and canvas of a tile picture: app.Images.pictureSize and app.Images.canvas.
 app.SiteInfos = {};
 
@@ -41,7 +41,7 @@ app.SiteInfos.fromNewTab = function(url){
 	return screenshot().then(
 		shot => {
 			close();
-			return SiteInfos._fromScreenshot(shot.tab, shot.image);
+			return app.Platform.cutScreenshot(shot.tab, shot.image);
 		},
 		e => {
 			close();
@@ -53,7 +53,7 @@ app.SiteInfos.fromNewTab = function(url){
 // The site infos from a screenshot of its tab: the picture is cut (or stretched) to the tile proportions.
 // Measured in the screenshot's own pixels, not the tab's: captureVisibleTab draws at the display scale and the
 // tab's zoom (1.5 times the tab's CSS size at 150%), so the tab's width and height would cut off part of the page.
-app.SiteInfos._fromScreenshot = async function(tab, image){
+app.SiteInfos.fromScreenshot = async function(tab, image){
 	const img = new Image();
 	img.src = image;
 	await img.decode(); // Drawn only once it is decoded: drawing it earlier gives a blank picture
@@ -66,7 +66,7 @@ app.SiteInfos._fromScreenshot = async function(tab, image){
 		ctx.drawImage(img, 0, 0, width, height, 0, 0, size.width, size.height);
 	}
 	ctx.restore();
-	return { url: tab.url, title: tab.title, screenshot: canvas.toDataURL('image/webp', app.Images.quality) };
+	return { url: tab.url, title: tab.title, picture: canvas.toDataURL('image/webp', app.Images.QUALITY) };
 };
 
 // Downloads the page and draws it in a hidden frame ("Refresh"). Only http and https pages. An error page (a 404)
@@ -85,15 +85,15 @@ app.SiteInfos._drawPage = function(url, html, done){
 		if(!iframe) return;
 		const title = iframe.contentWindow.document.title || url;
 		const { canvas, ctx } = app.Images.canvas(size);
-		let screenshot = null;
+		let picture = null;
 		try {
 			ctx.drawWindow(iframe.contentWindow, 0, 0, size.width, size.height, 'rgb(255, 255, 255)');
 			ctx.restore();
-			screenshot = canvas.toDataURL('image/webp', app.Images.quality);
+			picture = canvas.toDataURL('image/webp', app.Images.QUALITY);
 		} catch(e) {} // drawWindow (allowed with <all_urls>) is deprecated and may be removed from Firefox: then no picture
 		iframe.remove();
 		iframe = null;
-		done(screenshot && { url, title, screenshot });
+		done(picture && { url, title, picture });
 	};
 	iframe.width = size.width;
 	iframe.height = size.height;

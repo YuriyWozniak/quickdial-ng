@@ -164,10 +164,10 @@ test('QDClient sends each command with its fields, answers failures with empty v
 	await assert.rejects(QDClient.getSettings(), 'other commands pass the failure on');
 
 	const received = [];
-	QDClient.listen({ [Commands.gridNodesLoaded]: message => received.push(message.cmd) });
+	QDClient.listen({ [Commands.tilesChanged]: message => received.push(message.cmd) });
 	assert.equal(listeners.length, 1);
-	const answers = [Commands.gridNodesLoaded, Commands.settingsChanged, Commands.getSettings].map(cmd => listeners[0]({ cmd }));
-	assert.deepEqual(received, [Commands.gridNodesLoaded], 'only the commands it was given');
+	const answers = [Commands.tilesChanged, Commands.settingsChanged, Commands.getSettings].map(cmd => listeners[0]({ cmd }));
+	assert.deepEqual(received, [Commands.tilesChanged], 'only the commands it was given');
 	assert.deepEqual(answers, [undefined, undefined, undefined], 'a page never answers in place of the background page');
 });
 
@@ -221,14 +221,14 @@ test('Backup.import: nothing in use is removed until the new data is stored; a w
 	Object.assign(app.Language, { apply: () => Promise.resolve() });
 	Object.assign(app.ContextMenus, { updateMenu: () => {} });
 	Object.assign(app.Messages, { broadcast: () => {} });
-	await app.Settings.init();
+	await app.Store.load();
 	sandbox.browser.bookmarks.find('menu________').children.push({ id: 'qd', type: 'folder', title: 'Quick Dial', children: [
 		{ id: 'a', type: 'bookmark', title: 'A', url: 'https://a.example/' },
 		{ id: 'b', type: 'bookmark', title: 'B', url: 'https://b.example/' }] });
 	await app.GridNodes.sync(app.node, app.settings.grid.root);
 	await app.Images.setNodeImage(app.node.children[0], 'data:image/webp;base64,T0xEQQ==');
 	await app.Images.setNodeImage(app.node.children[1], 'data:image/webp;base64,T0xEQg==');
-	await app.Settings.save();
+	await app.Store.save();
 	const storedPictures = () => Object.keys(store).filter(key => key.startsWith('img_')).sort();
 	// A backup with tile a (its bookmark is here) and tile c (a bookmark made for it), a picture from another server, rows as text
 	const backup = { format: 'quickdial-ng', version: 5, settings: Object.assign(plain(app.settings), { backgroundColor: '#123456', backgroundImage: 'url(https://tracker.example/p.png)' }),
@@ -275,7 +275,7 @@ test('Bookmarks.load: after "/", a top folder by its fixed name or by the title 
 	assert.equal((await load('Quick Dial')).parentId, 'menu________', 'a path without "/" is in the Bookmarks Menu');
 	assert.deepEqual([await portablePath('/Lesezeichen-Symbolleiste/Dial'), await portablePath('/toolbar/Dial'), await portablePath('/Elsewhere/Dial'), await portablePath('Quick Dial')],
 		['/toolbar/Dial', '/toolbar/Dial', '/Elsewhere/Dial', 'Quick Dial']);
-	await app.Settings.init();
+	await app.Store.load();
 	app.settings.grid.root = '/Lesezeichen-Symbolleiste/Dial';
 	assert.equal((await app.Backup.export()).settings.grid.root, '/toolbar/Dial');
 	assert.equal(app.settings.grid.root, '/Lesezeichen-Symbolleiste/Dial', 'the setting in use stays as written');
@@ -613,7 +613,7 @@ test('Download.decodePage reads a page in the encoding of its byte order mark, i
 
 test('Messages: a handler for every command the pages send; a folder or tile gone meanwhile answers null, nothing throws', async () => {
 	const sandbox = loadBackground(), { app, QDCommon } = sandbox, Commands = QDCommon.Commands;
-	await app.Settings.init();
+	await app.Store.load();
 	sandbox.browser.bookmarks.find('menu________').children.push({ id: 'qd', type: 'folder', title: 'Quick Dial', children: [
 		{ id: 'a', type: 'bookmark', title: 'A', url: 'https://a.example/' }] });
 	await app.GridNodes.sync(app.node, app.settings.grid.root);

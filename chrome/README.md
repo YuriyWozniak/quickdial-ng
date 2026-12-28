@@ -20,7 +20,7 @@ In Chrome (148 or later): `chrome://extensions`, turn on **Developer mode**, **L
 | `texts.json` | The texts that speak of Firefox, reworded for Chrome in every language, and Chrome's own (`chrome...`) |
 | `img/icon-*.png` | The logo, from `release/amo-icon.svg`: Chrome takes no SVG icons and has no pair for light and dark toolbars |
 | `js/api.js` | The service worker's first script: `browser` as the background scripts know it from Firefox (events held until the settings are loaded, bookmark types, menu items with `onclick`) |
-| `js/background.js` | The parts of `app` that work differently in Chrome: the offscreen document, the top bookmarks folders, tile pictures |
+| `js/background.js` | What works differently in Chrome, as `app.Platform`: the offscreen document, the top bookmarks folders, tile pictures. The worker loads it in place of Firefox's `src/js/background/platform.js`, which has the same members, and the shared scripts call only those |
 | `js/offscreen.js`, `html/offscreen.html` | The hidden page that draws pictures and reads web pages for the service worker, which has no page of its own. It closes after 30 seconds without work |
 | `js/browserlinks.js` | On the dial: tiles that open `chrome://` pages |
 | `js/welcome.js` | On the dial: a welcome while it has no tiles |

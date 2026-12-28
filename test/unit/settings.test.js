@@ -13,11 +13,11 @@ const { loadBackground, plain, settle } = require('./load');
 
 // The node types of the tile tree (QDCommon.NodeType)
 const NodeType = { bookmark: 2 };
-// What Settings.init stores as the current data version
+// What Store.load stores as the current data version
 const DATA_VERSION = 5;
 // The last data version of the original Quick Dial (app.Settings.ORIGINAL_VERSION)
 const ORIGINAL_VERSION = 4;
-const init = sandbox => sandbox.app.Settings.init();
+const init = sandbox => sandbox.app.Store.load();
 // A second background page started on a copy of the first one's storage, as after a restart
 async function restartedFrom(sandbox) {
 	const restarted = loadBackground();
@@ -94,7 +94,7 @@ test('_upgrade: version 3 data reaches version 4 in place, and nothing is writte
 	const sandbox = loadBackground();
 	const version3 = { version: 3, node: { children: [{ id: 'a', type: NodeType.bookmark }] }, settings: { backgroundColor: '#000000',
 		grid: { rows: 2, columns: 3, cells: { title: true, titleHeight: 20, titleFontSize: 11 } } } };
-	sandbox.app.Settings._upgrade(version3);
+	sandbox.app.Settings.upgrade(version3);
 	const upgraded = plain(version3), grid = upgraded.settings.grid, cells = grid.cells;
 	assert.equal(upgraded.version, ORIGINAL_VERSION);
 	assert.deepEqual(upgraded.node, { children: [{ id: 'a', type: NodeType.bookmark }] }, 'the tiles as they were');
@@ -102,7 +102,7 @@ test('_upgrade: version 3 data reaches version 4 in place, and nothing is writte
 	assert.deepEqual([cells.titleHover, cells.titleHeightHover, cells.titleFontSizeHover, cells.opacity, cells.borderSize], [true, 20, 11, 1, 1]);
 	assert.deepEqual([upgraded.settings.menuShowAdd, upgraded.settings.openQuickDialInNewPage, grid.openBookmarkMethod], [true, true, 0]);
 	assert.deepEqual(sandbox.browser.calls, [], 'nothing written');
-	assert.equal(sandbox.app.settings, undefined, 'nothing in use: Settings._read does that');
+	assert.equal(sandbox.app.settings, undefined, 'nothing in use: Store._read does that');
 });
 
 test('init: version 3 data is upgraded, brought up to date and stored at the current version, in one write', async () => {
@@ -198,7 +198,7 @@ test('_upgrade: version 4 fields of the original 4.x releases', () => {
 	const sandbox = loadBackground();
 	const version4 = { version: ORIGINAL_VERSION, node: {}, settings: { menuShowAdd: false, openQuickDialInNewPage: false,
 		grid: { ratioAuto: true, ratioX: 16, ratioY: 9, openBookmarkMethod: 1, cells: { snapshotDelay: 500 } } } };
-	sandbox.app.Settings._upgrade(version4);
+	sandbox.app.Settings.upgrade(version4);
 	const upgraded = plain(version4);
 	const settings = upgraded.settings, grid = settings.grid;
 	assert.deepEqual([grid.ratioX, grid.ratioY, 'ratioAuto' in grid], [4, 3, false], 'automatic ratio: back to 4:3');
@@ -242,13 +242,13 @@ test('save is batched, skipped when nothing changed, and leaves out "__" fields'
 	sandbox.browser.calls.length = 0;
 	sandbox.app.node.children.push({ id: 'x', type: NodeType.bookmark, __isLoading: true });
 	let saved = 0;
-	sandbox.app.Settings.save().then(() => saved++);
-	sandbox.app.Settings.save().then(() => saved++);
+	sandbox.app.Store.save().then(() => saved++);
+	sandbox.app.Store.save().then(() => saved++);
 	await settle();
 	assert.equal(saved, 2);
 	assert.equal(sandbox.browser.calls.length, 1, 'one write for both');
 	assert.deepEqual(plain(sandbox.browser.store.node.children), [{ id: 'x', type: NodeType.bookmark }]);
-	sandbox.app.Settings.save();
+	sandbox.app.Store.save();
 	await settle();
 	assert.equal(sandbox.browser.calls.length, 1, 'unchanged: not written again');
 	sandbox.app.Settings.update(Object.assign(plain(sandbox.app.settings), { backgroundColor: null }));
@@ -264,7 +264,7 @@ const rejectionOf = promise => promise.then(() => null, error => error);
 test('init: a read of the stored data that fails is tried again', async () => {
 	const sandbox = loadBackground(), workingGet = sandbox.browser.storage.local.get;
 	silenceConsole(sandbox);
-	sandbox.app.Settings.LOAD_RETRY_DELAY = 0;
+	sandbox.app.Store.LOAD_RETRY_DELAY = 0;
 	Object.assign(sandbox.browser.store, { version: DATA_VERSION, settings: Object.assign(sandbox.app.Settings.defaults(), { backgroundColor: '#123456' }),
 		node: { children: [{ id: 'a', type: NodeType.bookmark }] } });
 	let reads = 0;
@@ -278,15 +278,15 @@ test('init: a read of the stored data that fails is tried again', async () => {
 test('init: stored data that can\'t be read at all: the defaults are used and nothing is saved over it until the user saves', async () => {
 	const sandbox = loadBackground();
 	silenceConsole(sandbox);
-	sandbox.app.Settings.LOAD_RETRY_DELAY = 0;
+	sandbox.app.Store.LOAD_RETRY_DELAY = 0;
 	let reads = 0;
 	sandbox.browser.storage.local.get = () => { reads++; return Promise.reject(new Error('corrupt')); };
 	await init(sandbox); // resolves: the dial pages waiting on app.ready don't hang
-	assert.equal(reads, 1 + sandbox.app.Settings.LOAD_RETRIES);
+	assert.equal(reads, 1 + sandbox.app.Store.LOAD_RETRIES);
 	assert.equal(sandbox.app.settings.toolbarAction, 'settings');
 	assert.deepEqual(plain(sandbox.app.node), { children: [] });
 	sandbox.app.node.children.push({ id: 'x', type: NodeType.bookmark }); // e.g. synced from the bookmarks
-	const error = await rejectionOf(sandbox.app.Settings.save());
+	const error = await rejectionOf(sandbox.app.Store.save());
 	assert.ok(error && error.message, 'the promise rejects with the reason');
 	assert.equal(sandbox.browser.calls.filter(call => call[0] === 'set').length, 0, 'nothing written');
 	assert.equal(sandbox.localStorage.getItem('dialBackgroundColor'), null, 'the default colour is not remembered as the user\'s');
@@ -302,10 +302,10 @@ test('save: a failed write rejects with the error, and is written on the next sa
 	const workingSet = sandbox.browser.storage.local.set;
 	sandbox.browser.storage.local.set = () => Promise.reject(new Error('disk full'));
 	sandbox.app.node.children.push({ id: 'x', type: NodeType.bookmark });
-	const error = await rejectionOf(sandbox.app.Settings.save());
+	const error = await rejectionOf(sandbox.app.Store.save());
 	assert.equal(error && error.message, 'disk full');
 	sandbox.browser.storage.local.set = workingSet;
-	await sandbox.app.Settings.save();
+	await sandbox.app.Store.save();
 	assert.deepEqual(plain(sandbox.browser.store.node.children), [{ id: 'x', type: NodeType.bookmark }]);
 });
 
@@ -352,7 +352,7 @@ test('pictures: stored under their own keys, "1" in the stored settings; a tile 
 	assert.equal(sandbox.app.settings.backgroundImage, BACKGROUND_PICTURE, 'the pages still get the picture itself');
 	sandbox.browser.calls.length = 0;
 	sandbox.app.node.children.push({ id: 'x', type: NodeType.bookmark });
-	await sandbox.app.Settings.save();
+	await sandbox.app.Store.save();
 	assert.deepEqual(plain(storageWrites(sandbox)), [['set', SETTINGS_AND_TILES]], 'only settings and tiles are written');
 	const restarted = await restartedFrom(sandbox);
 	assert.deepEqual([restarted.app.settings.backgroundImage, restarted.app.settings.grid.folderIcon], [BACKGROUND_PICTURE, ICON_PICTURE], 'the next start puts them back');
@@ -421,7 +421,7 @@ test('stored settings without their tile tree, or with one that has no list of t
 		assert.deepEqual(plain(app.node), { children: [] });
 		assert.equal(app.GridNodes.getNodeById('any'), null, 'the tree can be searched');
 		assert.deepEqual(plain(browser.store.node), { children: [] });
-		assert.ok(!app.Settings._loadFailed, 'the settings themselves were read: saving stays allowed');
+		assert.ok(!app.Store._loadFailed, 'the settings themselves were read: saving stays allowed');
 	}
 });
 
@@ -444,7 +444,7 @@ test('pictures: a missing one falls back to the default; one nothing points at i
 	silenceConsole(sandbox);
 	const settings = Object.assign(sandbox.app.Settings.defaults(), { backgroundImage: '1' });
 	settings.grid.folderIcon = '1';
-	Object.assign(sandbox.browser.store, { version: DATA_VERSION, settings, node: { children: [] }, 'picture_backIcon': ICON_PICTURE }); // a storage key, named as in Settings.PICTURES
+	Object.assign(sandbox.browser.store, { version: DATA_VERSION, settings, node: { children: [] }, 'picture_backIcon': ICON_PICTURE }); // a storage key, named as in Store.PICTURES
 	await init(sandbox);
 	await settle();
 	const grid = sandbox.app.settings.grid;

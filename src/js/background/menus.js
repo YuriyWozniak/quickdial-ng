@@ -1,9 +1,9 @@
 // Quick Dial NG — background page: context menus (web pages, the dial page, its tiles and the toolbar button)
 app.ContextMenus = {};
 
-app.ContextMenus.menuItemClicked = function(info, tab){
+app.ContextMenus.addToDialClicked = function(info, tab){
 	if(info.menuItemId == 'AddToQuickDial') app.GridNodes.createBookmark(app.node, info.pageUrl, tab.title).then(created => {
-		if(created) app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded);
+		if(created) app.tilesChanged();
 	});
 };
 
@@ -29,7 +29,7 @@ app.ContextMenus.initMenu = function(){ // (Called from app.init) Creates all me
 			title: text('menuAddToQuickDial'),
 			contexts: ['all'],
 			documentUrlPatterns: ['http://*/*', 'https://*/*', 'file://*/*', 'ftp://*/*'],
-			onclick: (info, tab) => app.ContextMenus.menuItemClicked(info, tab)
+			onclick: (info, tab) => app.ContextMenus.addToDialClicked(info, tab)
 		});
 	}
 	// The dial page's background

@@ -108,7 +108,7 @@ test('locales: an entry is its message only', () => {
 
 // The top folder names (/toolbar/...) are the same in every Firefox language, so no language translates them
 test('locales: the bookmarks folder hint names every top folder, untranslated', () => {
-	const tops = Object.keys(loadBackground().app.Bookmarks.TOP_FOLDERS).map(name => `<code>/${name}/</code>`);
+	const tops = [...loadBackground().app.Platform.TOP_FOLDER_NAMES].map(name => `<code>/${name}/</code>`);
 	assert.ok(tops.length >= 4, 'found the top folders');
 	for (const lang of ['en', ...otherLanguages]) {
 		const hint = messagesOf(lang).settingsBookmarksFolderHint.message;

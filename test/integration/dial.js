@@ -64,7 +64,7 @@ module.exports = {
 		await testPage.inHost(() => {
 			const app = backgroundPage().app, canvas = document.createElement('canvas');
 			canvas.width = 40; canvas.height = 30;
-			return app.Images.setNodeImage(app.node.children[0], canvas.toDataURL('image/webp')).then(() => app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded));
+			return app.Images.setNodeImage(app.node.children[0], canvas.toDataURL('image/webp')).then(() => app.tilesChanged());
 		});
 		const pictureSizeAfter = await testPage.waitFor('the new picture', maxSize => { const size = frameWindow('dial').document.querySelector('table.qd-grid a').firstChild.style.backgroundImage.length; return size < maxSize && size; }, LARGE_PICTURE);
 		testPage.check('a changed picture (refresh, capture) shows up', pictureSizeBefore > LARGE_PICTURE && pictureSizeAfter > 0, [pictureSizeBefore, pictureSizeAfter]);
@@ -81,7 +81,7 @@ module.exports = {
 			app.Settings._changed = settings => { window.qdSettingsHeard++; changed(settings); };
 			dial.initGrid = (...args) => { window.qdGridBuilds++; return initGrid.apply(dial, args); };
 		});
-		await testPage.inHost(() => { const app = backgroundPage().app; app.Messages.broadcast(app.Messages.Commands.settingsChanged); });
+		await testPage.inHost(() => { const app = backgroundPage().app; app.settingsChanged(); });
 		await testPage.waitFor('the settings heard', () => frameWindow('dial').qdSettingsHeard === 1);
 		const sameSettingsBuilds = await testPage.inDial(() => window.qdGridBuilds);
 		testPage.check('settings it shows already: the grid is not built again', sameSettingsBuilds === 0, sameSettingsBuilds);

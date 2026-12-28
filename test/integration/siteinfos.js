@@ -10,7 +10,7 @@
 // (b3 with a locked title, then b2 with a locked picture), f1 captured, b4 failed captures and then one of
 // a page that never finished loading (with shorter waiting times, set back at the end). The size limit of Refresh's
 // download is lowered for its own steps and set back after them. Screenshots larger than their tab (a scaled display)
-// are made with SiteInfos._fromScreenshot directly, without a tile.
+// are made with SiteInfos.fromScreenshot directly, without a tile.
 'use strict';
 const { DOWNLOAD_LIMIT, freshProfile, stubDrawWindow, sitePage, cyrillicPage, largePage, stoppedEarly, changeSettings } = require('../lib/fixtures');
 
@@ -81,9 +81,9 @@ const scaledCapture = (testPage, tabSize, scale) => testPage.inHost(async ([size
 	const shotContext = shot.getContext('2d');
 	shotContext.fillStyle = '#0000ff'; shotContext.fillRect(0, 0, shot.width / 2, shot.height);
 	shotContext.fillStyle = '#ff0000'; shotContext.fillRect(shot.width / 2, 0, shot.width / 2, shot.height);
-	const infos = await page.app.SiteInfos._fromScreenshot({ ...size, url: 'https://shot.example/', title: 'Scaled' }, shot.toDataURL('image/png'));
+	const infos = await page.app.SiteInfos.fromScreenshot({ ...size, url: 'https://shot.example/', title: 'Scaled' }, shot.toDataURL('image/png'));
 	const picture = new page.Image();
-	picture.src = infos.screenshot;
+	picture.src = infos.picture;
 	await picture.decode();
 	const sampled = page.document.createElement('canvas');
 	sampled.width = picture.naturalWidth; sampled.height = picture.naturalHeight;
@@ -104,7 +104,7 @@ module.exports = {
 		const pageAddress = sitePage(testPage, 'page.html', '<!doctype html><html><head><title>Sandboxed page</title>' +
 			'<script>top.qdRan = "script";</script></head><body onload="top.qdRan = \'onload\'"><h1>Hello</h1></body></html>');
 		await stubDrawWindow(testPage);
-		const sandboxed = await testPage.inHost(url => backgroundPage().app.SiteInfos.fromFrame(url).then(infos => ({ infos: infos && { title: infos.title, picture: !!infos.screenshot },
+		const sandboxed = await testPage.inHost(url => backgroundPage().app.SiteInfos.fromFrame(url).then(infos => ({ infos: infos && { title: infos.title, picture: !!infos.picture },
 			drawn: backgroundPage().qdDrawn, ran: window.qdRan || backgroundPage().qdRan || null, frames: backgroundPage().document.querySelectorAll('iframe').length })), pageAddress + '?a=1&b="2"');
 		testPage.check('Refresh draws the page in a sandbox without scripts, reads its title, removes the frame', sandboxed.infos && sandboxed.infos.title === 'Sandboxed page' && sandboxed.infos.picture
 			&& sandboxed.drawn.sandbox === 'allow-same-origin' && sandboxed.drawn.base.endsWith('/site/page.html?a=1&b=%222%22') && sandboxed.ran === null && sandboxed.frames === 0, sandboxed);

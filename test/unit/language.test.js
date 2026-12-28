@@ -137,7 +137,7 @@ test('app.Language: when two languages are applied quickly, the last one wins', 
 test('app.Language: after a failed load the defaults are not the user\'s, so the stored copy stays', async () => {
 	const sandbox = background();
 	sandbox.localStorage.setItem('language', JSON.stringify({ language: 'uk', messages: messagesOf('uk') }));
-	sandbox.app.Settings._loadFailed = true;
+	sandbox.app.Store._loadFailed = true;
 	await sandbox.app.Language.apply();
 	assert.deepEqual([sandbox.reads, storedCopy(sandbox).language], [[], 'uk']);
 	assert.equal(plain(sandbox.app.settings).language, '', 'the default: Firefox\'s language');

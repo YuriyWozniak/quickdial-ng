@@ -85,25 +85,23 @@ app.Backup._attachBookmarks = async function(gridNode, folder, idMap, stats){
 		await app.Backup._attachBookmarks(child, match, idMap, stats);
 	}
 	gridNode.children = children;
-	app.GridNodes._trimEmpty(gridNode);
+	app.GridNodes.trimEmpty(gridNode);
 };
 // The imported settings and tiles replace the ones in use, with their pictures ({ bookmark id: data URL }). Nothing in
 // use is removed until the new data is stored: first the new pictures (a tile that keeps its bookmark gets its picture
 // replaced), then the settings and tiles, and only then the pictures no new tile has. When a write fails, the data in
 // use stays as it was, the new pictures stored so far are removed, and the promise rejects.
 app.Backup._replaceData = async function(settings, node, images){
-	const before = { settings: app.settings, node: app.node, userData: app.Settings.holdsUserData() };
+	const before = { settings: app.settings, node: app.node, userData: app.Store.holdsUserData() };
 	const oldIds = app.Images.idsInTree(app.node);
 	try {
 		await app.Images.extractFromTree(node, images);
-		app.settings = settings;
-		app.node = node;
-		app.Settings.useUserData(); // The user replaces the data: saved even after a failed load (see Settings.init)
-		await app.Settings.save();
+		app.use(settings, node);
+		app.Store.useUserData(); // The user replaces the data: saved even after a failed load (see Store.load)
+		await app.Store.save();
 	} catch(e){
-		app.settings = before.settings;
-		app.node = before.node;
-		if(!before.userData) app.Settings.keepStoredData();
+		app.use(before.settings, before.node);
+		if(!before.userData) app.Store.keepStoredData();
 		app.Images.clearCache(); // It may hold new pictures under ids the tiles in use have
 		await app.Images.remove(app.Images.idsInTree(node).filter(id => !oldIds.includes(id))).catch(() => {});
 		throw e;
@@ -119,7 +117,7 @@ app.Backup.import = async function(data){ // Accepts a quickdial-ng backup or an
 	// This also checks the style (Settings.limitValues): its values end up in CSS text. The defaults added after it are valid.
 	app.Settings.migrate(imported);
 	const settings = app.Backup._mergeDefaults(app.Settings.defaults(), imported);
-	app.Settings.resolvePictures(settings, null); // Backups carry the pictures inline; a stored-picture mark without one becomes the default
+	app.Store.resolvePictures(settings, null); // Backups carry the pictures inline; a stored-picture mark without one becomes the default
 	const node = app.Backup._clean(data.node);
 	delete node.grid; // Only folder tiles have a grid of their own: the dial's first page has that of Settings
 	const stats = { tiles: 0, folders: 0, matched: 0, created: 0, images: 0 };
@@ -144,10 +142,6 @@ app.Backup.import = async function(data){ // Accepts a quickdial-ng backup or an
 	} finally {
 		app.Bookmarks.initListener();
 	}
-	await app.Language.apply(); // The backup may hold another language
-	app.Messages.broadcast(app.Messages.Commands.settingsChanged);
-	app.ContextMenus.updateMenu();
-	await app.GridNodes.sync(app.node, app.settings.grid.root);
-	app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded);
+	await app.settingsReplaced(true); // The backup may hold another language
 	return Object.assign({ ok: true }, stats);
 };

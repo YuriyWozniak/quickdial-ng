@@ -250,12 +250,12 @@
 		},
 		async [STAGE.save]() { // save after a change (a title rename): time to write storage
 			storageCalls.set = [];
-			results.saveMs = await timeRounds(SAVE_ROUNDS, () => app.Settings.save(), round => { app.node.children[0].title = siteTitle(0) + ' r' + round; });
+			results.saveMs = await timeRounds(SAVE_ROUNDS, () => app.Store.save(), round => { app.node.children[0].title = siteTitle(0) + ' r' + round; });
 			results.saveWrites = storageCalls.set[storageCalls.set.length - 1];
-			if (app.Settings._serialize) results.serializeMs = await timeRounds(SERIALIZE_ROUNDS, () => { app.Settings._serialize(); });
+			if (app.Store._serialize) results.serializeMs = await timeRounds(SERIALIZE_ROUNDS, () => { app.Store._serialize(); });
 		},
 		async [STAGE.inline]() { // the same tree with the pictures inline, as the original Quick Dial stores it: its startup read and every save
-			const inline = JSON.parse(app.Settings._serialize ? app.Settings._serialize() : JSON.stringify({ node: app.node }));
+			const inline = JSON.parse(app.Store._serialize ? app.Store._serialize() : JSON.stringify({ node: app.node }));
 			const ids = [];
 			(function collect(node) {
 				if (node.image === STORED_IMAGE) ids.push(node.id);

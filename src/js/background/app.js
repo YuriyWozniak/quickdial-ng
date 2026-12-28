@@ -1,8 +1,10 @@
 // Quick Dial NG — background page.
 // The scripts in this folder share the global `app` and are loaded in the order listed in
 // manifest.json: app.js first, then one file per part of `app`, and main.js last, which starts it.
+//   platform.js      what Firefox and Chrome do differently (app.Platform); Chrome loads its own in its place
 //   messages.js      messages from the dial, Settings and Properties pages
-//   settings.js      stored settings (and their upgrades from older versions) and the user's themes
+//   settings.js      the settings: their defaults and their upgrades from older versions
+//   store.js         what storage holds of the settings and the tiles, and the user's themes
 //   language.js      the language of the texts: Firefox's, or the one chosen in Settings
 //   images.js        tile pictures, one storage key each
 //   backup.js        export and import
@@ -24,24 +26,32 @@ app.SYNC_DELAY = 500; // ms after start before the tiles are checked against the
 app.isReady = false;
 app.ready = new Promise(resolve => { app._setReady = resolve; }).then(() => { app.isReady = true; });
 
-// What the pages read before they can ask for anything (the dial's colour, the texts of the chosen language): kept in
-// localStorage under `key`; null removes it. Resolves once the pages can read it.
-app.keepForPages = function(key, value){
-	try {
-		if(value === null) localStorage.removeItem(key);
-		else if(localStorage.getItem(key) !== value) localStorage.setItem(key, value);
-	} catch(e){}
-	return Promise.resolve();
+// The settings and the tile tree in use (app.settings, app.node) are assigned here alone. Without `node` the tree stays.
+app.use = function(settings, node = app.node){
+	app.settings = settings;
+	app.node = node;
 };
-// Pages that were open before the background page (a browser start with tabs restored) ask again now
-app.announceStart = function(cmd){ app.Messages.broadcast(cmd); };
+// What follows other settings in use (from the Settings page, from a backup): the texts of their language, then the
+// pages and the menus are told. isNewTree: the tile tree is another one too (a backup, another bookmarks folder), and
+// is checked against the bookmarks first. Resolves once the pages are told of the tiles.
+app.settingsReplaced = async function(isNewTree){
+	await app.Language.apply();
+	app.settingsChanged();
+	app.ContextMenus.updateMenu();
+	if(isNewTree) await app.GridNodes.sync(app.node, app.settings.grid.root);
+	app.tilesChanged();
+};
+// What the pages are told: the tiles, or the settings, are no longer what they show. Only these two send it, so the
+// parts that change something (bookmarks, menus, a backup) need not know app.Messages.
+app.tilesChanged = function(){ app.Messages.broadcast(QDCommon.Commands.tilesChanged); };
+app.settingsChanged = function(){ app.Messages.broadcast(QDCommon.Commands.settingsChanged); };
 
 app.init = function(){
-	app.Settings.init().then(() => app.Language.apply()).then(() => {
+	app.Store.load().then(() => app.Language.apply()).then(() => {
 		app.Settings.rememberBackground();
 		app._setReady();
 		app.Messages.init();
-		app.announceStart(app.Messages.Commands.settingsChanged);
+		if(app.Platform.ANNOUNCES_START) app.settingsChanged();
 		browser.browserAction.onClicked.addListener(tab => {
 			switch(app.settings.toolbarAction){
 				case 'settings': app.openSettings(); break;
@@ -49,13 +59,13 @@ app.init = function(){
 				default: browser.tabs.create({});
 			}
 		});
-		app.announceStart(app.Messages.Commands.gridNodesLoaded);
+		if(app.Platform.ANNOUNCES_START) app.tilesChanged();
 		app.ContextMenus.initMenu();
 		setTimeout(() => {
 			const isFirstStart = !app.node.id; // A dial open already shows no folder yet: it is told once there is one
 			app.GridNodes.sync(app.node, app.settings.grid.root).then(() => {
 				app.Bookmarks.initListener();
-				if(isFirstStart) app.Messages.tilesChanged();
+				if(isFirstStart) app.tilesChanged();
 			});
 		}, app.SYNC_DELAY);
 		// The start page is Firefox's home page, set to dial.html by chrome_settings_overrides in manifest.json

@@ -12,7 +12,7 @@ app.Bookmarks._resyncsAsked = 0;
 app.Bookmarks._resync = function(){
 	const asked = ++app.Bookmarks._resyncsAsked;
 	app.GridNodes.sync(app.node, app.settings.grid.root).then(() => {
-		if(asked == app.Bookmarks._resyncsAsked) app.Messages.broadcast(app.Messages.Commands.gridNodesLoaded);
+		if(asked == app.Bookmarks._resyncsAsked) app.tilesChanged();
 	});
 };
 // Changes of our own under way (quietly), by event: while one is, events of that kind are not ours to react to
@@ -74,31 +74,14 @@ app.Bookmarks.update = function(id, changes){
 	return app.Bookmarks.quietly('onChanged', () => browser.bookmarks.update(id, changes)).then(() => true, () => false);
 };
 
-// Firefox gives its top folders titles in its own language ("Bookmarks Toolbar", "Lesezeichen-Symbolleiste"). A path that
-// starts with "/" names them by these fixed names, so it holds in every language (a backup too); the title Firefox
-// shows works as well. { name: bookmark id }
-app.Bookmarks.TOP_FOLDERS = { menu: 'menu________', toolbar: 'toolbar_____', other: 'unfiled_____', mobile: 'mobile______' };
-app.Bookmarks.ROOT_ID = 'root________';
-// The id of the top folder a path names, or null. rest: the path below it (for a browser with more than one top folder of a kind)
-app.Bookmarks._topFolderId = async function(name, rest){
-	const fixed = name.toLowerCase();
-	if(Object.hasOwn(app.Bookmarks.TOP_FOLDERS, fixed)) return app.Bookmarks.TOP_FOLDERS[fixed];
-	const top = (await browser.bookmarks.getChildren(app.Bookmarks.ROOT_ID)).find(folder => folder.title == name);
-	return top ? top.id : null;
-};
 /** The same path with its top folder under its fixed name ("/Bookmarks Toolbar/Dial" gives "/toolbar/Dial"), as a backup
  * keeps it; any other path as it is. Never rejects.
  * @param {string} rootPath @returns {Promise<string>} */
 app.Bookmarks.portablePath = async function(rootPath){
 	if(typeof rootPath != 'string' || !rootPath.startsWith('/')) return rootPath;
 	const name = rootPath.slice(1).split('/')[0];
-	try {
-		const id = await app.Bookmarks._topFolderId(name);
-		const fixed = Object.keys(app.Bookmarks.TOP_FOLDERS).find(key => app.Bookmarks.TOP_FOLDERS[key] == id);
-		return fixed ? '/' + fixed + rootPath.slice(name.length + 1) : rootPath;
-	} catch(e){
-		return rootPath;
-	}
+	const fixed = await app.Platform.topFolderName(name).catch(() => null); // The browser's top folders: see app.Platform
+	return fixed ? '/' + fixed + rootPath.slice(name.length + 1) : rootPath;
 };
 /** The root folder of the dial (a path like "Quick Dial", in the Bookmarks Menu, or "/toolbar/Dial"), with the folders
  * missing on the way created. Resolves with its bookmark item (with its children, unless just created), or with null
@@ -125,11 +108,11 @@ app.Bookmarks._find = async function(rootPath){
 	const absolute = rootPath.startsWith('/');
 	let path = absolute ? rootPath.slice(1) : rootPath;
 	try {
-		let id = absolute ? app.Bookmarks.ROOT_ID : await app.Bookmarks._topFolderId('menu', path);
+		let id = absolute ? app.Platform.BOOKMARKS_ROOT : await app.Platform.topFolderId('menu', path);
 		if(absolute && path.length){ // Nothing can be made beside the top folders: the first name must be one of them
 			const name = path.split('/')[0];
 			path = path.slice(name.length + 1);
-			id = await app.Bookmarks._topFolderId(name, path);
+			id = await app.Platform.topFolderId(name, path);
 			if(!id) return null;
 		}
 		let created = null; // The last folder made on the way: the folders under it are new too

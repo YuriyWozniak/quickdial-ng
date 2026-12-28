@@ -156,10 +156,10 @@ app.GridNodes._syncChildren = function(gridNode, bookmarkItems, moved){
 		}
 		app.GridNodes._syncNode(childGridNode, child, moved);
 	}
-	app.GridNodes._trimEmpty(gridNode); // A gap left before a bookmark gone from the end is at the end now
+	app.GridNodes.trimEmpty(gridNode); // A gap left before a bookmark gone from the end is at the end now
 };
-app.GridNodes.save = function(){ // The tree is saved with the settings (see Settings.save)
-	return app.Settings.save();
+app.GridNodes.save = function(){ // The tree is saved with the settings (see Store.save)
+	return app.Store.save();
 };
 
 /** The folder node at a path like "Work/Tools/" below gridNode: only folders count, not a bookmark of the same name
@@ -267,11 +267,11 @@ app.GridNodes.setNodeIndex = function(gridNode, id, newIndex){
 	if(index < 0 || !Number.isInteger(newIndex) || newIndex < 0 || newIndex >= children.length + cellsPerPage) return false;
 	while(newIndex >= children.length) children.push({ type: QDCommon.NodeType.empty });
 	[children[index], children[newIndex]] = [children[newIndex], children[index]];
-	app.GridNodes._trimEmpty(gridNode);
+	app.GridNodes.trimEmpty(gridNode);
 	app.GridNodes.save();
 	return true;
 };
-app.GridNodes._trimEmpty = function(gridNode){ // No gaps at the end of a folder
+app.GridNodes.trimEmpty = function(gridNode){ // No gaps at the end of a folder
 	const children = gridNode.children;
 	while(children.length && children[children.length - 1].type == QDCommon.NodeType.empty) children.pop();
 };
@@ -309,7 +309,7 @@ app.GridNodes.deleteNode = function(gridNode, id){
 	if(i < 0) return false;
 	app.Images.removeTree(gridNode.children[i]);
 	gridNode.children[i] = { type: QDCommon.NodeType.empty };
-	app.GridNodes._trimEmpty(gridNode);
+	app.GridNodes.trimEmpty(gridNode);
 	app.GridNodes.save();
 	app.Bookmarks.quietly('onRemoved', () => browser.bookmarks.removeTree(id)).catch(() => {});
 	return true;

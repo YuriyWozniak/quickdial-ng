@@ -31,13 +31,13 @@ app.init = function(){
 	}).then(node => {
 		if(!node){ app.showDeleted(); return; }
 		return Promise.all([QDClient.getImages([node.id]), QDClient.getNodeFolders(node.id)]).then(([images, folders]) => { // Images are stored separately: get this one
-			if(node.image == '1') node.image = images[node.id] || null;
+			if(QDCommon.hasPicture(node)) node.image = images[node.id] || null;
 			app.initNode(node, folders);
 			app.changes.start();
 		});
 	});
 	QDClient.listen({
-		[QDCommon.Commands.gridNodesLoaded]: () => { // The tiles changed: is this one still there?
+		[QDCommon.Commands.tilesChanged]: () => { // The tiles changed: is this one still there?
 			if(!app.node || app.deleted) return;
 			QDClient.getNodeById(app.node.id).then(node => { if(!node) app.showDeleted(); });
 		}
@@ -191,7 +191,7 @@ app.save = function(onSaved){ // Apply and OK; onSaved() runs once the tile has 
 // ---------- where the picture comes from: Page, Site icon (one of the site's icons, or a letter tile), Icon (js/iconpicker.js) or File ----------
 app.ICON_CHOICE_WIDTH = 64; // Width of an icon to choose from, in pixels (its height follows the tiles' shape); see .qd-icon-choice-img
 app.VECTOR_LABEL = 'SVG'; // Shown under an SVG icon instead of a size: it has none
-app.originalPicture = () => (app.node.image && app.node.image != '0') ? app.node.image : null; // The picture the tile had when this window opened
+app.originalPicture = () => (app.node.image && app.node.image != QDCommon.PictureMark.none) ? app.node.image : null; // The picture the tile had when this window opened
 app.originalSource = () => app.node.imageSource == null ? QDCommon.ImageSource.page : app.node.imageSource;
 app.sourceOptions = () => [SourcePageOption, SourceSiteIconOption, SourceIconOption, SourceFileOption];
 app.hideChoices = function(){ // Neither the site's icons nor the icon picker

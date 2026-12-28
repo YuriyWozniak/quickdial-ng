@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
 const SRC = path.resolve(__dirname, '..', '..', 'src');
-// Settings.save batches its writes for SAVE_DELAY (100 ms in the extension). The tests keep the batching but
+// Store.save batches its writes for SAVE_DELAY (100 ms in the extension). The tests keep the batching but
 // wait less for it: SETTLE_MS, what settle() waits by default, stays well above the shorter delay.
 const TEST_SAVE_DELAY = 5, SETTLE_MS = 30;
 const APP_VERSION = '0.0.0'; // The version of Quick Dial NG its manifest gives
@@ -65,18 +65,19 @@ function load(...files) {
 	sandbox.window = sandbox;
 	vm.createContext(sandbox);
 	for (const file of files) vm.runInContext(fs.readFileSync(path.join(SRC, file), 'utf8'), sandbox, { filename: path.join(SRC, file) });
-	if (sandbox.app && sandbox.app.Settings) sandbox.app.Settings.SAVE_DELAY = TEST_SAVE_DELAY;
+	if (sandbox.app && sandbox.app.Store) sandbox.app.Store.SAVE_DELAY = TEST_SAVE_DELAY;
 	return sandbox;
 }
-// common.js, themes.js and every background script but main.js, in manifest order
-function loadBackground() {
-	const scripts = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8')).background.scripts;
-	return load(...scripts.filter(script => !script.endsWith('/main.js')));
+// common.js, themes.js and every background script but main.js, in manifest order. With chromePlatform (a path from
+// src/): as Chrome's worker loads them, that file after the others in place of Firefox's platform.js
+function loadBackground(chromePlatform) {
+	const scripts = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8')).background.scripts.filter(script => !script.endsWith('/main.js'));
+	return chromePlatform ? load(...scripts.filter(script => !script.endsWith('/platform.js')), chromePlatform) : load(...scripts);
 }
 
 // Values made in the sandbox have its own Object and Array: compare plain copies
 const plain = copyOf;
-// Lets queued timers (Settings.save waits TEST_SAVE_DELAY here) and promises run
+// Lets queued timers (Store.save waits TEST_SAVE_DELAY here) and promises run
 const settle = (ms = SETTLE_MS) => new Promise(resolve => setTimeout(resolve, ms));
 
 module.exports = { load, loadBackground, plain, settle };

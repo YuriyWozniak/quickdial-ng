@@ -4,10 +4,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { build } = require('../../release/build-chrome.js');
+const { loadBackground } = require('./load');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DESCRIPTION_MAX = 132; // the Chrome Web Store's limit
 const FIREFOX_STEPS = /^backupStep\d$/; // for Firefox's debugging page: not shown in Chrome
+// Where app.Platform is: Firefox's among the background scripts, and Chrome's own in its place
+const FIREFOX_PLATFORM = 'js/background/platform.js', CHROME_PLATFORM = 'js/background.js';
 const readJson = (...file) => JSON.parse(fs.readFileSync(path.join(...file), 'utf8'));
 const markup = message => (message.match(/<\/?\w+>/g) || []).filter(tag => tag !== '</code>').join('');
 
@@ -22,9 +25,16 @@ test('the Chrome build', async suite => {
 		assert.ok(!('browser_specific_settings' in manifest) && !('browser_action' in manifest));
 		const worker = fs.readFileSync(path.join(outDir, manifest.background.service_worker), 'utf8');
 		const scripts = [...worker.matchAll(/'\/(js\/[^']+)'/g)].map(match => match[1]);
-		assert.ok(source.background.scripts.every(script => scripts.includes(script)), 'every background script of Firefox');
+		assert.deepEqual(source.background.scripts.filter(script => !scripts.includes(script)), [FIREFOX_PLATFORM], 'every background script of Firefox but its app.Platform');
+		assert.ok(scripts.includes(CHROME_PLATFORM));
 		const files = [...scripts, ...Object.values(manifest.icons), ...Object.values(manifest.action.default_icon), manifest.options_ui.page, manifest.chrome_url_overrides.newtab];
 		assert.deepEqual(files.filter(file => !fs.existsSync(path.join(outDir, file))), []);
+	});
+	await suite.test('has an app.Platform with the members of Firefox\'s, each of the same kind', () => {
+		const members = platform => Object.keys(platform).sort().map(name => name + ': ' + (Array.isArray(platform[name]) ? 'array' : typeof platform[name]));
+		const firefox = loadBackground().app.Platform, chrome = loadBackground(path.join('..', 'chrome', CHROME_PLATFORM)).app.Platform;
+		assert.ok(Object.keys(firefox).length > 0);
+		assert.deepEqual(members(chrome), members(firefox));
 	});
 	await suite.test('speaks of Chrome in every language', () => {
 		const texts = readJson(ROOT, 'chrome', 'texts.json');

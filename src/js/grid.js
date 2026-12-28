@@ -306,12 +306,12 @@ dial._setPicture = function(link, id, src){
 // Returns false when the node has no picture yet (and none was tried: '0' means none could be made).
 dial._showPicture = function(link, node, unfinished){
 	const style = link.firstChild.style;
-	if(!node.image || node.image == '0'){
+	if(!node.image || node.image == QDCommon.PictureMark.none){
 		dial._setPicture(link, null, null);
 		style.backgroundImage = '';
-		return node.image == '0';
+		return node.image == QDCommon.PictureMark.none;
 	}
-	if(node.image != '1'){ // Kept in the node itself
+	if(!QDCommon.hasPicture(node)){ // Kept in the node itself
 		dial._setPicture(link, null, null);
 		style.backgroundImage = QDCommon.toCssUrl(node.image);
 		return true;

@@ -37,7 +37,7 @@ var QDCommon = Object.freeze({
 		getNodeFolders: 25,
 		remakeLostPicture: 26,
 		settingsChanged: 100,
-		gridNodesLoaded: 101,
+		tilesChanged: 101,
 		menuCreateBookmark: 200,
 		menuCreateFolder: 201,
 		menuEditProperties: 203,
@@ -89,12 +89,16 @@ var QDCommon = Object.freeze({
 	BACK_ICON: 'url(/img/back.svg)',
 	FOLDER_ICON: 'url(/img/folder.svg)',
 	// A picture setting's value that stands for the picture as it is, kept elsewhere (pictures can be megabytes): in
-	// the stored settings, the one under its own storage key (app.Settings.STORED_PICTURE); in the settings the Settings
+	// the stored settings, the one under its own storage key (app.Store.STORED_PICTURE); in the settings the Settings
 	// page sends, the one in use, which it did not change (app.Settings.useKeptPictures)
 	KEPT_PICTURE: '1',
+	// What node.image holds in the tile tree: the tile's picture is stored, under its own key (tilePictureKey), or none
+	// could be made. Without a mark none was made yet. (Unlike the settings' pictures, a tile's is never in the tree itself.)
+	PictureMark: Object.freeze({ stored: '1', none: '0' }),
+	hasPicture: node => node.image == QDCommon.PictureMark.stored, // Whether a tile has a stored picture
 	// The settings that hold those pictures, by name: { name: settings path }. They can be megabytes, so the Settings page
 	// copies and sends them only when needed (app.Form), and the background page stores each under 'picture_' + its name
-	// (app.Settings.PICTURES).
+	// (app.Store.PICTURES).
 	PICTURE_PATHS: Object.freeze({ background: 'backgroundImage', backIcon: 'grid.backIcon', folderIcon: 'grid.folderIcon' }),
 	// storage.local as the background page keeps it (background/settings.js, images.js). The dial reads it too, for its
 	// first drawing where the background page is out of reach (js/dial.js, app.Stored).
@@ -380,7 +384,7 @@ var QDCommon = Object.freeze({
 	 * @returns {string|null}
 	 */
 	toCssUrl(image){
-		if(!image || image == '0') return null;
+		if(!image || image == QDCommon.PictureMark.none) return null;
 		return image.includes('url(') ? image : 'url("' + image + '")';
 	},
 	/**
@@ -452,7 +456,7 @@ var QDClient = (function(){
 		send,
 		/**
 		 * Calls handlers[request.cmd] for the messages the background page sends to every page (settingsChanged,
-		 * gridNodesLoaded, the tile menu's commands). Answers nothing, so the background page's own answers are left alone.
+		 * tilesChanged, the tile menu's commands). Answers nothing, so the background page's own answers are left alone.
 		 * When the settings change, the texts follow first: the language may be another one.
 		 * @param {Record<number, (request: any) => void>} handlers
 		 */
