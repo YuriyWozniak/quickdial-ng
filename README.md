@@ -21,7 +21,7 @@ Quick Dial NG is a fork of [Quick Dial](https://github.com/MatMoul/quickdial-web
 | ![Settings, Themes section, light and dark](screenshots/settings.png) | ![Bookmark properties](screenshots/properties.png) |
 | Settings follow Firefox's light or dark mode | Bookmark properties |
 
-There are more in [screenshots/website](screenshots/website/). The sites in the pictures are made up; the retro icons come from open icon sets (see [Credits](#credits)).
+There are more in [screenshots/website](screenshots/website/). The sites in the pictures are made up; the photographs in them and the retro icons are free ones (see [Credits](#credits)).
 
 ## What you get
 
@@ -168,4 +168,4 @@ Found a bug or have an idea? [Open an issue](https://github.com/YuriyWozniak/qui
   - Outline: [Tabler Icons](https://tabler.io/icons) by Paweł Kuna, [MIT License](https://github.com/tabler/tabler-icons/blob/main/LICENSE).
   - Pixel: [Pixelarticons](https://pixelarticons.com) by Gerrit Halfmann, [MIT License](https://github.com/halfmage/pixelarticons/blob/master/LICENSE).
   - Retro color: icons from [SerenityOS](https://github.com/SerenityOS/serenity), © the SerenityOS developers, [BSD 2-Clause License](https://github.com/SerenityOS/serenity/blob/master/LICENSE).
-- The retro screenshots use the SerenityOS icons ([license](test/screenshots/retro-icons/LICENSE)) and Pixelarticons. Every other picture in the screenshots (sites, icons, wallpapers) is made up by the screenshot maker.
+- The retro screenshots use the SerenityOS icons ([license](test/screenshots/retro-icons/LICENSE)) and Pixelarticons. The photographs in the usual speed dial's sites, and the dusk picture behind it, come from Wikimedia Commons, in the public domain or under CC0 ([sources and authors](test/screenshots/photos/CREDITS.md)). Everything else in the screenshots (sites, icons, the other wallpapers) is made up by the screenshot maker.
