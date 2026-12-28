@@ -1,5 +1,6 @@
 {
   "manifest_version": 3,
+  "name": "Quick Dial NG – Speed Dial",
   "minimum_chrome_version": "148",
   "icons": {
     "16": "img/icon-16.png",

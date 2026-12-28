@@ -1,4 +1,4 @@
-Otwierasz nową kartę, a ulubione witryny już tam są, na kafelkach ułożonych tak, jak lubisz. Każdy kafelek to zwykła zakładka Chrome, więc nie musisz pilnować osobnej listy.
+Quick Dial NG to szybkie wybieranie na stronie nowej karty w Chrome. Otwierasz nową kartę, a ulubione witryny już tam są, na kafelkach ułożonych tak, jak lubisz. Każdy kafelek to zwykła zakładka Chrome, więc nie musisz pilnować osobnej listy.
 
 Co dostajesz
 
@@ -22,14 +22,6 @@ Prywatność
 
 Nie trzeba zakładać konta, nie ma chmury, reklam ani zewnętrznych serwisów z ikonami. Rozszerzenie nie zbiera ani nie wysyła żadnych danych, a ustawienia i obrazy zostają w twoim profilu Chrome. Aby przenieść je na inny komputer, wybierz „Eksportuj kopię zapasową”, a wszystko zapisze się w jednym pliku.
 
-Dlaczego to zrobiłem
-
-Quick Dial NG powstał w Firefoksie, jako fork Quick Dial autorstwa MatMoula (https://addons.mozilla.org/firefox/addon/quick-dial/). Im więcej miałem kafelków, tym dłużej uruchamiała się przeglądarka, więc zmieniłem sposób zapisywania obrazów. Mogłem na tym poprzestać, ale się wciągnąłem. Tak pojawiły się motywy, ikony witryn, a nawet wygląd przypominający pulpit komputera. Teraz działa też w Chrome, a kopię zapasową z Firefoksa można tu otworzyć.
-
-Warto wiedzieć
-
-Chrome pokazuje kafelki w nowych kartach. Jeśli chcesz je widzieć także po uruchomieniu Chrome albo po kliknięciu przycisku strony głównej, wybierz tam stronę nowej karty w ustawieniach Chrome. Przyciski, które tam prowadzą, są w ustawieniach rozszerzenia, w sekcji „Strona”.
-
 Uprawnienia
 
 Oto do czego służą poszczególne uprawnienia.
@@ -39,6 +31,14 @@ Oto do czego służą poszczególne uprawnienia.
 - Menu. Polecenia w menu kontekstowym strony i przycisku na pasku narzędzi.
 - Pamięć. Tu zapisywane są ustawienia, motywy i obrazy.
 
-Wymagany jest Chrome 148 lub nowszy, tylko na komputerze. Interfejs przetłumaczono na 14 języków, w tym ukraiński, chorwacki, niemiecki i polski. Domyślnie używany jest język Chrome, ale w ustawieniach możesz wybrać inny.
+Wymagany jest Chrome 148 lub nowszy, działa też w Microsoft Edge, tylko na komputerze. Interfejs przetłumaczono na 14 języków, w tym ukraiński, chorwacki, niemiecki i polski. Domyślnie używany jest język Chrome, ale w ustawieniach możesz wybrać inny.
+
+Warto wiedzieć
+
+Chrome pokazuje kafelki w nowych kartach. Jeśli chcesz je widzieć także po uruchomieniu Chrome albo po kliknięciu przycisku strony głównej, wybierz tam stronę nowej karty w ustawieniach Chrome. Przyciski, które tam prowadzą, są w ustawieniach rozszerzenia, w sekcji „Strona”.
+
+Dlaczego to zrobiłem
+
+Quick Dial NG powstał w Firefoksie, jako fork Quick Dial autorstwa MatMoula (https://addons.mozilla.org/firefox/addon/quick-dial/). Im więcej miałem kafelków, tym dłużej uruchamiała się przeglądarka, więc zmieniłem sposób zapisywania obrazów. Mogłem na tym poprzestać, ale się wciągnąłem. Tak pojawiły się motywy, ikony witryn, a nawet wygląd przypominający pulpit komputera. Teraz działa też w Chrome, a kopię zapasową z Firefoksa można tu otworzyć.
 
 Rozwijam to rozszerzenie sam, a jego kod jest otwarty (MPL 2.0). Jeśli coś nie działa albo czegoś ci brakuje, napisz na GitHubie (https://github.com/YuriyWozniak/quickdial-ng/issues). Czytam wszystkie zgłoszenia. A jeśli rozszerzenie ci się podoba, krótka recenzja na tej stronie pomoże innym je znaleźć.

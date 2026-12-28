@@ -7,7 +7,7 @@ const { build } = require('../../release/build-chrome.js');
 const { loadBackground } = require('./load');
 
 const ROOT = path.join(__dirname, '..', '..');
-const DESCRIPTION_MAX = 132; // the Chrome Web Store's limit
+const DESCRIPTION_MAX = 132, NAME_MAX = 75; // the Chrome Web Store's limits
 const FIREFOX_STEPS = /^backupStep\d$/; // for Firefox's debugging page: not shown in Chrome
 // Where app.Platform is: Firefox's among the background scripts, and Chrome's own in its place
 const FIREFOX_PLATFORM = 'js/background/platform.js', CHROME_PLATFORM = 'js/background.js';
@@ -29,6 +29,10 @@ test('the Chrome build', async suite => {
 		assert.ok(scripts.includes(CHROME_PLATFORM));
 		const files = [...scripts, ...Object.values(manifest.icons), ...Object.values(manifest.action.default_icon), manifest.options_ui.page, manifest.chrome_url_overrides.newtab];
 		assert.deepEqual(files.filter(file => !fs.existsSync(path.join(outDir, file))), []);
+	});
+	await suite.test('has the store\'s name, which begins with the extension\'s own', () => {
+		const ownName = readJson(ROOT, 'src', '_locales', 'en', 'messages.json').extensionName.message;
+		assert.ok(manifest.name.startsWith(ownName) && manifest.name.length <= NAME_MAX, manifest.name);
 	});
 	await suite.test('has an app.Platform with the members of Firefox\'s, each of the same kind', () => {
 		const members = platform => Object.keys(platform).sort().map(name => name + ': ' + (Array.isArray(platform[name]) ? 'array' : typeof platform[name]));

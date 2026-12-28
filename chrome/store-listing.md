@@ -6,7 +6,8 @@ What the store's page says and what its dashboard asks, kept here like the [AMO 
 
 | Field | Value |
 |---|---|
-| Name, summary | The store takes them from the package: `extensionName`, and `extensionDescription` of [`texts.json`](texts.json) (at most 132 characters) |
+| Name | The store takes it from the package: `name` in [`manifest.json`](manifest.json), the same in every language and the same as on AMO. "Speed Dial" is there for the store's search; the extension's own pages and menus say Quick Dial NG |
+| Summary | Also from the package: `extensionDescription` of [`texts.json`](texts.json) (at most 132 characters). It is the line under the name in the store's search results |
 | Description | [`store-listing/`](store-listing/), one file per language, named as the package's `_locales`. Plain text: the store shows no Markdown |
 | Category | Functionality & UI |
 | Store icon | [`img/icon-128.png`](img/icon-128.png): the logo at 96×96 with the 16 pixels of space the store asks for |
