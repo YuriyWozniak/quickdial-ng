@@ -106,7 +106,7 @@ These pictures, in this order (the first one is the main picture of the listing)
 
 The "Release notes" field of each version on AMO; the same text goes to the GitHub release (`--notes`). Newest first.
 
-### Next version
+### 0.12.3
 
 ```
 - Site icons, letter tiles and icons from the icon picker keep their shape: a round icon is round in every theme, and a wide or tall logo isn't squeezed into a square. A tile with a Fit of its own shows them as before.
