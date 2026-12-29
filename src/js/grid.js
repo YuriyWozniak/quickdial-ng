@@ -286,7 +286,8 @@ dialGrid._resetTile = function(link, tile, className){
 	link.className = className;
 	link.onclick = null;
 	dialGrid._openIn(link, QDCommon.OpenIn.thisTab);
-	QDCommon.applyImageMode((tile && tile.imageMode) ?? QDCommon.ImageMode.inherit, link.firstChild.style);
+	const defaultMode = tile && QDCommon.showsIcon(tile) ? QDCommon.ImageMode.contain : QDCommon.ImageMode.inherit;
+	QDCommon.applyImageMode((tile && tile.imageMode) ?? defaultMode, link.firstChild.style);
 	if(!tile){
 		dialGrid._setPicture(link, null, null);
 		link.firstChild.style.backgroundImage = '';
@@ -340,9 +341,11 @@ dialGrid.showClick = function(link, pointerX, pointerY){
 	if(+dialPage.settings.grid.cells.clickEffect && !link.classList.contains('is-empty')) QDTileLook.playClickEffect(link, pointerX, pointerY);
 };
 // A spinner until the background page sends the new picture. The tile keeps its own class (is-bookmark, is-folder):
-// is-loading comes after their rules, so its picture wins. The next redraw sets the class again (_resetTile).
+// is-loading comes after their rules, so its picture wins; the tile's own picture mode would stretch the spinner. The
+// next redraw sets both again (_resetTile).
 dialGrid.showLoading = function(link){
 	link.classList.add('is-loading');
+	QDCommon.applyImageMode(QDCommon.ImageMode.inherit, link.firstChild.style);
 	dialGrid._setPicture(link, null, null); // Show the result even if the picture comes back unchanged
 	link.firstChild.style.backgroundImage = dialGrid.LOADING_ICON;
 };

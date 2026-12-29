@@ -16,6 +16,12 @@ const SMALL_ICON = 16, TOUCH_ICON = 180, LARGE_ICON = 512;
 // The tile pictures SiteIcons makes: half the 1200-pixel width pages are drawn at, in the tiles' 4:3 shape, with
 // the icon on 56% of the shorter side. A 16-pixel icon is enlarged 15 times (by whole pixels): 240 pixels.
 const PICTURE_SIZE = { width: 600, height: 450 }, ICON_SIDE = 252, SMALL_ICON_SIDE = 240;
+// SVG icons that are no square: [name, how the file gives its size, the box it is drawn in]
+const SVG_SHAPES = [
+	['wide-viewbox', 'viewBox="0 0 20 10"', { width: ICON_SIDE, height: ICON_SIDE / 2 }],
+	['wide-sized', 'width="200" height="100" viewBox="0 0 20 10"', { width: ICON_SIDE, height: ICON_SIDE / 2 }],
+	['tall-viewbox', 'viewBox="0 0 10 20"', { width: ICON_SIDE / 2, height: ICON_SIDE }]
+];
 // How far a drawn edge may be from where it should be (WebP blurs the edges a little), in pixels; a pixel counts as
 // drawn from this alpha on (half opaque, of 255)
 const EDGE_TOLERANCE = 2, OPAQUE_FROM = 128;
@@ -106,6 +112,19 @@ module.exports = {
 		const vector = await findIcons(testPage, vectorPage);
 		testPage.check('an SVG icon comes first, found through the page\'s <base>, and is drawn at the full icon size',
 			vector.icons.length === 2 && vector.icons.every(icon => icon.isVector && icon.width === 0) && isCentredSquare(vector.icons[0].drawn, ICON_SIDE), vector);
+		const shapes = [];
+		for (const [name, size, side] of SVG_SHAPES) {
+			sitePage(testPage, name + '.svg', `<svg xmlns="http://www.w3.org/2000/svg" ${size}><rect width="100%" height="100%" fill="#663399"/></svg>`);
+			const shapePage = sitePage(testPage, name + '.html', `<!doctype html><html><head><title>${name}</title><link rel="icon" href="${name}.svg"></head><body></body></html>`);
+			const { drawn } = (await findIcons(testPage, shapePage)).icons[0];
+			shapes.push({ name, isRight: Math.abs(drawn.boxWidth - side.width) <= EDGE_TOLERANCE && Math.abs(drawn.boxHeight - side.height) <= EDGE_TOLERANCE, drawn });
+		}
+		testPage.check('a wide or a tall SVG icon keeps its shape, whether it names a size of its own or not', shapes.every(shape => shape.isRight), shapes);
+		const sized = await testPage.inHost(() => ['viewBox="0 0 20 10"', 'width="100%" height="100%" viewBox="0,0,10,10"', 'width="5" height="5"', ''].map(size => {
+			const markup = backgroundPage().app.SiteIcons._sizedSvg(`<svg xmlns="http://www.w3.org/2000/svg" ${size}/>`);
+			return markup && ['width', 'height'].map(name => new RegExp(` ${name}="(\\d+)"`).exec(markup)[1]).join('x');
+		}));
+		testPage.check('one without a size gets that of its viewBox (Firefox would draw it half as wide)', testPage.same(sized, ['1024x512', '1024x1024', null, null]), sized);
 		const cyrillic = cyrillicPage(testPage);
 		const cyrillicFound = await findIcons(testPage, cyrillic.address);
 		testPage.check('a page that names its encoding (not UTF-8) in a <meta> tag has its title read in that encoding', cyrillicFound.title === cyrillic.title, cyrillicFound.title);

@@ -55,6 +55,19 @@ test('sync: a bookmark gone from the end leaves no gap at the end, also when a g
 	assert.deepEqual(cellIds(sandbox.app.rootFolder), ['a']);
 });
 
+test('sync: an address the browser writes its own way ("https://a.example" kept with a "/") is no new address: the picture and its lock stay', async () => {
+	const sandbox = await setup([bookmark('a')]);
+	await sync(sandbox);
+	const [tile] = sandbox.app.rootFolder.children;
+	await sandbox.app.Images.setTileImage(tile, WEBP_PICTURE);
+	Object.assign(tile, { url: 'https://A.example', imageLocked: true });
+	await sync(sandbox);
+	assert.equal(tile.url, 'https://a.example/', 'the tile takes the address as the bookmark has it');
+	assert.equal(tile.image, '1');
+	assert.equal(tile.imageLocked, true);
+	assert.ok((await sandbox.app.Images.get(['a'])).a, 'the picture is still stored');
+});
+
 // A separator of the fake tree (Firefox lists them among a folder's children)
 const separator = id => ({ id, type: 'separator', title: '' });
 

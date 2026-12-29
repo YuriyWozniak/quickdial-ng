@@ -223,12 +223,28 @@ app.SiteIcons._load = async function(candidate, pageUrl){
 		reader.readAsDataURL(blob);
 	});
 	const image = new Image();
-	image.src = dataUrl;
+	const sizedSvg = isVector ? SiteIcons._sizedSvg(app.Download.decodePage(download.bytes, download.type)) : null;
+	image.src = sizedSvg ? 'data:image/svg+xml,' + encodeURIComponent(sizedSvg) : dataUrl;
 	try { await image.decode(); } catch(e) { return null; } // Not a picture. An SVG icon's scripts never run: it is only drawn.
-	// An SVG icon is drawn into a square: its viewBox keeps its shape (an SVG without a size reports 300×150 in some browsers)
-	if(isVector) return { image, dataUrl, width: SiteIcons.VECTOR_SIZE, height: SiteIcons.VECTOR_SIZE, isVector };
-	if(!image.naturalWidth || !image.naturalHeight) return null;
-	return { image, dataUrl, width: image.naturalWidth, height: image.naturalHeight, isVector };
+	let { naturalWidth: width, naturalHeight: height } = image;
+	if(isVector){ // Sharp at any size: its longest side counts as VECTOR_SIZE
+		const longest = Math.max(width, height) || 1, sideOf = side => Math.max(1, Math.round((side || longest) / longest * SiteIcons.VECTOR_SIZE));
+		[width, height] = [sideOf(width), sideOf(height)];
+	}
+	return width && height ? { image, dataUrl, width, height, isVector } : null;
+};
+// An SVG file that names no size of its own (or one in %), with that of its viewBox written in: without one, Firefox draws it
+// on a canvas as if it were 300×150, and a square icon comes out half as wide. Null when the file is fine as it is.
+app.SiteIcons._sizedSvg = function(markup){
+	const root = new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement;
+	const isSize = name => /^\s*[\d.]+\s*[a-z]*\s*$/i.test(root.getAttribute(name) || '');
+	if(root.localName != 'svg' || isSize('width') || isSize('height')) return null;
+	const [, , width, height] = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+	if(!(width > 0 && height > 0)) return null;
+	const scale = app.SiteIcons.VECTOR_SIZE / Math.max(width, height);
+	root.setAttribute('width', String(width * scale));
+	root.setAttribute('height', String(height * scale));
+	return new XMLSerializer().serializeToString(root);
 };
 // Downloads href without telling the site where the address came from. See app.Download.get.
 // The user's cookies go with the page itself, and with what the page (pageUrl) names on its own host: the icons a

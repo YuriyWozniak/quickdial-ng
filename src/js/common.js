@@ -266,6 +266,17 @@ var QDCommon = Object.freeze({
 		style.backgroundPosition = 'center';
 	},
 
+	/**
+	 * Whether a tile shows an icon: the site's, a letter tile or one of the icon picker. By default (no imageMode of its own)
+	 * it is shown whole, in its own shape; any other picture fills the tile.
+	 * @param {{ image?: string|null, imageSource?: number }} tile
+	 * @returns {boolean}
+	 */
+	showsIcon(tile){
+		const { siteIcon, letter, icon } = QDCommon.ImageSource, source = tile.imageSource;
+		return !!tile.image && tile.image != QDCommon.PictureMark.none && (source == siteIcon || source == letter || source == icon);
+	},
+
 	// Whether an address names its scheme ("https://a.example", "about:config"), unlike "a.example"
 	hasScheme(address){ return /^[a-z][a-z0-9+.-]*:/i.test(address); },
 	BLOCKED_SCHEMES: /^(javascript|data|vbscript):$/i, // address schemes a tile can't have: scripts and inline data
@@ -283,6 +294,11 @@ var QDCommon = Object.freeze({
 			if(isWeb ? /^[^\s%]+$/.test(parsed.hostname) : !QDCommon.BLOCKED_SCHEMES.test(parsed.protocol)) return address;
 		} catch(e) {} // Not an address at all ("a b", "https://")
 		return null;
+	},
+	// Whether two addresses are the same once written the browser's way: it keeps a bookmark to "https://Example.com" as "https://example.com/"
+	isSameAddress(first, second){
+		if(first == second) return true;
+		try { return new URL(first).href == new URL(second).href; } catch(e) { return false; }
 	},
 	// The folder at `path` below `folder` in the tile tree ('' is folder itself, 'Work/Mail/' a folder in a folder), or null
 	folderAt(folder, path){

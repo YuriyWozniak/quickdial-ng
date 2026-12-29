@@ -107,11 +107,11 @@ app.Tiles._syncTile = function(tile, bookmarkItem, moved){
 	switch(bookmarkItem.type){
 		case 'bookmark':
 			tile.type = TileType.bookmark;
-			if(tile.url != bookmarkItem.url){
-				tile.url = bookmarkItem.url;
+			if(!QDCommon.isSameAddress(tile.url, bookmarkItem.url)){
 				app.Images.setTileImage(tile, null); // An icon or a letter tile is made again for the new address; a screenshot replaces the user's picture
 				delete tile.imageLocked; // Nothing is left to keep
 			}
+			tile.url = bookmarkItem.url;
 			break;
 		case 'folder':
 			tile.type = TileType.folder;

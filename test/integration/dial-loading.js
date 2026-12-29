@@ -36,6 +36,8 @@ const askedSince = testPage => testPage.inHost(() => {
 });
 // A tile's title given just before the dial opens
 const LATE_TITLE = 'Renamed late';
+// Where a tile's picture comes from (QDCommon.ImageSource): the site's icon
+const SITE_ICON = 1;
 // How many of the bookmark tiles' pictures the background page holds in memory
 const picturesInMemory = testPage => testPage.inHost(ids => ids.filter(id => backgroundPage().app.Images.cached(id)).length, BOOKMARK_IDS);
 // [page, last page, then the titles on the page ('-' for an empty cell)]
@@ -97,9 +99,10 @@ module.exports = {
 
 		// ----- a tile whose picture is being made keeps its spinner when the dial is drawn again -----
 		const setLoading = isLoading => testPage.inHost(loading => {
-			const tile = backgroundPage().app.Tiles.getTileById('b2');
-			if (loading) tile.__isLoading = true; else delete tile.__isLoading;
-			backgroundPage().app.tilesChanged();
+			const { app, QDCommon: { ImageMode } } = backgroundPage(), tile = app.Tiles.getTileById('b2');
+			if (loading) Object.assign(tile, { __isLoading: true, imageMode: ImageMode.cover }); // A fit of its own must not stretch the spinner
+			else { delete tile.__isLoading; delete tile.imageMode; }
+			app.tilesChanged();
 		}, isLoading);
 		await setLoading(true);
 		await testPage.waitFor('the dial to be drawn again', () => frameWindow('dial').document.querySelectorAll('table.qd-grid a.is-loading').length === 1);
@@ -110,6 +113,19 @@ module.exports = {
 		await setLoading(false);
 		await picturesShown(testPage);
 		testPage.check('...and its picture once it is made', true);
+
+		// ----- icons keep their shape: the room for pictures is wider than they are -----
+		const setSource = source => testPage.inHost(imageSource => {
+			const tile = backgroundPage().app.Tiles.getTileById('b2');
+			if (imageSource == null) delete tile.imageSource; else tile.imageSource = imageSource;
+			backgroundPage().app.tilesChanged();
+		}, source);
+		const sizesShown = () => testPage.inDial(() => [...document.querySelectorAll('table.qd-grid a')].slice(0, 2).map(link => getComputedStyle(link.firstChild).backgroundSize));
+		await setSource(SITE_ICON);
+		await testPage.waitFor('the icon to be shown whole', () => frameWindow('dial').getComputedStyle(frameWindow('dial').document.querySelectorAll('table.qd-grid a')[1].firstChild).backgroundSize === 'contain');
+		testPage.check('an icon is shown whole, in its own shape; a screenshot fills its tile', testPage.same(await sizesShown(), ['100% 100%', 'contain']), await sizesShown());
+		await setSource(null);
+		await testPage.waitFor('the picture to fill the tile again', () => frameWindow('dial').getComputedStyle(frameWindow('dial').document.querySelectorAll('table.qd-grid a')[1].firstChild).backgroundSize === '100% 100%');
 
 		// ----- pictures the dial asks the background page to make: once per tile and address -----
 		await standInScreenshots(testPage);

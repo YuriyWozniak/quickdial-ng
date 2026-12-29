@@ -194,7 +194,7 @@ test('Backup._attachBookmarks links tiles by id, then address or folder name, an
 		{ id: 'kf', type: 'folder', title: 'Work', children: [] }] };
 	sandbox.browser.bookmarks.find('menu________').children.push(folder);
 	const imported = { children: [
-		{ id: 'old2', type: TileType.bookmark, url: 'https://two.example/' }, // matched by address
+		{ id: 'old2', type: TileType.bookmark, url: 'https://two.example' }, // matched by address, however it is written
 		{ id: 'k1', type: TileType.bookmark, url: 'https://one.example/' }, // matched by id
 		{ type: TileType.empty }, null, { type: TileType.bookmark }, // gaps (a bookmark without address is unusable)
 		{ id: 'oldf', type: TileType.folder, title: 'Work', grid: { rows: 9999, columns: 12 }, children: [{ id: 'x', type: TileType.bookmark, url: 'https://inner.example/' }] },
