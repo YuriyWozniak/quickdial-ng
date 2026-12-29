@@ -31,14 +31,12 @@ Veja para que serve cada uma.
 - Menus. Para as opções do menu de contexto da página e do botão da barra de ferramentas.
 - Armazenamento. É onde ficam as configurações, os temas e as imagens.
 
-É necessário o Chrome 148 ou mais recente, ou o Microsoft Edge, só no computador. A interface está disponível em 14 idiomas, entre eles ucraniano, croata, alemão e polonês. Ela acompanha o idioma do Chrome, mas você pode escolher outro nas configurações.
+É necessário o Chrome 148 ou mais recente, só no computador. A interface está disponível em 14 idiomas. Ela acompanha o idioma do Chrome, mas você pode escolher outro nas configurações.
 
 Bom saber
 
 O Chrome mostra seus blocos nas novas guias. Para vê-los também quando o Chrome inicia ou ao clicar no botão Página inicial, escolha para isso a página Nova guia nas configurações do Chrome. Nas configurações da extensão, em “Página”, há botões que levam você até lá.
 
-Por que criei
+Feedback
 
-A extensão começou no Firefox, como fork do Quick Dial do MatMoul. Quanto mais blocos eu adicionava, mais o navegador demorava para abrir, então mudei a forma de salvar as imagens. Eu podia ter parado por aí, mas tomei gosto pela coisa. Vieram então os temas, os ícones dos sites e até um visual que imita a área de trabalho do computador. Agora ela funciona também no Chrome, e um backup feito no Firefox pode ser aberto aqui.
-
-Desenvolvo a extensão sozinho e o código é aberto (MPL 2.0). Se algo não funcionar ou se sentir falta de alguma coisa, escreva para mim no GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Leio todas as mensagens. E, se gostar, uma avaliação curta nesta página ajuda outras pessoas a encontrar a extensão.
+Desenvolvo a extensão sozinho e o código é aberto. Se algo não funcionar ou se sentir falta de alguma coisa, escreva para mim no GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Leio todas as mensagens. E, se gostar, uma avaliação curta nesta página ajuda outras pessoas a encontrar a extensão.

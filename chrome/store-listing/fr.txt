@@ -31,14 +31,12 @@ Voici à quoi sert chacune d’elles.
 - Menus. Pour les menus contextuels de la page et du bouton de la barre d’outils.
 - Stockage. Pour conserver les paramètres, les thèmes et les images.
 
-L’extension nécessite Chrome 148 ou une version ultérieure, ou Microsoft Edge, sur ordinateur uniquement. L’interface est traduite en 14 langues, dont l’ukrainien, le croate, l’allemand et le polonais. Elle s’affiche dans la langue de Chrome, mais vous pouvez en choisir une autre dans les paramètres.
+L’extension nécessite Chrome 148 ou une version ultérieure, sur ordinateur uniquement. L’interface est traduite en 14 langues. Elle s’affiche dans la langue de Chrome, mais vous pouvez en choisir une autre dans les paramètres.
 
 Bon à savoir
 
 Chrome affiche vos vignettes dans les nouveaux onglets. Pour les voir aussi au lancement de Chrome ou avec le bouton Accueil, choisissez la page « Nouvel onglet » dans les paramètres de Chrome. Des boutons vous y mènent depuis les paramètres de l’extension, dans « Page ».
 
-Pourquoi je l’ai créée
+Vos retours
 
-Tout a commencé dans Firefox, par un fork du Quick Dial de MatMoul. Plus j’ajoutais de vignettes, plus le navigateur mettait de temps à démarrer, alors j’ai revu l’enregistrement des images. J’aurais pu en rester là, mais je me suis pris au jeu. Sont venus ensuite les thèmes, les icônes de sites et même une présentation façon bureau d’ordinateur. L’extension existe maintenant aussi pour Chrome, et une sauvegarde faite dans Firefox s’ouvre ici.
-
-Je développe cette extension seul et son code est ouvert (MPL 2.0). Si quelque chose ne marche pas ou vous manque, écrivez-moi sur GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Je lis tous les messages. Et si elle vous plaît, un petit avis sur cette page aide d’autres personnes à la trouver.
+Je développe cette extension seul et son code est ouvert. Si quelque chose ne marche pas ou vous manque, écrivez-moi sur GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Je lis tous les messages. Et si elle vous plaît, un petit avis sur cette page aide d’autres personnes à la trouver.
