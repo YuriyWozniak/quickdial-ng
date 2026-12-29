@@ -42,7 +42,7 @@ function waitForBackgroundIdle(timeout = 10000) {
 		(function poll() {
 			const app = backgroundPage() && backgroundPage().app;
 			const listening = ['onCreated', 'onChanged', 'onMoved', 'onRemoved'].every(eventName => (mockState.listeners['bm.' + eventName] || []).some(listener => listener.__owner === 'bg'));
-			const busy = !app || !app.settings || app.Tiles._syncing || app.Settings._saveTimer || !listening;
+			const busy = !app || !app.settings || app.Tiles._syncing || app.Store._saveTimer || !listening;
 			const changeMark = mockState.writes.length + ',' + mockState.removes.length + ',' + mockState.nextBookmarkId;
 			quietPolls = !busy && changeMark === lastChangeMark ? quietPolls + 1 : 0;
 			lastChangeMark = changeMark;
