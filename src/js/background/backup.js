@@ -46,14 +46,14 @@ app.Backup._attachBookmarks = async function(folder, bookmarkFolder, idMap, stat
 	const children = folder.children || [];
 	for(const child of children){ // Pass 1: tiles whose bookmark still exists with the same id
 		if(!child || !child.id) continue;
-		const same = pick(b => b.id == child.id && (child.type == TileType.folder ? b.type == 'folder' : b.url == child.url));
+		const same = pick(b => b.id == child.id && (child.type == TileType.folder ? b.type == 'folder' : QDCommon.isSameAddress(b.url, child.url)));
 		if(same) child.__match = same;
 	}
 	// Pass 2. The bookmark for a tile: the one with its id (pass 1), else one with its address or folder name that no
 	// tile has taken yet, else a new one
 	const bookmarkFor = async child => {
 		const isFolder = child.type == TileType.folder;
-		const match = child.__match || pick(b => isFolder ? b.type == 'folder' && b.title == child.title : b.type == 'bookmark' && b.url == child.url);
+		const match = child.__match || pick(b => isFolder ? b.type == 'folder' && b.title == child.title : b.type == 'bookmark' && QDCommon.isSameAddress(b.url, child.url));
 		delete child.__match;
 		if(match){
 			stats.matched++;
