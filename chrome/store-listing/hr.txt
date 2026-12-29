@@ -16,7 +16,7 @@ Sve su pločice u običnoj mapi s oznakama koja se zove „Quick Dial”, među 
 
 Izgled
 
-Prilagoditi se može gotovo sve, od broja redova i stupaca do oblika pločica, razmaka, naslova i pozadine. Možeš uključiti i linije mreže, koje se vide stalno ili samo dok premještaš pločicu. Ne da ti se namještati? Odaberi gotovu temu. Klasična podsjeća na izvorni Quick Dial, Anori i Sumrak imaju pločice poput stakla, a Šljiva je zgodna za veliku mrežu u kojoj su stranice podijeljene u skupine. Uz teme Radna površina, Retro PC i Retro mono stranica izgleda kao radna površina s ikonama. Vlastiti izgled možeš spremiti kao novu temu ili ga izvesti u .json datoteku i podijeliti s drugima.
+Prilagoditi se može gotovo sve, od broja redova i stupaca do oblika pločica, razmaka, naslova i pozadine. Možeš uključiti i linije mreže, koje se vide stalno ili samo dok premještaš pločicu. Ne da ti se namještati? Odaberi gotovu temu. Klasična čuva izvorni izgled, Anori i Sumrak imaju pločice poput stakla, a Šljiva je zgodna za veliku mrežu u kojoj su stranice podijeljene u skupine. Uz teme Radna površina, Retro PC i Retro mono stranica izgleda kao radna površina s ikonama. Vlastiti izgled možeš spremiti kao novu temu ili ga izvesti u .json datoteku i podijeliti s drugima.
 
 Privatnost
 
@@ -39,6 +39,6 @@ Chrome prikazuje pločice na novim karticama. Želiš li ih vidjeti i kad pokren
 
 Zašto sam ga napravio
 
-Quick Dial NG nastao je u Firefoxu, kao fork Quick Diala autora MatMoul (https://addons.mozilla.org/firefox/addon/quick-dial/). Što sam imao više pločica, preglednik se sporije pokretao, pa sam promijenio način spremanja slika. Mogao sam tu i stati, ali sam se zanio, pa su stigle i teme, ikone stranica, čak i izgled radne površine računala. Sada radi i u Chromeu, a ovdje možeš otvoriti i sigurnosnu kopiju iz Firefoxa.
+Dodatak je nastao u Firefoxu, kao fork Quick Diala autora MatMoul. Što sam imao više pločica, preglednik se sporije pokretao, pa sam promijenio način spremanja slika. Mogao sam tu i stati, ali sam se zanio, pa su stigle i teme, ikone stranica, čak i izgled radne površine računala. Sada radi i u Chromeu, a ovdje možeš otvoriti i sigurnosnu kopiju iz Firefoxa.
 
 Dodatak razvijam sâm, a kôd je otvoren (MPL 2.0). Ako nešto ne radi ili ti nešto nedostaje, javi se na GitHubu (https://github.com/YuriyWozniak/quickdial-ng/issues). Pročitam svaku poruku. A ako ti se dodatak sviđa, kratka recenzija na ovoj stranici pomaže drugima da ga pronađu.
