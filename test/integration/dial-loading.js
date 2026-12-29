@@ -36,8 +36,8 @@ const askedSince = testPage => testPage.inHost(() => {
 });
 // A tile's title given just before the dial opens
 const LATE_TITLE = 'Renamed late';
-// Where a tile's picture comes from (QDCommon.ImageSource): the site's icon
-const SITE_ICON = 1;
+// Where a tile's picture comes from (QDCommon.ImageSource): the site's icon, or a file of the user's
+const SITE_ICON = 1, OWN_FILE = 3;
 // How many of the bookmark tiles' pictures the background page holds in memory
 const picturesInMemory = testPage => testPage.inHost(ids => ids.filter(id => backgroundPage().app.Images.cached(id)).length, BOOKMARK_IDS);
 // [page, last page, then the titles on the page ('-' for an empty cell)]
@@ -114,7 +114,7 @@ module.exports = {
 		await picturesShown(testPage);
 		testPage.check('...and its picture once it is made', true);
 
-		// ----- icons keep their shape: the room for pictures is wider than they are -----
+		// ----- icons and the user's own pictures keep their shape: the room for pictures is wider than they are -----
 		const setSource = source => testPage.inHost(imageSource => {
 			const tile = backgroundPage().app.Tiles.getTileById('b2');
 			if (imageSource == null) delete tile.imageSource; else tile.imageSource = imageSource;
@@ -124,6 +124,9 @@ module.exports = {
 		await setSource(SITE_ICON);
 		await testPage.waitFor('the icon to be shown whole', () => frameWindow('dial').getComputedStyle(frameWindow('dial').document.querySelectorAll('table.qd-grid a')[1].firstChild).backgroundSize === 'contain');
 		testPage.check('an icon is shown whole, in its own shape; a screenshot fills its tile', testPage.same(await sizesShown(), ['100% 100%', 'contain']), await sizesShown());
+		await setSource(OWN_FILE);
+		await testPage.waitFor('the own picture to cover the tile', () => frameWindow('dial').getComputedStyle(frameWindow('dial').document.querySelectorAll('table.qd-grid a')[1].firstChild).backgroundSize === 'cover');
+		testPage.check('the user\'s own picture covers its tile, in its own shape', testPage.same(await sizesShown(), ['100% 100%', 'cover']), await sizesShown());
 		await setSource(null);
 		await testPage.waitFor('the picture to fill the tile again', () => frameWindow('dial').getComputedStyle(frameWindow('dial').document.querySelectorAll('table.qd-grid a')[1].firstChild).backgroundSize === '100% 100%');
 

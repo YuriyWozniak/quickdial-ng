@@ -110,6 +110,7 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 
 ```
 - Site icons, letter tiles and icons from the icon picker keep their shape: a round icon is round in every theme, and a wide or tall logo isn't squeezed into a square. A tile with a Fit of its own shows them as before.
+- Your own pictures keep their shape too: they fill the tile, and what doesn't fit is cut off at the edges, where they were stretched before. Choose Stretch as the Fit in Properties to have a tile as it was.
 - In Firefox, a site icon in the SVG format no longer comes out half as wide. Refresh a tile to get its icon again.
 - A tile whose address was typed without the slash at the end ("https://example.com") keeps its own picture and "Keep this picture".
 - The spinner of a tile that is loading has its normal size on a tile with a Fit of its own too.

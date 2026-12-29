@@ -60,7 +60,7 @@ var QDCommon = Object.freeze({
 		newTab: 1
 	}),
 	// How a picture fills its box (applyImageMode): backgroundMode, grid.backIconMode, grid.folderIconMode and
-	// a tile's imageMode. `inherit` is a tile's "Default": the folder picture's mode, or stretched.
+	// a tile's imageMode. `inherit` is a tile's "Default" (defaultImageMode).
 	ImageMode: Object.freeze({
 		inherit: -1,
 		stretch: 0,
@@ -267,14 +267,18 @@ var QDCommon = Object.freeze({
 	},
 
 	/**
-	 * Whether a tile shows an icon: the site's, a letter tile or one of the icon picker. By default (no imageMode of its own)
-	 * it is shown whole, in its own shape; any other picture fills the tile.
-	 * @param {{ image?: string|null, imageSource?: number }} tile
-	 * @returns {boolean}
+	 * How a tile's picture fills it by default (no imageMode of its own), in its own shape: an icon (the site's, a letter tile
+	 * or one of the icon picker) is shown whole, the user's own picture covers the tile. `inherit` for the others: a screenshot,
+	 * made in the tile's shape, is stretched, and the default folder picture has a mode in the settings (grid.folderIconMode).
+	 * @param {{ type: number, image?: string|null, imageSource?: number }} tile
+	 * @returns {number} one of ImageMode
 	 */
-	showsIcon(tile){
-		const { siteIcon, letter, icon } = QDCommon.ImageSource, source = tile.imageSource;
-		return !!tile.image && tile.image != QDCommon.PictureMark.none && (source == siteIcon || source == letter || source == icon);
+	defaultImageMode(tile){
+		const { ImageMode, ImageSource } = QDCommon, source = tile.imageSource;
+		if(!tile.image || tile.image == QDCommon.PictureMark.none) return ImageMode.inherit;
+		if(source == ImageSource.siteIcon || source == ImageSource.letter || source == ImageSource.icon) return ImageMode.contain;
+		// A folder has no page to make a screenshot of: its picture is the user's even where no source is stored (set before 0.9.0)
+		return source == ImageSource.file || tile.type == QDCommon.TileType.folder ? ImageMode.cover : ImageMode.inherit;
 	},
 
 	// Whether an address names its scheme ("https://a.example", "about:config"), unlike "a.example"

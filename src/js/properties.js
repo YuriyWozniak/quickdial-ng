@@ -82,8 +82,8 @@ propertiesPage.showImage = function(){
 	ImageEmpty.hidden = !!css;
 	let mode = +ImageMode.value;
 	if(mode == QDCommon.ImageMode.inherit){ // what "Default" means on the dial
-		if(QDCommon.showsIcon({ image: picture, imageSource: propertiesPage.edited.source })) mode = QDCommon.ImageMode.contain;
-		else mode = isFolder ? propertiesPage.settings.grid.folderIconMode : QDCommon.ImageMode.stretch;
+		mode = QDCommon.defaultImageMode({ type: propertiesPage.tile.type, image: picture, imageSource: propertiesPage.edited.source });
+		if(mode == QDCommon.ImageMode.inherit) mode = isFolder ? propertiesPage.settings.grid.folderIconMode : QDCommon.ImageMode.stretch;
 	}
 	QDCommon.applyImageMode(mode, ImagePreview.style);
 	ImageDefault.disabled = isFolder && !picture;

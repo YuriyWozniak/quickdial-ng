@@ -58,6 +58,19 @@ test('QDCommon: how a picture fills its box, and pictures as CSS values', () => 
 	assert.equal(QDCommon.fromCssUrl(null), null);
 });
 
+test('QDCommon: how a tile\'s picture fills it by default', () => {
+	const { QDCommon } = load('js/common.js');
+	const { ImageMode, ImageSource, defaultImageMode } = QDCommon;
+	const modeOf = (type, imageSource, image = '1') => defaultImageMode({ type, image, imageSource });
+	for (const icon of [ImageSource.siteIcon, ImageSource.letter, ImageSource.icon]) assert.equal(modeOf(TileType.bookmark, icon), ImageMode.contain, 'an icon is shown whole');
+	assert.equal(modeOf(TileType.folder, ImageSource.icon), ImageMode.contain, 'on a folder too');
+	assert.equal(modeOf(TileType.bookmark, ImageSource.file), ImageMode.cover, 'the user\'s own picture covers the tile');
+	assert.equal(modeOf(TileType.folder, ImageSource.file), ImageMode.cover);
+	assert.equal(modeOf(TileType.folder), ImageMode.cover, 'a folder\'s picture is the user\'s, with no source stored too');
+	assert.equal(modeOf(TileType.bookmark), ImageMode.inherit, 'a screenshot of the page');
+	for (const none of [null, '0']) assert.equal(modeOf(TileType.folder, undefined, none), ImageMode.inherit, 'the default folder picture');
+});
+
 test('QDCommon: the tile shape, with the default shape where a value is missing', () => {
 	const { QDCommon } = load('js/common.js');
 	const DEFAULT_RATIO = QDCommon.TILE_RATIO_Y / QDCommon.TILE_RATIO_X;
