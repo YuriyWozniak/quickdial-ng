@@ -129,7 +129,7 @@ dialGrid._addPictureRules = function(add){
 	const g = dialPage.settings.grid, TILE = dialGrid.TILE, applyImageMode = QDCommon.applyImageMode;
 	add(TILE + '.is-empty', ['display: none']);
 	applyImageMode(g.backIconMode, add(TILE + '.is-back :first-child', ['background-image: ' + g.backIcon]));
-	// Folder and bookmark pictures are stretched unless a mode says otherwise (no-repeat comes from the panel's rule)
+	// The default folder picture and screenshots are stretched unless a mode says otherwise (no-repeat comes from the panel's rule)
 	applyImageMode(g.folderIconMode, add(TILE + '.is-folder :first-child', ['background-image: ' + g.folderIcon, 'background-size: 100% 100%']));
 	add(TILE + '.is-bookmark :first-child', ['background-size: 100% 100%']);
 	add(TILE + '.is-loading :first-child', ['background-image: ' + dialGrid.LOADING_ICON, 'background-size: auto', 'background-position: center']);
@@ -286,8 +286,8 @@ dialGrid._resetTile = function(link, tile, className){
 	link.className = className;
 	link.onclick = null;
 	dialGrid._openIn(link, QDCommon.OpenIn.thisTab);
-	const defaultMode = tile && QDCommon.showsIcon(tile) ? QDCommon.ImageMode.contain : QDCommon.ImageMode.inherit;
-	QDCommon.applyImageMode((tile && tile.imageMode) ?? defaultMode, link.firstChild.style);
+	const mode = tile ? tile.imageMode ?? QDCommon.defaultImageMode(tile) : QDCommon.ImageMode.inherit;
+	QDCommon.applyImageMode(mode, link.firstChild.style);
 	if(!tile){
 		dialGrid._setPicture(link, null, null);
 		link.firstChild.style.backgroundImage = '';

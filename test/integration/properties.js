@@ -114,6 +114,10 @@ module.exports = {
 			const popupWindow = frameWindow('dial').document.querySelector('.qd-frame iframe').contentWindow;
 			return popupWindow.ImagePreview.style.backgroundImage.includes('image/webp') && !popupWindow.BtnApply.disabled;
 		});
+		await popup.locator('#ImageMode').selectOption(ImageFit.inherit);
+		const ownPictureSize = await inPopup(testPage, () => ImagePreview.style.backgroundSize);
+		testPage.check('by default a chosen file covers the tile', ownPictureSize === 'cover', ownPictureSize);
+		await popup.locator('#ImageMode').selectOption(ImageFit.contain);
 		await popup.locator('#ImageReset').click();
 		const revertedPicture = await inPopup(testPage, () => ImagePreview.style.backgroundImage.slice(0, 16));
 		testPage.check('a chosen file is shown as WebP; Revert brings back the tile\'s picture', revertedPicture === 'url("data:image/', revertedPicture);
