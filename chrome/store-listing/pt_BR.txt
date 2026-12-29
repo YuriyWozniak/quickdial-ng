@@ -16,7 +16,7 @@ Todos os blocos ficam em uma pasta de favoritos comum, chamada “Quick Dial”,
 
 Aparência
 
-Dá para personalizar quase tudo, do número de linhas e colunas ao formato dos blocos, às margens, aos títulos e ao fundo. Você também pode exibir as linhas da grade, sempre ou só enquanto move um bloco. Não quer ficar ajustando nada? Escolha um tema pronto. Clássico lembra o Quick Dial original, Anori e Crepúsculo têm efeito de vidro, e Ameixa é ótimo para uma grade grande com os sites agrupados. Com Área de trabalho, PC retrô e Retrô mono, a página fica parecendo uma área de trabalho cheia de ícones. Gostou do resultado dos seus ajustes? Salve como um novo tema ou exporte em um arquivo .json para compartilhar.
+Dá para personalizar quase tudo, do número de linhas e colunas ao formato dos blocos, às margens, aos títulos e ao fundo. Você também pode exibir as linhas da grade, sempre ou só enquanto move um bloco. Não quer ficar ajustando nada? Escolha um tema pronto. Clássico mantém o visual original, Anori e Crepúsculo têm efeito de vidro, e Ameixa é ótimo para uma grade grande com os sites agrupados. Com Área de trabalho, PC retrô e Retrô mono, a página fica parecendo uma área de trabalho cheia de ícones. Gostou do resultado dos seus ajustes? Salve como um novo tema ou exporte em um arquivo .json para compartilhar.
 
 Privacidade
 
@@ -39,6 +39,6 @@ O Chrome mostra seus blocos nas novas guias. Para vê-los também quando o Chrom
 
 Por que criei
 
-O Quick Dial NG começou no Firefox, como fork do Quick Dial do MatMoul (https://addons.mozilla.org/firefox/addon/quick-dial/). Quanto mais blocos eu adicionava, mais o navegador demorava para abrir, então mudei a forma de salvar as imagens. Eu podia ter parado por aí, mas tomei gosto pela coisa. Vieram então os temas, os ícones dos sites e até um visual que imita a área de trabalho do computador. Agora ele funciona também no Chrome, e um backup feito no Firefox pode ser aberto aqui.
+A extensão começou no Firefox, como fork do Quick Dial do MatMoul. Quanto mais blocos eu adicionava, mais o navegador demorava para abrir, então mudei a forma de salvar as imagens. Eu podia ter parado por aí, mas tomei gosto pela coisa. Vieram então os temas, os ícones dos sites e até um visual que imita a área de trabalho do computador. Agora ela funciona também no Chrome, e um backup feito no Firefox pode ser aberto aqui.
 
 Desenvolvo a extensão sozinho e o código é aberto (MPL 2.0). Se algo não funcionar ou se sentir falta de alguma coisa, escreva para mim no GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Leio todas as mensagens. E, se gostar, uma avaliação curta nesta página ajuda outras pessoas a encontrar a extensão.

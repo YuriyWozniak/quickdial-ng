@@ -16,7 +16,7 @@ Todos los mosaicos están en una carpeta de marcadores normal y corriente llamad
 
 Aspecto
 
-Se puede personalizar casi todo, desde el número de filas y columnas hasta la forma de los mosaicos, los márgenes, los títulos y el fondo. También puedes mostrar las líneas de la cuadrícula, siempre o solo mientras mueves un mosaico. ¿No te apetece ajustar nada? Elige uno de los temas incluidos. Clásico recuerda al Quick Dial original, Anori y Atardecer tienen efecto de cristal, y Ciruela va muy bien para una cuadrícula grande con los sitios agrupados. Con Escritorio, PC retro y Retro mono, la página parece un escritorio lleno de iconos. Si das con un diseño que te gusta, guárdalo como tema propio o expórtalo a un archivo .json para compartirlo.
+Se puede personalizar casi todo, desde el número de filas y columnas hasta la forma de los mosaicos, los márgenes, los títulos y el fondo. También puedes mostrar las líneas de la cuadrícula, siempre o solo mientras mueves un mosaico. ¿No te apetece ajustar nada? Elige uno de los temas incluidos. Clásico conserva el aspecto original, Anori y Atardecer tienen efecto de cristal, y Ciruela va muy bien para una cuadrícula grande con los sitios agrupados. Con Escritorio, PC retro y Retro mono, la página parece un escritorio lleno de iconos. Si das con un diseño que te gusta, guárdalo como tema propio o expórtalo a un archivo .json para compartirlo.
 
 Privacidad
 
@@ -39,6 +39,6 @@ Chrome muestra tus mosaicos en las pestañas nuevas. Si quieres verlos también 
 
 Por qué la hice
 
-Quick Dial NG empezó en Firefox, como fork del Quick Dial de MatMoul (https://addons.mozilla.org/firefox/addon/quick-dial/). Cuantos más mosaicos añadía, más tardaba el navegador en arrancar, así que cambié la forma de guardar las imágenes. Podría haberlo dejado ahí, pero me fui animando. Así llegaron los temas, los iconos de los sitios y hasta un diseño que imita el escritorio del ordenador. Ahora también funciona en Chrome, y una copia de seguridad hecha en Firefox se puede abrir aquí.
+La extensión empezó en Firefox, como fork del Quick Dial de MatMoul. Cuantos más mosaicos añadía, más tardaba el navegador en arrancar, así que cambié la forma de guardar las imágenes. Podría haberlo dejado ahí, pero me fui animando. Así llegaron los temas, los iconos de los sitios y hasta un diseño que imita el escritorio del ordenador. Ahora también funciona en Chrome, y una copia de seguridad hecha en Firefox se puede abrir aquí.
 
 Desarrollo la extensión yo solo y el código es abierto (MPL 2.0). Si algo no funciona o echas algo en falta, escríbeme en GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Leo todos los mensajes. Y si te gusta, una breve reseña en esta página ayuda a que otros la encuentren.

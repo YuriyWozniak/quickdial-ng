@@ -16,7 +16,7 @@ Tutti i riquadri si trovano in una normale cartella di preferiti chiamata “Qui
 
 Aspetto
 
-Si può personalizzare quasi tutto, dal numero di righe e colonne alla forma dei riquadri, ai margini, ai titoli e allo sfondo. Puoi anche mostrare le linee della griglia, sempre oppure solo mentre sposti un riquadro. Non hai voglia di regolare tutto a mano? Scegli un tema già pronto. Classico ricorda il Quick Dial originale, Anori e Crepuscolo hanno un effetto vetro, mentre Prugna è adatto a una griglia grande con i siti raggruppati. Con Desktop, PC retrò e Retrò mono la pagina sembra un desktop pieno di icone. Se trovi una combinazione che ti piace, salvala come tema personale o esportala in un file .json da condividere.
+Si può personalizzare quasi tutto, dal numero di righe e colonne alla forma dei riquadri, ai margini, ai titoli e allo sfondo. Puoi anche mostrare le linee della griglia, sempre oppure solo mentre sposti un riquadro. Non hai voglia di regolare tutto a mano? Scegli un tema già pronto. Classico mantiene l’aspetto originale, Anori e Crepuscolo hanno un effetto vetro, mentre Prugna è adatto a una griglia grande con i siti raggruppati. Con Desktop, PC retrò e Retrò mono la pagina sembra un desktop pieno di icone. Se trovi una combinazione che ti piace, salvala come tema personale o esportala in un file .json da condividere.
 
 Privacy
 
@@ -39,6 +39,6 @@ Chrome mostra i tuoi riquadri nelle nuove schede. Per vederli anche all’avvio 
 
 Perché l’ho creata
 
-Quick Dial NG è nato in Firefox, come fork del Quick Dial di MatMoul (https://addons.mozilla.org/firefox/addon/quick-dial/). Più riquadri aggiungevo, più il browser ci metteva ad avviarsi, così ho cambiato il modo in cui vengono salvate le immagini. Potevo anche fermarmi lì, ma ci ho preso gusto. Così sono arrivati i temi, le icone dei siti e perfino un aspetto che ricorda il desktop del computer. Ora funziona anche in Chrome, e qui puoi aprire anche un backup fatto in Firefox.
+L’estensione è nata in Firefox, come fork del Quick Dial di MatMoul. Più riquadri aggiungevo, più il browser ci metteva ad avviarsi, così ho cambiato il modo in cui vengono salvate le immagini. Potevo anche fermarmi lì, ma ci ho preso gusto. Così sono arrivati i temi, le icone dei siti e perfino un aspetto che ricorda il desktop del computer. Ora funziona anche in Chrome, e qui puoi aprire anche un backup fatto in Firefox.
 
 Sviluppo l’estensione da solo e il codice è aperto (MPL 2.0). Se qualcosa non funziona o senti la mancanza di qualcosa, scrivimi su GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Leggo tutti i messaggi. E se ti piace, una breve recensione in questa pagina aiuta altre persone a trovarla.

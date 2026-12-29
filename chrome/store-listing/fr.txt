@@ -16,7 +16,7 @@ Toutes les vignettes se trouvent dans un dossier de favoris ordinaire nommé « 
 
 Apparence
 
-Presque tout est personnalisable, du nombre de lignes et de colonnes à la forme des vignettes, en passant par les marges, les titres et l’arrière-plan. Vous pouvez aussi afficher les lignes de la grille, en permanence ou seulement quand vous déplacez une vignette. Pas envie de tout régler ? Prenez un thème prêt à l’emploi. Classique rappelle le Quick Dial d’origine, Anori et Crépuscule jouent sur l’effet de verre, et Prune convient bien à une grande grille où les sites sont regroupés. Avec Bureau, PC rétro et Rétro mono, la page ressemble à un bureau couvert d’icônes. Vos réglages peuvent être enregistrés comme nouveau thème ou exportés dans un fichier .json à partager.
+Presque tout est personnalisable, du nombre de lignes et de colonnes à la forme des vignettes, en passant par les marges, les titres et l’arrière-plan. Vous pouvez aussi afficher les lignes de la grille, en permanence ou seulement quand vous déplacez une vignette. Pas envie de tout régler ? Prenez un thème prêt à l’emploi. Classique garde l’apparence d’origine, Anori et Crépuscule jouent sur l’effet de verre, et Prune convient bien à une grande grille où les sites sont regroupés. Avec Bureau, PC rétro et Rétro mono, la page ressemble à un bureau couvert d’icônes. Vos réglages peuvent être enregistrés comme nouveau thème ou exportés dans un fichier .json à partager.
 
 Vie privée
 
@@ -39,6 +39,6 @@ Chrome affiche vos vignettes dans les nouveaux onglets. Pour les voir aussi au l
 
 Pourquoi je l’ai créée
 
-Quick Dial NG a commencé dans Firefox, comme fork du Quick Dial de MatMoul (https://addons.mozilla.org/firefox/addon/quick-dial/). Plus j’ajoutais de vignettes, plus le navigateur mettait de temps à démarrer, alors j’ai revu l’enregistrement des images. J’aurais pu en rester là, mais je me suis pris au jeu. Sont venus ensuite les thèmes, les icônes de sites et même une présentation façon bureau d’ordinateur. L’extension existe maintenant aussi pour Chrome, et une sauvegarde faite dans Firefox s’ouvre ici.
+Tout a commencé dans Firefox, par un fork du Quick Dial de MatMoul. Plus j’ajoutais de vignettes, plus le navigateur mettait de temps à démarrer, alors j’ai revu l’enregistrement des images. J’aurais pu en rester là, mais je me suis pris au jeu. Sont venus ensuite les thèmes, les icônes de sites et même une présentation façon bureau d’ordinateur. L’extension existe maintenant aussi pour Chrome, et une sauvegarde faite dans Firefox s’ouvre ici.
 
 Je développe cette extension seul et son code est ouvert (MPL 2.0). Si quelque chose ne marche pas ou vous manque, écrivez-moi sur GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Je lis tous les messages. Et si elle vous plaît, un petit avis sur cette page aide d’autres personnes à la trouver.

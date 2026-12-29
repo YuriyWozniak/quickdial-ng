@@ -16,7 +16,7 @@ Alle Kacheln liegen in einem ganz normalen Lesezeichenordner namens „Quick Dia
 
 Aussehen
 
-Anpassen lässt sich fast alles, von der Zahl der Zeilen und Spalten über Kachelform, Abstände und Titel bis zum Hintergrund. Auf Wunsch sehen Sie auch Rasterlinien, entweder dauerhaft oder nur beim Verschieben einer Kachel. Keine Lust, lange an den Einstellungen zu feilen? Dann nehmen Sie ein fertiges Theme. „Klassisch“ erinnert an das ursprüngliche Quick Dial, „Anori“ und „Abenddämmerung“ setzen auf Glasoptik, und „Pflaume“ eignet sich für ein großes Raster mit gruppierten Websites. Mit „Desktop“, „Retro-PC“ und „Retro Mono“ sieht die Seite aus wie ein Desktop voller Symbole. Ihre eigene Gestaltung können Sie als Theme speichern oder als .json-Datei exportieren und weitergeben.
+Anpassen lässt sich fast alles, von der Zahl der Zeilen und Spalten über Kachelform, Abstände und Titel bis zum Hintergrund. Auf Wunsch sehen Sie auch Rasterlinien, entweder dauerhaft oder nur beim Verschieben einer Kachel. Keine Lust, lange an den Einstellungen zu feilen? Dann nehmen Sie ein fertiges Theme. „Klassisch“ behält das ursprüngliche Aussehen, „Anori“ und „Abenddämmerung“ setzen auf Glasoptik, und „Pflaume“ eignet sich für ein großes Raster mit gruppierten Websites. Mit „Desktop“, „Retro-PC“ und „Retro Mono“ sieht die Seite aus wie ein Desktop voller Symbole. Ihre eigene Gestaltung können Sie als Theme speichern oder als .json-Datei exportieren und weitergeben.
 
 Datenschutz
 
@@ -39,6 +39,6 @@ Chrome zeigt Ihre Kacheln in neuen Tabs. Sollen sie auch beim Start von Chrome o
 
 Wie es dazu kam
 
-Angefangen hat Quick Dial NG in Firefox, als Fork von MatMouls Quick Dial (https://addons.mozilla.org/firefox/addon/quick-dial/). Je mehr Kacheln ich hatte, desto länger brauchte der Browser zum Starten, also habe ich die Bilder anders gespeichert. Dabei hätte ich es belassen können, aber dann kam eins zum anderen. Inzwischen gibt es Themes, Website-Symbole und sogar eine Ansicht im Stil eines Computer-Desktops. Jetzt läuft das Ganze auch in Chrome, und eine Sicherung aus Firefox lässt sich hier ebenfalls öffnen.
+Angefangen hat alles in Firefox, als Fork von MatMouls Quick Dial. Je mehr Kacheln ich hatte, desto länger brauchte der Browser zum Starten, also habe ich die Bilder anders gespeichert. Dabei hätte ich es belassen können, aber dann kam eins zum anderen. Inzwischen gibt es Themes, Website-Symbole und sogar eine Ansicht im Stil eines Computer-Desktops. Jetzt läuft das Ganze auch in Chrome, und eine Sicherung aus Firefox lässt sich hier ebenfalls öffnen.
 
 Ich entwickle die Erweiterung allein, der Quellcode ist offen (MPL 2.0). Wenn etwas nicht funktioniert oder Ihnen etwas fehlt, schreiben Sie mir auf GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Ich lese jede Nachricht. Und wenn Ihnen die Erweiterung gefällt, hilft eine kurze Bewertung auf dieser Seite anderen, sie zu finden.

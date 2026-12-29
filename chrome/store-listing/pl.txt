@@ -16,7 +16,7 @@ Wszystkie kafelki znajdują się w zwykłym folderze zakładek o nazwie „Quick
 
 Wygląd
 
-Dostosować można prawie wszystko, od liczby wierszy i kolumn po kształt kafelków, odstępy, tytuły i tło. Możesz też włączyć linie siatki, widoczne stale albo tylko podczas przesuwania kafelka. Nie chce ci się niczego ustawiać? Wybierz gotowy motyw. Klasyczny przypomina oryginalny Quick Dial, Anori i Zmierzch mają efekt szkła, a Śliwka sprawdza się przy dużej siatce, na której witryny są podzielone na grupy. Z motywami Pulpit, Retro PC i Retro Mono strona wygląda jak pulpit z ikonami. Własny wygląd możesz zapisać jako nowy motyw albo wyeksportować do pliku .json i komuś przekazać.
+Dostosować można prawie wszystko, od liczby wierszy i kolumn po kształt kafelków, odstępy, tytuły i tło. Możesz też włączyć linie siatki, widoczne stale albo tylko podczas przesuwania kafelka. Nie chce ci się niczego ustawiać? Wybierz gotowy motyw. Klasyczny zachowuje pierwotny wygląd, Anori i Zmierzch mają efekt szkła, a Śliwka sprawdza się przy dużej siatce, na której witryny są podzielone na grupy. Z motywami Pulpit, Retro PC i Retro Mono strona wygląda jak pulpit z ikonami. Własny wygląd możesz zapisać jako nowy motyw albo wyeksportować do pliku .json i komuś przekazać.
 
 Prywatność
 
@@ -39,6 +39,6 @@ Chrome pokazuje kafelki w nowych kartach. Jeśli chcesz je widzieć także po ur
 
 Dlaczego to zrobiłem
 
-Quick Dial NG powstał w Firefoksie, jako fork Quick Dial autorstwa MatMoula (https://addons.mozilla.org/firefox/addon/quick-dial/). Im więcej miałem kafelków, tym dłużej uruchamiała się przeglądarka, więc zmieniłem sposób zapisywania obrazów. Mogłem na tym poprzestać, ale się wciągnąłem. Tak pojawiły się motywy, ikony witryn, a nawet wygląd przypominający pulpit komputera. Teraz działa też w Chrome, a kopię zapasową z Firefoksa można tu otworzyć.
+Rozszerzenie powstało w Firefoksie, jako fork Quick Dial autorstwa MatMoula. Im więcej miałem kafelków, tym dłużej uruchamiała się przeglądarka, więc zmieniłem sposób zapisywania obrazów. Mogłem na tym poprzestać, ale się wciągnąłem. Tak pojawiły się motywy, ikony witryn, a nawet wygląd przypominający pulpit komputera. Teraz działa też w Chrome, a kopię zapasową z Firefoksa można tu otworzyć.
 
 Rozwijam to rozszerzenie sam, a jego kod jest otwarty (MPL 2.0). Jeśli coś nie działa albo czegoś ci brakuje, napisz na GitHubie (https://github.com/YuriyWozniak/quickdial-ng/issues). Czytam wszystkie zgłoszenia. A jeśli rozszerzenie ci się podoba, krótka recenzja na tej stronie pomoże innym je znaleźć.
