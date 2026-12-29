@@ -188,12 +188,15 @@ async function checkMenus(chrome) {
 	await chrome.stopWorker();
 	const settingsPage = chrome.context.waitForEvent('page', { timeout: WAIT_MS });
 	const items = await chrome.run(async () => (await browser.storage.session.get('menus')).menus);
-	const ids = JSON.parse(items).map(item => item.id);
+	const described = JSON.parse(items), ids = described.map(item => item.id);
 	const missing = await chrome.run(async all => { // an item Chrome doesn't have can't be updated
 		const answers = await Promise.all(all.map(id => browser.contextMenus.update(id, {}).then(() => null, () => id)));
 		return answers.filter(Boolean);
 	}, ids);
 	check('Chrome has every menu item', ids.length > 10 && !missing.length, { ids, missing });
+	const placesOf = id => String(described.find(item => item.id === id).contexts || 'page'); // Chrome shows an item that names none on pages only
+	const misplaced = described.filter(item => item.parentId && placesOf(item.id) !== placesOf(item.parentId)).map(item => item.title || item.id);
+	check('the items of a submenu show where it does (a tile\'s menu opens)', !misplaced.length, misplaced);
 	await chrome.send({ cmd: Commands.getSettings }); // starts the worker
 	const worker = await waitFor('the worker', () => chrome.context.serviceWorkers().at(-1));
 	await worker.evaluate(() => chrome.contextMenus.onClicked.dispatch({ menuItemId: 'toolbarSettings' }, { id: 1 }));
