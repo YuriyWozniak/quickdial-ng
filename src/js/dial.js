@@ -15,7 +15,7 @@ dialPage.pathOf = function(address){
 	const path = new URL(address).searchParams.get('path');
 	return path ? path + '/' : '/';
 };
-dialPage.path = dialPage.pathOf(window.location); // The folder shown
+dialPage.path = dialPage.pathOf(window.location); // The folder shown (dialPage.Folders changes it)
 
 // The page's colour until the settings come is dialbg.js's (from ?bg=); the body's own background is the settings'
 document.addEventListener('DOMContentLoaded', () => {
@@ -35,12 +35,14 @@ window.addEventListener('keyup', e => {
 	if(e.key == 'PageDown') dialPage.turnPage(1);
 	else if(e.key == 'PageUp') dialPage.turnPage(-1);
 });
+window.addEventListener('popstate', () => { dialPage.Folders._show(); }); // The browser's Back and Forward, and Back on the dial
 window.addEventListener('keydown', e => { // Enter on a tile reached with Tab opens it: the click effect shows too
 	const link = e.key == 'Enter' && !e.repeat && dialPage.settings ? document.activeElement : null;
 	if(link && link.tagName == 'A' && dialGrid.cellIndex(link) >= 0) dialGrid.showClick(link);
 });
 // The tiles: one listener each for the whole page, not one per cell (the grid is rebuilt on every settings change)
 document.addEventListener('mousedown', e => { dialPage._onMouseDown(e); });
+document.addEventListener('click', e => { dialPage.Folders._onClick(e); }, true); // Before what else a click does
 document.addEventListener('dragstart', e => { dialPage._onDragStart(e); });
 document.addEventListener('dragover', e => { dialPage._onDragOver(e); });
 document.addEventListener('drop', e => { dialPage._onDrop(e); });
@@ -52,7 +54,7 @@ dialPage.init = function(){
 	dialPage.getSettings().then(settings => {
 		dialPage._waitingForBackground = false;
 		dialPage.Settings._changed(settings);
-		dialPage.getFolder(dialPage.path).then(dialPage.Tiles._changed);
+		dialPage.loadFolder();
 		dialPage.listen();
 	});
 };
@@ -99,6 +101,14 @@ dialPage.getSettings = function(){
 	}).catch(() => null);
 };
 dialPage.getFolder = path => dialPage.source().folderAt(path);
+// Reads the folder shown and draws it, unless the page shows another one by then. Resolves with it, or with nothing when it is gone.
+dialPage.loadFolder = function(){
+	const path = dialPage.path;
+	return dialPage.getFolder(path).then(folder => {
+		if(path == dialPage.path) dialPage.Tiles._changed(folder);
+		return folder;
+	});
+};
 dialPage.getImages = ids => dialPage.source().pictures(ids).catch(() => ({})); // Never rejects
 dialPage.readPictures = function(ids){ // The tiles' pictures from storage.local; never rejects
 	return browser.storage.local.get(ids.map(QDCommon.tilePictureKey)).then(data => {
@@ -122,7 +132,7 @@ dialPage.listen = function(){
 	};
 	QDClient.listen({
 		[Commands.settingsChanged]: () => { dialPage.Stored.forget(); dialPage.getSettings().then(dialPage.Settings._changed); },
-		[Commands.tilesChanged]: () => { dialPage.Stored.forget(); dialPage.getFolder(dialPage.path).then(dialPage.Tiles._changed); },
+		[Commands.tilesChanged]: () => { dialPage.Stored.forget(); dialPage.loadFolder(); },
 		[Commands.menuCreateBookmark]: () => { dialPage.createBookmark(); },
 		[Commands.menuCreateFolder]: () => { dialPage.createFolder(); },
 		[Commands.menuEditProperties]: onTile(link => dialPage.editProperties(link)),
@@ -190,14 +200,14 @@ dialPage.Stored._onWritten = function(changes, area){
 	if(area != 'local' || !('settings' in changes || 'node' in changes)) return;
 	dialPage.Stored.forget();
 	if('settings' in changes) dialPage.getSettings().then(dialPage.Settings._changed);
-	if('node' in changes) dialPage.getFolder(dialPage.path).then(dialPage.Tiles._changed);
+	if('node' in changes) dialPage.loadFolder();
 };
 // The tiles on the page lack a picture the background page would be asked to make. Read from storage, they may only
 // be behind it: the background page is asked for the tiles first (true), and the pictures are asked for when its answer is drawn.
 dialPage.Stored.recheck = function(){
 	if(!dialPage.Stored.isShown) return false;
 	dialPage.Stored.forget();
-	dialPage.getFolder(dialPage.path).then(dialPage.Tiles._changed);
+	dialPage.loadFolder();
 	return true;
 };
 
@@ -256,7 +266,72 @@ dialPage.turnPage = function(step){ // Mouse wheel, PageDown / PageUp
 	const page = dialGrid.page + step;
 	if(page < 1 || page > dialGrid.maxPage) return;
 	dialGrid.page = page;
+	window.history.replaceState({ ...window.history.state, page }, ''); // For when the browser goes back to this folder
 	dialPage.draw();
+};
+
+// ----- Opening folders -----
+// A folder opens in the page that shows its tile: the page stays, and only the tiles change, which takes a third of the
+// time a new page does. Each folder has its own address and its own place in the tab's history, as a page has, so
+// Back, Forward, reloading and bookmarks work as with pages. A place in the history remembers (history.state):
+//   openedFrom  the folder this one was opened from in the page (null: none); missing where the page was loaded
+//   page        the page of the folder that was shown, once another than the first was
+dialPage.Folders = { _hasJustOpened: false }; // _hasJustOpened: the last click opened a folder
+dialPage.Folders._onClick = function(e){
+	const link = e.target.closest ? e.target.closest('a') : null, isTile = !!link && dialGrid.cellIndex(link) >= 0;
+	const isBack = isTile && link.classList.contains('is-back'), isFolder = isTile && link.classList.contains('is-folder');
+	if(isTile && !isBack && e.detail > 1 && dialPage.Folders._hasJustOpened){ // A double click on a folder: its second click is on a tile of that folder
+		e.preventDefault();
+		e.stopPropagation();
+		return;
+	}
+	dialPage.Folders._hasJustOpened = false;
+	if(!(isBack || isFolder) || dialPage.Folders._opensElsewhere(e, link)) return;
+	e.preventDefault();
+	dialPage.Folders._hasJustOpened = true;
+	if(isBack) dialPage.Folders._goBack(link.href);
+	else dialPage.Folders._open(link.href);
+};
+// Whether a click opens the link in a new tab or window: that is the browser's to do
+dialPage.Folders._opensElsewhere = (e, link) => !!link.target || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey;
+dialPage.Folders._open = function(address){
+	window.history.pushState({ openedFrom: dialPage.path }, '', address);
+	dialPage.Folders._show();
+};
+// Back goes back in the tab's history when the tab came from the folder above, so it isn't there twice; otherwise (the
+// folder was opened in a new tab, or from a link) the folder above takes this one's place.
+dialPage.Folders._goBack = function(address){
+	if(dialPage.Folders._cameFrom(dialPage.pathOf(address))) window.history.back(); // Answered by popstate, or by the page before this one
+	else {
+		window.history.replaceState({ openedFrom: null }, '', address);
+		dialPage.Folders._show();
+	}
+};
+dialPage.Folders._cameFrom = function(path){ // Whether the place before this one in the tab's history is the dial on the folder at path
+	const { state } = window.history;
+	if(state && state.openedFrom !== undefined) return state.openedFrom == path;
+	if(window.history.length < 2 || !document.referrer) return false;
+	try {
+		const from = new URL(document.referrer);
+		return from.origin == window.location.origin && from.pathname == window.location.pathname && dialPage.pathOf(from) == path;
+	} catch(e) {
+		return false;
+	}
+};
+// Shows the folder of the page's address in place of the one shown. A folder that is gone, or a dialog open over the
+// tiles (the browser's Back leaves both behind), has the page loaded again instead.
+dialPage.Folders._show = function(){
+	const { state } = window.history;
+	if(document.querySelector('.qd-overlay')){
+		window.location.reload();
+		return;
+	}
+	dialPage.path = dialPage.pathOf(window.location);
+	dialGrid.page = (state && state.page) || 1;
+	dialPage._selectedLink = null;
+	dialPage._asked = { missing: new Map(), lost: new Map() };
+	if(document.activeElement) document.activeElement.blur(); // The tile that had the focus is another one now
+	if(dialPage.settings) dialPage.loadFolder().then(folder => { if(!folder) window.location.reload(); });
 };
 // One page per wheel gesture: the first event turns a page, the rest are ignored until the wheel has rested for
 // WHEEL_REST. A mouse notch is a gesture of its own; a touchpad swipe sends many events.

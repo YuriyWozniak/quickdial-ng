@@ -199,6 +199,54 @@ async function checkPictures(chrome, site) {
 	await newTab.close();
 }
 
+// Shows each folder and waits until the worker has stored what its tiles lacked: from then on the dial doesn't need it
+async function showOnce(chrome, paths) {
+	for (const path of paths) {
+		const page = await chrome.openDial('?path=' + encodeURIComponent(path));
+		let before = null;
+		await waitFor('the storage to rest', async () => {
+			await wait(SETTLE_MS);
+			const names = await page.evaluate(async () => Object.keys(await browser.storage.local.get(null)).sort().join()), isResting = names === before;
+			before = names;
+			return isResting;
+		});
+		await page.close();
+	}
+}
+// A folder opens in the page itself, in a real new tab (whose address Chrome shows as its own) and without the worker
+async function checkFolders(chrome, site) {
+	const folder = (await tilesOf(chrome)).find(tile => tile.title === 'Work');
+	await chrome.run(({ parentId, url }) => browser.bookmarks.create({ parentId, title: 'inside', url }), { parentId: folder.id, url: site + '/inside' });
+	const insideTiles = async () => (await chrome.send({ cmd: Commands.getFolder, path: '/Work/' })).children;
+	const inside = await waitFor('the tile in the folder', async () => (await insideTiles())[0]);
+	await chrome.send({ cmd: Commands.useSiteIcon, path: '/Work/', id: inside.id }); // with its picture made, the page has nothing to ask the worker for
+	await waitFor('its picture', async () => (await insideTiles())[0].image === '1');
+	await showOnce(chrome, ['/', '/Work']);
+	await chrome.stopWorker();
+	const page = await chrome.open('chrome://newtab');
+	await page.waitForSelector('a.is-folder');
+	const topTitles = await titlesOn(page);
+	await page.evaluate(() => { window.isSamePage = true; });
+	await page.click('a.is-folder');
+	await waitFor('the folder', async () => await page.title() === 'Work');
+	const opened = { titles: await titlesOn(page), address: page.url(), isSamePage: await page.evaluate(() => window.isSamePage) };
+	check('a folder opens in the same page, under its own address', String(opened.titles) === 'Page inside' && opened.address.endsWith('&path=%2FWork') && opened.isSamePage, opened);
+	await page.evaluate(() => { history.back(); });
+	await waitFor('the top folder', async () => await page.title() === 'Quick Dial');
+	const back = { titles: await titlesOn(page), isSamePage: await page.evaluate(() => window.isSamePage), workers: (await chrome.targets('service_worker')).length };
+	check('the browser\'s Back returns to the tiles, and the worker isn\'t started for any of it', String(back.titles) === String(topTitles) && back.isSamePage && !back.workers, back);
+	await page.evaluate(() => { history.forward(); });
+	await waitFor('the folder again', async () => await page.title() === 'Work');
+	await page.reload();
+	await waitFor('the folder after a reload', async () => await page.title() === 'Work');
+	await page.click('a.is-back');
+	await waitFor('the top folder from the Back tile', async () => await page.title() === 'Quick Dial');
+	check('after a reload the Back tile still goes back in the tab\'s history', await page.evaluate(() => history.state === null), await page.evaluate(() => history.state));
+	await page.close();
+	await chrome.run(id => browser.bookmarks.remove(id), inside.id);
+	await waitFor('the folder to be empty', async () => !(await insideTiles()).length);
+}
+
 async function checkMenus(chrome) {
 	await chrome.stopWorker();
 	const settingsPage = chrome.context.waitForEvent('page', { timeout: WAIT_MS });
@@ -289,7 +337,7 @@ async function main() {
 		fs.writeFileSync(path.join(extensionDir, CONTROL_PAGE), '<!DOCTYPE html><title>Smoke test</title>');
 		chrome = await Chrome.start(extensionDir);
 		console.log('Chrome ' + chrome.context.browser()?.version());
-		for (const checks of [checkBookmarks, checkDragging, checkPictures, checkMenus, checkSettings, checkBackup, checkLinks]) {
+		for (const checks of [checkBookmarks, checkDragging, checkPictures, checkFolders, checkMenus, checkSettings, checkBackup, checkLinks]) {
 			await checks(chrome, site).catch(e => check(checks.name, false, e.message));
 		}
 		check('no script errors', !chrome.errors.length, chrome.errors);
