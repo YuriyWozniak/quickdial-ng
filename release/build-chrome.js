@@ -21,6 +21,7 @@ const PAGE_SCRIPTS = {
 	'dial.html': { before: 'js/dial.js', scripts: ['js/browserlinks.js', 'js/startpages.js', 'js/welcome.js'] },
 	'html/settings.html': { before: 'js/settings.js', scripts: ['js/startpages.js', 'js/settingschrome.js'] }
 };
+const LOGO = path.join(ROOT, 'release', 'amo-icon.svg'); // the welcome's (js/welcome.js); the icons of chrome/img are made from it too
 const ZIP_FLAG = '--zip';
 const CHROME_ONLY_TEXT = /^chrome[A-Z]/; // the keys of chrome/texts.json that src/ doesn't have
 
@@ -72,7 +73,8 @@ function build(outDir) {
 	fs.rmSync(outDir, { recursive: true, force: true });
 	fs.cpSync(SRC, outDir, { recursive: true });
 	for (const file of FIREFOX_ONLY) fs.rmSync(path.join(outDir, file));
-	for (const folder of ['js', 'html', 'img']) fs.cpSync(path.join(CHROME, folder), path.join(outDir, folder), { recursive: true });
+	for (const folder of ['js', 'html', 'css', 'img']) fs.cpSync(path.join(CHROME, folder), path.join(outDir, folder), { recursive: true });
+	fs.copyFileSync(LOGO, path.join(outDir, 'img', 'logo.svg'));
 	fs.writeFileSync(path.join(outDir, MANIFEST), JSON.stringify(buildManifest(), null, '\t') + '\n');
 	fs.writeFileSync(path.join(outDir, 'worker.js'), buildWorker());
 	applyTexts(outDir);

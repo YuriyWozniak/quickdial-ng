@@ -1,0 +1,70 @@
+/* Quick Dial NG for Chrome — the welcome on an empty dial (js/welcome.js). Loaded with it, after css/ui.css, whose tokens
+   and controls it uses. From top to bottom: the logo with the title and the two ways to begin, the tips, and Chrome's
+   own settings for its start in a band of their own. */
+.qd-welcome {
+	position: fixed;
+	inset: 0;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	width: 680px;
+	max-width: calc(100% - 32px);
+	height: fit-content;
+	max-height: calc(100% - 32px);
+	margin: auto;
+	overflow: auto;
+	scrollbar-width: thin;
+	font-size: 14px;
+	line-height: 1.45;
+	background: var(--qd-surface);
+	border: 1px solid color-mix(in srgb, var(--qd-border) 60%, transparent);
+	border-radius: 16px;
+	box-shadow: var(--qd-shadow-lg);
+	animation: qd-pop .2s var(--qd-ease);
+}
+.qd-welcome-close { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; }
+.qd-welcome-close svg, .qd-welcome-icon svg { fill: none; stroke: currentcolor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the logo beside the title, the text and the buttons */
+.qd-welcome-head { display: flex; align-items: flex-start; gap: 24px; padding: 32px; padding-inline-end: 56px; }
+.qd-welcome-logo { flex: none; width: 88px; height: 88px; }
+.qd-welcome .qd-title { margin: 0 0 var(--qd-gap-sm); font-size: 24px; }
+.qd-welcome-text { color: var(--qd-muted); }
+.qd-welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.qd-welcome-actions .qd-btn { height: 38px; padding: 0 18px; }
+
+/* the tips, two in a row where there is room */
+.qd-welcome-tips {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	gap: 20px 28px;
+	margin: 0 32px;
+	padding: 24px 0 28px;
+	list-style: none;
+	border-top: 1px solid var(--qd-border-soft);
+}
+.qd-welcome-tip { display: flex; gap: var(--qd-gap); font-size: var(--qd-font-size); color: var(--qd-muted); }
+.qd-welcome-tip b { font-size: 14px; font-weight: 600; color: var(--qd-text); }
+.qd-welcome-icon {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	color: var(--qd-accent-ink);
+	background: var(--qd-accent-soft);
+	border-radius: var(--qd-radius);
+}
+.qd-welcome-icon svg { width: 20px; height: 20px; }
+
+.qd-welcome-start { padding: 18px 32px 20px; font-size: var(--qd-font-size); color: var(--qd-muted); background: var(--qd-surface-2); border-top: 1px solid var(--qd-border-soft); }
+
+@media (width <= 560px) {
+	.qd-welcome-head { flex-direction: column; gap: 14px; padding: 24px 20px; }
+	.qd-welcome-logo { width: 64px; height: 64px; }
+	.qd-welcome-tips { margin: 0 20px; }
+	.qd-welcome-start { padding-inline: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.qd-welcome { animation: none; }
+}

@@ -16,6 +16,7 @@ const WAIT_MS = 15000; // longest wait for something to happen
 const POLL_MS = 50;
 const SETTLE_MS = 700; // the worker's first look at the bookmarks (app.SYNC_DELAY), and the saves after it
 const WINDOW_SIZE = { width: 1280, height: 900 };
+const WELCOME = '.qd-welcome'; // on an empty dial (chrome/js/welcome.js)
 const CONTROL_PAGE = 'smoke-test.html'; // an empty extension page, added to the build: the test's own calls run there
 const SAMPLE = 0.5; // where a captured picture is looked at: its middle
 const RED_MIN = 180, OTHER_MAX = 80; // a pixel that counts as the capture page's red
@@ -103,8 +104,19 @@ async function checkBookmarks(chrome, site) {
 	const newTab = await chrome.open('chrome://newtab');
 	await newTab.waitForSelector('table.qd-grid', { state: 'attached' });
 	check('a new tab is the dial', newTab.url() === chrome.base + 'dial.html', newTab.url());
-	await newTab.waitForSelector('.qd-dialog');
-	check('an empty dial has a title and a welcome', await newTab.title() === 'Quick Dial' && await newTab.locator('.qd-dialog button').count() === 4, await newTab.title());
+	await newTab.waitForSelector(WELCOME);
+	check('an empty dial has a title and a welcome', await newTab.title() === 'Quick Dial' && await newTab.locator(WELCOME + ' button').count() === 5, await newTab.title());
+	const tips = await newTab.locator(WELCOME + ' li').allTextContents();
+	check('its tips name the menu items', tips.length === 4 && tips[1].includes('Add to Quick Dial NG') && !tips.some(tip => /\$\d|chromeTip/.test(tip)), tips);
+	const closedDial = await chrome.openDial();
+	await closedDial.locator(WELCOME + ' .qd-welcome-close').click();
+	await closedDial.evaluate(() => window.dialPage.draw());
+	await wait(SETTLE_MS);
+	check('a closed welcome stays away from its page', await closedDial.locator(WELCOME).count() === 0);
+	await closedDial.reload();
+	await closedDial.waitForSelector(WELCOME);
+	check('the next empty dial has it again', true);
+	await closedDial.close();
 	const folder = await waitFor('the dial\'s bookmarks folder', async () => (await chrome.run(() => browser.bookmarks.search({ title: 'Quick Dial' })))[0]);
 	const [parent] = await chrome.run(id => browser.bookmarks.get(id), folder.parentId);
 	check('its folder is made in Other bookmarks', parent.folderType === 'other', parent);
@@ -113,7 +125,7 @@ async function checkBookmarks(chrome, site) {
 	await chrome.run(({ parentId, url }) => browser.bookmarks.create({ parentId, title: 'added', url }), { parentId: folder.id, url: site + '/added' });
 	await waitFor('the new bookmark on the dial', async () => (await titlesOn(newTab)).length === 1);
 	check('a bookmark made while the worker is stopped comes to an open dial', true);
-	check('the welcome goes with the first tile', await newTab.locator('.qd-dialog').count() === 0);
+	check('the welcome goes with the first tile', await newTab.locator(WELCOME).count() === 0);
 
 	await chrome.send({ cmd: Commands.createBookmark, path: '/', url: site + '/second', title: 'second' });
 	await chrome.send({ cmd: Commands.createFolder, path: '/', name: 'Work' });

@@ -34,11 +34,11 @@ export default [
 	{ ignores: ['node_modules/**', 'web-ext-artifacts/**', 'test/node_modules/**', 'release/node_modules/**', 'release/signed/**'] },
 	{ files: ['**/*.js', '**/*.mjs'], ...js.configs.recommended },
 	// The project's own rules (eslint-rules/), for every script and stylesheet; each block below turns on those it needs
-	{ files: ['**/*.js', '**/*.mjs', 'src/**/*.css'], plugins: { qdng } },
+	{ files: ['**/*.js', '**/*.mjs', 'src/**/*.css', 'chrome/**/*.css'], plugins: { qdng } },
 
 	// Stylesheets: the recommended rules, and logical properties for left and right (CODE_STYLE.md: layout works right to left too)
 	{
-		files: ['src/**/*.css'],
+		files: ['src/**/*.css', 'chrome/**/*.css'],
 		plugins: { css },
 		language: 'css/css',
 		rules: {
@@ -92,7 +92,7 @@ export default [
 	// Chrome's own scripts (chrome/js): the service worker's, the offscreen document's, and those of the pages
 	{ files: ['chrome/js/background.js'], languageOptions: { globals: { app: 'readonly' } } },
 	{ files: ['chrome/js/settingschrome.js'], languageOptions: { globals: { ...idsOf('./src/html/settings.html'), QDStartPages: 'readonly' } } },
-	{ files: ['chrome/js/welcome.js'], languageOptions: { globals: { dialPage: 'readonly', QDStartPages: 'readonly' } } },
+	{ files: ['chrome/js/welcome.js'], languageOptions: { globals: { dialPage: 'readonly', QDUI: 'readonly', QDStartPages: 'readonly' } } },
 	// The scripts that define those globals (with `var` and an /* exported */ comment, so they are window properties)
 	{ files: ['src/js/common.js'], languageOptions: { globals: { QDCommon: 'off', QDClient: 'off' } } },
 	{ files: ['src/js/themes.js'], languageOptions: { globals: { QDThemes: 'off', QDTileLook: 'off', QDThemeList: 'off' } } },
