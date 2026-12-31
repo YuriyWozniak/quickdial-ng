@@ -15,11 +15,12 @@ app.ContextMenus.initMenu = function(){ // (Called from app.init) Creates all me
 	const toDial = cmd => (info, tab) => { browser.tabs.sendMessage(tab.id, { cmd }).catch(() => {}); };
 	const openSettings = () => { app.openSettings(); };
 	const dialPages = ['moz-extension://*' + QDCommon.DIAL_PAGE, 'moz-extension://*' + QDCommon.DIAL_PAGE + '?*'];
-	const newItems = parentId => { // "New" › Bookmark, Folder
-		create({ id: parentId + 'new', parentId, title: text('menuNew') });
-		create({ parentId: parentId + 'new', title: text('menuNewBookmark'), onclick: toDial(Commands.menuCreateBookmark) });
-		create({ parentId: parentId + 'new', title: text('menuNewFolder'), onclick: toDial(Commands.menuCreateFolder) });
-		create({ parentId, type: 'separator' });
+	// A tile's address tells what the tile is: the items that can do nothing for a folder show on web pages only
+	const webPages = ['http://*/*', 'https://*/*'];
+	const folders = ['moz-extension://*' + QDCommon.DIAL_PAGE + '?*&path=*']; // as dialGrid.folderAddress (js/grid.js) writes them
+	const newItems = parentId => {
+		create({ parentId, title: text('dialogNewBookmarkTitle'), onclick: toDial(Commands.menuCreateBookmark) });
+		create({ parentId, title: text('dialogNewFolderTitle'), onclick: toDial(Commands.menuCreateFolder) });
 	};
 
 	// Web pages: add the page to the dial
@@ -35,16 +36,18 @@ app.ContextMenus.initMenu = function(){ // (Called from app.init) Creates all me
 	// The dial page's background
 	create({ id: 'pagemenu', title: text('extensionName'), documentUrlPatterns: dialPages, contexts: ['page'] });
 	newItems('pagemenu');
+	create({ parentId: 'pagemenu', type: 'separator' });
 	create({ parentId: 'pagemenu', title: text('menuSettings'), onclick: openSettings });
 	create({ parentId: 'pagemenu', title: text('menuImportQuickDial'), onclick: () => { app.openSettings('backup'); } });
-	// A tile on the dial
+	// A tile on the dial. Its sections: new tiles, the tile's picture, the tile itself, Settings
 	create({ id: 'itemmenu', title: text('extensionName'), documentUrlPatterns: dialPages, contexts: ['link'] });
 	newItems('itemmenu');
+	create({ parentId: 'itemmenu', type: 'separator', targetUrlPatterns: [...webPages, ...folders] });
+	create({ parentId: 'itemmenu', title: text('menuRefreshItem'), targetUrlPatterns: webPages, onclick: toDial(Commands.menuRefreshTile) });
+	create({ parentId: 'itemmenu', title: text('menuCapturePage'), targetUrlPatterns: [...webPages, ...folders], onclick: toDial(Commands.menuCapturePage) });
+	create({ parentId: 'itemmenu', title: text('menuUseSiteIcon'), targetUrlPatterns: webPages, onclick: toDial(Commands.menuUseSiteIcon) });
+	create({ parentId: 'itemmenu', type: 'separator' });
 	create({ parentId: 'itemmenu', title: text('menuProperties'), onclick: toDial(Commands.menuEditProperties) });
-	create({ id: 'itemmenupicture', parentId: 'itemmenu', title: text('menuPicture') }); // Picture › the ways to make the tile's picture
-	create({ parentId: 'itemmenupicture', title: text('menuRefreshItem'), onclick: toDial(Commands.menuRefreshTile) });
-	create({ parentId: 'itemmenupicture', title: text('menuCapturePage'), onclick: toDial(Commands.menuCapturePage) });
-	create({ parentId: 'itemmenupicture', title: text('menuUseSiteIcon'), onclick: toDial(Commands.menuUseSiteIcon) });
 	create({ parentId: 'itemmenu', title: text('menuDeleteItem'), onclick: toDial(Commands.menuDeleteTile) });
 	create({ parentId: 'itemmenu', type: 'separator' });
 	create({ parentId: 'itemmenu', title: text('menuSettings'), onclick: openSettings });

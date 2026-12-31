@@ -90,7 +90,9 @@
 			const parent = item.parentId && items.find(other => other.id == item.parentId);
 			if(!item.contexts && parent) item.contexts = parent.contexts; // Firefox does this itself; in Chrome the item would show for pages only
 			if(item.contexts) item.contexts = item.contexts.map(context => context == 'browser_action' ? 'action' : context);
-			if(item.documentUrlPatterns) item.documentUrlPatterns = item.documentUrlPatterns.filter(pattern => !pattern.startsWith('ftp:')).map(chromePattern);
+			for(const key of ['documentUrlPatterns', 'targetUrlPatterns']){
+				if(item[key]) item[key] = item[key].filter(pattern => !pattern.startsWith('ftp:')).map(chromePattern);
+			}
 			if(onclick) actions.set(item.id, onclick);
 			items.push(item);
 			updateSoon();

@@ -7,20 +7,8 @@
     "message": "Додај у Quick Dial NG"
   },
 
-  "menuNew": {
-    "message": "Ново"
-  },
-
-  "menuNewBookmark": {
-    "message": "Обележивач"
-  },
-
   "dialogNewBookmarkPrompt": {
     "message": "Унесите адресу новог обележивача:"
-  },
-
-  "menuNewFolder": {
-    "message": "Фасцикла"
   },
 
   "dialogNewFolderPrompt": {
@@ -37,10 +25,6 @@
 
   "menuCapturePage": {
     "message": "Сними у новом језичку"
-  },
-
-  "menuPicture": {
-    "message": "Слика"
   },
 
   "menuUseSiteIcon": {

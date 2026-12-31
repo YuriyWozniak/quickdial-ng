@@ -7,20 +7,8 @@
     "message": "Zu Quick Dial NG hinzufügen"
   },
 
-  "menuNew": {
-    "message": "Neu"
-  },
-
-  "menuNewBookmark": {
-    "message": "Lesezeichen"
-  },
-
   "dialogNewBookmarkPrompt": {
     "message": "Adresse des neuen Lesezeichens:"
-  },
-
-  "menuNewFolder": {
-    "message": "Ordner"
   },
 
   "dialogNewFolderPrompt": {
@@ -37,10 +25,6 @@
 
   "menuCapturePage": {
     "message": "In einem neuen Tab aufnehmen"
-  },
-
-  "menuPicture": {
-    "message": "Bild"
   },
 
   "menuUseSiteIcon": {

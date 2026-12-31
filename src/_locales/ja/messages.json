@@ -7,20 +7,8 @@
     "message": "Quick Dial NG に追加"
   },
 
-  "menuNew": {
-    "message": "新規作成"
-  },
-
-  "menuNewBookmark": {
-    "message": "ブックマーク"
-  },
-
   "dialogNewBookmarkPrompt": {
     "message": "新しいブックマークの URL を入力してください:"
-  },
-
-  "menuNewFolder": {
-    "message": "フォルダー"
   },
 
   "dialogNewFolderPrompt": {
@@ -45,10 +33,6 @@
 
   "menuCapturePage": {
     "message": "新しいタブで撮影"
-  },
-
-  "menuPicture": {
-    "message": "画像"
   },
 
   "menuUseSiteIcon": {

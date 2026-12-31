@@ -7,20 +7,8 @@
     "message": "Dodaj u Quick Dial NG"
   },
 
-  "menuNew": {
-    "message": "Novo"
-  },
-
-  "menuNewBookmark": {
-    "message": "Zabilješka"
-  },
-
   "dialogNewBookmarkPrompt": {
     "message": "Upiši adresu nove zabilješke:"
-  },
-
-  "menuNewFolder": {
-    "message": "Mapa"
   },
 
   "dialogNewFolderPrompt": {
@@ -45,10 +33,6 @@
 
   "menuCapturePage": {
     "message": "Snimi u novoj kartici"
-  },
-
-  "menuPicture": {
-    "message": "Slika"
   },
 
   "menuUseSiteIcon": {
