@@ -8,7 +8,7 @@ app.SiteIcons = {};
 app.SiteIcons.MAX_ICON_BYTES = 1024 * 1024; // Larger files are skipped: no real icon is that big
 app.SiteIcons.MAX_PAGE_BYTES = 5 * 1024 * 1024; // A larger page or manifest is not read: the address is a file to download, not a page with icons
 app.SiteIcons.MAX_DOWNLOADS = 6; // At most this many icons are downloaded per site, the most promising first
-app.SiteIcons.ICON_SHARE = 0.56; // The icon's side, as a share of the picture's shorter side
+app.SiteIcons.ICON_SHARE = 0.56; // The icon's side, as a share of the picture's shorter side (the folder of img/folder.svg has the same)
 app.SiteIcons.ICON_ON_SQUARE = 0.6; // An icon on a rounded square (the icon picker's Background): its side, as a share of the square's
 app.SiteIcons.VECTOR_SIZE = 1024; // The size an SVG icon counts as when the icons are ranked
 // What an icon's size is guessed to be before it is downloaded, when the page doesn't say
