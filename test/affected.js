@@ -29,7 +29,8 @@ const CHECKS = {
 	// The smoke test in real Firefox: the scripts, pages and manifest it runs (not the styles, pictures or texts)
 	firefox: [/^src\/(js|html)\//, /^src\/manifest\.json$/, /^test\/firefox\//],
 	// The smoke test of the Chrome build in a real Chromium: what the build is made of and with, and Playwright, which drives it
-	chrome: [/^src\/(js|html)\//, /^src\/manifest\.json$/, /^chrome\//, /^release\/build-chrome\.js$/, /^test\/chrome\//, /^test\/package(-lock)?\.json$/],
+	// (not the store page's texts, which only the unit tests read)
+	chrome: [/^src\/(js|html)\//, /^src\/manifest\.json$/, /^chrome\/(?!store-listing|README\.md$)/, /^release\/build-chrome\.js$/, /^test\/chrome\//, /^test\/package(-lock)?\.json$/],
 };
 // A change to how the checks are picked or run in the CI runs them all
 const RUN_ALL = [/^\.github\/workflows\/ci\.yml$/, /^test\/affected\.js$/];
