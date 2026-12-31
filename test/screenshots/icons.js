@@ -11,7 +11,7 @@
 'use strict';
 
 const ICON_SIZE = 256;
-const ICON_MARGIN = 44; // empty space around the rounded square, so the icon doesn't fill the tile
+const ICON_MARGIN = 56; // empty space around the rounded square, so it is as large as the icons the extension draws (app.SiteIcons.ICON_SHARE)
 
 // Line drawings in a 24×24 box, drawn with a white 1.8 px line
 const GLYPHS = {
