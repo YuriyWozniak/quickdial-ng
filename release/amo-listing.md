@@ -110,7 +110,7 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 
 ```
 - The default folder picture has a new look: a green, square folder with the four squares of the Quick Dial NG logo. Folders with a picture of their own keep it.
-- The right-click menu of a tile is one list in sections, with no menus inside it: New bookmark and New folder, then Refresh, Capture in a new tab and Use site icon, then Properties and Delete.
+- The right-click menu of a tile is one list in sections, with no menus inside it: Refresh, Capture in a new tab and Use site icon, then Properties and Delete. New bookmark and New folder are in the menu of an empty cell.
 - Only what a tile can do is in its menu: a folder has no Refresh and no Use site icon, and Back has no Properties and no Delete. To give a folder the default picture back, choose Use default in its Properties.
 ```
 

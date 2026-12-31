@@ -71,7 +71,7 @@ module.exports = {
 		const menuTitles = await testPage.inHost(() => mockState.menus);
 		testPage.check('the menus are all there', ['menuAddToQuickDial', 'dialogNewBookmarkTitle', 'dialogNewFolderTitle', 'menuSettings', 'menuImportQuickDial', 'menuProperties',
 			'menuRefreshItem', 'menuCapturePage', 'menuUseSiteIcon', 'menuDeleteItem', 'menuOpenDial'].every(key => menuTitles.includes(englishText(key))), menuTitles);
-		const NEW_ITEMS = ['dialogNewBookmarkTitle', 'dialogNewFolderTitle', '-'], TILE_ITEMS = ['-', 'menuProperties', 'menuDeleteItem', '-', 'menuSettings'];
+		const TILE_ITEMS = ['menuProperties', 'menuDeleteItem', '-', 'menuSettings'];
 		const titlesOf = keys => keys.map(key => key === '-' ? key : englishText(key));
 		await testPage.loadDial();
 		await testPage.waitFor('the dial', () => frameWindow('dial').dialPage.settings);
@@ -82,10 +82,13 @@ module.exports = {
 			browserPage: await itemsFor(testPage, 'itemmenu', 'about:addons')
 		};
 		testPage.check('a tile\'s menu is one list in sections, with only what the tile can do: a folder has no Refresh and no Use site icon', testPage.same(tileMenus, {
-			page: titlesOf([...NEW_ITEMS, 'menuRefreshItem', 'menuCapturePage', 'menuUseSiteIcon', ...TILE_ITEMS]),
-			folder: titlesOf([...NEW_ITEMS, 'menuCapturePage', ...TILE_ITEMS]),
-			browserPage: titlesOf([...NEW_ITEMS.slice(0, 2), ...TILE_ITEMS])
+			page: titlesOf(['menuRefreshItem', 'menuCapturePage', 'menuUseSiteIcon', '-', ...TILE_ITEMS]),
+			folder: titlesOf(['menuCapturePage', '-', ...TILE_ITEMS]),
+			browserPage: titlesOf(TILE_ITEMS)
 		}), tileMenus);
+		const dialMenu = await itemsFor(testPage, 'pagemenu', '');
+		testPage.check('new tiles are made from the dial\'s own menu (an empty cell)', testPage.same(dialMenu,
+			titlesOf(['dialogNewBookmarkTitle', 'dialogNewFolderTitle', '-', 'menuSettings', 'menuImportQuickDial'])), dialMenu);
 		const submenus = await testPage.inHost(() => mockState.menuItems.filter(item => item.id && item.parentId && mockState.menuItems.some(other => other.parentId === item.id)).map(item => item.title));
 		testPage.check('no menu has a submenu of its own', !submenus.length, submenus);
 		await clickMenu(testPage, 'menuAddToQuickDial', null, { menuItemId: 'AddToQuickDial', pageUrl: 'https://added.example/page' }, { id: 4, title: 'Added page' });
@@ -93,7 +96,7 @@ module.exports = {
 		const addedBookmark = await testPage.inHost(() => dialFolderBookmarks().find(bookmark => bookmark.url === 'https://added.example/page'));
 		testPage.check('Add to Quick Dial (on a web page) adds a tile and its bookmark', addedTile.title === 'Added page' && addedBookmark && addedBookmark.title === 'Added page', [addedTile, addedBookmark]);
 		const commandsSent = {};
-		for (const [key, parentId] of [['dialogNewBookmarkTitle', 'pagemenu'], ['dialogNewFolderTitle', 'itemmenu'], ['menuProperties', 'itemmenu'], ['menuRefreshItem', 'itemmenu'],
+		for (const [key, parentId] of [['dialogNewBookmarkTitle', 'pagemenu'], ['dialogNewFolderTitle', 'pagemenu'], ['menuProperties', 'itemmenu'], ['menuRefreshItem', 'itemmenu'],
 			['menuCapturePage', 'itemmenu'], ['menuUseSiteIcon', 'itemmenu'], ['menuDeleteItem', 'itemmenu']]) {
 			await clickMenu(testPage, key, parentId);
 			commandsSent[key] = (await tabCalls(testPage)).map(call => call[2]).join(); // ['message', tab id, command, section]
