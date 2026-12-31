@@ -52,8 +52,10 @@ var QDTileLook = (function(){
 	// (the ripple starts there); left out, the middle of the tile.
 	function playClickEffect(tile, pointerX, pointerY){
 		const box = tile.getBoundingClientRect();
-		const left = pointerX === undefined ? box.width / 2 : pointerX - box.left, top = pointerY === undefined ? box.height / 2 : pointerY - box.top;
-		const reach = Math.hypot(Math.max(left, box.width - left), Math.max(top, box.height - top)); // to the farthest corner
+		const scale = tile.currentCSSZoom; // Settings enlarges itself in a wide window (css/settings.css): box and pointer are in window pixels, the tile's styles aren't
+		const width = box.width / scale, height = box.height / scale;
+		const left = pointerX === undefined ? width / 2 : (pointerX - box.left) / scale, top = pointerY === undefined ? height / 2 : (pointerY - box.top) / scale;
+		const reach = Math.hypot(Math.max(left, width - left), Math.max(top, height - top)); // to the farthest corner
 		tile.style.setProperty('--qd-click-x', left + 'px');
 		tile.style.setProperty('--qd-click-y', top + 'px');
 		tile.style.setProperty('--qd-click-size', 2 * reach + 'px');
