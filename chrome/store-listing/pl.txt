@@ -31,14 +31,12 @@ Oto do czego służą poszczególne uprawnienia.
 - Menu. Polecenia w menu kontekstowym strony i przycisku na pasku narzędzi.
 - Pamięć. Tu zapisywane są ustawienia, motywy i obrazy.
 
-Wymagany jest Chrome 148 lub nowszy, działa też w Microsoft Edge, tylko na komputerze. Interfejs przetłumaczono na 14 języków, w tym ukraiński, chorwacki, niemiecki i polski. Domyślnie używany jest język Chrome, ale w ustawieniach możesz wybrać inny.
+Wymagany jest Chrome 148 lub nowszy, tylko na komputerze. Interfejs przetłumaczono na 14 języków. Domyślnie używany jest język Chrome, ale w ustawieniach możesz wybrać inny.
 
 Warto wiedzieć
 
 Chrome pokazuje kafelki w nowych kartach. Jeśli chcesz je widzieć także po uruchomieniu Chrome albo po kliknięciu przycisku strony głównej, wybierz tam stronę nowej karty w ustawieniach Chrome. Przyciski, które tam prowadzą, są w ustawieniach rozszerzenia, w sekcji „Strona”.
 
-Dlaczego to zrobiłem
+Kontakt
 
-Rozszerzenie powstało w Firefoksie, jako fork Quick Dial autorstwa MatMoula. Im więcej miałem kafelków, tym dłużej uruchamiała się przeglądarka, więc zmieniłem sposób zapisywania obrazów. Mogłem na tym poprzestać, ale się wciągnąłem. Tak pojawiły się motywy, ikony witryn, a nawet wygląd przypominający pulpit komputera. Teraz działa też w Chrome, a kopię zapasową z Firefoksa można tu otworzyć.
-
-Rozwijam to rozszerzenie sam, a jego kod jest otwarty (MPL 2.0). Jeśli coś nie działa albo czegoś ci brakuje, napisz na GitHubie (https://github.com/YuriyWozniak/quickdial-ng/issues). Czytam wszystkie zgłoszenia. A jeśli rozszerzenie ci się podoba, krótka recenzja na tej stronie pomoże innym je znaleźć.
+Rozwijam to rozszerzenie sam, a jego kod jest otwarty. Jeśli coś nie działa albo czegoś ci brakuje, napisz na GitHubie (https://github.com/YuriyWozniak/quickdial-ng/issues). Czytam wszystkie zgłoszenia. A jeśli rozszerzenie ci się podoba, krótka recenzja na tej stronie pomoże innym je znaleźć.

@@ -31,14 +31,12 @@ Ecco a cosa serve ciascuno.
 - Menu. Per le voci del menu contestuale della pagina e del pulsante nella barra degli strumenti.
 - Archiviazione. Qui vengono salvati impostazioni, temi e immagini.
 
-Serve Chrome 148 o versioni successive, oppure Microsoft Edge, solo su computer. L’interfaccia è tradotta in 14 lingue, tra cui ucraino, croato, tedesco e polacco. Di solito segue la lingua di Chrome, ma nelle impostazioni puoi sceglierne un’altra.
+Serve Chrome 148 o versioni successive, solo su computer. L’interfaccia è tradotta in 14 lingue. Di solito segue la lingua di Chrome, ma nelle impostazioni puoi sceglierne un’altra.
 
 Buono a sapersi
 
 Chrome mostra i tuoi riquadri nelle nuove schede. Per vederli anche all’avvio di Chrome o con il pulsante Home, scegli la pagina Nuova scheda nelle impostazioni di Chrome. Nelle impostazioni dell’estensione, in “Pagina”, trovi i pulsanti che ti portano lì.
 
-Perché l’ho creata
+Feedback
 
-L’estensione è nata in Firefox, come fork del Quick Dial di MatMoul. Più riquadri aggiungevo, più il browser ci metteva ad avviarsi, così ho cambiato il modo in cui vengono salvate le immagini. Potevo anche fermarmi lì, ma ci ho preso gusto. Così sono arrivati i temi, le icone dei siti e perfino un aspetto che ricorda il desktop del computer. Ora funziona anche in Chrome, e qui puoi aprire anche un backup fatto in Firefox.
-
-Sviluppo l’estensione da solo e il codice è aperto (MPL 2.0). Se qualcosa non funziona o senti la mancanza di qualcosa, scrivimi su GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Leggo tutti i messaggi. E se ti piace, una breve recensione in questa pagina aiuta altre persone a trovarla.
+Sviluppo l’estensione da solo e il codice è aperto. Se qualcosa non funziona o senti la mancanza di qualcosa, scrivimi su GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). Leggo tutti i messaggi. E se ti piace, una breve recensione in questa pagina aiuta altre persone a trovarla.

@@ -31,14 +31,12 @@ It asks for a few, and here is what each one is for.
 - Menus. The right-click menus on the dial and on the toolbar button.
 - Storage. Settings, themes and pictures have to live somewhere.
 
-Works in Chrome 148 or later and in Microsoft Edge, on the desktop only. It speaks 14 languages, Ukrainian, Croatian, German and Polish among them, and follows Chrome's language unless you pick another in Settings.
+Works in Chrome 148 or later, on the desktop only. It speaks 14 languages and follows Chrome's language unless you pick another in Settings.
 
 One thing to know
 
 Chrome shows the dial in new tabs. To see it when Chrome starts too, or behind the Home button, choose the new tab page for them in Chrome's settings. The buttons in the dial's own Settings, under Page, take you there.
 
-Why I made it
+Feedback
 
-It began in Firefox, as a fork of Quick Dial by MatMoul. My dial had grown and the browser began to start slower, so I redid how the pictures are stored. I should have stopped there. I didn't, so now there are themes, site icons and a dial that can pretend to be a computer desktop. And now it works in Chrome too. A backup made in Firefox opens here as well.
-
-I make this alone. It's open source (MPL 2.0). If something is broken or missing, tell me on GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). I read everything. And if you like it, a short review here helps other people find it.
+I make this alone. It's open source. If something is broken or missing, tell me on GitHub (https://github.com/YuriyWozniak/quickdial-ng/issues). I read everything. And if you like it, a short review here helps other people find it.
