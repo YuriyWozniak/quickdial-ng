@@ -147,10 +147,10 @@
 .qd-setting + .qd-split { margin-top: var(--qd-gap); }
 
 /* a note about something that isn't a setting (Settings › Page: the start page) */
-.qd-note {
+.qd .qd-note { /* .qd: outweighs the margins of .qd p */
 	display: flex;
 	gap: 10px;
-	margin-top: var(--qd-gap);
+	margin: var(--qd-gap) 0 0;
 	padding: 10px var(--qd-gap);
 	font-size: var(--qd-font-size-sm);
 	color: var(--qd-muted);

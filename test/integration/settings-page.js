@@ -10,7 +10,8 @@
 //      an edit reads the form and draws the previews once;
 //      numbers beyond their limits, a save that fails, Ctrl+S while a save is under way (rows and columns end as they were);
 //      another bookmarks folder asked about (Cancel, then "Other" applied, then the first folder again);
-//      Tiles shows its tile or title rows and marks the Hover values that are the Normal ones
+//      Tiles shows its tile or title rows and marks the Hover values that are the Normal ones; the page grows in a
+//      wide window (then back to the frame's own width)
 //   2. a background picture applied (as a smaller WebP), then cleared; a folder picture applied, rows applied (the
 //      pictures sent as kept), then the folder picture reset (sent as it is); rows end at 3 again
 //   3. Backup: export; wrong files refused; the export imported (with rows changed to 2), first
@@ -43,6 +44,11 @@ const pictureSize = (testPage, cssValue) => testPage.inHost(value => new Promise
 
 // The click effect "Ripple" (QDThemes.ClickEffect), as the list's value
 const RIPPLE = '3';
+// How far the ripple may start from the pointer, as a part of the tile's size (a mouse event has whole pixels)
+const RIPPLE_TOLERANCE = .02;
+// Window widths (px) and how many times larger the page is in them (--qd-scale, css/settings.css): the same up to 1280,
+// then growing with the window, up to 1.25; the width of the test's frame (index.html)
+const WINDOW_SCALES = [[1280, 1], [1536, 1.2], [2560, 1.25]], FRAME_WIDTH = 1200;
 // What new tiles get (QDCommon.TilePicture), as the list's values, and how many choices the list has
 const TILE_PICTURE = { page: '0', siteIconOrPage: '2' }, TILE_PICTURE_CHOICES = 3;
 // When grid lines show (QDThemes.GridLines) and the dashed style (QDThemes.LineStyle), as the lists' values; the line
@@ -299,6 +305,27 @@ module.exports = {
 		await testPage.waitFor('the effect to end', () => !frameWindow('dial').TileHover.classList.contains('is-clicked'));
 		await testPage.dial().locator('#TileNormal').click();
 		testPage.check('clicking a sample tile plays it again', await testPage.inDial(() => TileNormal.classList.contains('is-clicked')));
+
+		// ----- the page in a wide window: enlarged -----
+		const resizeWindow = async width => {
+			await testPage.inHost(frameWidth => { document.getElementById('dial').style.width = frameWidth + 'px'; }, width);
+			await testPage.waitFor('the window to be resized', frameWidth => frameWindow('dial').innerWidth === frameWidth, width);
+			return testPage.inDial(() => {
+				const footer = document.querySelector('.qd-footer').getBoundingClientRect();
+				return { scale: Math.round(document.body.currentCSSZoom * 100) / 100, fills: Math.abs(footer.right - innerWidth) <= 1 && Math.abs(footer.bottom - innerHeight) <= 1 };
+			});
+		};
+		for (const [width, scale] of WINDOW_SCALES) {
+			const resized = await resizeWindow(width);
+			testPage.check(`a window ${width} px wide shows the page at ${scale} times its size, filling the window`, testPage.same(resized, { scale, fills: true }), resized);
+		}
+		const ripple = await testPage.inDial(() => {
+			const box = TileNormal.getBoundingClientRect(), style = TileNormal.style;
+			TileNormal.dispatchEvent(new MouseEvent('mousedown', { button: 0, clientX: box.left + box.width / 4, clientY: box.top + box.height / 2 }));
+			return [parseFloat(style.getPropertyValue('--qd-click-x')) / TileNormal.offsetWidth, parseFloat(style.getPropertyValue('--qd-click-y')) / TileNormal.offsetHeight];
+		});
+		testPage.check('there the ripple starts under the pointer too', Math.abs(ripple[0] - .25) < RIPPLE_TOLERANCE && Math.abs(ripple[1] - .5) < RIPPLE_TOLERANCE, ripple);
+		await resizeWindow(FRAME_WIDTH);
 		await testPage.dial().locator('#GridCellsClickEffect').press('Control+s');
 		await testPage.waitFor('Ctrl+S to apply', effect => backgroundPage().app.settings.grid.cells.clickEffect === effect, +RIPPLE);
 		testPage.check('the click effect is applied to the dial settings', true);

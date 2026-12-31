@@ -5,21 +5,26 @@
    A sidebar (title, sections, links) and the section's content, 1000 px wide in every section, so
    nothing moves when another one is picked; most sections split it into their settings and a side
    column (.qd-cols). In a narrow window (860 px or less, e.g. one beside another on the screen) the
-   sidebar shows only the icons. */
+   sidebar shows only the icons. In a window wider than 1280 px the whole page grows with it, up to a
+   quarter larger (--qd-scale), so its text isn't small in the middle of a large empty page. */
 
 /* ========== layout ========== */
 .qd-settings {
+	--qd-scale: clamp(1, tan(atan2(100vw, 1280px)), 1.25); /* the window's width / 1280 px, as a plain number: tan(atan2()) divides two lengths */
 	--qd-side-w: 232px;
 	--qd-column: 1000px;
 	--qd-pad-y: 28px; /* content top padding; the sticky table header uses it */
 	--qd-gutter: max(32px, calc((100% - var(--qd-column)) / 2)); /* centres the column; also the footer's, so they line up */
+	zoom: var(--qd-scale);
 	display: grid;
+	height: calc(100vh / var(--qd-scale)); /* the window's height: zoom enlarges vh too */
 	grid-template-columns: var(--qd-side-w) minmax(0, 1fr);
 	grid-template-rows: auto auto 1fr auto;
 	grid-template-areas: "head main" "nav main" "side main" "side foot";
 }
-.qd-settings > :is(.qd-header, .qd-tabs, .qd-side) { background: var(--qd-surface); border-inline-end: 1px solid var(--qd-border-soft); }
-.qd-settings > .qd-header { grid-area: head; gap: 10px; padding-block: 20px 18px; padding-inline: 20px 16px; border-bottom: 0; }
+/* the sidebar's background, one piece behind its three parts: enlarged, they can end between two pixels, and a line would show there */
+.qd-settings::before { content: ""; grid-area: head-start / head-start / side-end / side-end; background: var(--qd-surface); border-inline-end: 1px solid var(--qd-border-soft); }
+.qd-settings > .qd-header { grid-area: head; background: none; gap: 10px; padding-block: 20px 18px; padding-inline: 20px 16px; border-bottom: 0; }
 .qd-settings > .qd-tabs { grid-area: nav; }
 .qd-settings > .qd-side { grid-area: side; }
 .qd-settings > .qd-content {
