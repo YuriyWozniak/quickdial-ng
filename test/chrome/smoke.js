@@ -197,6 +197,49 @@ async function checkPictures(chrome, site) {
 	});
 	check('a new tab shows the tiles and their pictures without starting the worker', shown && !(await chrome.targets('service_worker')).length);
 	await newTab.close();
+	await checkTileCopies(chrome);
+}
+
+// The dial shows copies of the pictures in the size of its tiles (chrome/js/tilecopies.js), made after its first drawing
+async function checkTileCopies(chrome) {
+	const stored = () => chrome.run(async () => {
+		const sizeOf = async picture => { const image = await createImageBitmap(await (await fetch(picture)).blob()); return [image.width, image.height]; };
+		const all = await browser.storage.local.get(null), pictures = [];
+		for (const key of Object.keys(all).filter(name => name.startsWith('img_'))) {
+			const copy = all[key.replace('img_', 'copy_')];
+			pictures.push({ key, size: await sizeOf(all[key]), box: copy && copy.box, copySize: copy && copy.picture && await sizeOf(copy.picture) });
+		}
+		return pictures;
+	});
+	const isFitting = ({ size, box, copySize }) => copySize[0] < size[0] && copySize[1] >= box.height;
+	const made = await waitFor('a copy of every picture', async () => { const pictures = await stored(); return pictures.length === 3 && pictures.every(({ copySize }) => copySize) && pictures; });
+	check('every picture has a smaller copy, still as large as its tile', made.every(isFitting), made);
+	const shownKinds = page => page.evaluate(async () => {
+		const all = await browser.storage.local.get(null), kinds = [];
+		for (const link of [...document.querySelectorAll('table.qd-grid a')].filter(shown => shown.tile)) {
+			const shown = link.firstChild.style.backgroundImage.slice('url("'.length, -'")'.length), { picture } = all['copy_' + link.tile.id] || {};
+			kinds.push(shown === picture ? 'copy' : shown === all['img_' + link.tile.id] ? 'picture' : 'none');
+		}
+		return kinds.join();
+	});
+	const showing = (page, kinds) => waitFor('the dial to show ' + kinds, async () => await shownKinds(page) === kinds);
+	const page = await chrome.openDial();
+	await showing(page, 'copy,copy,copy');
+	check('the next dial shows the copies', true);
+	await page.setViewportSize({ width: WINDOW_SIZE.width * 2, height: WINDOW_SIZE.height * 2 });
+	await showing(page, 'picture,picture,picture');
+	check('tiles that grow with the window get the pictures themselves', true);
+	await page.close();
+	const [tile] = await tilesOf(chrome);
+	const NEW_SIZE = 40; // smaller than its tile: shown as it is
+	const picture = await chrome.run(size => {
+		const canvas = document.createElement('canvas');
+		canvas.width = canvas.height = size;
+		return canvas.toDataURL('image/webp');
+	}, NEW_SIZE);
+	await chrome.send({ cmd: Commands.updateTile, id: tile.id, value: { image: picture } });
+	const changed = (await stored()).find(({ key }) => key === 'img_' + tile.id);
+	check('a new picture takes the copy of the old one away', changed.size[0] === NEW_SIZE && !changed.copySize, changed);
 }
 
 // Shows each folder and waits until the worker has stored what its tiles lacked: from then on the dial doesn't need it

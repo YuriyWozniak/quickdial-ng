@@ -49,6 +49,65 @@ app.Platform.keepForPages = async function(key, value){
 	}
 };
 
+// ---------- tile-sized copies of the pictures ----------
+// A tile's picture is about 600 x 450 pixels, more than most tiles show, and Chrome paints a new dial only once all of
+// them are decoded. So the dial shows a copy in the size of its tile where there is one (js/tilecopies.js asks for them
+// once it has drawn). A copy only stands in for the picture on the dial: Properties and backups have the picture itself.
+// The worker makes them, not the dial: it is the one that stores the pictures too, so a copy never outlives its picture.
+// Stored under QDCommon.tileCopyKey(id): { box, picture }
+//   box      { width, height, fit } it was made for: device pixels, and the picture's background-size in it
+//   picture  the copy (WebP data URL), or null when the picture itself is the one to show
+app.TileCopies = {};
+app.TileCopies.MARGIN = 1.1; // How much larger than its box a copy is: a tile can grow a little under the mouse
+app.TileCopies.WORTH_IT = 0.8; // A copy is made when it is at most this share of the picture's width
+app.TileCopies._changes = new Map(); // tile id -> how often its picture changed: a copy of the one before is dropped
+app.TileCopies._making = new Set(); // ids of the tiles whose copies are being made: asked for again meanwhile, they aren't made twice
+app.TileCopies.make = async function(boxes){
+	const { _changes, _making, _draw } = app.TileCopies, ids = Object.keys(boxes).filter(id => !_making.has(id));
+	const before = new Map(ids.map(id => [id, _changes.get(id)]));
+	ids.forEach(id => { _making.add(id); });
+	try {
+		const pictures = await app.Images.get(ids);
+		for(const id of ids){
+			if(!pictures[id]) continue;
+			const picture = await _draw(pictures[id], boxes[id]).catch(() => null); // Not a picture Chrome can read
+			if(before.get(id) !== _changes.get(id)) continue;
+			await browser.storage.local.set({ [QDCommon.tileCopyKey(id)]: { box: boxes[id], picture } });
+		}
+	} finally {
+		ids.forEach(id => { _making.delete(id); });
+	}
+	return true;
+};
+app.TileCopies._draw = async function(picture, { width, height, fit }){
+	if(fit == 'auto') return null; // Shown in its own size
+	const blob = await (await fetch(picture)).blob();
+	if(blob.type != 'image/webp' || await app.TileCopies._isAnimated(blob)) return null;
+	const image = await createImageBitmap(blob);
+	const fill = fit == 'contain' ? Math.min : Math.max;
+	const scale = fill(width / image.width, height / image.height) * app.TileCopies.MARGIN;
+	if(!(scale > 0 && scale <= app.TileCopies.WORTH_IT)) return null;
+	const canvas = new OffscreenCanvas(Math.ceil(image.width * scale), Math.ceil(image.height * scale)), ctx = canvas.getContext('2d');
+	ctx.imageSmoothingQuality = 'high';
+	ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+	image.close();
+	const copy = await canvas.convertToBlob({ type: 'image/webp', quality: QDCommon.WEBP_QUALITY });
+	return 'data:image/webp;base64,' + new Uint8Array(await copy.arrayBuffer()).toBase64();
+};
+// An animated WebP picture of the user's own: a copy would stand still. The file says so near its start: an extended
+// file ("VP8X" at byte 12) has the animation flag in byte 20.
+app.TileCopies._isAnimated = async function(blob){
+	const HEADER_SIZE = 21, FORMAT_AT = 12, FLAGS_AT = 20, ANIMATION = 0x02;
+	const header = new Uint8Array(await blob.slice(0, HEADER_SIZE).arrayBuffer());
+	return String.fromCharCode(...header.slice(FORMAT_AT, FORMAT_AT + 4)) == 'VP8X' && (header[FLAGS_AT] & ANIMATION) != 0;
+};
+app.Platform.makeTileCopies = boxes => app.TileCopies.make(boxes);
+app.Platform.forgetTileCopies = function(ids){ // Before their pictures change or go: the dial shows the pictures themselves then
+	const { _changes } = app.TileCopies;
+	for(const id of ids) _changes.set(id, (_changes.get(id) || 0) + 1);
+	return browser.storage.local.remove(ids.map(QDCommon.tileCopyKey));
+};
+
 // ---------- the browser ----------
 // A page's messages wait until the worker is ready (js/api.js), however often it starts: there is no page to tell
 app.Platform.ANNOUNCES_START = false;

@@ -110,7 +110,9 @@ dialPage.loadFolder = function(){
 	});
 };
 dialPage.getImages = ids => dialPage.source().pictures(ids).catch(() => ({})); // Never rejects
-dialPage.readPictures = function(ids){ // The tiles' pictures from storage.local; never rejects
+// The tiles' pictures from storage.local; never rejects. Chrome's dial has its copies of them (QDTileCopies in chrome/js/tilecopies.js).
+dialPage.readPictures = ids => window.QDTileCopies ? QDTileCopies.read(ids) : dialPage.readFullPictures(ids);
+dialPage.readFullPictures = function(ids){
 	return browser.storage.local.get(ids.map(QDCommon.tilePictureKey)).then(data => {
 		const pictures = {};
 		for(const id of ids) if(data[QDCommon.tilePictureKey(id)]) pictures[id] = data[QDCommon.tilePictureKey(id)];
@@ -245,6 +247,7 @@ dialPage.draw = function(){
 	drawn.missing.forEach(link => { if(dialPage._askOnce('missing', link.tile)) QDClient.refreshTile(dialPage.path, link.tile.id); });
 	if(drawn.pending.length) dialPage.getImages(drawn.pending.map(p => p.tile.id)).then(images => {
 		dialGrid.showImages(drawn.pending, images);
+		if(window.QDTileCopies) QDTileCopies.review(drawn.pending);
 		const lost = drawn.pending.filter(entry => !images[entry.tile.id] && entry.link.tile == entry.tile);
 		for(const entry of drawn.pending) if(images[entry.tile.id]) dialPage._asked.lost.delete(entry.tile.id);
 		if(lost.length && dialPage.Stored.recheck()) return;

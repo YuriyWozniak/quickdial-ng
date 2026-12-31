@@ -18,7 +18,7 @@ const FIREFOX_ONLY = ['img/icon-light.svg', 'img/icon-dark.svg']; // the toolbar
 const CHROME_LOCALES = { he: 'he_IL' };
 // Scripts that chrome/js adds to a page, before the page's own script named first
 const PAGE_SCRIPTS = {
-	'dial.html': { before: 'js/dial.js', scripts: ['js/browserlinks.js', 'js/startpages.js'] },
+	'dial.html': { before: 'js/dial.js', scripts: ['js/browserlinks.js', 'js/startpages.js', 'js/tilecopies.js'] },
 	'html/settings.html': { before: 'js/settings.js', scripts: ['js/startpages.js', 'js/settingschrome.js'] }
 };
 const ZIP_FLAG = '--zip';
