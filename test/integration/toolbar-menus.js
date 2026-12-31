@@ -26,7 +26,7 @@ const clickMenu = (testPage, key, parentId, clickInfo, tab) => testPage.inHost((
 // The titles of a menu's items for a link to that address, top to bottom, '-' for a separator: as Firefox and Chrome
 // choose them by targetUrlPatterns
 const itemsFor = (testPage, parentId, address) => testPage.inHost(([parent, url]) => {
-	const matches = pattern => new RegExp('^' + pattern.split('*').map(part => part.replace(/[.?/]/g, '\\$&')).join('.*') + '$').test(url);
+	const matches = pattern => new RegExp('^' + pattern.split('*').map(part => part.replace(/[\\^$.+?()[\]{}|/]/g, '\\$&')).join('.*') + '$').test(url);
 	return mockState.menuItems.filter(item => item.parentId === parent && (!item.targetUrlPatterns || item.targetUrlPatterns.some(matches)))
 		.map(item => item.type === 'separator' ? '-' : item.title);
 }, [parentId, address]);
