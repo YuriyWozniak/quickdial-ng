@@ -243,6 +243,13 @@ dialGrid._showBack = function(link){
 		if(dialGrid._cameFrom(parentPath)) window.history.back();
 		else window.location.replace(link.href);
 	};
+	// The right-click menu goes by what is under the mouse, and Back is no tile to edit or delete: it is no link while the
+	// browser looks, so the dial's own menu opens
+	link.oncontextmenu = () => {
+		const address = link.getAttribute('href');
+		link.removeAttribute('href');
+		setTimeout(() => { if(link.className == 'is-back' && !link.hasAttribute('href')) link.href = address; }); // Not when drawn again meanwhile
+	};
 };
 // The dial's address for a folder ('/' or '/Work/'); ?bg= lets dialbg.js paint the page's colour before the settings come
 dialGrid.folderAddress = function(path){
@@ -279,12 +286,12 @@ dialGrid._showBookmark = function(link, tile, unfinished){
 	dialGrid._openIn(link, dialPage.settings.grid.openBookmarkMethod);
 	link.href = tile.url;
 };
-// A cell before it shows `tile` (none: an empty cell or Back): no click handler, opening in this tab, the tile's
+// A cell before it shows `tile` (none: an empty cell or Back): no click or menu handler, opening in this tab, the tile's
 // picture mode, and no picture left from the tile it showed before
 dialGrid._resetTile = function(link, tile, className){
 	link.tile = tile;
 	link.className = className;
-	link.onclick = null;
+	link.onclick = link.oncontextmenu = null;
 	dialGrid._openIn(link, QDCommon.OpenIn.thisTab);
 	const mode = tile ? tile.imageMode ?? QDCommon.defaultImageMode(tile) : QDCommon.ImageMode.inherit;
 	QDCommon.applyImageMode(mode, link.firstChild.style);

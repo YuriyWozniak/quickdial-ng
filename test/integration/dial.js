@@ -128,6 +128,16 @@ module.exports = {
 		const folderColor = await testPage.inDial(() => getComputedStyle(document.body).backgroundColor);
 		testPage.check('a folder\'s dial opened with its link\'s colour (?bg=) follows a new colour', folderColor === 'rgb(101, 67, 33)', folderColor);
 		await changeSettings(testPage, { backgroundColor: '#123456' });
+		const menuOn = selector => testPage.inDial(async linkSelector => {
+			const link = document.querySelector(linkSelector), hrefBefore = link.getAttribute('href');
+			link.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+			const isLinkForMenu = link.hasAttribute('href');
+			await new Promise(resolve => setTimeout(resolve));
+			return { isLinkForMenu, isLinkAfter: !!hrefBefore && link.getAttribute('href') === hrefBefore };
+		}, selector);
+		const menus = { back: await menuOn('a.is-back'), tile: await menuOn('a.is-bookmark') };
+		testPage.check('a right click on Back opens the dial\'s menu, not a tile\'s: no link for that moment, the same link after it', testPage.same(menus,
+			{ back: { isLinkForMenu: false, isLinkAfter: true }, tile: { isLinkForMenu: true, isLinkAfter: true } }), menus);
 		// Back in a folder's dial opened alone (a new tab, a link): no dial to go back to, so the folder above opens in its place
 		await testPage.inDial(() => { window.qdWentBack = 0; window.history.back = () => { window.qdWentBack++; }; });
 		await testPage.dial().locator('table.qd-grid a.is-back').click();
