@@ -2,6 +2,7 @@
 // A smoke test in real Firefox: the integration suites (../integration) run in Chromium against a simulated API, so
 // what only Firefox does is checked here. It installs src/ as a temporary add-on through geckodriver (WebDriver, no
 // npm package) in a fresh profile, serves a few local pages, and checks: a new dial shows the welcome, then a bookmarks folder's tiles;
+// a folder opens in the dial's page;
 // Capture page takes the whole page at 150% display scaling, and the dial is shown again afterwards; a folder under
 // /toolbar/ works as the dial's folder; a backup imports again. It also reports whether Firefox still gives drawWindow
 // to extensions (Refresh from a frame).
@@ -157,6 +158,30 @@ async function checkDial(firefox, site) {
 	return addresses;
 }
 
+// A folder opens in the dial's own page, and the browser's Back returns from it
+async function checkFolder(firefox, address) {
+	const found = await firefox.run(async (url, waitMs, pollMs) => {
+		const background = (await browser.runtime.getBackgroundPage()).app;
+		const until = async condition => { for (const deadline = Date.now() + waitMs; !condition() && Date.now() < deadline;) await new Promise(resolve => setTimeout(resolve, pollMs)); };
+		const tiles = () => [...document.querySelectorAll('a')].filter(link => link.tile).map(link => link.tile.title);
+		const folder = await browser.bookmarks.create({ parentId: background.rootFolder.id, title: 'Folder', type: 'folder' });
+		await browser.bookmarks.create({ parentId: folder.id, url, title: 'Inside' });
+		await until(() => { const tile = background.rootFolder.children.find(child => child.id === folder.id); return tile && tile.children.length && document.querySelector('a.is-folder'); });
+		const before = document.title;
+		document.querySelector('a.is-folder').click();
+		await until(() => document.title === 'Folder');
+		const opened = { path: new URL(location.href).searchParams.get('path'), hasBack: !!document.querySelector('a.is-back'), tiles: tiles().length };
+		history.back();
+		await until(() => document.title === before);
+		const returned = { isTop: !location.search, hasFolder: tiles().includes('Folder') };
+		await browser.bookmarks.removeTree(folder.id);
+		await until(() => !document.querySelector('a.is-folder'));
+		return { opened, returned };
+	}, address, WAIT_MS, POLL_MS);
+	check('a folder opens in the same page, and the browser\'s Back returns from it',
+		found.opened.path === '/Folder' && found.opened.hasBack && found.opened.tiles === 1 && found.returned.isTop && found.returned.hasFolder, JSON.stringify(found));
+}
+
 async function checkCapture(firefox, address) {
 	const found = await firefox.run(async (url, sampleX, sampleY, waitMs, pollMs) => {
 		const background = (await browser.runtime.getBackgroundPage()).app;
@@ -249,6 +274,7 @@ async function main() {
 		console.log(`# Firefox ${firefox.version}, ${SRC}`);
 		await firefox.installAddon(SRC);
 		const [stripes, other] = await checkDial(firefox, site);
+		await checkFolder(firefox, other);
 		await checkCapture(firefox, stripes);
 		await reportDrawWindow(firefox, other);
 		const toolbarPage = await checkToolbarFolder(firefox, site);

@@ -114,6 +114,7 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 - Only what a tile can do is in its menu: a folder has no Refresh and no Use site icon, and Back has no Properties and no Delete. To give a folder the default picture back, choose Use default in its Properties.
 - An empty dial shows a welcome with the first steps: add a bookmark, or bring your tiles back from a backup file, and four short tips. Close it to have the page free; it goes with the first tile.
 - The Settings page grows with a wide window, so its text and buttons are up to a quarter larger on a big screen. In a window 1280 pixels wide or less it has the size it had.
+- Folders open faster: the tiles change in the page you are on, and no new page loads. Back and Forward work as before, and going back returns to the page of tiles you came from.
 ```
 
 ### 0.12.3

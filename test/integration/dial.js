@@ -7,7 +7,7 @@
 // The steps build on each other:
 //   1. tiles and pictures; settings it shows already, told again; the colour (changed to #123456, kept from then on)
 //   2. the folder "Folder" (f1, holding Site 7) opened by its link: a new colour (then #123456 again), Back opened alone
-//      and from the dial, with and without the Back tile
+//      and from the dial; opened from the dial in the same page, with the browser's Back and Forward; without the Back tile
 //   3. pages: the grid set to 1 row of 3 cells (7 tiles: 3 pages at the top, 1 in the folder), Page Down, the wheel
 //      (one page per gesture), then 1 cell in the folder,
 //      which then gets a grid of its own (2 rows of 3) and loses it again
@@ -143,7 +143,7 @@ module.exports = {
 		await testPage.dial().locator('table.qd-grid a.is-back').click();
 		await testPage.waitFor('the top folder', () => { const shown = frameWindow('dial'); return shown.dialPage && shown.dialPage.path === '/' && shown.document.querySelector('table.qd-grid a.is-bookmark'); });
 		const afterBack = { wentBack: await testPage.inDial(() => window.qdWentBack), tiles: (await shownTiles(testPage)).slice(0, 1) };
-		testPage.check('Back in a folder\'s dial opened alone opens the folder above', afterBack.wentBack === undefined && testPage.same(afterBack.tiles, ['bookmark:Site 1']), afterBack);
+		testPage.check('Back in a folder\'s dial opened alone opens the folder above', afterBack.wentBack === 0 && testPage.same(afterBack.tiles, ['bookmark:Site 1']), afterBack);
 		// Back in a folder opened from the dial in the same tab: back in the tab's history, so the dial isn't in it twice
 		await testPage.dial().locator('table.qd-grid a.is-folder').click();
 		await testPage.waitFor('the folder', () => { const shown = frameWindow('dial'); return shown.dialPage && shown.dialPage.path === '/Folder/' && shown.document.querySelector('table.qd-grid a.is-back'); });
@@ -151,6 +151,64 @@ module.exports = {
 		await testPage.dial().locator('table.qd-grid a.is-back').click();
 		const fromDial = await testPage.inDial(() => ({ wentBack: window.qdWentBack, path: dialPage.path }));
 		testPage.check('Back in a folder opened from the dial goes back in the tab\'s history', fromDial.wentBack === 1 && fromDial.path === '/Folder/', fromDial);
+
+		// ----- folders open in the page: the browser's own Back and Forward, double clicks, a dialog, a folder that is gone -----
+		await testPage.loadDial();
+		await testPage.inDial(() => { window.qdSamePage = true; });
+		const dialState = () => testPage.inDial(() => ({ path: dialPage.path, page: dialGrid.page, title: document.title, address: location.search, isSamePage: window.qdSamePage === true }));
+		const waitForPath = path => testPage.waitFor('the dial on ' + path, shownPath => {
+			const shown = frameWindow('dial'), title = shownPath === '/' ? 'Quick Dial' : 'Folder';
+			return shown.dialPage && shown.dialPage.path === shownPath && shown.document.title === title;
+		}, path);
+		const travel = steps => testPage.inDial(count => { window.history.go(count); }, steps);
+		await testPage.dial().locator('table.qd-grid a.is-folder').click();
+		await waitForPath('/Folder/');
+		const openedInPage = { ...await dialState(), tiles: (await shownTiles(testPage)).filter(tile => tile !== '-') };
+		testPage.check('a click on a folder shows it in the same page, under its own address and title', testPage.same(openedInPage, { path: '/Folder/', page: 1, title: 'Folder',
+			address: '?bg=%23123456&path=%2FFolder', isSamePage: true, tiles: ['back:Back', 'bookmark:Site 7'] }), openedInPage);
+		await travel(-1);
+		await waitForPath('/');
+		const wentBackInPage = { ...await dialState(), first: (await shownTiles(testPage))[0] };
+		await travel(1);
+		await waitForPath('/Folder/');
+		const wentForwardInPage = await dialState();
+		testPage.check('the browser\'s Back and Forward go between the folders, in the same page', wentBackInPage.isSamePage && wentBackInPage.address === '' && wentBackInPage.first === 'bookmark:Site 1'
+			&& wentForwardInPage.isSamePage && wentForwardInPage.title === 'Folder', { wentBackInPage, wentForwardInPage });
+		const historyLength = await testPage.inDial(() => history.length);
+		await testPage.dial().locator('table.qd-grid a.is-back').click();
+		await waitForPath('/');
+		const afterBackTile = await testPage.inDial(() => ({ isSamePage: window.qdSamePage === true, historyLength: history.length }));
+		testPage.check('the Back tile does too, without a new place in the history', testPage.same(afterBackTile, { isSamePage: true, historyLength }), afterBackTile);
+		// The second click of a double click lands on the tile that took the folder's cell: moved to the cell of the folder's one tile
+		const doubleClicked = await testPage.inDial(async () => {
+			const cells = document.querySelectorAll('table.qd-grid td'), folder = document.querySelector('table.qd-grid a.is-folder'), followed = [];
+			const clickOn = (link, detail) => { link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail })); };
+			const onClick = e => { followed.push(e.target.closest('a').className); e.preventDefault(); };
+			clickOn(folder, 1);
+			while (document.title !== 'Folder') await new Promise(resolve => setTimeout(resolve));
+			document.addEventListener('click', onClick);
+			clickOn(cells[1].firstChild, 2);
+			const second = [...followed];
+			clickOn(cells[1].firstChild, 1);
+			document.removeEventListener('click', onClick);
+			return { second, next: followed };
+		});
+		testPage.check('a double click on a folder doesn\'t open the tile under it too; the next click does', testPage.same(doubleClicked, { second: [], next: ['is-bookmark'] }), doubleClicked);
+		const elsewhere = await testPage.inDial(() => {
+			const back = document.querySelector('table.qd-grid a.is-back'), left = [];
+			const keepHere = e => { left.push(!e.defaultPrevented); e.preventDefault(); };
+			document.addEventListener('click', keepHere);
+			for (const key of ['ctrlKey', 'shiftKey', 'metaKey']) back.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, [key]: true }));
+			document.removeEventListener('click', keepHere);
+			return { left, path: dialPage.path };
+		});
+		testPage.check('a click with Ctrl, Shift or Cmd is the browser\'s: a new tab or window', testPage.same(elsewhere, { left: [true, true, true], path: '/Folder/' }), elsewhere);
+		await testPage.inDial(() => { dialPage.createBookmark(); });
+		await testPage.waitFor('the dialog', () => frameWindow('dial').document.querySelector('.qd-dialog'));
+		await travel(-1);
+		await testPage.waitFor('the top folder in a new page', () => { const shown = frameWindow('dial'); return !shown.qdSamePage && shown.dialPage && shown.dialPage.path === '/' && shown.document.title === 'Quick Dial'; });
+		testPage.check('the browser\'s Back leaves an open dialog behind', !(await testPage.inDial(() => document.querySelector('.qd-dialog'))));
+		await testPage.loadDial(folderLink);
 		await changeSettings(testPage, { grid: { backNode: false } });
 		await testPage.waitFor('the dial to follow', () => !frameWindow('dial').document.querySelector('table.qd-grid a.is-back'));
 		const tilesWithoutBack = (await shownTiles(testPage)).filter(tile => tile !== '-');
@@ -215,6 +273,17 @@ module.exports = {
 		await sleep(PAST_WHEEL_REST);
 		await wheel(WHEEL_STEP); afterSwipe.push((await currentPage())[0]);
 		testPage.check('one wheel gesture turns one page, however long; the next one, after a rest, turns the next', testPage.same(afterSwipe, [2, 3]), afterSwipe);
+		await testPage.dial().locator('table.qd-grid a.is-folder').click();
+		await waitForPath('/Folder/');
+		const inFolder = await currentPage();
+		await testPage.dial().locator('table.qd-grid a.is-back').click();
+		await waitForPath('/');
+		const backOnPage = await currentPage();
+		testPage.check('a folder opens on its first page, and Back returns to the page it was opened from', testPage.same([inFolder, backOnPage], [[1, 1, 'Back', 'Site 7', '-'], [3, 3, 'Folder', '-', '-']]), { inFolder, backOnPage });
+		await testPage.inDial(() => { window.qdSamePage = true; dialPage.getFolder = () => Promise.resolve(null); }); // as the background page answers for a folder that is gone
+		await travel(1);
+		await testPage.waitFor('the page to load again', () => { const shown = frameWindow('dial'); return !shown.qdSamePage && shown.dialPage && shown.dialPage.path === '/Folder/' && shown.document.title === 'Folder'; });
+		testPage.check('a folder that is gone has the page loaded again, not the tiles of the one before left on it', true);
 		await testPage.loadDial('?path=%2FFolder');
 		const folderPage = await currentPage();
 		testPage.check('in a folder, Back takes a cell on every page', testPage.same(folderPage, [1, 1, 'Back', 'Site 7', '-']), folderPage);

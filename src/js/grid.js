@@ -229,20 +229,12 @@ dialGrid._showEmpty = function(link){
 	dialGrid._resetTile(link, null, 'is-empty');
 	link.removeAttribute('href');
 };
-// Back: a link to the folder above (a middle click or Ctrl+click opens it in a new tab). A plain click goes back in
-// the tab's history when the tab came from that folder, so it isn't there twice; otherwise (the folder was opened in
-// a new tab, or from a link) the folder above takes this page's place.
+// Back: a link to the folder above. A click on it is js/dial.js's (dialPage.Folders), as on a folder.
 dialGrid._showBack = function(link){
 	dialGrid._resetTile(link, null, 'is-back');
 	link.lastChild.innerText = QDCommon.text('tileBackTitle');
 	const parentPath = dialPage.path.slice(0, dialPage.path.lastIndexOf('/', dialPage.path.length - 2) + 1); // '/Work/Sub/' -> '/Work/'
 	link.href = dialGrid.folderAddress(parentPath);
-	link.onclick = e => {
-		if(e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
-		e.preventDefault();
-		if(dialGrid._cameFrom(parentPath)) window.history.back();
-		else window.location.replace(link.href);
-	};
 	// The right-click menu goes by what is under the mouse, and Back is no tile to edit or delete: it is no link while the
 	// browser looks, so the dial's own menu opens
 	link.oncontextmenu = () => {
@@ -255,16 +247,6 @@ dialGrid._showBack = function(link){
 dialGrid.folderAddress = function(path){
 	const folder = path == '/' ? '' : '&path=' + encodeURIComponent(path.slice(0, -1));
 	return '?bg=' + encodeURIComponent(dialPage.settings.backgroundColor) + folder;
-};
-// Whether the page before this one in the tab is the dial on the folder at path
-dialGrid._cameFrom = function(path){
-	if(window.history.length < 2 || !document.referrer) return false;
-	try {
-		const from = new URL(document.referrer);
-		return from.origin == window.location.origin && from.pathname == window.location.pathname && dialPage.pathOf(from) == path;
-	} catch(e) {
-		return false;
-	}
 };
 dialGrid._showFolder = function(link, tile, unfinished){
 	dialGrid._resetTile(link, tile, 'is-folder');
@@ -286,12 +268,12 @@ dialGrid._showBookmark = function(link, tile, unfinished){
 	dialGrid._openIn(link, dialPage.settings.grid.openBookmarkMethod);
 	link.href = tile.url;
 };
-// A cell before it shows `tile` (none: an empty cell or Back): no click or menu handler, opening in this tab, the tile's
+// A cell before it shows `tile` (none: an empty cell or Back): no menu handler, opening in this tab, the tile's
 // picture mode, and no picture left from the tile it showed before
 dialGrid._resetTile = function(link, tile, className){
 	link.tile = tile;
 	link.className = className;
-	link.onclick = link.oncontextmenu = null;
+	link.oncontextmenu = null;
 	dialGrid._openIn(link, QDCommon.OpenIn.thisTab);
 	const mode = tile ? tile.imageMode ?? QDCommon.defaultImageMode(tile) : QDCommon.ImageMode.inherit;
 	QDCommon.applyImageMode(mode, link.firstChild.style);
