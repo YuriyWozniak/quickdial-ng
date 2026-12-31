@@ -91,6 +91,7 @@ export default [
 	},
 	// Chrome's own scripts (chrome/js): the service worker's, the offscreen document's, and those of the pages
 	{ files: ['chrome/js/background.js'], languageOptions: { globals: { app: 'readonly' } } },
+	{ files: ['chrome/js/tilecopies.js'], languageOptions: { globals: { dialGrid: 'readonly', dialPage: 'readonly' } } },
 	{ files: ['chrome/js/settingschrome.js'], languageOptions: { globals: { ...idsOf('./src/html/settings.html'), QDStartPages: 'readonly' } } },
 	// The scripts that define those globals (with `var` and an /* exported */ comment, so they are window properties)
 	{ files: ['src/js/common.js'], languageOptions: { globals: { QDCommon: 'off', QDClient: 'off' } } },
@@ -103,7 +104,7 @@ export default [
 	{ files: ['src/js/ui.js'], languageOptions: { globals: { QDUI: 'off' } } },
 	// The dial page: js/grid.js draws (dialGrid), js/dial.js controls (dialPage); each uses the other's global
 	{ files: ['src/js/grid.js'], languageOptions: { globals: { dialPage: 'readonly' } } },
-	{ files: ['src/js/dial.js'], languageOptions: { globals: { dialGrid: 'readonly' } } },
+	{ files: ['src/js/dial.js'], languageOptions: { globals: { dialGrid: 'readonly', QDTileCopies: 'readonly' } } }, // QDTileCopies: Chrome only (chrome/js/tilecopies.js)
 	{ files: ['src/js/background/*.js'], ignores: ['src/js/background/app.js'], languageOptions: { globals: { app: 'writable' } } },
 	{ files: ['src/js/settings*.js'], languageOptions: { globals: idsOf('./src/html/settings.html') } },
 	{ files: ['src/js/properties.js', 'src/js/iconpicker.js'], languageOptions: { globals: idsOf('./src/html/properties.html') } },

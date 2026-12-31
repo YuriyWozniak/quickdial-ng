@@ -23,6 +23,7 @@ In Chrome (148 or later): `chrome://extensions`, turn on **Developer mode**, **L
 | `js/background.js` | What works differently in Chrome, as `app.Platform`: the offscreen document, the top bookmarks folders, tile pictures. The worker loads it in place of Firefox's `src/js/background/platform.js`, which has the same members, and the shared scripts call only those |
 | `js/offscreen.js`, `html/offscreen.html` | The hidden page that draws pictures and reads web pages for the service worker, which has no page of its own. It closes after 30 seconds without work |
 | `js/browserlinks.js` | On the dial: tiles that open `chrome://` pages |
+| `js/tilecopies.js` | On the dial: shows the pictures as copies in the size of its tiles, and has the service worker make those that are missing or no longer fit (`app.TileCopies` in `js/background.js`) |
 | `js/settingschrome.js` | On Settings: takes out what only Firefox can do, and adds the buttons of `js/startpages.js` |
 | `js/startpages.js` | How to have the dial at Chrome's start and with its Home button, with buttons that open Chrome's settings for them: on Settings, and in the welcome of an empty dial (`src/js/welcome.js`) |
 | `store-listing.md`, `store-listing/` | The texts of the store page, in every language, and the answers its dashboard asks for |
@@ -35,7 +36,8 @@ In Chrome (148 or later): `chrome://extensions`, turn on **Developer mode**, **L
 - It doesn't show in incognito windows, and Chrome puts its own footer under it (right-click it to hide it).
 - A backup over 64 MB can't be exported or imported: Chrome carries no larger message between the extension's parts. That is about a thousand tiles with large pictures.
 - There is no Bookmarks Menu: the dial's folder is in Other bookmarks.
-- A new tab doesn't start the service worker: the dial reads its settings, tiles and pictures from storage itself (`app.Stored` in `src/js/dial.js`), and asks the worker from the first change on. A private window in Firefox does the same.
+- The dial shows tile-sized copies of the pictures (`copy_<tile id>` in storage, beside `img_<tile id>`). Chrome paints a new dial once its pictures are decoded, and a tile's picture has several times the pixels a tile shows. The first dial after a picture or the grid changed shows the picture itself, and the service worker then makes the copy. Properties and backups always have the picture itself.
+- A new tab doesn't start the service worker unless a copy has to be made: the dial reads its settings, tiles and pictures from storage itself (`app.Stored` in `src/js/dial.js`), and asks the worker from the first change on. A private window in Firefox does the same.
 
 ## Test
 

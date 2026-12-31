@@ -36,6 +36,7 @@ var QDCommon = Object.freeze({
 		removeIconSet: 24,
 		getTileFolders: 25,
 		remakeLostPicture: 26,
+		makeTileCopies: 27,
 		settingsChanged: 100,
 		tilesChanged: 101,
 		menuCreateBookmark: 200,
@@ -108,6 +109,7 @@ var QDCommon = Object.freeze({
 	WRITTEN_BY: 'writtenBy',
 	settingsPictureKey: name => 'picture_' + name, // The key of a picture of the settings, by its name in PICTURE_PATHS
 	tilePictureKey: id => 'img_' + id, // The key of a tile's picture, by the tile's bookmark id
+	tileCopyKey: id => 'copy_' + id, // Chrome: the key of that picture's copy in the size of its tile (app.TileCopies in chrome/js/background.js)
 	// Tile shape (width : height) of a new install, and wherever the setting is missing
 	TILE_RATIO_X: 4,
 	TILE_RATIO_Y: 3,
@@ -508,6 +510,8 @@ var QDClient = (function(){
 		refreshTile: (path, id) => send(Commands.refreshTile, { path, id }),
 		// A tile marked as having a stored picture that storage doesn't have: the background page makes it again
 		remakeLostPicture: (path, id) => send(Commands.remakeLostPicture, { path, id }),
+		// Chrome: copies of these tiles' pictures for the dial, { tile id: the box it fills } (see chrome/js/tilecopies.js)
+		makeTileCopies: boxes => send(Commands.makeTileCopies, { boxes }),
 		capturePage: (path, id) => send(Commands.capturePage, { path, id }),
 		useSiteIcon: (path, id) => send(Commands.useSiteIcon, { path, id }),
 		// Every tile whose picture isn't kept or the user's own gets one of this kind (QDCommon.TilePicture); answers the number of tiles

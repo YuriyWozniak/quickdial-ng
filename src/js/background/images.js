@@ -58,12 +58,13 @@ app.Images.cached = id => app.Images._cache.get(id) || null; // A picture alread
 app.Images.clearCache = function(){ app.Images._cache.clear(); };
 app.Images.set = function(id, image){
 	app.Images._cache.set(id, image);
-	return browser.storage.local.set({ [app.Images.storageKey(id)]: image });
+	// In this order: no page finds the new picture with a copy of the old one
+	return Promise.all([app.Platform.forgetTileCopies([id]), browser.storage.local.set({ [app.Images.storageKey(id)]: image })]).then(() => {});
 };
 app.Images.remove = function(ids){
 	if(ids.length == 0) return Promise.resolve();
 	for(const id of ids) app.Images._cache.delete(id);
-	return browser.storage.local.remove(ids.map(app.Images.storageKey));
+	return Promise.all([app.Platform.forgetTileCopies(ids), browser.storage.local.remove(ids.map(app.Images.storageKey))]).then(() => {});
 };
 app.Images.idsInTree = function(root){ // Ids of a tile and its descendants that have a stored picture
 	const ids = [];

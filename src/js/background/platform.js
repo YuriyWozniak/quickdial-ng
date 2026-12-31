@@ -27,6 +27,10 @@ app.Platform.DRAWS_PAGES = true;
 // Pages can be open before the background page (a browser start with tabs restored): they are told to ask again once
 // it has loaded. Chrome holds a page's messages until its worker is ready instead (chrome/js/api.js).
 app.Platform.ANNOUNCES_START = true;
+// Chrome's dial shows copies of the pictures in the size of its tiles, as decoding full ones delays its first drawing.
+// Firefox has the full ones in its first drawing: it makes no copies, and has none to forget when a picture changes.
+app.Platform.makeTileCopies = async () => false;
+app.Platform.forgetTileCopies = async () => {};
 app.Platform.languageFolder = language => language; // A language's folder in _locales (Chrome's name for one differs)
 
 // ----- The top bookmarks folders -----
