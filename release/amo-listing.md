@@ -106,7 +106,7 @@ These pictures, in this order (the first one is the main picture of the listing)
 
 The "Release notes" field of each version on AMO; the same text goes to the GitHub release (`--notes`). Newest first.
 
-### Next version
+### 0.13.0
 
 ```
 - The default folder picture has a new look: a green, square folder with the four squares of the Quick Dial NG logo. Folders with a picture of their own keep it.

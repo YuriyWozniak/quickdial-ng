@@ -228,7 +228,7 @@ Permissions:
   release/make-icon-sets.js makes them from Tabler Icons, Pixelarticons and SerenityOS.
 
 To test: open a new tab; tiles are the bookmarks of Bookmarks Menu > Quick Dial (created if
-missing). Right-click the page for New > Bookmark and Quick Dial NG Settings; right-click a tile
+missing). Right-click an empty cell for New bookmark and Quick Dial NG Settings; right-click a tile
 for Properties, Refresh and Capture in a new tab. The toolbar button opens Settings in its own tab
 (also Add-ons > Quick Dial NG > Options); Settings > Themes applies the built-in Anori theme.
 ```
