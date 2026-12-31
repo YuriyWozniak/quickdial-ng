@@ -135,6 +135,30 @@
     "message": "Saisissez une adresse web, par ex. https://example.com"
   },
 
+  "welcomeTitle": {
+    "message": "Quick Dial NG est prêt"
+  },
+
+  "welcomeText": {
+    "message": "Il n’y a pas encore de vignettes. Ajoutez la première ou récupérez les vôtres depuis un fichier de sauvegarde."
+  },
+
+  "welcomeTipMenu": {
+    "message": "<b>Faites un clic droit sur un espace vide</b><br>Choisissez « $1 » pour ajouter un marque-page ou un dossier."
+  },
+
+  "welcomeTipAddPage": {
+    "message": "<b>Ajoutez une page qui vous plaît</b><br>Faites un clic droit sur la page et choisissez « $1 »."
+  },
+
+  "welcomeTipMove": {
+    "message": "<b>Faites glisser les vignettes pour les ranger</b><br>Déposez une vignette sur une autre case pour l’y placer."
+  },
+
+  "welcomeTipLook": {
+    "message": "<b>Adaptez-le à vos goûts</b><br>Les thèmes, l’arrière-plan et la grille se trouvent dans « $1 », dans le menu du clic droit."
+  },
+
   "tileBackTitle": {
     "message": "Retour"
   },

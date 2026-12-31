@@ -16,7 +16,7 @@ const WAIT_MS = 15000; // longest wait for something to happen
 const POLL_MS = 50;
 const SETTLE_MS = 700; // the worker's first look at the bookmarks (app.SYNC_DELAY), and the saves after it
 const WINDOW_SIZE = { width: 1280, height: 900 };
-const WELCOME = '.qd-welcome'; // on an empty dial (chrome/js/welcome.js)
+const WELCOME = '.qd-welcome'; // on an empty dial (src/js/welcome.js)
 const CONTROL_PAGE = 'smoke-test.html'; // an empty extension page, added to the build: the test's own calls run there
 const SAMPLE = 0.5; // where a captured picture is looked at: its middle
 const RED_MIN = 180, OTHER_MAX = 80; // a pixel that counts as the capture page's red
@@ -107,7 +107,7 @@ async function checkBookmarks(chrome, site) {
 	await newTab.waitForSelector(WELCOME);
 	check('an empty dial has a title and a welcome', await newTab.title() === 'Quick Dial' && await newTab.locator(WELCOME + ' button').count() === 5, await newTab.title());
 	const tips = await newTab.locator(WELCOME + ' li').allTextContents();
-	check('its tips name the menu items', tips.length === 4 && tips[1].includes('Add to Quick Dial NG') && !tips.some(tip => /\$\d|chromeTip/.test(tip)), tips);
+	check('its tips name the menu items', tips.length === 4 && tips[1].includes('Add to Quick Dial NG') && !tips.some(tip => /\$\d|welcomeTip/.test(tip)), tips);
 	const closedDial = await chrome.openDial();
 	await closedDial.locator(WELCOME + ' .qd-welcome-close').click();
 	await closedDial.evaluate(() => window.dialPage.draw());

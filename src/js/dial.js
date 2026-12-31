@@ -229,6 +229,7 @@ dialPage.Tiles._changed = function(folder){
 // without a picture, and those marked as stored that storage doesn't have (lost)
 dialPage.draw = function(){
 	const drawn = dialGrid.populateGrid();
+	dialPage.Welcome.update();
 	for(const child of dialPage.folder.children) if(child && child.image) dialPage._asked.missing.delete(child.id); // Answered: a picture, or none
 	if(drawn.missing.length && dialPage.Stored.recheck()) return;
 	drawn.missing.forEach(link => { if(dialPage._askOnce('missing', link.tile)) QDClient.refreshTile(dialPage.path, link.tile.id); });
@@ -318,22 +319,56 @@ dialPage._onDrop = function(e){
 	if(data.index != newIndex) QDClient.moveTile(dialPage.path, data.id, newIndex); // By id: the folder may have changed since the drag began
 };
 
+// ----- The welcome in place of an empty dial (js/welcome.js, loaded only then) -----
+// It goes with the first tile. Its close button clears the page for the right-click menu, on this page only: the next
+// empty dial has it again.
+dialPage.Welcome = { _panel: null, _isWanted: false, _isClosed: false, _files: null };
+dialPage.Welcome.update = function(){ // After every drawing
+	const Welcome = dialPage.Welcome, { path, folder } = dialPage;
+	// The dial's own folder, once it is there (it has an id), with nothing in it. An empty folder on the dial stays empty.
+	Welcome._isWanted = !Welcome._isClosed && path == '/' && !!folder.id && !folder.children.some(child => child && child.id);
+	if(!Welcome._isWanted && Welcome._panel){
+		Welcome._panel.remove();
+		Welcome._panel = null;
+	}
+	if(Welcome._isWanted && !Welcome._panel) Welcome._load().then(() => {
+		if(!Welcome._isWanted || Welcome._panel) return; // A tile came meanwhile, or another drawing was faster
+		Welcome._panel = window.QDWelcome.create(dialPage.settings, { createBookmark: dialPage.createBookmark, close: Welcome._close });
+		document.body.append(Welcome._panel);
+	});
+};
+dialPage.Welcome._load = function(){ // The dialogs' files first: it uses their styles and helpers
+	const Welcome = dialPage.Welcome;
+	if(!Welcome._files) Welcome._files = dialPage.loadUI().then(() => dialPage._loadFiles('/css/welcome.css', '/js/welcome.js'));
+	return Welcome._files;
+};
+dialPage.Welcome._close = function(){
+	dialPage.Welcome._isClosed = true;
+	dialPage.Welcome.update();
+};
+
 // ----- Commands (the tile menu and the dial's menu) -----
 // The dialog and popup helpers (css/ui.css, js/ui.js) are loaded only when first needed, so they never slow down drawing the dial.
 dialPage.loadUI = function(){
-	if(!dialPage._ui) dialPage._ui = new Promise(resolve => {
+	if(!dialPage._ui) dialPage._ui = dialPage._loadFiles('/css/ui.css', '/js/ui.js').then(() => {
+		dialGrid.applyAccent();
+		return window.QDUI;
+	});
+	return dialPage._ui;
+};
+dialPage._loadFiles = function(stylesheet, scriptFile){ // Resolves when both are in the page (or could not be read)
+	return new Promise(resolve => {
 		let pending = 2;
-		const done = () => { if(--pending == 0){ dialGrid.applyAccent(); resolve(window.QDUI); } };
+		const done = () => { if(--pending == 0) resolve(); };
 		const css = document.createElement('link');
-		css.rel = 'stylesheet'; css.href = '/css/ui.css';
+		css.rel = 'stylesheet'; css.href = stylesheet;
 		css.onload = css.onerror = done;
 		const script = document.createElement('script');
-		script.src = '/js/ui.js';
+		script.src = scriptFile;
 		script.onload = script.onerror = done;
 		document.head.appendChild(css);
 		document.head.appendChild(script);
 	});
-	return dialPage._ui;
 };
 dialPage.createBookmark = function(){
 	dialPage.loadUI().then(ui => {

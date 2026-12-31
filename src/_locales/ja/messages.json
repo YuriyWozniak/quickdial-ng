@@ -135,6 +135,30 @@
     "message": "ウェブアドレスを入力してください (例: https://example.com)"
   },
 
+  "welcomeTitle": {
+    "message": "Quick Dial NG の準備ができました"
+  },
+
+  "welcomeText": {
+    "message": "まだタイルがありません。最初のタイルを追加するか、バックアップファイルからタイルを戻してください。"
+  },
+
+  "welcomeTipMenu": {
+    "message": "<b>空いている場所を右クリック</b><br>「$1」を選ぶと、ブックマークやフォルダーを追加できます。"
+  },
+
+  "welcomeTipAddPage": {
+    "message": "<b>気に入ったページを追加</b><br>ページを右クリックして「$1」を選びます。"
+  },
+
+  "welcomeTipMove": {
+    "message": "<b>タイルをドラッグして並べ替え</b><br>別のマスにドロップすると、そこへ移動します。"
+  },
+
+  "welcomeTipLook": {
+    "message": "<b>好みの見た目に</b><br>テーマ、背景、グリッドは、右クリックメニューの「$1」で変更できます。"
+  },
+
   "tileBackTitle": {
     "message": "戻る"
   },

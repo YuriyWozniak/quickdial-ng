@@ -135,6 +135,30 @@
     "message": "Inserisci un indirizzo web, ad es. https://example.com"
   },
 
+  "welcomeTitle": {
+    "message": "Quick Dial NG è pronto"
+  },
+
+  "welcomeText": {
+    "message": "Non ci sono ancora riquadri. Aggiungi il primo o recupera i tuoi da un file di backup."
+  },
+
+  "welcomeTipMenu": {
+    "message": "<b>Fai clic destro su uno spazio vuoto</b><br>Scegli “$1” per aggiungere un segnalibro o una cartella."
+  },
+
+  "welcomeTipAddPage": {
+    "message": "<b>Aggiungi una pagina che ti piace</b><br>Fai clic destro sulla pagina e scegli “$1”."
+  },
+
+  "welcomeTipMove": {
+    "message": "<b>Trascina i riquadri per riordinarli</b><br>Rilascia un riquadro su un’altra cella per spostarlo lì."
+  },
+
+  "welcomeTipLook": {
+    "message": "<b>Personalizzalo come vuoi</b><br>Temi, sfondo e griglia sono in “$1”, nel menu del clic destro."
+  },
+
   "tileBackTitle": {
     "message": "Indietro"
   },

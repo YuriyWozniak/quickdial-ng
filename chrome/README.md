@@ -18,15 +18,13 @@ In Chrome (148 or later): `chrome://extensions`, turn on **Developer mode**, **L
 |---|---|
 | `manifest.json` | The keys that replace those of `src/manifest.json` (`null` takes one out); the version stays in `src/` |
 | `texts.json` | The texts that speak of Firefox, reworded for Chrome in every language, and Chrome's own (`chrome...`) |
-| `img/icon-*.png` | The logo, from `release/amo-icon.svg`: Chrome takes no SVG icons and has no pair for light and dark toolbars |
-| `img/logo.svg` (in the build) | The same logo for the welcome, copied by `release/build-chrome.js` |
+| `img/icon-*.png` | The logo, from `src/img/logo.svg`: Chrome takes no SVG icons and has no pair for light and dark toolbars |
 | `js/api.js` | The service worker's first script: `browser` as the background scripts know it from Firefox (events held until the settings are loaded, bookmark types, menu items with `onclick`) |
 | `js/background.js` | What works differently in Chrome, as `app.Platform`: the offscreen document, the top bookmarks folders, tile pictures. The worker loads it in place of Firefox's `src/js/background/platform.js`, which has the same members, and the shared scripts call only those |
 | `js/offscreen.js`, `html/offscreen.html` | The hidden page that draws pictures and reads web pages for the service worker, which has no page of its own. It closes after 30 seconds without work |
 | `js/browserlinks.js` | On the dial: tiles that open `chrome://` pages |
-| `js/welcome.js`, `css/welcome.css` | On the dial: a welcome with a few tips while it has no tiles. Closed, it is back on the next empty dial |
 | `js/settingschrome.js` | On Settings: takes out what only Firefox can do, and adds the buttons of `js/startpages.js` |
-| `js/startpages.js` | The buttons that open Chrome's settings for its start and its Home button |
+| `js/startpages.js` | How to have the dial at Chrome's start and with its Home button, with buttons that open Chrome's settings for them: on Settings, and in the welcome of an empty dial (`src/js/welcome.js`) |
 | `store-listing.md`, `store-listing/` | The texts of the store page, in every language, and the answers its dashboard asks for |
 | `../release/build-chrome.js` | Puts it all together |
 

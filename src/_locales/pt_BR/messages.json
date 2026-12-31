@@ -135,6 +135,30 @@
     "message": "Digite um endereço web, por exemplo https://example.com"
   },
 
+  "welcomeTitle": {
+    "message": "O Quick Dial NG está pronto"
+  },
+
+  "welcomeText": {
+    "message": "Ainda não há blocos. Adicione o primeiro ou recupere os seus de um arquivo de backup."
+  },
+
+  "welcomeTipMenu": {
+    "message": "<b>Clique com o botão direito em um espaço vazio</b><br>Escolha “$1” para adicionar um favorito ou uma pasta."
+  },
+
+  "welcomeTipAddPage": {
+    "message": "<b>Adicione uma página favorita</b><br>Clique com o botão direito na página e escolha “$1”."
+  },
+
+  "welcomeTipMove": {
+    "message": "<b>Arraste os blocos para organizá-los</b><br>Solte um bloco em outra célula para movê-lo para lá."
+  },
+
+  "welcomeTipLook": {
+    "message": "<b>Deixe do seu jeito</b><br>Temas, plano de fundo e grade estão em “$1”, no menu do botão direito."
+  },
+
   "tileBackTitle": {
     "message": "Voltar"
   },
