@@ -41,4 +41,11 @@ test('the menus in Chrome', async suite => {
 		await settle();
 		assert.deepEqual(chromeItems.map(item => [item.id, String(item.contexts)]), [['tile', 'link'], ['picture', 'link'], ['refresh', 'link']]);
 	});
+	await suite.test('the addresses an item shows for are Chrome\'s, of the page and of the link', async () => {
+		const { browser, chromeItems } = startWorker(), dial = 'moz-extension://*/dial.html';
+		browser.contextMenus.create({ id: 'capture', title: 'Capture', documentUrlPatterns: [dial, 'ftp://*/*'], targetUrlPatterns: ['https://*/*', dial + '?*&path=*'] });
+		await settle();
+		const [{ documentUrlPatterns, targetUrlPatterns }] = chromeItems;
+		assert.deepEqual([[...documentUrlPatterns], [...targetUrlPatterns]], [['chrome-extension://id/dial.html'], ['https://*/*', 'chrome-extension://id/dial.html?*&path=*']]);
+	});
 });

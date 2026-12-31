@@ -7,20 +7,8 @@
     "message": "Добавить в Quick Dial NG"
   },
 
-  "menuNew": {
-    "message": "Добавить"
-  },
-
-  "menuNewBookmark": {
-    "message": "Закладку"
-  },
-
   "dialogNewBookmarkPrompt": {
     "message": "Введите адрес новой закладки:"
-  },
-
-  "menuNewFolder": {
-    "message": "Папку"
   },
 
   "dialogNewFolderPrompt": {
@@ -37,10 +25,6 @@
 
   "menuCapturePage": {
     "message": "Сделать снимок в новой вкладке"
-  },
-
-  "menuPicture": {
-    "message": "Изображение"
   },
 
   "menuUseSiteIcon": {

@@ -115,7 +115,7 @@ dialPage.listen = function(){
 	if(dialPage._listening) return; // dialPage.init can run more than once; register the listener only once
 	dialPage._listening = true;
 	const Commands = QDCommon.Commands;
-	// The tile menu also opens on the Back tile, which is no tile of the folder: its items do nothing there
+	// The cell may show no tile any more (the folder changed while the menu was open): the item does nothing then
 	const onTile = action => () => {
 		const link = dialPage._selectedLink && dialPage._selectedLink.tile ? dialPage._selectedLink : null;
 		if(link) action(link);

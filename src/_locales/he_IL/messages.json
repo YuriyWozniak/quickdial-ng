@@ -7,20 +7,8 @@
     "message": "הוספה ל־Quick Dial NG"
   },
 
-  "menuNew": {
-    "message": "חדש"
-  },
-
-  "menuNewBookmark": {
-    "message": "סימנייה"
-  },
-
   "dialogNewBookmarkPrompt": {
     "message": "נא להזין את כתובת הסימנייה החדשה:"
-  },
-
-  "menuNewFolder": {
-    "message": "תיקייה"
   },
 
   "dialogNewFolderPrompt": {
@@ -37,10 +25,6 @@
 
   "menuCapturePage": {
     "message": "צילום בלשונית חדשה"
-  },
-
-  "menuPicture": {
-    "message": "תמונה"
   },
 
   "menuUseSiteIcon": {

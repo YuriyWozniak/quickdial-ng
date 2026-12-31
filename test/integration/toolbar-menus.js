@@ -23,6 +23,13 @@ const clickMenu = (testPage, key, parentId, clickInfo, tab) => testPage.inHost((
 	backgroundPage().qdTabs = [];
 	item.onclick(info || {}, clickedTab);
 }, [englishText(key), parentId || null, clickInfo || null, tab || CLICKED_TAB]);
+// The titles of a menu's items for a link to that address, top to bottom, '-' for a separator: as Firefox and Chrome
+// choose them by targetUrlPatterns
+const itemsFor = (testPage, parentId, address) => testPage.inHost(([parent, url]) => {
+	const matches = pattern => new RegExp('^' + pattern.split('*').map(part => part.replace(/[\\^$.+?()[\]{}|/]/g, '\\$&')).join('.*') + '$').test(url);
+	return mockState.menuItems.filter(item => item.parentId === parent && (!item.targetUrlPatterns || item.targetUrlPatterns.some(matches)))
+		.map(item => item.type === 'separator' ? '-' : item.title);
+}, [parentId, address]);
 // What the background page asked the tabs API for since then
 const tabCalls = testPage => testPage.inHost(() => backgroundPage().qdTabs);
 
@@ -62,20 +69,40 @@ module.exports = {
 
 		// ----- the menus: every item there, and what each one does -----
 		const menuTitles = await testPage.inHost(() => mockState.menus);
-		testPage.check('the menus are all there', ['menuAddToQuickDial', 'menuNewBookmark', 'menuNewFolder', 'menuSettings', 'menuImportQuickDial', 'menuProperties', 'menuPicture',
+		testPage.check('the menus are all there', ['menuAddToQuickDial', 'dialogNewBookmarkTitle', 'dialogNewFolderTitle', 'menuSettings', 'menuImportQuickDial', 'menuProperties',
 			'menuRefreshItem', 'menuCapturePage', 'menuUseSiteIcon', 'menuDeleteItem', 'menuOpenDial'].every(key => menuTitles.includes(englishText(key))), menuTitles);
+		const TILE_ITEMS = ['menuProperties', 'menuDeleteItem', '-', 'menuSettings'];
+		const titlesOf = keys => keys.map(key => key === '-' ? key : englishText(key));
+		await testPage.loadDial();
+		await testPage.waitFor('the dial', () => frameWindow('dial').dialPage.settings);
+		const folderLink = await testPage.inDial(() => dialGrid.folderAddress('/Work & play/'));
+		const tileMenus = {
+			page: await itemsFor(testPage, 'itemmenu', 'https://example.com/?path=1'),
+			folder: await itemsFor(testPage, 'itemmenu', 'moz-extension://id/dial.html' + folderLink),
+			browserPage: await itemsFor(testPage, 'itemmenu', 'about:addons')
+		};
+		testPage.check('a tile\'s menu is one list in sections, with only what the tile can do: a folder has no Refresh and no Use site icon', testPage.same(tileMenus, {
+			page: titlesOf(['menuRefreshItem', 'menuCapturePage', 'menuUseSiteIcon', '-', ...TILE_ITEMS]),
+			folder: titlesOf(['menuCapturePage', '-', ...TILE_ITEMS]),
+			browserPage: titlesOf(TILE_ITEMS)
+		}), tileMenus);
+		const dialMenu = await itemsFor(testPage, 'pagemenu', '');
+		testPage.check('new tiles are made from the dial\'s own menu (an empty cell)', testPage.same(dialMenu,
+			titlesOf(['dialogNewBookmarkTitle', 'dialogNewFolderTitle', '-', 'menuSettings', 'menuImportQuickDial'])), dialMenu);
+		const submenus = await testPage.inHost(() => mockState.menuItems.filter(item => item.id && item.parentId && mockState.menuItems.some(other => other.parentId === item.id)).map(item => item.title));
+		testPage.check('no menu has a submenu of its own', !submenus.length, submenus);
 		await clickMenu(testPage, 'menuAddToQuickDial', null, { menuItemId: 'AddToQuickDial', pageUrl: 'https://added.example/page' }, { id: 4, title: 'Added page' });
 		const addedTile = await testPage.waitFor('the new tile', () => backgroundPage().app.rootFolder.children.find(tile => tile.url === 'https://added.example/page'));
 		const addedBookmark = await testPage.inHost(() => dialFolderBookmarks().find(bookmark => bookmark.url === 'https://added.example/page'));
 		testPage.check('Add to Quick Dial (on a web page) adds a tile and its bookmark', addedTile.title === 'Added page' && addedBookmark && addedBookmark.title === 'Added page', [addedTile, addedBookmark]);
 		const commandsSent = {};
-		for (const [key, parentId] of [['menuNewBookmark', 'pagemenunew'], ['menuNewFolder', 'itemmenunew'], ['menuProperties', 'itemmenu'], ['menuRefreshItem', 'itemmenupicture'],
-			['menuCapturePage', 'itemmenupicture'], ['menuUseSiteIcon', 'itemmenupicture'], ['menuDeleteItem', 'itemmenu']]) {
+		for (const [key, parentId] of [['dialogNewBookmarkTitle', 'pagemenu'], ['dialogNewFolderTitle', 'pagemenu'], ['menuProperties', 'itemmenu'], ['menuRefreshItem', 'itemmenu'],
+			['menuCapturePage', 'itemmenu'], ['menuUseSiteIcon', 'itemmenu'], ['menuDeleteItem', 'itemmenu']]) {
 			await clickMenu(testPage, key, parentId);
 			commandsSent[key] = (await tabCalls(testPage)).map(call => call[2]).join(); // ['message', tab id, command, section]
 		}
-		testPage.check('the dial\'s items ask that dial page to act (on the tile under the mouse); the picture\'s are under Picture', testPage.same(commandsSent,
-			{ menuNewBookmark: '200', menuNewFolder: '201', menuProperties: '203', menuRefreshItem: '204', menuCapturePage: '206', menuUseSiteIcon: '210', menuDeleteItem: '207' }), commandsSent);
+		testPage.check('the dial\'s items ask that dial page to act (on the tile under the mouse)', testPage.same(commandsSent,
+			{ dialogNewBookmarkTitle: '200', dialogNewFolderTitle: '201', menuProperties: '203', menuRefreshItem: '204', menuCapturePage: '206', menuUseSiteIcon: '210', menuDeleteItem: '207' }), commandsSent);
 		const tabsOpened = [];
 		for (const [key, parentId] of [['menuSettings', 'pagemenu'], ['menuImportQuickDial', 'pagemenu'], ['menuSettings', 'itemmenu'], ['menuOpenDial']]) {
 			await clickMenu(testPage, key, parentId);

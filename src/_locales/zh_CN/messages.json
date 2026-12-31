@@ -7,20 +7,8 @@
     "message": "添加到 Quick Dial NG"
   },
 
-  "menuNew": {
-    "message": "新建"
-  },
-
-  "menuNewBookmark": {
-    "message": "书签"
-  },
-
   "dialogNewBookmarkPrompt": {
     "message": "请输入新书签的网址："
-  },
-
-  "menuNewFolder": {
-    "message": "文件夹"
   },
 
   "dialogNewFolderPrompt": {
@@ -45,10 +33,6 @@
 
   "menuCapturePage": {
     "message": "在新标签页中截图"
-  },
-
-  "menuPicture": {
-    "message": "图片"
   },
 
   "menuUseSiteIcon": {

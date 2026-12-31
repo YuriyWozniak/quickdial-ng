@@ -7,20 +7,8 @@
     "message": "Dodaj do Quick Dial NG"
   },
 
-  "menuNew": {
-    "message": "Nowy"
-  },
-
-  "menuNewBookmark": {
-    "message": "Zakładka"
-  },
-
   "dialogNewBookmarkPrompt": {
     "message": "Adres nowej zakładki:"
-  },
-
-  "menuNewFolder": {
-    "message": "Folder"
   },
 
   "dialogNewFolderPrompt": {
@@ -37,10 +25,6 @@
 
   "menuCapturePage": {
     "message": "Przechwyć w nowej karcie"
-  },
-
-  "menuPicture": {
-    "message": "Obraz"
   },
 
   "menuUseSiteIcon": {
