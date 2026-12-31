@@ -22,7 +22,7 @@ const PROMO_SIZE = { width: 440, height: 280 }, MARQUEE_SIZE = { width: 1400, he
 const START_WAIT = 1500, DRAW_WAIT = 1200, HOVER_WAIT = 500, ICONS_WAIT = 4000;
 // The colours and type of the store's promo pictures, the website's own
 const BRAND = { page: '#0c3b2a', text: '#e9fff4', soft: '#9fe9c6', font: "'Segoe UI',Inter,system-ui,sans-serif" };
-const LOGO = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(ROOT, 'release', 'amo-icon.svg')).toString('base64');
+const LOGO = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(ROOT, 'src', 'img', 'logo.svg')).toString('base64');
 // What the band above each picture says. The store shows the pictures at half their size, so it is one large line.
 const CAPTIONS = {
 	'1-dial-dusk': 'Your bookmarks on every new tab',

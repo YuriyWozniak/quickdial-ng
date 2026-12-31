@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A smoke test in real Firefox: the integration suites (../integration) run in Chromium against a simulated API, so
 // what only Firefox does is checked here. It installs src/ as a temporary add-on through geckodriver (WebDriver, no
-// npm package) in a fresh profile, serves a few local pages, and checks: the dial shows a bookmarks folder's tiles;
+// npm package) in a fresh profile, serves a few local pages, and checks: a new dial shows the welcome, then a bookmarks folder's tiles;
 // Capture page takes the whole page at 150% display scaling, and the dial is shown again afterwards; a folder under
 // /toolbar/ works as the dial's folder; a backup imports again. It also reports whether Firefox still gives drawWindow
 // to extensions (Refresh from a frame).
@@ -134,6 +134,13 @@ async function openDial(firefox) {
 // ---------- the checks ----------
 async function checkDial(firefox, site) {
 	await openDial(firefox);
+	const welcome = await firefox.run(async (waitMs, pollMs) => {
+		const isShown = () => !!document.querySelector('.qd-welcome');
+		for (const deadline = Date.now() + waitMs; !isShown() && Date.now() < deadline;) await new Promise(resolve => setTimeout(resolve, pollMs));
+		const panel = document.querySelector('.qd-welcome');
+		return panel && { width: panel.getBoundingClientRect().width, start: panel.querySelector('.qd-welcome-start').innerText };
+	}, WAIT_MS, POLL_MS);
+	check('a new dial, with no tiles, shows the welcome', !!welcome && welcome.width > 0 && /home page/.test(welcome.start), JSON.stringify(welcome));
 	const addresses = [site + '/stripes', site + '/other'];
 	const found = await firefox.run(async (urls, waitMs, pollMs) => {
 		const background = (await browser.runtime.getBackgroundPage()).app;
@@ -145,6 +152,7 @@ async function checkDial(firefox, site) {
 	}, addresses, WAIT_MS, POLL_MS);
 	if (found) throw new Error(`no bookmarks folder for the dial (root "${found.root}", Bookmarks Menu: ${found.menu.join(', ')})`);
 	const shown = await dialShows(firefox, addresses);
+	check('the welcome goes with the first tiles', !(await firefox.run(() => !!document.querySelector('.qd-welcome'))));
 	check('the dial shows the tiles of its bookmarks folder', shown.length === addresses.length, shown.join(', '));
 	return addresses;
 }

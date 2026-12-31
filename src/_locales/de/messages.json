@@ -135,6 +135,30 @@
     "message": "Geben Sie eine Webadresse ein, z. B. https://example.com"
   },
 
+  "welcomeTitle": {
+    "message": "Quick Dial NG ist bereit"
+  },
+
+  "welcomeText": {
+    "message": "Noch gibt es keine Kacheln. Fügen Sie die erste hinzu oder holen Sie Ihre Kacheln aus einer Sicherungsdatei zurück."
+  },
+
+  "welcomeTipMenu": {
+    "message": "<b>Rechtsklick auf eine freie Stelle</b><br>Über „$1“ fügen Sie ein Lesezeichen oder einen Ordner hinzu."
+  },
+
+  "welcomeTipAddPage": {
+    "message": "<b>Lieblingsseite hinzufügen</b><br>Klicken Sie mit der rechten Maustaste auf die Seite und wählen Sie „$1“."
+  },
+
+  "welcomeTipMove": {
+    "message": "<b>Kacheln mit der Maus anordnen</b><br>Ziehen Sie eine Kachel auf ein anderes Feld, um sie dorthin zu verschieben."
+  },
+
+  "welcomeTipLook": {
+    "message": "<b>Nach Ihrem Geschmack</b><br>Themes, Hintergrund und Raster finden Sie im Kontextmenü unter „$1“."
+  },
+
   "tileBackTitle": {
     "message": "Zurück"
   },

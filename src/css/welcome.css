@@ -1,6 +1,6 @@
-/* Quick Dial NG for Chrome — the welcome on an empty dial (js/welcome.js). Loaded with it, after css/ui.css, whose tokens
-   and controls it uses. From top to bottom: the logo with the title and the two ways to begin, the tips, and Chrome's
-   own settings for its start in a band of their own. */
+/* Quick Dial NG — the welcome on an empty dial (js/welcome.js). Loaded with it, after css/ui.css, whose tokens and
+   controls it uses. From top to bottom: the logo with the title and the two ways to begin, the tips, and how the dial
+   opens at the browser's start in a band of its own. */
 .qd-welcome {
 	position: fixed;
 	inset: 0;

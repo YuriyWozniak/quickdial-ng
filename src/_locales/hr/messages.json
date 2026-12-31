@@ -135,6 +135,30 @@
     "message": "Upiši web-adresu, npr. https://example.com"
   },
 
+  "welcomeTitle": {
+    "message": "Quick Dial NG je spreman"
+  },
+
+  "welcomeText": {
+    "message": "Još nema pločica. Dodaj prvu ili vrati svoje pločice iz sigurnosne kopije."
+  },
+
+  "welcomeTipMenu": {
+    "message": "<b>Desni klik na prazno mjesto</b><br>Odaberi „$1” za dodavanje zabilješke ili mape."
+  },
+
+  "welcomeTipAddPage": {
+    "message": "<b>Dodaj omiljenu stranicu</b><br>Klikni stranicu desnom tipkom i odaberi „$1”."
+  },
+
+  "welcomeTipMove": {
+    "message": "<b>Povuci pločice da ih presložiš</b><br>Ispusti pločicu na drugo polje da je premjestiš onamo."
+  },
+
+  "welcomeTipLook": {
+    "message": "<b>Uredi po svom ukusu</b><br>Teme, pozadina i mreža su pod „$1” u izborniku desnog klika."
+  },
+
   "tileBackTitle": {
     "message": "Natrag"
   },

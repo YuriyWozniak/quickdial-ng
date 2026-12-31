@@ -135,6 +135,30 @@
     "message": "请输入网址，例如 https://example.com"
   },
 
+  "welcomeTitle": {
+    "message": "Quick Dial NG 已就绪"
+  },
+
+  "welcomeText": {
+    "message": "这里还没有磁贴。您可以添加第一个磁贴，或从备份文件恢复磁贴。"
+  },
+
+  "welcomeTipMenu": {
+    "message": "<b>右键点击空白处</b><br>选择“$1”即可添加书签或文件夹。"
+  },
+
+  "welcomeTipAddPage": {
+    "message": "<b>添加喜欢的网页</b><br>右键点击网页，然后选择“$1”。"
+  },
+
+  "welcomeTipMove": {
+    "message": "<b>拖动磁贴重新排列</b><br>将磁贴拖放到其他格子即可移动到那里。"
+  },
+
+  "welcomeTipLook": {
+    "message": "<b>打造自己的风格</b><br>主题、背景和网格都在右键菜单的“$1”中。"
+  },
+
   "tileBackTitle": {
     "message": "返回"
   },

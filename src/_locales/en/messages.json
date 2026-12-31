@@ -135,6 +135,30 @@
     "message": "Enter a web address, e.g. https://example.com"
   },
 
+  "welcomeTitle": {
+    "message": "Quick Dial NG is ready"
+  },
+
+  "welcomeText": {
+    "message": "It has no tiles yet. Add the first one, or bring your tiles back from a backup file."
+  },
+
+  "welcomeTipMenu": {
+    "message": "<b>Right-click an empty spot</b><br>Choose “$1” to add a bookmark or a folder."
+  },
+
+  "welcomeTipAddPage": {
+    "message": "<b>Add a page you like</b><br>Right-click the page and choose “$1”."
+  },
+
+  "welcomeTipMove": {
+    "message": "<b>Drag tiles to rearrange them</b><br>Drop a tile on another cell to move it there."
+  },
+
+  "welcomeTipLook": {
+    "message": "<b>Make it your own</b><br>Themes, background and grid are in “$1” in the right-click menu."
+  },
+
   "tileBackTitle": {
     "message": "Back"
   },

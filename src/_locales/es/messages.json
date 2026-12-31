@@ -135,6 +135,30 @@
     "message": "Introduce una dirección web, p. ej. https://example.com"
   },
 
+  "welcomeTitle": {
+    "message": "Quick Dial NG está listo"
+  },
+
+  "welcomeText": {
+    "message": "Todavía no hay mosaicos. Añade el primero o recupera los tuyos desde una copia de seguridad."
+  },
+
+  "welcomeTipMenu": {
+    "message": "<b>Haz clic derecho en un hueco vacío</b><br>Elige «$1» para añadir un marcador o una carpeta."
+  },
+
+  "welcomeTipAddPage": {
+    "message": "<b>Añade una página que te guste</b><br>Haz clic derecho en la página y elige «$1»."
+  },
+
+  "welcomeTipMove": {
+    "message": "<b>Arrastra los mosaicos para ordenarlos</b><br>Suelta un mosaico en otra celda para moverlo allí."
+  },
+
+  "welcomeTipLook": {
+    "message": "<b>Ponlo a tu gusto</b><br>Los temas, el fondo y la cuadrícula están en «$1», en el menú del clic derecho."
+  },
+
   "tileBackTitle": {
     "message": "Atrás"
   },

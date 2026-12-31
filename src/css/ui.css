@@ -1,7 +1,8 @@
 /* Quick Dial NG — shared UI styles: the tokens, the base text styles and the controls (fields,
    switches, buttons) of every place the user interacts, and the popup frame and dialogs of the
-   dial page. The dial page loads only this file, when it first needs it (js/dial.js); the
-   Properties and Settings pages add css/page.css, and Settings adds css/settings.css.
+   dial page. The dial page loads this file when it first needs it (js/dial.js), and css/welcome.css
+   after it on an empty dial; the Properties and Settings pages add css/page.css, and Settings adds
+   css/settings.css.
 
    Conventions
    - Every class starts with "qd-": a block (qd-card), its parts (qd-card-…), and

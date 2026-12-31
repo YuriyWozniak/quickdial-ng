@@ -135,6 +135,30 @@
     "message": "Wprowadź adres internetowy, np. https://example.com"
   },
 
+  "welcomeTitle": {
+    "message": "Quick Dial NG jest gotowy"
+  },
+
+  "welcomeText": {
+    "message": "Nie ma jeszcze kafelków. Dodaj pierwszy albo przywróć swoje kafelki z pliku kopii zapasowej."
+  },
+
+  "welcomeTipMenu": {
+    "message": "<b>Kliknij puste miejsce prawym przyciskiem</b><br>Wybierz „$1”, aby dodać zakładkę lub folder."
+  },
+
+  "welcomeTipAddPage": {
+    "message": "<b>Dodaj ulubioną stronę</b><br>Kliknij stronę prawym przyciskiem i wybierz „$1”."
+  },
+
+  "welcomeTipMove": {
+    "message": "<b>Przeciągaj kafelki, aby je ułożyć</b><br>Upuść kafelek na innym polu, aby go tam przenieść."
+  },
+
+  "welcomeTipLook": {
+    "message": "<b>Urządź po swojemu</b><br>Motywy, tło i siatka są w „$1” w menu prawego przycisku."
+  },
+
   "tileBackTitle": {
     "message": "Wstecz"
   },

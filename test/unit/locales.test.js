@@ -3,7 +3,7 @@
 // The code names its texts in a few ways: data-i18n, data-i18n-title, -placeholder and -aria-label in the
 // pages, __MSG_key__ in manifest.json, and QDCommon.text('key'), QDCommon.countText('key', n) (key + One,
 // Few, ... Other, by the language's plural rules), getMessage('key'), a built-in theme's nameKey and
-// descriptionKey and the keys themes.js throws as Error messages. Every one of them must be in English,
+// descriptionKey, the textKey of a tip and the keys themes.js throws as Error messages. Every one of them must be in English,
 // every English text must be used, and every other language must have the same texts with the same
 // $1..$9 placeholders and <b>/<code>/<br> markup, plus every plural form its language needs. The hint of
 // the bookmarks folder names the top folders a path can start with, as the code knows them, in every language.
@@ -58,7 +58,7 @@ function usedKeys() {
 	for (const file of sourceFiles('js')) {
 		const script = readSource(file);
 		for (const name of ['text', 'getMessage', 'new Error']) firstArguments(script, name).forEach(arg => keyLiterals(arg).forEach(key => keys.add(key)));
-		allMatches(script, /\b(?:nameKey|descriptionKey):\s*'(\w+)'/g).forEach(key => keys.add(key));
+		allMatches(script, /\b(?:nameKey|descriptionKey|textKey):\s*'(\w+)'/g).forEach(key => keys.add(key));
 		firstArguments(script, 'countText').forEach(arg => keyLiterals(arg).forEach(key => plurals.add(key)));
 	}
 	return { keys, plurals };
