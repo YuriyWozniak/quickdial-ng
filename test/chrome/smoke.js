@@ -142,7 +142,10 @@ async function checkBookmarks(chrome, site) {
 
 // With the mouse: Chrome keeps the dragged data back from the page until the drop
 async function checkDragging(chrome) {
-	const page = await chrome.openDial(), before = await titlesOn(page);
+	const page = await chrome.openDial();
+	// The first drawing comes from storage, which the move just before may not have reached yet
+	const before = (await tilesOf(chrome)).map(tile => tile.title);
+	await waitFor('the dial to show the tiles as they are', async () => String(await titlesOn(page)) === String(before));
 	const middleOf = async index => { const box = await page.locator('table.qd-grid td').nth(index).boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
 	const [fromX, fromY] = await middleOf(0), [toX, toY] = await middleOf(1);
 	await page.mouse.move(fromX, fromY);
