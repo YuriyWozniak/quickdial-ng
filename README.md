@@ -103,7 +103,7 @@ Each imported tile is matched to a bookmark in the Quick Dial folder, first by b
 
 ## Permissions and privacy
 
-Quick Dial NG collects no data and sends nothing anywhere. Everything stays in your browser profile: settings and pictures in the extension's storage, tiles in your bookmarks. The details are in [PRIVACY.md](PRIVACY.md).
+Quick Dial NG collects no data and sends nothing anywhere. Everything stays in your browser profile: settings and pictures in the extension's storage, tiles in your bookmarks. When you remove it, the browser opens a goodbye page on the website, and the address says only which language to show. The details are in [PRIVACY.md](PRIVACY.md).
 
 | Permission | Why |
 |---|---|

@@ -106,6 +106,12 @@ These pictures, in this order (the first one is the main picture of the listing)
 
 The "Release notes" field of each version on AMO; the same text goes to the GitHub release (`--notes`). Newest first.
 
+### Next version
+
+```
+- When you remove Quick Dial NG, Firefox opens a goodbye page on its website in a new tab. Its address says only which language to show, nothing about you or your tiles.
+```
+
 ### 0.13.0
 
 ```

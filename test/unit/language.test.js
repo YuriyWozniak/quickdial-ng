@@ -142,3 +142,21 @@ test('app.Language: after a failed load the defaults are not the user\'s, so the
 	assert.deepEqual([sandbox.reads, storedCopy(sandbox).language], [[], 'uk']);
 	assert.equal(plain(sandbox.app.settings).language, '', 'the default: Firefox\'s language');
 });
+
+test('the goodbye page: in the language of the texts where the website has it, otherwise in English', () => {
+	const sandbox = loadBackground(), { app, browser, QDCommon } = sandbox;
+	const pageIn = language => {
+		QDCommon.useLanguage(language ? { language, messages: messagesOf(language) } : null);
+		app.setGoodbyePage();
+		return browser.calls.pop()[1];
+	};
+	assert.equal(pageIn(''), 'https://qdng.srv.if.ua/goodbye/', 'Firefox\'s language, here English');
+	assert.equal(pageIn('en'), app.GOODBYE_PAGE);
+	assert.deepEqual(['uk', 'pt_BR', 'he_IL', 'zh_CN'].map(pageIn), ['uk/', 'pt-br/', 'he/', 'zh-cn/'].map(folder => app.GOODBYE_PAGE + folder));
+	const withPage = Object.keys(QDCommon.LANGUAGES).filter(language => language != 'en' && pageIn(language) != app.GOODBYE_PAGE);
+	assert.equal(withPage.length, Object.keys(app.GOODBYE_FOLDERS).length, 'every folder belongs to a language of the extension');
+	QDCommon.useLanguage(null);
+	browser.i18n.getMessage = key => key == 'languageTag' ? 'nl' : '';
+	app.setGoodbyePage();
+	assert.equal(browser.calls.pop()[1], app.GOODBYE_PAGE, 'a language without a page');
+});

@@ -19,6 +19,10 @@ Removing the extension removes its settings and pictures. The bookmarks stay, be
 
 It runs no code from the internet. Everything it runs is in the package you installed.
 
+## When you remove it
+
+Your browser opens a goodbye page on [this project's website](https://qdng.srv.if.ua) in a new tab. Its address says which language Quick Dial NG was in, so that the page can be in the same one, and nothing about you, your tiles or your other settings. The extension is gone by then, so this is an ordinary visit to a web page: the web server notes it in its access log, as it does for every page, and [the website](https://qdng.srv.if.ua/privacy/) has no cookies and no analytics. You can simply close the tab.
+
 ## What it shares
 
 Nothing. No data is sold, passed on or used for anything other than showing your dial. No person reads it, me included.
@@ -29,4 +33,4 @@ The use of information received from Google APIs will adhere to the [Chrome Web 
 
 Ask on [GitHub](https://github.com/YuriyWozniak/quickdial-ng/issues). If something here changes, the change is in this file's [history](https://github.com/YuriyWozniak/quickdial-ng/commits/develop/PRIVACY.md).
 
-_Last changed on 25 December 2026._
+_Last changed on 1 January 2027._
