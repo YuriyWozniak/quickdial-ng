@@ -282,13 +282,19 @@ var QDUI = (function(){
 	function buildDialog(options){
 		const fields = options.fields || (options.value !== undefined ? [{ value: options.value, placeholder: options.placeholder }] : []);
 		const overlay = element('div', 'qd qd-overlay'), box = element('div', 'qd-dialog');
+		overlay.lang = QDCommon.language(); // the dial page has neither: its tiles are laid out left to right in every language
+		overlay.dir = QDCommon.direction();
 		box.setAttribute('role', options.danger ? 'alertdialog' : 'dialog');
 		box.setAttribute('aria-modal', 'true');
 		const heading = element('h1', 'qd-title', options.title || '');
 		heading.id = 'qd-dialog-title';
 		box.setAttribute('aria-labelledby', heading.id);
 		box.appendChild(heading);
-		if(options.message) box.appendChild(element('p', 'qd-dialog-message', options.message));
+		if(options.message){ // in <bdi>: an address (Delete) reads left to right in Hebrew too, and stays on the title's side
+			const message = element('p', 'qd-dialog-message');
+			message.appendChild(element('bdi', '', options.message));
+			box.appendChild(message);
+		}
 		const inputs = fields.map((field, i) => {
 			const input = document.createElement('input');
 			input.type = 'text';

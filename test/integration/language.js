@@ -5,7 +5,8 @@
 //   1. the list: "Same as Firefox (English)", then the 14 languages in their own names
 //   2. Ukrainian applied: Settings is built again in it, the menus and the dial follow, and it is still
 //      Ukrainian after the background page restarts
-//   3. Hebrew: right to left, with folder paths still left to right (in the hint, the field and the question about them)
+//   3. Hebrew: right to left, with folder paths still left to right (in the hint, the field and the question about them);
+//      the dial's dialogs too, with a tile's title and address in order
 //   4. back to Firefox's language: English again, nothing kept for the pages
 // Related: the texts of every language are checked in unit/locales.test.js, the language logic in unit/language.test.js.
 'use strict';
@@ -14,6 +15,7 @@ const { freshProfile, messagesOf, englishText } = require('../lib/fixtures');
 const UKRAINIAN = messagesOf('uk');
 const HINT_PATHS = ['/toolbar/', '/other/', '/mobile/', '/menu/', '/toolbar/Quick Dial']; // in settingsBookmarksFolderHint
 const OTHER_FOLDER = '/toolbar/News';
+const ENGLISH_TILE = { id: 'none', title: 'What\'s new?', url: 'https://example.com/docs/' }; // both end in a sign that could move
 
 // What the open Settings page shows
 const settingsPageState = testPage => testPage.inDial(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, title: PanelTitle.textContent,
@@ -99,6 +101,24 @@ module.exports = {
 		const question = await shownLeftToRight(testPage, '.qd-dialog-message');
 		testPage.check('Hebrew: the question about another folder shows its path in order', question.includes(OTHER_FOLDER), question);
 		await testPage.dial().locator('.qd-dialog-actions .qd-btn').first().click(); // Cancel: nothing is applied
+
+		// ----- the dial's dialogs in Hebrew -----
+		await testPage.loadDial();
+		await testPage.inDial(tile => { window.dialPage.deleteTile({ tile }); }, ENGLISH_TILE);
+		await testPage.dial().locator('.qd-dialog-message').waitFor();
+		const deleteLook = await testPage.inDial(() => {
+			const overlay = document.querySelector('.qd-overlay'), box = document.querySelector('.qd-dialog').getBoundingClientRect(), range = document.createRange();
+			const isAtRight = selector => { // its text is nearer to the dialog's right edge than to the left one
+				range.selectNodeContents(document.querySelector(selector));
+				const text = range.getBoundingClientRect();
+				return box.right - text.right < text.left - box.left;
+			};
+			return { dir: overlay.dir, lang: overlay.lang, titleAtRight: isAtRight('.qd-dialog .qd-title'), addressAtRight: isAtRight('.qd-dialog-message') };
+		});
+		testPage.check('Hebrew: a dialog on the dial is right to left', testPage.same(deleteLook, { dir: 'rtl', lang: 'he-IL', titleAtRight: true, addressAtRight: true }), deleteLook);
+		const deleteTitle = await shownLeftToRight(testPage, '.qd-dialog .qd-title'), deleteAddress = await shownLeftToRight(testPage, '.qd-dialog-message');
+		testPage.check('Hebrew: Delete shows the tile\'s English title and address in order', deleteTitle.includes(ENGLISH_TILE.title) && deleteAddress === ENGLISH_TILE.url, [deleteTitle, deleteAddress]);
+		await testPage.dial().locator('.qd-dialog-actions .qd-btn').first().click(); // Cancel
 		await testPage.loadSettings('page');
 
 		// ----- back to Firefox's language -----
