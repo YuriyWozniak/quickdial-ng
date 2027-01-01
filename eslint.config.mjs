@@ -92,7 +92,7 @@ export default [
 	// Chrome's own scripts (chrome/js): the service worker's, the offscreen document's, and those of the pages
 	{ files: ['chrome/js/background.js'], languageOptions: { globals: { app: 'readonly' } } },
 	{ files: ['chrome/js/tilecopies.js'], languageOptions: { globals: { dialGrid: 'readonly', dialPage: 'readonly' } } },
-	{ files: ['chrome/js/settingschrome.js'], languageOptions: { globals: { ...idsOf('./src/html/settings.html'), QDStartPages: 'readonly' } } },
+	{ files: ['chrome/js/settingschrome.js'], languageOptions: { globals: { ...idsOf('./src/html/settings.html'), QDStartPages: 'readonly', settingsPage: 'readonly' } } },
 	// The scripts that define those globals (with `var` and an /* exported */ comment, so they are window properties)
 	{ files: ['src/js/common.js'], languageOptions: { globals: { QDCommon: 'off', QDClient: 'off' } } },
 	{ files: ['src/js/themes.js'], languageOptions: { globals: { QDThemes: 'off', QDTileLook: 'off', QDThemeList: 'off' } } },

@@ -1008,6 +1008,10 @@
     "message": "Zapisz ustawienia, kafelki i obrazy w pliku"
   },
 
+  "backupExportFailed": {
+    "message": "Eksport nie powiódł się: $1"
+  },
+
   "backupImport": {
     "message": "Importuj z pliku…"
   },

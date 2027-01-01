@@ -1008,6 +1008,10 @@
     "message": "Guardar ajustes, mosaicos e imágenes en un archivo"
   },
 
+  "backupExportFailed": {
+    "message": "Error al exportar: $1"
+  },
+
   "backupImport": {
     "message": "Importar desde archivo…"
   },

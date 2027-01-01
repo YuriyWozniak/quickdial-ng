@@ -1008,6 +1008,10 @@
     "message": "Salva impostazioni, riquadri e immagini in un file"
   },
 
+  "backupExportFailed": {
+    "message": "Esportazione non riuscita: $1"
+  },
+
   "backupImport": {
     "message": "Importa da file…"
   },

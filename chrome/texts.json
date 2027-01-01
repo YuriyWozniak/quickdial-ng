@@ -7,7 +7,8 @@
 		"settingsBookmarksFolderHint": "The bookmarks folder shown on the dial. A name alone means a folder in Other bookmarks; for another place, start with <code>/toolbar/</code> or <code>/mobile/</code>, as in <code>/toolbar/Quick Dial</code>.",
 		"chromeStartHint": "To see Quick Dial NG when Chrome starts or when you click the Home button, choose the new tab page in Chrome’s settings:",
 		"chromeStartup": "On startup",
-		"chromeHomeButton": "Show home button"
+		"chromeHomeButton": "Show home button",
+		"chromeBackupTooLarge": "Chrome can’t handle a backup over 64 MB."
 	},
 	"de": {
 		"extensionDescription": "Ihre Lesezeichen als Schnellwahl in jedem neuen Tab. Kacheln mit Screenshots oder Symbolen, Ordner, Themes. Ohne Konto und Werbung.",
@@ -17,7 +18,8 @@
 		"settingsBookmarksFolderHint": "Der Lesezeichenordner, den die Schnellwahl anzeigt. Ein Name allein bezeichnet einen Ordner unter „Weitere Lesezeichen“; für einen anderen Ort beginnen Sie mit <code>/toolbar/</code> oder <code>/mobile/</code>, etwa <code>/toolbar/Quick Dial</code>.",
 		"chromeStartHint": "Damit Quick Dial NG auch beim Start von Chrome oder beim Klick auf die Startseiten-Schaltfläche erscheint, wählen Sie in den Chrome-Einstellungen die Seite „Neuer Tab“:",
 		"chromeStartup": "Beim Start",
-		"chromeHomeButton": "Button „Startseite“ anzeigen"
+		"chromeHomeButton": "Button „Startseite“ anzeigen",
+		"chromeBackupTooLarge": "Chrome kann keine Sicherung über 64 MB verarbeiten."
 	},
 	"es": {
 		"extensionDescription": "Tus marcadores como marcación rápida en cada pestaña nueva. Mosaicos con capturas o iconos, carpetas, temas. Sin cuenta ni anuncios.",
@@ -27,7 +29,8 @@
 		"settingsBookmarksFolderHint": "La carpeta de marcadores que se muestra en la marcación rápida. Un nombre sin más indica una carpeta de «Otros marcadores»; para otro lugar, empieza por <code>/toolbar/</code> o <code>/mobile/</code>, como en <code>/toolbar/Quick Dial</code>.",
 		"chromeStartHint": "Para ver Quick Dial NG al iniciar Chrome o al pulsar el botón de página principal, elige la página Nueva pestaña en la configuración de Chrome:",
 		"chromeStartup": "Al iniciar",
-		"chromeHomeButton": "Mostrar el botón de página principal"
+		"chromeHomeButton": "Mostrar el botón de página principal",
+		"chromeBackupTooLarge": "Chrome no admite copias de seguridad de más de 64 MB."
 	},
 	"fr": {
 		"extensionDescription": "Vos favoris en accès rapide sur chaque nouvel onglet. Vignettes avec captures ou icônes, dossiers, thèmes. Sans compte ni publicité.",
@@ -37,7 +40,8 @@
 		"settingsBookmarksFolderHint": "Le dossier de favoris que montre l’accès rapide. Un nom seul désigne un dossier d’« Autres favoris » ; pour un autre emplacement, commencez par <code>/toolbar/</code> ou <code>/mobile/</code>, comme dans <code>/toolbar/Quick Dial</code>.",
 		"chromeStartHint": "Pour voir Quick Dial NG au lancement de Chrome ou avec le bouton Accueil, choisissez la page « Nouvel onglet » dans les paramètres de Chrome :",
 		"chromeStartup": "Au démarrage",
-		"chromeHomeButton": "Afficher le bouton Accueil"
+		"chromeHomeButton": "Afficher le bouton Accueil",
+		"chromeBackupTooLarge": "Chrome ne prend pas en charge les sauvegardes de plus de 64 Mo."
 	},
 	"he_IL": {
 		"extensionDescription": "חיוג מהיר בכל כרטיסייה חדשה, מהסימניות שלכם. אריחים עם צילומי מסך או סמלים, תיקיות וערכות נושא. בלי חשבון ובלי פרסומות.",
@@ -47,7 +51,8 @@
 		"settingsBookmarksFolderHint": "תיקיית הסימניות שמוצגת בחיוג המהיר. שם בלבד מציין תיקייה ב\"סימניות אחרות\"; למיקום אחר יש להתחיל ב־<code>/toolbar/</code> או <code>/mobile/</code>, למשל <code>/toolbar/Quick Dial</code>.",
 		"chromeStartHint": "כדי לראות את Quick Dial NG גם עם הפעלת Chrome או בלחיצה על כפתור דף הבית, יש לבחור את הדף 'כרטיסייה חדשה' בהגדרות Chrome:",
 		"chromeStartup": "כשפותחים את הדפדפן",
-		"chromeHomeButton": "הצגת כפתור 'דף הבית'"
+		"chromeHomeButton": "הצגת כפתור 'דף הבית'",
+		"chromeBackupTooLarge": "Chrome לא תומך בגיבוי של יותר מ־64 MB."
 	},
 	"hr": {
 		"extensionDescription": "Brzo biranje na svakoj novoj kartici, od tvojih oznaka. Pločice sa snimkama stranica ili ikonama, mape, teme. Bez računa i oglasa.",
@@ -57,7 +62,8 @@
 		"settingsBookmarksFolderHint": "Mapa s oznakama koju prikazuje brzo biranje. Sam naziv označava mapu u „Druge oznake”; za drugo mjesto počni s <code>/toolbar/</code> ili <code>/mobile/</code>, npr. <code>/toolbar/Quick Dial</code>.",
 		"chromeStartHint": "Ako želiš vidjeti Quick Dial NG i pri pokretanju Chromea ili klikom na gumb početne stranice, odaberi stranicu nove kartice u postavkama Chromea:",
 		"chromeStartup": "Prilikom pokretanja",
-		"chromeHomeButton": "Prikaži gumb početne stranice"
+		"chromeHomeButton": "Prikaži gumb početne stranice",
+		"chromeBackupTooLarge": "Chrome ne podržava sigurnosne kopije veće od 64 MB."
 	},
 	"it": {
 		"extensionDescription": "Accesso rapido ai tuoi preferiti in ogni nuova scheda. Riquadri con anteprime o icone, cartelle, temi. Senza account né pubblicità.",
@@ -67,7 +73,8 @@
 		"settingsBookmarksFolderHint": "La cartella dei preferiti mostrata nell’accesso rapido. Un nome da solo indica una cartella in «Altri preferiti»; per un altro posto, inizia con <code>/toolbar/</code> o <code>/mobile/</code>, come in <code>/toolbar/Quick Dial</code>.",
 		"chromeStartHint": "Per vedere Quick Dial NG all’avvio di Chrome o con il pulsante Home, scegli la pagina Nuova scheda nelle impostazioni di Chrome:",
 		"chromeStartup": "All’avvio",
-		"chromeHomeButton": "Mostra pulsante Home"
+		"chromeHomeButton": "Mostra pulsante Home",
+		"chromeBackupTooLarge": "Chrome non supporta backup superiori a 64 MB."
 	},
 	"ja": {
 		"extensionDescription": "自分のブックマークで作る、新しいタブのスピードダイヤル。タイルにはスクリーンショットやアイコンを表示でき、フォルダーとテーマにも対応。アカウント不要、広告なし。",
@@ -77,7 +84,8 @@
 		"settingsBookmarksFolderHint": "スピードダイヤルに表示するブックマークフォルダーです。名前だけを書くと「その他のブックマーク」内のフォルダーを指します。別の場所にある場合は <code>/toolbar/</code> か <code>/mobile/</code> で始めてください (例: <code>/toolbar/Quick Dial</code>)。",
 		"chromeStartHint": "Chrome の起動時やホームボタンを押したときにも Quick Dial NG を表示するには、Chrome の設定で新しいタブページを選んでください。",
 		"chromeStartup": "起動時",
-		"chromeHomeButton": "ホームボタンを表示する"
+		"chromeHomeButton": "ホームボタンを表示する",
+		"chromeBackupTooLarge": "Chrome では 64 MB を超えるバックアップを扱えません。"
 	},
 	"pl": {
 		"extensionDescription": "Szybkie wybieranie na nowej karcie, z twoich zakładek. Kafelki ze zrzutami stron lub ikonami, foldery, motywy. Bez konta i reklam.",
@@ -87,7 +95,8 @@
 		"settingsBookmarksFolderHint": "Folder zakładek, który pokazuje panel. Sama nazwa oznacza folder w „Inne zakładki”; aby wskazać inne miejsce, zacznij od <code>/toolbar/</code> lub <code>/mobile/</code>, np. <code>/toolbar/Quick Dial</code>.",
 		"chromeStartHint": "Aby widzieć Quick Dial NG po uruchomieniu Chrome lub po kliknięciu przycisku strony głównej, wybierz stronę nowej karty w ustawieniach Chrome:",
 		"chromeStartup": "Po uruchomieniu",
-		"chromeHomeButton": "Pokaż przycisk strony głównej"
+		"chromeHomeButton": "Pokaż przycisk strony głównej",
+		"chromeBackupTooLarge": "Chrome nie obsługuje kopii zapasowych większych niż 64 MB."
 	},
 	"pt_BR": {
 		"extensionDescription": "Discagem rápida em cada nova guia, com os seus favoritos. Blocos com capturas ou ícones, pastas e temas. Sem conta nem anúncios.",
@@ -97,7 +106,8 @@
 		"settingsBookmarksFolderHint": "A pasta de favoritos exibida na discagem rápida. Só o nome indica uma pasta em “Outros favoritos”; para outro lugar, comece com <code>/toolbar/</code> ou <code>/mobile/</code>, como em <code>/toolbar/Quick Dial</code>.",
 		"chromeStartHint": "Para ver o Quick Dial NG quando o Chrome inicia ou ao clicar no botão Página inicial, escolha a página Nova guia nas configurações do Chrome:",
 		"chromeStartup": "Inicialização",
-		"chromeHomeButton": "Mostrar botão \"Página inicial\""
+		"chromeHomeButton": "Mostrar botão \"Página inicial\"",
+		"chromeBackupTooLarge": "O Chrome não aceita backups com mais de 64 MB."
 	},
 	"ru": {
 		"extensionDescription": "Экспресс-панель с визуальными закладками на новой вкладке. Снимки сайтов или значки на плитках, папки, темы. Без аккаунта и рекламы.",
@@ -107,7 +117,8 @@
 		"settingsBookmarksFolderHint": "Папка закладок, которую показывает экспресс-панель. Одно только имя означает папку в «Других закладках»; для другого места начните с <code>/toolbar/</code> или <code>/mobile/</code>, например <code>/toolbar/Quick Dial</code>.",
 		"chromeStartHint": "Чтобы видеть Quick Dial NG при запуске Chrome или по кнопке главной страницы, выберите страницу новой вкладки в настройках Chrome:",
 		"chromeStartup": "Запуск Chrome",
-		"chromeHomeButton": "Показывать кнопку \"Главная страница\""
+		"chromeHomeButton": "Показывать кнопку \"Главная страница\"",
+		"chromeBackupTooLarge": "Chrome не поддерживает резервные копии больше 64 МБ."
 	},
 	"sr": {
 		"extensionDescription": "Брзо бирање на новој картици, од ваших обележивача. Плочице са снимцима сајтова или иконицама, фасцикле, теме. Без налога и реклама.",
@@ -117,7 +128,8 @@
 		"settingsBookmarksFolderHint": "Фасцикла обележивача коју приказује брзо бирање. Само име означава фасциклу у „Остали обележивачи“; за друго место почните са <code>/toolbar/</code> или <code>/mobile/</code>, нпр. <code>/toolbar/Quick Dial</code>.",
 		"chromeStartHint": "Да бисте видели Quick Dial NG и при покретању Chrome-а или кликом на дугме за почетну страницу, изаберите страницу нове картице у подешавањима Chrome-а:",
 		"chromeStartup": "При покретању",
-		"chromeHomeButton": "Прикажи дугме за почетну страницу"
+		"chromeHomeButton": "Прикажи дугме за почетну страницу",
+		"chromeBackupTooLarge": "Chrome не подржава резервне копије веће од 64 MB."
 	},
 	"uk": {
 		"extensionDescription": "Візуальні закладки на новій вкладці, з ваших закладок. Плитки зі знімками сайтів або значками, папки, теми. Без акаунта й реклами.",
@@ -127,7 +139,8 @@
 		"settingsBookmarksFolderHint": "Папка, з якої беруться візуальні закладки. Сама лише назва означає папку в «Інших закладках»; для іншого місця почніть з <code>/toolbar/</code> або <code>/mobile/</code>, наприклад <code>/toolbar/Quick Dial</code>.",
 		"chromeStartHint": "Щоб бачити Quick Dial NG під час запуску Chrome або за кнопкою головної сторінки, виберіть сторінку нової вкладки в налаштуваннях Chrome:",
 		"chromeStartup": "Після запуску",
-		"chromeHomeButton": "Показувати кнопку головної сторінки"
+		"chromeHomeButton": "Показувати кнопку головної сторінки",
+		"chromeBackupTooLarge": "Chrome не підтримує резервні копії, більші за 64 МБ."
 	},
 	"zh_CN": {
 		"extensionDescription": "用您自己的书签打造的新标签页快速拨号。磁贴可以显示网站截图或图标，支持文件夹和主题。无需账号，没有广告。",
@@ -137,6 +150,7 @@
 		"settingsBookmarksFolderHint": "快速拨号所显示的书签文件夹。只写名称表示“其他书签”中的文件夹；如果在其他位置，请以 <code>/toolbar/</code> 或 <code>/mobile/</code> 开头，例如 <code>/toolbar/Quick Dial</code>。",
 		"chromeStartHint": "如果想在 Chrome 启动时或点击主页按钮时看到 Quick Dial NG，请在 Chrome 设置中选择新标签页：",
 		"chromeStartup": "起始页面",
-		"chromeHomeButton": "显示“主页”按钮"
+		"chromeHomeButton": "显示“主页”按钮",
+		"chromeBackupTooLarge": "Chrome 无法处理超过 64 MB 的备份。"
 	}
 }

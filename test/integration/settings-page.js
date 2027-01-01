@@ -14,7 +14,7 @@
 //      wide window (then back to the frame's own width)
 //   2. a background picture applied (as a smaller WebP), then cleared; a folder picture applied, rows applied (the
 //      pictures sent as kept), then the folder picture reset (sent as it is); rows end at 3 again
-//   3. Backup: export; wrong files refused; the export imported (with rows changed to 2), first
+//   3. Backup: export; wrong files refused; the export imported (with rows changed to 2, then in German), first
 //      cancelled, then done; the export snippet copied
 //   4. Themes: "Saved one" saved (and replaced), exports, "Classic (imported)" imported then deleted; "Saved one" deleted
 //      while storage refuses it, which is said, and it stays
@@ -411,6 +411,27 @@ module.exports = {
 		const importedStatus = await statusText(testPage, 'ImportStatus');
 		testPage.check('the import replaces the settings and reports what it did', (await testPage.inHost(() => backgroundPage().app.settings.grid.rows)) === 2
 			&& /^Imported 7 tiles in 2 folders/.test(importedStatus), importedStatus);
+		backup.settings.language = 'de';
+		await testPage.dial().locator('#ImportFile').setInputFiles(jsonFile('b.json', backup));
+		await testPage.answer();
+		const settingsIn = language => testPage.waitFor('Settings in the language ' + language, tag => { // the page may be between two documents while it reloads
+			const settingsWindow = frameWindow('dial'), html = settingsWindow.document.documentElement;
+			return !!html && html.lang === tag && !!settingsWindow.settingsPage && !!settingsWindow.settingsPage.settings;
+		}, language);
+		await settingsIn('de');
+		await testPage.idle();
+		const germanStatus = await statusText(testPage, 'ImportStatus');
+		testPage.check('a backup in another language is reported too, in that language', /^Importiert: 7 Kacheln/.test(germanStatus), germanStatus);
+		await testPage.inHost(() => { const { app } = backgroundPage(); app.settings.language = ''; return app.settingsReplaced(); });
+		await settingsIn('en');
+		await testPage.inHost(() => {
+			const { Backup } = backgroundPage().app, exportBackup = Backup.export;
+			Backup.export = () => { Backup.export = exportBackup; return Promise.reject(new Error('the disk is full')); };
+		});
+		await testPage.dial().locator('#BtnExport').click();
+		await testPage.waitFor('the export to fail', () => !frameWindow('dial').ImportStatus.hidden && /disk/.test(frameWindow('dial').ImportStatus.textContent));
+		const failedExport = await statusText(testPage, 'ImportStatus');
+		testPage.check('an export that fails says why', failedExport === 'Export failed: the disk is full', failedExport);
 		await testPage.context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: testPage.base.slice(0, -1) });
 		await testPage.loadSettings('backup');
 		await testPage.dial().locator('#BtnCopySnippet').click();

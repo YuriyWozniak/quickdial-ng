@@ -1008,6 +1008,10 @@
     "message": "将设置、磁贴和图片保存到文件"
   },
 
+  "backupExportFailed": {
+    "message": "导出失败：$1"
+  },
+
   "backupImport": {
     "message": "从文件导入…"
   },

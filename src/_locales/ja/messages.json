@@ -1008,6 +1008,10 @@
     "message": "設定、タイル、画像をファイルに保存します"
   },
 
+  "backupExportFailed": {
+    "message": "エクスポートに失敗しました: $1"
+  },
+
   "backupImport": {
     "message": "ファイルからインポート…"
   },

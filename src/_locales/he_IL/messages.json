@@ -1008,6 +1008,10 @@
     "message": "שמירת הגדרות, אריחים ותמונות לקובץ"
   },
 
+  "backupExportFailed": {
+    "message": "הייצוא נכשל: $1"
+  },
+
   "backupImport": {
     "message": "ייבוא מקובץ…"
   },

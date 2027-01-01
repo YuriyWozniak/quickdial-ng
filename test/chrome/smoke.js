@@ -20,6 +20,7 @@ const WELCOME = '.qd-welcome'; // on an empty dial (src/js/welcome.js)
 const GOODBYE_PAGE = 'https://qdng.srv.if.ua/goodbye/uk/'; // app.GOODBYE_PAGE in Ukrainian: only its address is looked at, the page isn't loaded
 const CONTROL_PAGE = 'smoke-test.html'; // an empty extension page, added to the build: the test's own calls run there
 const SAMPLE = 0.5; // where a captured picture is looked at: its middle
+const LARGE_PICTURE = 23e6; // characters of a picture: three are more than Chrome's 64 MB for a message
 const RED_MIN = 180, OTHER_MAX = 80; // a pixel that counts as the capture page's red
 
 const results = [];
@@ -359,7 +360,32 @@ async function checkBackup(chrome, site) {
 	const settings = await chrome.send({ cmd: Commands.getSettings }), tiles = await tilesOf(chrome);
 	check('a backup from Firefox imports, with its places and pictures', imported.created === 1 && imported.images === 1 && settings.grid.newTilePicture === 1
 		&& tiles.length === 2 && tiles[0].type === 0 && tiles[1].image === '1', { imported, tiles });
+	await checkBackupMessages(chrome, backup);
 	await chrome.send({ cmd: Commands.importData, data: backup });
+}
+
+// What Settings says after an import in another language, and of a backup larger than Chrome can carry in one message
+async function checkBackupMessages(chrome, backup) {
+	const page = await chrome.open('html/settings.html?tab=backup');
+	const isReady = language => page.waitForFunction(lang => document.documentElement.lang === lang && window.settingsPage && settingsPage.settings, language);
+	const importFile = content => page.setInputFiles('#ImportFile', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(content)) })
+		.then(() => page.click('.qd-dialog .is-danger'));
+	await isReady('en');
+	await importFile({ ...backup, settings: { ...backup.settings, language: 'de' } });
+	await isReady('de');
+	await wait(SETTLE_MS);
+	const report = await page.textContent('#ImportStatus');
+	check('an import in another language says what it did', /^Importiert: /.test(report), report);
+
+	const pictured = (await tilesOf(chrome)).filter(tile => tile.type !== 0).slice(0, 3);
+	for (const { id } of pictured) { // over 64 MB together
+		await chrome.run(({ cmd, tileId, size }) => browser.runtime.sendMessage({ cmd, id: tileId, value: { image: 'data:image/webp;base64,' + 'A'.repeat(size) } }),
+			{ cmd: Commands.updateTile, tileId: id, size: LARGE_PICTURE });
+	}
+	await page.click('#BtnExport');
+	const reason = await waitFor('the export to fail', () => page.evaluate(() => !ImportStatus.hidden && ImportStatus.textContent));
+	check('a backup too large for Chrome says so', reason === 'Export fehlgeschlagen: Chrome kann keine Sicherung über 64 MB verarbeiten.', reason);
+	await page.close();
 }
 
 async function checkLinks(chrome) {

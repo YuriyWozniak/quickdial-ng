@@ -1008,6 +1008,10 @@
     "message": "Salvar configurações, blocos e imagens em um arquivo"
   },
 
+  "backupExportFailed": {
+    "message": "Falha na exportação: $1"
+  },
+
   "backupImport": {
     "message": "Importar de arquivo…"
   },
