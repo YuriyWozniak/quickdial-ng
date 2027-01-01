@@ -1008,6 +1008,10 @@
     "message": "Save settings, tiles and images to a file"
   },
 
+  "backupExportFailed": {
+    "message": "Export failed: $1"
+  },
+
   "backupImport": {
     "message": "Import from file…"
   },

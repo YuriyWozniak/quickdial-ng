@@ -24,7 +24,7 @@ In Chrome (148 or later): `chrome://extensions`, turn on **Developer mode**, **L
 | `js/offscreen.js`, `html/offscreen.html` | The hidden page that draws pictures and reads web pages for the service worker, which has no page of its own. It closes after 30 seconds without work |
 | `js/browserlinks.js` | On the dial: tiles that open `chrome://` pages |
 | `js/tilecopies.js` | On the dial: shows the pictures as copies in the size of its tiles, and has the service worker make those that are missing or no longer fit (`app.TileCopies` in `js/background.js`) |
-| `js/settingschrome.js` | On Settings: takes out what only Firefox can do, and adds the buttons of `js/startpages.js` |
+| `js/settingschrome.js` | On Settings: takes out what only Firefox can do, adds the buttons of `js/startpages.js`, and says why a backup over 64 MB can't be exported or imported |
 | `js/startpages.js` | How to have the dial at Chrome's start and with its Home button, with buttons that open Chrome's settings for them: on Settings, and in the welcome of an empty dial (`src/js/welcome.js`) |
 | `store-listing.md`, `store-listing/` | The texts of the store page, in every language, and the answers its dashboard asks for |
 | `../release/build-chrome.js` | Puts it all together |

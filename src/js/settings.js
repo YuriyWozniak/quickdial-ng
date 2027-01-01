@@ -222,7 +222,7 @@ settingsPage.load = function(){
 // Settings applied here or in another window: shown unless there are edits not applied yet. While an Apply waits for
 // its answer, they are shown once it comes (applyAnswered): loading them earlier would undo edits made meanwhile.
 settingsPage.showChangedSettings = function(){
-	if(!settingsPage.settings) return;
+	if(!settingsPage.settings || settingsPage.Backup.isImporting) return; // An import loads the page again itself, with its report
 	if(settingsPage.applying){
 		settingsPage.settingsChangedMeanwhile = true;
 		return;

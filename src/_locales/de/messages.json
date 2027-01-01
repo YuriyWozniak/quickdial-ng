@@ -1008,6 +1008,10 @@
     "message": "Einstellungen, Kacheln und Bilder in einer Datei speichern"
   },
 
+  "backupExportFailed": {
+    "message": "Export fehlgeschlagen: $1"
+  },
+
   "backupImport": {
     "message": "Aus Datei importieren…"
   },

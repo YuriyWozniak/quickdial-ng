@@ -1011,6 +1011,10 @@
     "message": "Spremi postavke, pločice i slike u datoteku"
   },
 
+  "backupExportFailed": {
+    "message": "Izvoz nije uspio: $1"
+  },
+
   "backupImport": {
     "message": "Uvezi iz datoteke…"
   },

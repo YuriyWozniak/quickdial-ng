@@ -1008,6 +1008,10 @@
     "message": "Enregistrer les paramètres, les vignettes et les images dans un fichier"
   },
 
+  "backupExportFailed": {
+    "message": "Échec de l’exportation : $1"
+  },
+
   "backupImport": {
     "message": "Importer depuis un fichier…"
   },
