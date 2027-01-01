@@ -239,6 +239,7 @@
 .qd-tile-slot { display: flex; width: 152px; height: 128px; } /* the page sets the width it draws for, and the height */
 .qd-tile { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
 .qd-tile-title {
+	unicode-bidi: plaintext; /* in the title's own direction, as on the dial */
 	flex: none;
 	overflow: hidden;
 	font-family: Arial, Verdana, sans-serif;

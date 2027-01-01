@@ -5,13 +5,15 @@
 //   1. the list: "Same as Firefox (English)", then the 14 languages in their own names
 //   2. Ukrainian applied: Settings is built again in it, the menus and the dial follow, and it is still
 //      Ukrainian after the background page restarts
-//   3. Hebrew: right to left
+//   3. Hebrew: right to left, with folder paths still left to right (in the hint, the field and the question about them)
 //   4. back to Firefox's language: English again, nothing kept for the pages
 // Related: the texts of every language are checked in unit/locales.test.js, the language logic in unit/language.test.js.
 'use strict';
 const { freshProfile, messagesOf, englishText } = require('../lib/fixtures');
 
 const UKRAINIAN = messagesOf('uk');
+const HINT_PATHS = ['/toolbar/', '/other/', '/mobile/', '/menu/', '/toolbar/Quick Dial']; // in settingsBookmarksFolderHint
+const OTHER_FOLDER = '/toolbar/News';
 
 // What the open Settings page shows
 const settingsPageState = testPage => testPage.inDial(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, title: PanelTitle.textContent,
@@ -29,6 +31,21 @@ async function chooseLanguage(testPage, value, lang) {
 }
 // Waits until the context menus include a title; the menu titles, or null if they never do
 const menusWith = (testPage, what, title) => testPage.waitFor(what, menuTitle => mockState.menus.includes(menuTitle) && mockState.menus, title).catch(() => null);
+
+// A text of the page as the eye reads it from left to right: its characters in the order of their places on the screen
+const shownLeftToRight = (testPage, selector) => testPage.inDial(textSelector => {
+	const characters = [], range = document.createRange();
+	const texts = document.createTreeWalker(document.querySelector(textSelector), NodeFilter.SHOW_TEXT);
+	for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+		for (let i = 0; i < node.length; i++) {
+			range.setStart(node, i);
+			range.setEnd(node, i + 1);
+			const place = range.getBoundingClientRect();
+			characters.push({ character: node.data[i], line: Math.round(place.bottom), left: place.left });
+		}
+	}
+	return characters.sort((a, b) => a.line - b.line || a.left - b.left).map(({ character }) => character).join('');
+}, selector);
 
 module.exports = {
 	title: 'Language: Firefox\'s by default, or one chosen in Settings',
@@ -69,6 +86,20 @@ module.exports = {
 		await chooseLanguage(testPage, 'he_IL', 'he-IL');
 		const inHebrew = await settingsPageState(testPage);
 		testPage.check('Hebrew: right to left', inHebrew.dir === 'rtl' && inHebrew.language === 'he_IL' && inHebrew.apply === messagesOf('he_IL').buttonApply, inHebrew);
+
+		// ----- folder paths in Hebrew -----
+		await testPage.loadSettings('grid');
+		const hint = await shownLeftToRight(testPage, '[data-i18n=settingsBookmarksFolderHint]');
+		testPage.check('Hebrew: the folder paths in the hint keep their slashes in place', HINT_PATHS.every(folderPath => hint.includes(folderPath)), hint);
+		const fieldDirection = await testPage.inDial(() => getComputedStyle(GridRoot).unicodeBidi);
+		testPage.check('Hebrew: the folder field takes its direction from the path in it', fieldDirection === 'plaintext', fieldDirection);
+		await testPage.dial().locator('#GridRoot').fill(OTHER_FOLDER);
+		await testPage.dial().locator('#GridRoot').press('Control+s');
+		await testPage.dial().locator('.qd-dialog-message').waitFor();
+		const question = await shownLeftToRight(testPage, '.qd-dialog-message');
+		testPage.check('Hebrew: the question about another folder shows its path in order', question.includes(OTHER_FOLDER), question);
+		await testPage.dial().locator('.qd-dialog-actions .qd-btn').first().click(); // Cancel: nothing is applied
+		await testPage.loadSettings('page');
 
 		// ----- back to Firefox's language -----
 		await chooseLanguage(testPage, '', 'en');
