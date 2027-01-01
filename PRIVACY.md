@@ -1,6 +1,6 @@
 # Privacy
 
-Quick Dial NG collects nothing. There is no account, no analytics, no ads and no server of mine that it talks to. This page covers the extension in every browser it runs in.
+Quick Dial NG collects nothing. There is no account, no analytics, no ads and no server of mine that it talks to. Only once you remove it does your browser open a page of mine, [the goodbye page](#when-you-remove-it). This page covers the extension in every browser it runs in.
 
 ## What it keeps, and where
 
@@ -21,11 +21,16 @@ It runs no code from the internet. Everything it runs is in the package you inst
 
 ## When you remove it
 
-Your browser opens a goodbye page on [this project's website](https://qdng.srv.if.ua) in a new tab. Its address says which language Quick Dial NG was in, so that the page can be in the same one, and nothing about you, your tiles or your other settings. The extension is gone by then, so this is an ordinary visit to a web page: the web server notes it in its access log, as it does for every page, and [the website](https://qdng.srv.if.ua/privacy/) has no cookies and no analytics. You can simply close the tab.
+Your browser opens a goodbye page on [this project's website](https://qdng.srv.if.ua) in a new tab. Its address says which language Quick Dial NG was in, so that the page can be in the same one, and nothing about you, your tiles or your other settings. The extension is gone by then, so this is an ordinary visit to a web page. You can simply close the tab.
+
+- **The page has a short form** that asks why you removed the extension. You don't have to answer, and the form stores nothing until you send it. Then the website keeps the day, the language of the page, the reason you picked and the text you wrote, if any, without your name, email, IP address or browser. Only the website's administrators can read the answers.
+- **The web server's log** notes the visit, and the sending of the form, as it does for every page: your IP address, the time, the address of the page, your browser's name and the page you came from. Your answer is not in it.
+
+The website has no cookies for visitors and no analytics ([its own privacy page](https://qdng.srv.if.ua/privacy/)).
 
 ## What it shares
 
-Nothing. No data is sold, passed on or used for anything other than showing your dial. No person reads it, me included.
+Nothing. No data is sold, passed on or used for anything other than showing your dial. No person reads it, me included. The one exception is an answer you send in the goodbye page's form: that one is read, but not passed on.
 
 The use of information received from Google APIs will adhere to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the Limited Use requirements.
 
