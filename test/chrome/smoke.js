@@ -381,7 +381,7 @@ async function checkGoodbye(chrome) {
 	const debug = await chrome.context.newCDPSession(await chrome.open('about:blank'));
 	const addresses = async () => (await debug.send('Target.getTargets')).targetInfos.filter(target => target.type === 'page').map(target => target.url);
 	chrome.run(() => browser.management.uninstallSelf()).catch(() => {}); // Its page closes before it can answer
-	await waitFor('the goodbye page', async () => (await addresses()).includes(GOODBYE_PAGE));
+	await waitFor('the goodbye page', async () => (await addresses()).some(address => address === GOODBYE_PAGE));
 	check('removing the extension opens the goodbye page, in the language chosen in Settings', true);
 }
 

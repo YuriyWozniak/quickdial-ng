@@ -276,8 +276,9 @@ async function checkBackup(firefox, address) {
 async function checkGoodbye(firefox) {
 	await firefox.removeAddon(ADDON_ID);
 	let addresses = [];
-	for (const deadline = Date.now() + WAIT_MS; !addresses.includes(GOODBYE_PAGE) && Date.now() < deadline; await wait(POLL_MS)) addresses = await firefox.tabAddresses();
-	check('removing the add-on opens the goodbye page', addresses.includes(GOODBYE_PAGE), addresses.join(', '));
+	const isOpen = () => addresses.some(address => address === GOODBYE_PAGE);
+	for (const deadline = Date.now() + WAIT_MS; !isOpen() && Date.now() < deadline; await wait(POLL_MS)) addresses = await firefox.tabAddresses();
+	check('removing the add-on opens the goodbye page', isOpen(), addresses.join(', '));
 }
 
 async function main() {
