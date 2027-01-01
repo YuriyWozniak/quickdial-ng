@@ -147,6 +147,7 @@
 .qd [hidden] { display: none !important; }
 .qd p { margin: 0 0 var(--qd-row); }
 .qd code {
+	unicode-bidi: plaintext; /* a path keeps its slashes in place in a right to left text; a code in Hebrew still reads right to left */
 	padding: 1px 5px;
 	font-family: var(--qd-font-mono);
 	font-size: var(--qd-font-size-sm);
@@ -179,6 +180,7 @@
 	transition: border-color .15s, box-shadow .15s, background-color .15s;
 }
 .qd :where(input[type=text], input[type=url]) { width: 100%; }
+.qd input[type=text] { unicode-bidi: plaintext; } /* in the direction of what is typed: a folder path or an English title in Hebrew too */
 .qd input[type=url] { direction: ltr; } /* addresses read left to right in every language */
 .qd input[type=number] { width: 76px; padding-inline-end: 4px; }
 .qd select {

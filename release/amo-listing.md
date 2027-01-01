@@ -110,6 +110,7 @@ The "Release notes" field of each version on AMO; the same text goes to the GitH
 
 ```
 - When you remove Quick Dial NG, Firefox opens a goodbye page on its website in a new tab. Its address says only which language to show, nothing about you or your tiles.
+- In Hebrew, folder paths such as /toolbar/Quick Dial in Settings keep their slashes in place, and so do English titles with a question mark or brackets in Properties.
 ```
 
 ### 0.13.0
