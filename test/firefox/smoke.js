@@ -4,7 +4,7 @@
 // npm package) in a fresh profile, serves a few local pages, and checks: a new dial shows the welcome, then a bookmarks folder's tiles;
 // a folder opens in the dial's page;
 // Capture page takes the whole page at 150% display scaling, and the dial is shown again afterwards; a folder under
-// /toolbar/ works as the dial's folder; a backup imports again. It also reports whether Firefox still gives drawWindow
+// /toolbar/ works as the dial's folder; a backup imports again; removing the add-on opens the goodbye page. It also reports whether Firefox still gives drawWindow
 // to extensions (Refresh from a frame).
 // See ../README.md.
 //
@@ -19,6 +19,7 @@ const ADDON_ID = 'quickdial-ng@yuriywozniak';
 const ADDON_UUID = '7d1c9f4e-5b1a-4c6e-9a3e-2f0d8c4b6a10'; // fixed, so the dial's address is known (extensions.webextensions.uuids)
 const DIAL = `moz-extension://${ADDON_UUID}/dial.html`;
 const SRC = path.resolve(process.env.QDNG_SRC || path.join(__dirname, '..', '..', 'src'));
+const GOODBYE_PAGE = 'https://qdng.srv.if.ua/goodbye/'; // app.GOODBYE_PAGE: only its address is looked at, the page isn't loaded
 const DISPLAY_SCALE = 1.5; // layout.css.devPixelsPerPx: a display at 150%, where Capture page once lost the right third (0.10.1)
 const STRIPE_PERCENT = 80; // the capture page: red up to here, then a green stripe to the right edge
 const SAMPLE_X = 0.95, SAMPLE_Y = 0.1; // where the tile picture must be green: inside the stripe, near the top
@@ -82,6 +83,7 @@ async function openFirefox(base) {
 		prefs: {
 			'extensions.webextensions.uuids': JSON.stringify({ [ADDON_ID]: ADDON_UUID }),
 			'layout.css.devPixelsPerPx': String(DISPLAY_SCALE),
+			'network.dns.localDomains': new URL(GOODBYE_PAGE).hostname, // this computer, where nothing answers: the test never visits the website
 		},
 	};
 	if (process.env.FIREFOX_BIN) firefoxOptions.binary = process.env.FIREFOX_BIN;
@@ -89,14 +91,20 @@ async function openFirefox(base) {
 	const url = suffix => `/session/${session.sessionId}${suffix}`;
 	await command(base, 'POST', url('/timeouts'), { script: SCRIPT_TIMEOUT_MS });
 	await command(base, 'POST', url('/window/rect'), WINDOW_SIZE);
+	// Runs a script in the browser window itself, with Firefox's own objects
+	const runInWindow = async (script, ...args) => {
+		await command(base, 'POST', url('/moz/context'), { context: 'chrome' });
+		try { return await command(base, 'POST', url('/execute/sync'), { script, args }); }
+		finally { await command(base, 'POST', url('/moz/context'), { context: 'content' }); }
+	};
 	return {
 		version: session.capabilities.browserVersion,
 		installAddon: folder => command(base, 'POST', url('/moz/addon/install'), { path: folder, temporary: true }),
+		removeAddon: id => command(base, 'POST', url('/moz/addon/uninstall'), { id }),
+		tabAddresses: () => runInWindow('return gBrowser.browsers.map(browser => browser.currentURI.spec);'),
 		// Opens an address in the current tab as the user would: WebDriver itself refuses moz-extension: addresses
 		open: async address => {
-			await command(base, 'POST', url('/moz/context'), { context: 'chrome' });
-			try { await command(base, 'POST', url('/execute/sync'), { script: 'window.openTrustedLinkIn(arguments[0], "current");', args: [address] }); }
-			finally { await command(base, 'POST', url('/moz/context'), { context: 'content' }); }
+			await runInWindow('window.openTrustedLinkIn(arguments[0], "current");', address);
 			for (const deadline = Date.now() + WAIT_MS; Date.now() < deadline; await wait(POLL_MS))
 				if (await command(base, 'GET', url('/url')).catch(() => '') === address) return;
 			throw new Error(`${address} did not open`);
@@ -264,6 +272,15 @@ async function checkBackup(firefox, address) {
 		`root ${found.root} -> ${found.after}, ${shown.length} tile(s)`);
 }
 
+// The last check: the add-on is gone after it
+async function checkGoodbye(firefox) {
+	await firefox.removeAddon(ADDON_ID);
+	let addresses = [];
+	const isOpen = () => addresses.some(address => address === GOODBYE_PAGE);
+	for (const deadline = Date.now() + WAIT_MS; !isOpen() && Date.now() < deadline; await wait(POLL_MS)) addresses = await firefox.tabAddresses();
+	check('removing the add-on opens the goodbye page', isOpen(), addresses.join(', '));
+}
+
 async function main() {
 	const server = await serve();
 	const site = `http://127.0.0.1:${server.address().port}`;
@@ -279,6 +296,7 @@ async function main() {
 		await reportDrawWindow(firefox, other);
 		const toolbarPage = await checkToolbarFolder(firefox, site);
 		await checkBackup(firefox, toolbarPage);
+		await checkGoodbye(firefox);
 	} catch (e) {
 		check('the smoke test ran to the end', false, String(e && e.message || e).split('\n')[0]);
 	} finally {

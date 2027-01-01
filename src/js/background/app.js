@@ -20,6 +20,14 @@
 /* exported app */
 // eslint-disable-next-line no-var -- a window property: shared by the background scripts; the dial page and the tests read it too
 var app = {};
+// The page the browser opens in a tab once the extension is removed. It is part of the website, so it has to be there before
+// a version that names it is released. Its address says which language the texts were in and nothing else (PRIVACY.md).
+app.GOODBYE_PAGE = 'https://qdng.srv.if.ua/goodbye/';
+// The website's folders for the page's other languages, by language tag. A language that isn't here gets the English page.
+app.GOODBYE_FOLDERS = Object.freeze({
+	'de': 'de/', 'es': 'es/', 'fr': 'fr/', 'he-IL': 'he/', 'hr': 'hr/', 'it': 'it/', 'ja': 'ja/', 'pl': 'pl/',
+	'pt-BR': 'pt-br/', 'ru': 'ru/', 'sr': 'sr/', 'uk': 'uk/', 'zh-CN': 'zh-cn/'
+});
 app.SYNC_DELAY = 500; // ms after start before the tiles are checked against the bookmarks: the first dial is drawn first
 // Resolves once settings and tiles are loaded: a dial page opened before that waits on it. From then on isReady is
 // set, and a dial page draws at once.
@@ -36,6 +44,7 @@ app.use = function(settings, rootFolder = app.rootFolder){
 // is checked against the bookmarks first. Resolves once the pages are told of the tiles.
 app.settingsReplaced = async function(isNewTree){
 	await app.Language.apply();
+	app.setGoodbyePage();
 	app.settingsChanged();
 	app.ContextMenus.updateMenu();
 	if(isNewTree) await app.Tiles.sync(app.rootFolder, app.settings.grid.root);
@@ -46,8 +55,15 @@ app.settingsReplaced = async function(isNewTree){
 app.tilesChanged = function(){ app.Messages.broadcast(QDCommon.Commands.tilesChanged); };
 app.settingsChanged = function(){ app.Messages.broadcast(QDCommon.Commands.settingsChanged); };
 
+// Names the goodbye page to the browser, in the language of the texts. At every start, as Firefox keeps it only until it
+// closes, and when the language changes.
+app.setGoodbyePage = function(){
+	browser.runtime.setUninstallURL(app.GOODBYE_PAGE + (app.GOODBYE_FOLDERS[QDCommon.language()] || ''));
+};
+
 app.init = function(){
 	app.Store.load().then(() => app.Language.apply()).then(() => {
+		app.setGoodbyePage();
 		app.Settings.rememberBackground();
 		app._setReady();
 		app.Messages.init();

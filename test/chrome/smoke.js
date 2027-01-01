@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A smoke test of the Chrome build in real Chrome: builds it (release/build-chrome.js), loads it in a fresh profile,
 // serves a few local pages, and goes through what is different there: the service worker that is stopped and started again,
-// the offscreen document, bookmarks, menus, links to Chrome's own pages. See ../../chrome/README.md.
+// the offscreen document, bookmarks, menus, links to Chrome's own pages, the goodbye page. See ../../chrome/README.md.
 //
 //   node chrome/smoke.js      (from test/, after npm ci) Playwright's Chromium, or
 //   CHROME_BIN                another one: Chromium or Chrome for Testing (Google Chrome itself takes no extension this way)
@@ -17,6 +17,7 @@ const POLL_MS = 50;
 const SETTLE_MS = 700; // the worker's first look at the bookmarks (app.SYNC_DELAY), and the saves after it
 const WINDOW_SIZE = { width: 1280, height: 900 };
 const WELCOME = '.qd-welcome'; // on an empty dial (src/js/welcome.js)
+const GOODBYE_PAGE = 'https://qdng.srv.if.ua/goodbye/uk/'; // app.GOODBYE_PAGE in Ukrainian: only its address is looked at, the page isn't loaded
 const CONTROL_PAGE = 'smoke-test.html'; // an empty extension page, added to the build: the test's own calls run there
 const SAMPLE = 0.5; // where a captured picture is looked at: its middle
 const RED_MIN = 180, OTHER_MAX = 80; // a pixel that counts as the capture page's red
@@ -55,7 +56,8 @@ class Chrome {
 		const chrome = new Chrome();
 		chrome.errors = [];
 		chrome.context = await chromium.launchPersistentContext('', { executablePath: process.env.CHROME_BIN, headless: false, viewport: WINDOW_SIZE,
-			args: [...(process.env.QDNG_HEADFUL ? [] : ['--headless=new']), '--no-sandbox', `--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`] });
+			args: [...(process.env.QDNG_HEADFUL ? [] : ['--headless=new']), '--no-sandbox', `--host-resolver-rules=MAP ${new URL(GOODBYE_PAGE).hostname} ~NOTFOUND`,
+				`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`] });
 		chrome.context.on('weberror', webError => chrome.errors.push(webError.error().message));
 		chrome.context.on('serviceworker', worker => chrome.listenTo(worker));
 		const worker = chrome.context.serviceWorkers()[0] || await chrome.context.waitForEvent('serviceworker', { timeout: WAIT_MS });
@@ -371,6 +373,18 @@ async function checkLinks(chrome) {
 	await page.close();
 }
 
+// The last check: the extension and its pages are gone after it
+async function checkGoodbye(chrome) {
+	const settings = await chrome.send({ cmd: Commands.getSettings });
+	await chrome.send({ cmd: Commands.setSettings, settings: { ...settings, language: 'uk' } });
+	await wait(SETTLE_MS);
+	const debug = await chrome.context.newCDPSession(await chrome.open('about:blank'));
+	const addresses = async () => (await debug.send('Target.getTargets')).targetInfos.filter(target => target.type === 'page').map(target => target.url);
+	chrome.run(() => browser.management.uninstallSelf()).catch(() => {}); // Its page closes before it can answer
+	await waitFor('the goodbye page', async () => (await addresses()).some(address => address === GOODBYE_PAGE));
+	check('removing the extension opens the goodbye page, in the language chosen in Settings', true);
+}
+
 async function main() {
 	const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qdng-chrome-')), extensionDir = path.join(workDir, 'extension');
 	const server = await serve(), site = `http://127.0.0.1:${server.address().port}`;
@@ -380,7 +394,7 @@ async function main() {
 		fs.writeFileSync(path.join(extensionDir, CONTROL_PAGE), '<!DOCTYPE html><title>Smoke test</title>');
 		chrome = await Chrome.start(extensionDir);
 		console.log('Chrome ' + chrome.context.browser()?.version());
-		for (const checks of [checkBookmarks, checkDragging, checkPictures, checkFolders, checkMenus, checkSettings, checkBackup, checkLinks]) {
+		for (const checks of [checkBookmarks, checkDragging, checkPictures, checkFolders, checkMenus, checkSettings, checkBackup, checkLinks, checkGoodbye]) {
 			await checks(chrome, site).catch(e => check(checks.name, false, e.message));
 		}
 		check('no script errors', !chrome.errors.length, chrome.errors);

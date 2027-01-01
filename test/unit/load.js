@@ -44,7 +44,7 @@ function fakeBrowser() {
 			set: items => { calls.push(['set', Object.keys(items)]); Object.assign(store, copyOf(items)); return Promise.resolve(); },
 			remove: keys => { calls.push(['remove', [].concat(keys)]); for (const key of [].concat(keys)) delete store[key]; return Promise.resolve(); },
 			clear: () => { calls.push(['clear']); for (const key in store) delete store[key]; return Promise.resolve(); } } },
-		runtime: { sendMessage: () => Promise.resolve(), getManifest: () => ({ version: APP_VERSION }) },
+		runtime: { sendMessage: () => Promise.resolve(), setUninstallURL: url => { calls.push(['setUninstallURL', url]); return Promise.resolve(); }, getManifest: () => ({ version: APP_VERSION }) },
 		i18n: { getMessage, getUILanguage: () => 'en' }
 	};
 }

@@ -145,6 +145,7 @@ window.makeBrowser = function (frameWindow, role) {
 		sendMessage,
 		getBackgroundPage: () => Promise.resolve(backgroundWindow()),
 		getURL: extensionPath => extensionPath,
+		setUninstallURL: () => Promise.resolve(),
 		getManifest: () => ({ version: '0.0.0' }) };
 
 	const tabs = { query: () => Promise.resolve([]), update: () => Promise.resolve({}), create: () => Promise.resolve({ id: 1 }), remove: () => Promise.resolve(),
