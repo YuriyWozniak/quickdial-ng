@@ -23,7 +23,7 @@ It runs no code from the internet. Everything it runs is in the package you inst
 
 Your browser opens a goodbye page on [this project's website](https://qdng.srv.if.ua) in a new tab. Its address says which language Quick Dial NG was in, so that the page can be in the same one, and nothing about you, your tiles or your other settings. The extension is gone by then, so this is an ordinary visit to a web page. You can simply close the tab.
 
-- **The page has a short form** that asks why you removed the extension. You don't have to answer, and the form stores nothing until you send it. Then the website keeps the day, the language of the page, the reason you picked and the text you wrote, if any, without your name, email, IP address or browser. Only the website's administrators can read the answers.
+- **The page has a short form** that asks why you removed the extension. You don't have to answer, and the form stores nothing until you send it. Then the website keeps the day, the language of the page, the reason you picked and the text you wrote, if any, without your name, email, IP address or browser. Only the website's administrators can read the answers. They stay there until I delete them.
 - **The web server's log** notes the visit, and the sending of the form, as it does for every page: your IP address, the time, the address of the page, your browser's name and the page you came from. Your answer is not in it.
 
 The website has no cookies for visitors and no analytics ([its own privacy page](https://qdng.srv.if.ua/privacy/)).
