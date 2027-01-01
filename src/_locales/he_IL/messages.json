@@ -36,7 +36,7 @@
   },
 
   "dialogDeleteConfirmation": {
-    "message": "למחוק את $1?"
+    "message": "למחוק את \u2068$1\u2069?"
   },
 
   "menuSettings": {
